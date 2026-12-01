@@ -3332,27 +3332,41 @@ b+=(!r.x&&mi!==hm?(hm=mi,"<tr class=tr><td colspan=9>"+M[omn(i)-1]+" "+(ob.y+(om
 var ad=$("oadd");if(!ad){ad=document.createElement("div");ad.id="oadd";ad.style.margin="6px 0";$("ov1t").parentNode.insertBefore(ad,$("ov1t"))}
 var adH=obsLead()?"<button type=button data-oadd=1>➕ បន្ថែមការសង្កេតថ្មី (ច័ន្ទ–សុក្រ)</button>":"";if(ad.innerHTML!==adH)ad.innerHTML=adH;
 $("ov1t").innerHTML="<thead><tr><th>ល.រ</th><th>សប្ដាហ៍</th><th>កាលបរិច្ឆេទ</th><th>គ្រូត្រូវសង្កេត</th><th>អ្នកសង្កេត</th><th>ថ្នាក់</th><th>ម៉ោង</th><th>លទ្ធផល</th><th></th></tr></thead><tbody>"+b+"</tbody>"}
-function renderO2(){var VI=obsVisIdx();if(!VI.length){$("oi").innerHTML="";$("of").innerHTML="<div class=card><p class=note>មិនមានទម្រង់សង្កេតដែលពាក់ព័ន្ធនឹងអ្នកទេ។</p></div>";return}
-if(oc<0||oc>=ob.r.length||VI.indexOf(oc)<0)oc=VI[0];var i=oc,r=ob.r[i]=normObsRow(ob.r[i]);var h="";
-$("oi").innerHTML=VI.map(function(k){var x=ob.r[k];return"<option value="+k+(k===i?" selected":"")+">"+(k+1)+". "+obsLbl(k)+" — "+esc(tn(x.t))+"</option>"}).join("");
-var isAdmin = obsLead();
-var canEditObs = obsEdit(r);
+function obsErrBanner(){
+  var c=sy&&sy.err&&sy.err.obs;
+  if(!c)return"";
+  var msg=/resource-exhausted|quota/i.test(c)?"អស់កូតាអាន Firestore ប្រចាំថ្ងៃ (Reset ម៉ោង 14:00–15:00 ម៉ោងកម្ពុជា)":/permission/i.test(c)?"គ្មានសិទ្ធិអានទិន្នន័យសង្កេត (Firestore Rules)":/unavailable|deadline/i.test(c)?"មិនអាចភ្ជាប់ Server បានទេ":String(c);
+  return"<div class=card style='border:2px solid #f59e0b;background:#fffbeb'><p style='margin:0;color:#92400e'><b>⚠️ មិនទាន់ផ្ទុកទិន្នន័យសង្កេតពី Cloud បាន៖</b> "+esc(msg)+" <small>("+esc(c)+")</small></p></div>";
+}
+function renderO2(){
+  try{
+    var warn=obsErrBanner(),VI=obsVisIdx();
+    if(!VI.length){$("oi").innerHTML="";$("of").innerHTML=warn+"<div class=card><p class=note>មិនមានទម្រង់សង្កេតដែលពាក់ព័ន្ធនឹងអ្នកទេ។</p></div>";return}
+    if(oc<0||oc>=ob.r.length||VI.indexOf(oc)<0)oc=VI[0];var i=oc,r=ob.r[i]=normObsRow(ob.r[i]);var h=warn;
+    $("oi").innerHTML=VI.map(function(k){var x=ob.r[k];return"<option value="+k+(k===i?" selected":"")+">"+(k+1)+". "+obsLbl(k)+" — "+esc(tn(x.t))+"</option>"}).join("");
+    var isAdmin = obsLead();
+    var canEditObs = obsEdit(r);
 
-function F(l,x){return"<div><label>"+l+"</label>"+x+"</div>"}
-function I(f,ty){return"<input "+(ty?"type="+ty+" ":"")+"data-f='"+f+"' value='"+esc(r[f])+"' "+((canEditObs||obsTF(r,f))?"":"readonly")+">"}
-h+="<div class=card><h3>ផ្នែកទី១ ៖ សាវតាទូទៅ</h3><div class=fg>"+F("គ្រូត្រូវសង្កេត","<select data-f='t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select>")+F("អ្នកសង្កេត","<select data-f='o' "+(isAdmin?"":"disabled")+">"+oopt(r.o)+"</select>")+F("មុខវិជ្ជា",I("sub"))+F("ថ្នាក់","<select data-f='cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select>")+F("កាលបរិច្ឆេទ","<input type=date data-f='dt' value='"+iso(odt(i))+"' "+(canEditObs?"":"readonly")+">")+F("ម៉ោង","<select data-f='tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select>")+F("បន្ទប់",I("rm"))+F("សិស្សសរុប (នាក់)",I("n","number"))+F("អវត្តមាន (នាក់)",I("ab","number"))+F("ជំពូកទី",I("ch"))+F("មេរៀនទី",I("ls"))+F("ខ្លឹមសារ",I("ct"))+"</div></div>";
-h+="<div class=card><h3>ផ្នែកទី២ ៖ លក្ខណៈវិនិច្ឆ័យការសង្កេត</h3><p class=note style='margin:0 0 8px'>០ = គ្មាន · ១ = មិនទាន់បានល្អ · ២–៤ = មធ្យម · ៥ = បានល្អប្រសើរ</p>";
-var k0=0;
-OC.forEach(function(g,gi){var s=gs(i,gi);h+="<details open><summary><b>"+(gi+1)+". "+esc(g.t)+"</b> <span class=sub id=gs"+gi+">"+(s===""?"—":s)+" / "+g.max+"</span></summary>";
-g.items.forEach(function(q,j){var k=k0+j,v=r.sc[k];h+="<div class=it><div><b>"+(k+1)+".</b> "+esc(q)+"</div><div class=sc>"+[0,1,2,3,4,5].map(function(n){return"<button data-sc='"+k+"|"+n+"'"+(v===n?" class=on":"")+(canEditObs?"":" disabled")+">"+n+"</button>"}).join("")+"</div><input class=cm data-cm='"+k+"' placeholder='កំណត់ត្រា / យោបល់' value='"+esc(r.cm[k]||"")+"' "+(canEditObs?"":"readonly")+"></div>"});
-k0+=g.items.length;h+="</details>"});
-h+="<div class=tot id=otot>"+tots(i)+"</div></div>";
-var GL=["ដំណើរការទូទៅនៃការបង្រៀន","១. ចំណុចល្អ — អ្នកសង្កេត","១. ចំណុចល្អ — គ្រូបង្រៀន","២. ចំណុចគួរអភិវឌ្ឍ — អ្នកសង្កេត","២. ចំណុចគួរអភិវឌ្ឍ — គ្រូបង្រៀន","៣. ផែនការកែលម្អសម្រាប់បង្រៀនពេលក្រោយ"];
-h+="<div class=card><h3>ផ្នែកទី៣ ៖ កំណត់ហេតុនៃការសង្កេត</h3><div class=fg>"+GL.map(function(l,j){
-  var fieldCanEdit = (canEditObs || (!!who && who.id === r.t));   /* គ្រូត្រូវសង្កេតកែបានទាំង ៦ ប្រអប់នៃផ្នែកទី៣ */
-  return"<div"+(j===0||j===5?" class=full":"")+"><label>"+l+"</label><textarea rows=3 data-g='"+j+"' "+(fieldCanEdit?"":"readonly")+">"+esc(r.g[j])+"</textarea></div>"
-}).join("")+"</div></div>";
-$("of").innerHTML=h}
+    function F(l,x){return"<div><label>"+l+"</label>"+x+"</div>"}
+    function I(f,ty){return"<input "+(ty?"type="+ty+" ":"")+"data-f='"+f+"' value='"+esc(r[f])+"' "+((canEditObs||obsTF(r,f))?"":"readonly")+">"}
+    h+="<div class=card><h3>ផ្នែកទី១ ៖ សាវតាទូទៅ</h3><div class=fg>"+F("គ្រូត្រូវសង្កេត","<select data-f='t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select>")+F("អ្នកសង្កេត","<select data-f='o' "+(isAdmin?"":"disabled")+">"+oopt(r.o)+"</select>")+F("មុខវិជ្ជា",I("sub"))+F("ថ្នាក់","<select data-f='cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select>")+F("កាលបរិច្ឆេទ","<input type=date data-f='dt' value='"+iso(odt(i))+"' "+(canEditObs?"":"readonly")+">")+F("ម៉ោង","<select data-f='tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select>")+F("បន្ទប់",I("rm"))+F("សិស្សសរុប (នាក់)",I("n","number"))+F("អវត្តមាន (នាក់)",I("ab","number"))+F("ជំពូកទី",I("ch"))+F("មេរៀនទី",I("ls"))+F("ខ្លឹមសារ",I("ct"))+"</div></div>";
+    h+="<div class=card><h3>ផ្នែកទី២ ៖ លក្ខណៈវិនិច្ឆ័យការសង្កេត</h3><p class=note style='margin:0 0 8px'>០ = គ្មាន · ១ = មិនទាន់បានល្អ · ២–៤ = មធ្យម · ៥ = បានល្អប្រសើរ</p>";
+    var k0=0;
+    OC.forEach(function(g,gi){var s=gs(i,gi);h+="<details open><summary><b>"+(gi+1)+". "+esc(g.t)+"</b> <span class=sub id=gs"+gi+">"+(s===""?"—":s)+" / "+g.max+"</span></summary>";
+    g.items.forEach(function(q,j){var k=k0+j,v=r.sc[k];h+="<div class=it><div><b>"+(k+1)+".</b> "+esc(q)+"</div><div class=sc>"+[0,1,2,3,4,5].map(function(n){return"<button data-sc='"+k+"|"+n+"'"+(v===n?" class=on":"")+(canEditObs?"":" disabled")+">"+n+"</button>"}).join("")+"</div><input class=cm data-cm='"+k+"' placeholder='កំណត់ត្រា / យោបល់' value='"+esc(r.cm[k]||"")+"' "+(canEditObs?"":"readonly")+"></div>"});
+    k0+=g.items.length;h+="</details>"});
+    h+="<div class=tot id=otot>"+tots(i)+"</div></div>";
+    var GL=["ដំណើរការទូទៅនៃការបង្រៀន","១. ចំណុចល្អ — អ្នកសង្កេត","១. ចំណុចល្អ — គ្រូបង្រៀន","២. ចំណុចគួរអភិវឌ្ឍ — អ្នកសង្កេត","២. ចំណុចគួរអភិវឌ្ឍ — គ្រូបង្រៀន","៣. ផែនការកែលម្អសម្រាប់បង្រៀនពេលក្រោយ"];
+    h+="<div class=card><h3>ផ្នែកទី៣ ៖ កំណត់ហេតុនៃការសង្កេត</h3><div class=fg>"+GL.map(function(l,j){
+      var fieldCanEdit = (canEditObs || (!!who && who.id === r.t));   /* គ្រូត្រូវសង្កេតកែបានទាំង ៦ ប្រអប់នៃផ្នែកទី៣ */
+      return"<div"+(j===0||j===5?" class=full":"")+"><label>"+l+"</label><textarea rows=3 data-g='"+j+"' "+(fieldCanEdit?"":"readonly")+">"+esc(r.g[j])+"</textarea></div>"
+    }).join("")+"</div></div>";
+    $("of").innerHTML=h;
+  }catch(err){
+    console.error("renderO2:",err);
+    $("of").innerHTML=obsErrBanner()+"<div class=card style='border:2px solid #dc2626;background:#fef2f2'><p style='margin:0;color:#991b1b'><b>❌ កំហុសពេលបង្ហាញទម្រង់សង្កេត៖</b> "+esc(err&&err.message?err.message:String(err))+"</p></div>";
+  }
+}
 function upd(){OC.forEach(function(g,gi){var s=gs(oc,gi);$("gs"+gi).textContent=(s===""?"—":s)+" / "+g.max});$("otot").innerHTML=tots(oc)}
 function renderO3(){var cols=[[],[],[],[],[],[],[]],c1=0,c2=0,c3=0,b="";
 (obsLead()?data:data.filter(function(t){return !!who&&t.id===who.id})).forEach(function(t){var ix=[];ob.r.forEach(function(r,i){if(r.t===t.id)ix.push(i)});
@@ -3770,7 +3784,7 @@ function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy
    ការសរសេរនៅតែការពារដោយ flush(): មុនទិន្នន័យលើកដំបូង = បដិសេធ · មិនទាន់បញ្ជាក់ពី Server = ពន្យារ ≤ ២០ វិនាទី */
 var CRIT=["teachers","tasks","rs"],CRIT_MS=3000;
 var DASH_SUB=["ex","obs","wr","ah","lib"];
-var TAB_SUB={p4:["ex"],p5:["sig"],p6:["obs"],p7:["ex","obs"],p8:["mc"],p9:["wr","sig"],p10:["ah","sig"],p11:["lib"],p12:["sched","sig"],p13:["sched","ts","sig"],p14:["cx"],p16:["mc"]};
+var TAB_SUB={p4:["ex"],p5:["sig"],p6:["obs","sig"],p7:["ex","obs"],p8:["mc"],p9:["wr","sig"],p10:["ah","sig"],p11:["lib"],p12:["sched","sig"],p13:["sched","ts","sig"],p14:["cx"],p16:["mc"]};
 function ensureSub(keys){
   if(!sy.started||!who||who.role==="monitor")return;
   (keys||[]).forEach(function(k){if(MAP[k]&&!sy.subd[k])subscribe(k)});
