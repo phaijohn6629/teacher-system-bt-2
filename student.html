@@ -41,6 +41,7 @@ input[type=text]{width:100%;padding:11px 12px;border:1.5px solid var(--line);bor
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .chip{background:#eef2ff;color:var(--brand);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
 .chip.g{background:#dcfce7;color:#166534}
+.chip.t{background:#fef3c7;color:#92400e}
 .inst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;max-width:540px;margin:auto;background:#1e293b;color:#fff;border-radius:16px;padding:12px 40px 12px 14px;font-size:.88rem;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .inst button.x{position:absolute;top:6px;right:8px;background:none;border:0;color:#fff;font-size:1.2rem;cursor:pointer}
 .inst .btn{margin-top:8px;padding:8px 12px;font-size:.9rem}
@@ -70,40 +71,71 @@ const $=x=>document.getElementById(x),app=$("app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kn=n=>String(n).replace(/\d/g,d=>"០១២៣៤៥៦៧៨៩"[d]);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-const KEY="rmp_stu_cls", norm=s=>String(s||"").replace(/\s+/g,"").toUpperCase();
+const KEY="rmp_stu_cls", norm=s=>String(s||"").replace(/\s+/g,"").replace(/^M-/i,"").toUpperCase();
 const to=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:"deadline-exceeded"}),ms))]);
-let cls=(LS.get(KEY)||"").trim(), open=null, busy=false;
+let cls=(LS.get(KEY)||"").trim(), open=null, busy=false, loadErr=null;
+
+const itemHref=x=>x.kind==="test"?"test.html?t="+encodeURIComponent(x.id):"exam.html?e="+encodeURIComponent(x.id);
+const itemTitle=x=>x.kind==="test"?(x.m.title||"តេស្ត"):(x.m.t||"ប្រឡង");
+const itemSort=(a,b)=>{
+  if(a.kind!==b.kind)return a.kind==="exm"?-1:1;
+  if(a.kind==="exm")return(+a.m.endMs||0)-(+b.m.endMs||0);
+  return String(b.m.cr||"").localeCompare(String(a.m.cr||""));
+};
+function errMsg(e){
+  const c=e&&e.code||"";
+  if(c==="permission-denied")return"គ្មានសិទ្ធិអានបញ្ជីវិញ្ញាសា · សូមគ្រូ/Admin Publish firestore.rules កំណែថ្មី";
+  if(c==="deadline-exceeded")return"ការតភ្ជាប់យឺតពេក · សូមពិនិត្យអ៊ីនធឺណិត រួចសាកម្ដងទៀត";
+  return"មិនអាចពិនិត្យវិញ្ញាសាបានទេ · សូមពិនិត្យអ៊ីនធឺណិត រួចសាកម្ដងទៀត";
+}
+function warnHtml(){
+  if(!loadErr)return"";
+  return`<div class="card" style="border:2px solid #fbbf24;background:#fffbeb"><p style="margin:0;color:#92400e;font-size:.9rem"><b>⚠️ ការព្រមាន៖</b> ${esc(errMsg(loadErr))}</p><button class="btn alt" id="rtw" style="margin-top:8px;padding:8px 12px;font-size:.9rem">🔄 ពិនិត្យម្ដងទៀត</button></div>`;
+}
 
 async function load(){
-  const q=query(collection(db,"exm"),where("open","==",true));
-  const s=await to(getDocs(q),12000), now=Date.now(), out=[];
-  s.forEach(d=>{const m=d.data();if(m&&m.open===true&&(+m.endMs||0)>now)out.push({id:d.id,m})});
+  loadErr=null;
+  const qExm=query(collection(db,"exm"),where("open","==",true));
+  const qTst=query(collection(db,"tests"),where("open","==",true));
+  const [rExm,rTst]=await Promise.allSettled([to(getDocs(qExm),12000),to(getDocs(qTst),12000)]);
+  if(rExm.status==="rejected"&&rTst.status==="rejected"){
+    console.error("exm:",rExm.reason,"tests:",rTst.reason);
+    throw rExm.reason||rTst.reason;
+  }
+  const now=Date.now(), out=[];
+  if(rExm.status==="fulfilled"){
+    rExm.value.forEach(d=>{const m=d.data();if(m&&m.open===true&&(+m.endMs||0)>now)out.push({id:d.id,kind:"exm",m})});
+  }else{console.error("exm:",rExm.reason);loadErr=rExm.reason}
+  if(rTst.status==="fulfilled"){
+    rTst.value.forEach(d=>{const m=d.data();if(m&&m.open===true)out.push({id:d.id,kind:"test",m})});
+  }else{console.error("tests:",rTst.reason);loadErr=rTst.reason}
   return out;
 }
-/* បញ្ជីថ្នាក់ = script.js `CL` (ដកបុព្វបទ «M-») → ត្រូវនឹង exm.cls (= c.n) ១០០% · ប្ដូរ CL ត្រូវប្ដូរទីនេះផង */
+/* បញ្ជីថ្នាក់ = script.js `CL` (ដកបុព្វបទ «M-») → ត្រូវនឹង exm.cls / tests.cls (= c.n) ១០០% · ប្ដូរ CL ត្រូវប្ដូរទីនេះផង */
 const CLASSES="7NGS-B,7NGS-C,7NGS-P,7NGS-BO,7NGS-CO,7NGS-PO,8NGS-B,8NGS-C,8NGS-P1,8NGS-P2,8NGS-P3,8NGS-BO,9NGS-B1,9NGS-B2,9NGS-C1,9NGS-C2,9NGS-P1,9NGS-P2,9NGS-P3,9NGS-BO,9NGS-CO,10NGS-B,10NGS-C,10NGS-P1,10NGS-P2,10NGS-P3,11NGS-C,11NGS-P,12NGS-A,12NGS-B,10GT-Ele/Electro-Y1,10GT-ICT-Y1,11GT-ICT-Y2".split(",");
-/* 🌐 ប្រឡងបើកទូលាយ (Guest)៖ exm.open==true && exm.guest==true → សិស្សក្រៅប្រព័ន្ធចុចចូលបានភ្លាម (វាយឈ្មោះខ្លួនឯងក្នុង exam.html) */
+/* 🌐 ប្រឡង / តេស្តបើកទូលាយ (Guest)៖ open==true && guest==true → សិស្សក្រៅប្រព័ន្ធចុចចូលបានភ្លាម (វាយឈ្មោះខ្លួនឯង) */
 function guestHtml(){
-  const g=(open||[]).filter(x=>x.m.guest===true).sort((a,b)=>(+a.m.endMs)-(+b.m.endMs));
+  const g=(open||[]).filter(x=>x.m.guest===true).sort(itemSort);
   if(!g.length)return"";
-  return `<div class="card ex" style="border:2px solid #86efac"><h3 style="margin:0 0 6px;font-size:1.02rem">🟢 🌐 ប្រឡងបើកទូលាយ (Guest)</h3><p class="note" style="margin:0 0 4px">សម្រាប់សិស្សក្រៅប្រព័ន្ធ · វាយឈ្មោះខ្លួនឯងដើម្បីចូលប្រឡង</p>
-  ${g.map(({id,m})=>{const left=Math.max(0,Math.round((+m.endMs-Date.now())/60000));return `<a class="btn" style="text-align:left" href="exam.html?e=${encodeURIComponent(id)}">🟢 🌐 ${esc(m.t||"ប្រឡង")} <span style="font-weight:400;font-size:.82rem;display:block">⏱ ${kn(+m.dur||0)} នាទី · នៅសល់ ${kn(left)} នាទី${m.cls?" · "+esc(m.cls):""}</span></a>`}).join("")}</div>`;
+  return `<div class="card ex" style="border:2px solid #86efac"><h3 style="margin:0 0 6px;font-size:1.02rem">🟢 🌐 ប្រឡង / តេស្តបើកទូលាយ (Guest)</h3><p class="note" style="margin:0 0 4px">សម្រាប់សិស្សក្រៅប្រព័ន្ធ · វាយឈ្មោះខ្លួនឯងដើម្បីចូលធ្វើ</p>
+  ${g.map(x=>{const {m,kind}=x,tag=kind==="test"?"☑️ តេស្តពហុជម្រើស":"📝 ប្រឡងបើក",tm=kind==="test"?(+m.dur?`⏱ ${kn(+m.dur)} នាទី`:"⏱ មិនកំណត់ម៉ោង"):`⏱ ${kn(+m.dur||0)} នាទី · នៅសល់ ${kn(Math.max(0,Math.round((+m.endMs-Date.now())/60000)))} នាទី`;return `<a class="btn" style="text-align:left" href="${itemHref(x)}">🟢 🌐 ${esc(itemTitle(x))} <span style="font-weight:400;font-size:.82rem;display:block">${tag} · ${tm}${m.cls?" · "+esc(m.cls):""}</span></a>`}).join("")}</div>`;
 }
 function pickView(){
   $("tools").hidden=true;$("sub").textContent="វិទ្យាល័យបឹងត្របែក";
   const live=new Set((open||[]).map(x=>norm(x.m.cls)));
   const groups=[7,8,9,10,11,12].map(g=>({g,l:CLASSES.filter(c=>parseInt(c)===g)})).filter(x=>x.l.length);
-  /* 🟢 ថ្នាក់បន្ថែម / សិស្សក្រៅប្រព័ន្ធ៖ ថ្នាក់ដែលមានវិញ្ញាសាកំពុងបើក ហើយមិនមែនជាថ្នាក់ផ្លូវការ (exm.ext ឬមិនមានក្នុង CLASSES) */
+  /* 🟢 ថ្នាក់បន្ថែម / សិស្សក្រៅប្រព័ន្ធ៖ ថ្នាក់ដែលមានវិញ្ញាសា/តេស្តកំពុងបើក ហើយមិនមែនជាថ្នាក់ផ្លូវការ */
   const off=new Set(CLASSES.map(norm)), extL=[];
   (open||[]).forEach(x=>{const c=String(x.m.cls||"").trim();if(c&&!off.has(norm(c))&&!extL.some(y=>norm(y)===norm(c)))extL.push(c)});
   const extH=extL.length?`<h3 class="gh">🟢 ថ្នាក់បន្ថែម · កំពុងបើកវិញ្ញាសា</h3><div class="cls">${extL.map(c=>`<button data-c="${esc(c)}">🟢 ${esc(c)}</button>`).join("")}</div>`:"";
-  app.innerHTML=guestHtml()+`<div class="card"><h2 style="margin:0 0 4px;font-size:1.05rem">🏫 ជ្រើសរើសថ្នាក់របស់អ្នក</h2>
-   <p class="note" style="margin:0">ជ្រើសម្ដងគត់ · កម្មវិធីនឹងចងចាំ · 🟢 = មានវិញ្ញាសាកំពុងបើក</p>
+  app.innerHTML=warnHtml()+guestHtml()+`<div class="card"><h2 style="margin:0 0 4px;font-size:1.05rem">🏫 ជ្រើសរើសថ្នាក់របស់អ្នក</h2>
+   <p class="note" style="margin:0">ជ្រើសម្ដងគត់ · កម្មវិធីនឹងចងចាំ · 🟢 = មានវិញ្ញាសា ឬតេស្តកំពុងបើក</p>
    ${extH}
    ${groups.map(x=>`<h3 class="gh">ថ្នាក់ទី ${kn(x.g)}</h3><div class="cls">${x.l.map(c=>`<button data-c="${esc(c)}">${live.has(norm(c))?"🟢 ":""}${esc(c)}</button>`).join("")}</div>`).join("")}
    <h3 class="gh">ថ្នាក់ផ្សេង (វាយដោយដៃ)</h3>
    <input type="text" id="cin" placeholder="ឧ. 10NGS-C" autocomplete="off" autocapitalize="characters">
    <button class="btn alt" id="cok">✅ យល់ព្រម</button></div>`;
+  if($("rtw"))$("rtw").onclick=home;
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>setCls(b.dataset.c));
   $("cok").onclick=()=>{const v=$("cin").value.trim();if(v)setCls(v)};
   $("cin").onkeydown=e=>{if(e.key==="Enter")$("cok").click()};
@@ -111,23 +143,31 @@ function pickView(){
 function setCls(c){cls=String(c).trim().slice(0,30);LS.set(KEY,cls);open=null;home()}
 function listView(){
   $("tools").hidden=false;$("sub").textContent="ថ្នាក់ "+cls;
-  const gh=guestHtml(),mine=(open||[]).filter(x=>norm(x.m.cls)===norm(cls)&&x.m.guest!==true).sort((a,b)=>(+a.m.endMs)-(+b.m.endMs));
-  if(!mine.length){app.innerHTML=gh+`<div class="card msg"><div class="big">📭</div><h2>មិនទាន់មានវិញ្ញាសាប្រឡងកំពុងបើកសម្រាប់ថ្នាក់ ${esc(cls)} ទេ</h2><p class="note">ពេលគ្រូបើកវិញ្ញាសា សូមចុច «🔄 ពិនិត្យវិញ្ញាសាថ្មី»</p></div>`;return}
-  app.innerHTML=gh+mine.map(({id,m})=>{const left=Math.max(0,Math.round((+m.endMs-Date.now())/60000));
-    return `<div class="card ex"><h3>${esc(m.t||"ប្រឡង")}</h3><div class="meta"><span class="chip">🏫 ${esc(m.cls)}</span><span class="chip">⏱ ${kn(+m.dur||0)} នាទី</span><span class="chip g">🟢 កំពុងបើក · នៅសល់ ${kn(left)} នាទី</span></div>
-    <a class="btn" href="exam.html?e=${encodeURIComponent(id)}">✍️ ចូលប្រឡង</a></div>`}).join("");
+  const wh=warnHtml(),gh=guestHtml(),mine=(open||[]).filter(x=>norm(x.m.cls)===norm(cls)&&x.m.guest!==true).sort(itemSort);
+  if(!mine.length){app.innerHTML=wh+gh+`<div class="card msg"><div class="big">📭</div><h2>មិនទាន់មានវិញ្ញាសា ឬតេស្តកំពុងបើកសម្រាប់ថ្នាក់ ${esc(cls)} ទេ</h2><p class="note">ពេលគ្រូបើកវិញ្ញាសា សូមចុច «🔄 ពិនិត្យវិញ្ញាសាថ្មី»</p></div>`;if($("rtw"))$("rtw").onclick=home;return}
+  app.innerHTML=wh+gh+mine.map(x=>{const {m,kind}=x;
+    if(kind==="test"){
+      const nq=Array.isArray(m.items)&&m.items.length?`<span class="chip">📋 ${kn(m.items.length)} សំណួរ</span>`:"";
+      const dm=+m.dur?`⏱ ${kn(+m.dur)} នាទី`:"⏱ មិនកំណត់ម៉ោង";
+      return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip t">☑️ តេស្តពហុជម្រើស</span><span class="chip">🏫 ${esc(m.cls)}</span><span class="chip">${dm}</span>${nq}<span class="chip g">🟢 កំពុងបើក</span></div>
+      <a class="btn" href="${itemHref(x)}">☑️ ចូលធ្វើតេស្ត</a></div>`;
+    }
+    const left=Math.max(0,Math.round((+m.endMs-Date.now())/60000));
+    return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip">📝 ប្រឡងបើក</span><span class="chip">🏫 ${esc(m.cls)}</span><span class="chip">⏱ ${kn(+m.dur||0)} នាទី</span><span class="chip g">🟢 កំពុងបើក · នៅសល់ ${kn(left)} នាទី</span></div>
+    <a class="btn" href="${itemHref(x)}">✍️ ចូលប្រឡង</a></div>`}).join("");
+  if($("rtw"))$("rtw").onclick=home;
 }
-function errView(){
+function errView(e){
   $("tools").hidden=!cls;
-  app.innerHTML=`<div class="card msg"><div class="big">📶</div><h2>មិនអាចផ្ទុកបានទេ</h2><p class="note">សូមពិនិត្យអ៊ីនធឺណិត រួចព្យាយាមម្ដងទៀត</p><button class="btn" id="rt">🔄 ព្យាយាមម្ដងទៀត</button></div>`;
+  app.innerHTML=`<div class="card msg"><div class="big">${e&&e.code==="permission-denied"?"🔒":"📶"}</div><h2>មិនអាចផ្ទុកបានទេ</h2><p class="note">${esc(errMsg(e))}</p><button class="btn" id="rt">🔄 ព្យាយាមម្ដងទៀត</button></div>`;
   $("rt").onclick=home;
 }
 async function home(){
   if(busy)return;busy=true;
-  if(!cls){app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងផ្ទុក…</div>`;try{open=await load()}catch(e){open=[]}busy=false;return pickView()}
+  if(!cls){app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងផ្ទុក…</div>`;try{open=await load()}catch(e){console.error(e);open=[];loadErr=e}busy=false;return pickView()}
   $("tools").hidden=false;$("sub").textContent="ថ្នាក់ "+cls;
   app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងពិនិត្យវិញ្ញាសា…</div>`;
-  try{open=await load();busy=false;listView()}catch(e){console.error(e);busy=false;errView()}
+  try{open=await load();busy=false;listView()}catch(e){console.error(e);busy=false;errView(e)}
 }
 $("chg").onclick=()=>{open=null;LS.del(KEY);cls="";home()};
 $("rfs").onclick=home;
