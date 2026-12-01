@@ -2045,6 +2045,7 @@ function lazy(g){
 setTimeout(function(){var go=function(){Object.keys(LAZY).forEach(function(g){lazy(g).catch(function(){})})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});else go()},2500);
 function show(p){
   if(p!=="p0"&&sy.started&&!sy.ph2)phase2();   /* ⚡ បើកផ្ទាំងផ្សេង → ទាញទិន្នន័យដំណាក់កាលទី២ ភ្លាម */
+  if(sy.started)ensureSub(TAB_SUB[p]);   /* ⚡ Lazy Subscribe៖ ទាញ collection តែពេលបើកផ្ទាំងនោះ */
   var need=(NEED[p]||[]).filter(function(g){return!lzD[g]});
   if(need.length){
     ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22"].forEach(function(x){$(x).hidden=x!==p});
@@ -2871,6 +2872,7 @@ function avHtml(id,name,sz){
 }
 function curPage(){return["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22"].filter(function(x){return !$(x).hidden})[0]||"p0"}
 function subProfiles(){
+  if(sy.profSub)return;sy.profSub=1;
   try{
     var un=window.FB.onSnapshot(window.FB.collection(window.db,"profiles"),function(sn){
       var o={};sn.forEach(function(d){var v=d.data();if(v&&v.o)o[String(v.o).toUpperCase()]=v});
@@ -3759,13 +3761,20 @@ function subscribe(k){
   });
 }
 function srvOk(k){return Object.keys((sy.srv||{})[k]||{}).length>=(sy.need[k]||1)}
-function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false}
-/* ⚡ ចាប់ផ្ដើម Sync (Stale-While-Revalidate + ២ ដំណាក់កាល)
+function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false;sy.profSub=0}
+/* ⚡ ចាប់ផ្ដើម Sync (Stale-While-Revalidate + Lazy Subscribe តាមផ្ទាំង)
    ០) Session មិន «ចងចាំខ្ញុំ» (គ្មាន cache Firestore ក្នុងឧបករណ៍)៖ បង្ហាញ snapshot ចុងក្រោយពី sessionStorage ភ្លាម (snapLoad)
    ១) ទិន្នន័យចាំបាច់សម្រាប់ Dashboard (CRIT) មុនគេ · រង់ចាំ Promise.allSettled + Timeout ៣ វិនាទី
-   ២) ផ្នែកធំៗផ្សេងទៀត + រូបថតប្រវត្តិរូប នៅពីក្រោយ (ឬភ្លាមពេលគ្រូបើកផ្ទាំងផ្សេង · show())
+   ២) ផ្នែកដែលបង្ហាញលើ Dashboard និងការជូនដំណឹងដើមទី (DASH_SUB) + រូបថតប្រវត្តិរូប
+   ៣) ផ្នែកផ្សេងៗ (sched, sig, mc, ts, cx)៖ Lazy Subscribe តែពេលគ្រូបើកផ្ទាំងនោះតាម TAB_SUB (កាត់ Firestore Reads)
    ការសរសេរនៅតែការពារដោយ flush(): មុនទិន្នន័យលើកដំបូង = បដិសេធ · មិនទាន់បញ្ជាក់ពី Server = ពន្យារ ≤ ២០ វិនាទី */
-var CRIT=["teachers","tasks","rs","sched","sig","mc"],CRIT_MS=3000;
+var CRIT=["teachers","tasks","rs"],CRIT_MS=3000;
+var DASH_SUB=["ex","obs","wr","ah","lib"];
+var TAB_SUB={p4:["ex"],p5:["sig"],p6:["obs"],p7:["ex","obs"],p8:["mc"],p9:["wr","sig"],p10:["ah","sig"],p11:["lib"],p12:["sched","sig"],p13:["sched","ts","sig"],p14:["cx"],p16:["mc"]};
+function ensureSub(keys){
+  if(!sy.started||!who||who.role==="monitor")return;
+  (keys||[]).forEach(function(k){if(MAP[k]&&!sy.subd[k])subscribe(k)});
+}
 function critKeys(){return who&&who.role==="monitor"?["mc"]:CRIT.filter(function(k){return MAP[k]})}
 function firstDone(k){var w=sy.wait&&sy.wait[k];if(w){delete sy.wait[k];w()}}
 function startSync(){
@@ -3781,7 +3790,10 @@ function startSync(){
 }
 function phase2(){
   if(sy.ph2||!sy.started)return;sy.ph2=true;
-  Object.keys(MAP).forEach(function(k){if(!sy.subd[k])subscribe(k)});
+  if(who&&who.role!=="monitor"){
+    ensureSub(DASH_SUB);
+    ensureSub(TAB_SUB[curPage()]);
+  }
   subProfiles();
 }
 /* 💾 snapshot ក្នុង sessionStorage (តែ Session មិនចងចាំ · លុបពេលបិទ Tab) · ចងចាំខ្ញុំ = Firestore IndexedDB cache រួចហើយ */
@@ -3814,24 +3826,22 @@ function seGet(){try{return JSON.parse(localStorage.getItem(seKey())||"{}")||{}}
 function seSet(id,emp){if(emp)sy.E[id]=1;else delete sy.E[id];try{localStorage.setItem(seKey(),JSON.stringify(sy.E))}catch(e){}}
 function diagArm(){var b=$("syncBar");if(b)b.remove();sy.diagOn=false;sy.diagLog=false;sy.diagD=Date.now();clearTimeout(sy.diagT);clearTimeout(sy.diagT2);
   sy.diagT=setTimeout(function(){sy.diagOn=true;syncDiag()},1500);   /* សញ្ញា Sync តូចនៅជ្រុង (មិនរាំងស្ទះ) */sy.diagT2=setTimeout(syncDiag,30500)}
-/* 📶 ទូរស័ព្ទ៖ ត្រឡប់មកទំព័រវិញ / អ៊ីនធឺណិតមកវិញ → តភ្ជាប់ Firestore ឡើងវិញភ្លាម (កុំរង់ចាំ backoff រហូតដល់ ១ នាទី) */
-/* ⚡ Quota៖ ការផ្ដាច់/ភ្ជាប់ឡើងវិញ ធ្វើឱ្យ Listener ទាំងអស់ចុះឈ្មោះម្ដងទៀត (អាន) → ម្ដងយ៉ាងច្រើនក្នុង ២ នាទី · លាក់ទំព័រ ≥ ៣០ វិនាទី · SDK តភ្ជាប់ឡើងវិញដោយខ្លួនឯងស្រាប់ */
-var hidAt=0,kickAt=0,KICK_GAP=120000,HIDE_MIN=30000;
+/* 📶 ទុកឱ្យ Firestore SDK តភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិ (មិនហៅ kick លើ visibilitychange/online ដើម្បីកុំឱ្យអាន listener ទាំងអស់ឡើងវិញ) */
+var kickAt=0,KICK_GAP=120000;
 function kick(why){
   if(!who||!window.db||!window.FB||!window.FB.disableNetwork||sy.kicking)return;
   if(!navigator.onLine){notify("⚠️ កំពុងដាច់ការតភ្ជាប់!"); return;}
   if(Date.now()-kickAt<KICK_GAP){console.info("reconnect skipped (cooldown):",why);return}
   kickAt=Date.now();sy.kicking=1;console.info("reconnect:",why);
   window.FB.disableNetwork(window.db).catch(function(){}).then(function(){return window.FB.enableNetwork(window.db)}).catch(function(e){console.error("reconnect:",e); notify("មិនអាចតភ្ជាប់ឡើងវិញបានទេ!")}).then(function(){sy.kicking=0});
-  if(Object.keys(MAP).some(function(k){return!sy.first[k]}))diagArm();
+  if(Object.keys(MAP).some(function(k){return sy.subd[k]&&!sy.first[k]}))diagArm();
 }
-document.addEventListener("visibilitychange",function(){if(document.hidden){hidAt=Date.now();Object.keys(sy.dirty||{}).forEach(function(k){if(sy.dirty[k]&&!sy.busy[k]&&MAP[k]){clearTimeout(sy.t[k]);flush(k)}});return}if(hidAt&&Date.now()-hidAt>HIDE_MIN)kick("visible")});
-window.addEventListener("online",function(){kick("online")});
+document.addEventListener("visibilitychange",function(){if(document.hidden){Object.keys(sy.dirty||{}).forEach(function(k){if(sy.dirty[k]&&!sy.busy[k]&&MAP[k]){clearTimeout(sy.t[k]);flush(k)}})}});
 /* 🩺 ទិន្នន័យមិនមកពី Cloud ក្រោយ ១២ វិនាទី → របារព្រមាន (ទិន្នន័យណា · មូលហេតុ) + ប៊ូតុងទាញម្ដងទៀត */
 var SYN={teachers:"បញ្ជីគ្រូ",tasks:"កិច្ចតែងការ",rs:"ថ្នាក់/សិស្ស",ex:"ថ្នាក់និទស្សន៍",obs:"សង្កេតថ្នាក់",wr:"របាយការណ៍",ah:"ស្នាដៃ",lib:"ឯកសារ",sched:"កាលវិភាគ",ts:"Timesheet",sig:"ហត្ថលេខា",cx:"សម្រង់អត្ថបទ",mc:"ប្រធានថ្នាក់"};
 function syncDiag(){
   var b=$("syncBar");if(!who||$("appSection").hidden){if(b)b.remove();return}
-  var miss=Object.keys(MAP).filter(function(k){return!sy.first[k]&&!(who.role==="monitor"&&k!=="mc")}),err=sy.err||{};
+  var miss=Object.keys(MAP).filter(function(k){return sy.subd[k]&&!sy.first[k]&&!(who.role==="monitor"&&k!=="mc")}),err=sy.err||{};
   if(!miss.length){if(b)b.remove();return}
   var codes=miss.map(function(k){return err[k]}).filter(function(c,i,a){return c&&a.indexOf(c)===i}),c0=codes[0]||"";
   var hard=codes.length||!navigator.onLine||Date.now()-(sy.diagD||0)>30000;   /* ក្រហមតែពេលមានកំហុសពិត · គ្មានអ៊ីនធឺណិត · ឬយូរលើស ៣០ វិនាទី */

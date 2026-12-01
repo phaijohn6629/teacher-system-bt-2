@@ -102,7 +102,45 @@ function warnHtml(){
   return`<div class="card" style="border:2px solid #fbbf24;background:#fffbeb"><p style="margin:0;color:#92400e;font-size:.9rem"><b>⚠️ ការព្រមាន៖</b> ${esc(errMsg(loadErr))}</p><button class="btn alt" id="rtw" style="margin-top:8px;padding:8px 12px;font-size:.9rem">🔄 ពិនិត្យម្ដងទៀត</button></div>`;
 }
 
-async function load(){
+const CACHE_KEY="rmp_stu_open_v1", CACHE_TTL=120000;
+let lastFetch=0;
+function keepActive(items,now){
+  return (items||[]).filter(x=>{
+    if(!x||!x.m)return false;
+    const m=x.m;
+    if(x.kind==="exm")return m.open===true&&(+m.endMs||0)>now;
+    if(x.kind==="test"){
+      if(m.open!==true)return false;
+      if(m.endMs!=null)return (+m.endMs||0)>now;
+      const cr=Date.parse(m.cr||"");
+      return isFinite(cr)&&now-cr<=86400000;
+    }
+    if(x.kind==="pexam"){
+      const e=m.ex;
+      if(m.open!==true||!e||e.on!==true)return false;
+      return !(typeof e.t==="number"&&isFinite(e.t)&&now>=e.t);
+    }
+    return false;
+  });
+}
+function cacheRead(){
+  try{
+    const raw=LS.get(CACHE_KEY);
+    if(!raw)return null;
+    const c=JSON.parse(raw);
+    if(!c||typeof c.t!=="number"||!Array.isArray(c.d))return null;
+    if(Date.now()-c.t>=CACHE_TTL)return null;
+    return {t:c.t,d:keepActive(c.d,Date.now())};
+  }catch(e){return null}
+}
+function cacheWrite(items){
+  try{LS.set(CACHE_KEY,JSON.stringify({t:Date.now(),d:items}))}catch(e){}
+}
+async function load(force){
+  if(!force){
+    const c=cacheRead();
+    if(c){loadErr=null;lastFetch=c.t;return c.d}
+  }
   loadErr=null;
   const qExm=query(collection(db,"exm"),where("open","==",true));
   const qTst=query(collection(db,"tests"),where("open","==",true));
@@ -132,6 +170,8 @@ async function load(){
       out.push({id:d.id,kind:"pexam",m});
     });
   }else{console.error("pcls:",rPex.reason);loadErr=rPex.reason}
+  lastFetch=now;
+  if(!loadErr)cacheWrite(out);
   return out;
 }
 /* បញ្ជីថ្នាក់ = script.js `CL` (ដកបុព្វបទ «M-») → ត្រូវនឹង exm.cls / tests.cls / pcls.cls (= c.n) ១០០% · ប្ដូរ CL ត្រូវប្ដូរទីនេះផង */
@@ -158,16 +198,16 @@ function pickView(){
    <h3 class="gh">ថ្នាក់ផ្សេង (វាយដោយដៃ)</h3>
    <input type="text" id="cin" placeholder="ឧ. 10NGS-C" autocomplete="off" autocapitalize="characters">
    <button class="btn alt" id="cok">✅ យល់ព្រម</button></div>`;
-  if($("rtw"))$("rtw").onclick=home;
+  if($("rtw"))$("rtw").onclick=()=>home(true);
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>setCls(b.dataset.c));
   $("cok").onclick=()=>{const v=$("cin").value.trim();if(v)setCls(v)};
   $("cin").onkeydown=e=>{if(e.key==="Enter")$("cok").click()};
 }
-function setCls(c){cls=String(c).trim().slice(0,30);LS.set(KEY,cls);open=null;home()}
+function setCls(c){cls=String(c).trim().slice(0,30);LS.set(KEY,cls);open=null;home(false)}
 function listView(){
   $("tools").hidden=false;$("sub").textContent="ថ្នាក់ "+cls;
   const wh=warnHtml(),gh=guestHtml(),mine=(open||[]).filter(x=>norm(x.m.cls)===norm(cls)&&x.m.guest!==true).sort(itemSort);
-  if(!mine.length){app.innerHTML=wh+gh+`<div class="card msg"><div class="big">📭</div><h2>មិនទាន់មានវិញ្ញាសា ឬតេស្តកំពុងបើកសម្រាប់ថ្នាក់ ${esc(cls)} ទេ</h2><p class="note">ពេលគ្រូបើកវិញ្ញាសា សូមចុច «🔄 ពិនិត្យវិញ្ញាសាថ្មី»</p></div>`;if($("rtw"))$("rtw").onclick=home;return}
+  if(!mine.length){app.innerHTML=wh+gh+`<div class="card msg"><div class="big">📭</div><h2>មិនទាន់មានវិញ្ញាសា ឬតេស្តកំពុងបើកសម្រាប់ថ្នាក់ ${esc(cls)} ទេ</h2><p class="note">ពេលគ្រូបើកវិញ្ញាសា សូមចុច «🔄 ពិនិត្យវិញ្ញាសាថ្មី»</p></div>`;if($("rtw"))$("rtw").onclick=()=>home(true);return}
   app.innerHTML=wh+gh+mine.map(x=>{const {m,kind}=x;
     if(kind==="test"){
       const nq=Array.isArray(m.items)&&m.items.length?`<span class="chip">📋 ${kn(m.items.length)} សំណួរ</span>`:"";
@@ -185,24 +225,25 @@ function listView(){
     const left=Math.max(0,Math.round((+m.endMs-Date.now())/60000));
     return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip">📝 ប្រឡងបើក</span><span class="chip">🏫 ${esc(m.cls)}</span><span class="chip">⏱ ${kn(+m.dur||0)} នាទី</span><span class="chip g">🟢 កំពុងបើក · នៅសល់ ${kn(left)} នាទី</span></div>
     <a class="btn" href="${itemHref(x)}">✍️ ចូលប្រឡង</a></div>`}).join("");
-  if($("rtw"))$("rtw").onclick=home;
+  if($("rtw"))$("rtw").onclick=()=>home(true);
 }
 function errView(e){
   $("tools").hidden=!cls;
   app.innerHTML=`<div class="card msg"><div class="big">${e&&e.code==="permission-denied"?"🔒":"📶"}</div><h2>មិនអាចផ្ទុកបានទេ</h2><p class="note">${esc(errMsg(e))}</p><button class="btn" id="rt">🔄 ព្យាយាមម្ដងទៀត</button></div>`;
-  $("rt").onclick=home;
+  $("rt").onclick=()=>home(true);
 }
-async function home(){
+async function home(force){
   if(busy)return;busy=true;
-  if(!cls){app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងផ្ទុក…</div>`;try{open=await load()}catch(e){console.error(e);open=[];loadErr=e}busy=false;return pickView()}
+  const f=force===true;
+  if(!cls){if(f||!cacheRead())app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងផ្ទុក…</div>`;try{open=await load(f)}catch(e){console.error(e);open=[];loadErr=e}busy=false;return pickView()}
   $("tools").hidden=false;$("sub").textContent="ថ្នាក់ "+cls;
-  app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងពិនិត្យវិញ្ញាសា…</div>`;
-  try{open=await load();busy=false;listView()}catch(e){console.error(e);busy=false;errView(e)}
+  if(f||!cacheRead())app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងពិនិត្យវិញ្ញាសា…</div>`;
+  try{open=await load(f);busy=false;listView()}catch(e){console.error(e);busy=false;errView(e)}
 }
-$("chg").onclick=()=>{open=null;LS.del(KEY);cls="";home()};
-$("rfs").onclick=home;
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cls&&!busy)home()});
-home();
+$("chg").onclick=()=>{open=null;LS.del(KEY);cls="";home(false)};
+$("rfs").onclick=()=>home(true);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cls&&!busy&&Date.now()-lastFetch>=CACHE_TTL)home(false)});
+home(false);
 
 /* ---------- 📲 ណែនាំដំឡើង Add to Home Screen ---------- */
 const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;

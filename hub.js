@@ -11,7 +11,7 @@
 (function(){
 "use strict";
 var R=String.raw;
-var PROJ="math-teacher-system-bt",TTL=60*1000;   /* ១ នាទី · បើក/Refresh ទំព័រ = ទាញថ្មីភ្លាម */
+var PROJ="math-teacher-system-bt",TTL=15*60*1000;   /* ១៥ នាទី · ប្រើ timestamp ក្នុង localStorage (រួមទាំង 404) ដើម្បីកាត់ Firestore Reads */
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function U(t,lv,s,f,k,ex){return{t:t,lv:lv,s:s,f:f,k:k,ex:ex||[]}}
 var B=[1,5],M=[5,2,6],H=[6,3];   /* កម្រិត ១–២ · ២–៤ · ៤–៥ */
@@ -689,11 +689,10 @@ function data(g,l,name,en){
   return{subs:withVids(g,l,generic(name||"",en)),src:"generic"};
 }
 /* 🔄 ទាញកំណែគ្រូ (REST · គ្មាន SDK) · មិនប៉ះពាល់លំហាត់ពេលបរាជ័យ */
-var inflight={},backoff={},fresh={};   /* fresh = បានទាញក្នុងការបើកទំព័រលើកនេះហើយ */
+var inflight={},backoff={};
 function sync(g,l,cb){
   var k=g+"_"+l,c=cacheGet(g,l);
-  if(inflight[k]||(fresh[k]&&c&&Date.now()-c.t<TTL)||(backoff[k]&&Date.now()-backoff[k]<TTL))return;   /* លើកដំបូងក្នុងទំព័រ → ទាញថ្មីជានិច្ច · បរាជ័យ → រង់ចាំ ១ នាទី */
-  fresh[k]=1;   /* បរាជ័យ → កុំសាកម្ដងទៀតរាល់ពេលគូរ */
+  if(inflight[k]||(c&&typeof c.t==="number"&&Date.now()-c.t<TTL)||(backoff[k]&&Date.now()-backoff[k]<TTL))return;   /* ប្រើ cache localStorage ១៥ នាទី (រួមទាំង 404) · បរាជ័យ → រង់ចាំ ១៥ នាទី */
   if(typeof fetch!=="function")return;
   inflight[k]=1;
   var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},7000);
