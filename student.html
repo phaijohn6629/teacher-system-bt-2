@@ -107,7 +107,12 @@ async function load(){
     rExm.value.forEach(d=>{const m=d.data();if(m&&m.open===true&&(+m.endMs||0)>now)out.push({id:d.id,kind:"exm",m})});
   }else{console.error("exm:",rExm.reason);loadErr=rExm.reason}
   if(rTst.status==="fulfilled"){
-    rTst.value.forEach(d=>{const m=d.data();if(m&&m.open===true)out.push({id:d.id,kind:"test",m})});
+    rTst.value.forEach(d=>{
+      const m=d.data();if(!m||m.open!==true)return;
+      if(m.endMs!=null){if((+m.endMs||0)>now)out.push({id:d.id,kind:"test",m});return}
+      const cr=Date.parse(m.cr||"");
+      if(isFinite(cr)&&now-cr<=86400000)out.push({id:d.id,kind:"test",m});
+    });
   }else{console.error("tests:",rTst.reason);loadErr=rTst.reason}
   return out;
 }
