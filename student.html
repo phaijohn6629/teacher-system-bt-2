@@ -42,6 +42,7 @@ input[type=text]{width:100%;padding:11px 12px;border:1.5px solid var(--line);bor
 .chip{background:#eef2ff;color:var(--brand);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
 .chip.g{background:#dcfce7;color:#166534}
 .chip.t{background:#fef3c7;color:#92400e}
+.chip.p{background:#ede9fe;color:#5b21b6}
 .inst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;max-width:540px;margin:auto;background:#1e293b;color:#fff;border-radius:16px;padding:12px 40px 12px 14px;font-size:.88rem;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .inst button.x{position:absolute;top:6px;right:8px;background:none;border:0;color:#fff;font-size:1.2rem;cursor:pointer}
 .inst .btn{margin-top:8px;padding:8px 12px;font-size:.9rem}
@@ -75,13 +76,21 @@ const KEY="rmp_stu_cls", norm=s=>String(s||"").replace(/\s+/g,"").replace(/^M-/i
 const to=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:"deadline-exceeded"}),ms))]);
 let cls=(LS.get(KEY)||"").trim(), open=null, busy=false, loadErr=null;
 
-const itemHref=x=>x.kind==="test"?"test.html?t="+encodeURIComponent(x.id):"exam.html?e="+encodeURIComponent(x.id);
-const itemTitle=x=>x.kind==="test"?(x.m.title||"តេស្ត"):(x.m.t||"ប្រឡង");
+const KIND_ORD={exm:0,test:1,pexam:2};
+const itemHref=x=>x.kind==="test"?"test.html?t="+encodeURIComponent(x.id):x.kind==="pexam"?"practice.html#c="+encodeURIComponent(x.id):"exam.html?e="+encodeURIComponent(x.id);
+const itemTitle=x=>x.kind==="test"?(x.m.title||"តេស្ត"):x.kind==="pexam"?"ប្រឡង ៦ កម្រិត (កម្រិត ១–៥ + PISA)":(x.m.t||"ប្រឡង");
 const itemSort=(a,b)=>{
-  if(a.kind!==b.kind)return a.kind==="exm"?-1:1;
+  if(a.kind!==b.kind)return(KIND_ORD[a.kind]??9)-(KIND_ORD[b.kind]??9);
   if(a.kind==="exm")return(+a.m.endMs||0)-(+b.m.endMs||0);
+  if(a.kind==="pexam")return((a.m.ex&&typeof a.m.ex.t==="number"?a.m.ex.t:Infinity)-(b.m.ex&&typeof b.m.ex.t==="number"?b.m.ex.t:Infinity));
   return String(b.m.cr||"").localeCompare(String(a.m.cr||""));
 };
+function leftTxt(ms){
+  const m=Math.max(0,Math.round((ms-Date.now())/60000));
+  if(m<60)return"នៅសល់ "+kn(m)+" នាទី";
+  const h=Math.floor(m/60), r=m%60;
+  return"នៅសល់ "+kn(h)+" ម៉ោង"+(r?" "+kn(r)+" នាទី":"");
+}
 function errMsg(e){
   const c=e&&e.code||"";
   if(c==="permission-denied")return"គ្មានសិទ្ធិអានបញ្ជីវិញ្ញាសា · សូមគ្រូ/Admin Publish firestore.rules កំណែថ្មី";
@@ -97,10 +106,11 @@ async function load(){
   loadErr=null;
   const qExm=query(collection(db,"exm"),where("open","==",true));
   const qTst=query(collection(db,"tests"),where("open","==",true));
-  const [rExm,rTst]=await Promise.allSettled([to(getDocs(qExm),12000),to(getDocs(qTst),12000)]);
-  if(rExm.status==="rejected"&&rTst.status==="rejected"){
-    console.error("exm:",rExm.reason,"tests:",rTst.reason);
-    throw rExm.reason||rTst.reason;
+  const qPex=query(collection(db,"pcls"),where("ex.on","==",true));
+  const [rExm,rTst,rPex]=await Promise.allSettled([to(getDocs(qExm),12000),to(getDocs(qTst),12000),to(getDocs(qPex),12000)]);
+  if(rExm.status==="rejected"&&rTst.status==="rejected"&&rPex.status==="rejected"){
+    console.error("exm:",rExm.reason,"tests:",rTst.reason,"pcls:",rPex.reason);
+    throw rExm.reason||rTst.reason||rPex.reason;
   }
   const now=Date.now(), out=[];
   if(rExm.status==="fulfilled"){
@@ -114,16 +124,24 @@ async function load(){
       if(isFinite(cr)&&now-cr<=86400000)out.push({id:d.id,kind:"test",m});
     });
   }else{console.error("tests:",rTst.reason);loadErr=rTst.reason}
+  if(rPex.status==="fulfilled"){
+    rPex.value.forEach(d=>{
+      const m=d.data(), e=m&&m.ex;
+      if(!m||m.open!==true||!e||e.on!==true)return;
+      if(typeof e.t==="number"&&isFinite(e.t)&&now>=e.t)return;
+      out.push({id:d.id,kind:"pexam",m});
+    });
+  }else{console.error("pcls:",rPex.reason);loadErr=rPex.reason}
   return out;
 }
-/* បញ្ជីថ្នាក់ = script.js `CL` (ដកបុព្វបទ «M-») → ត្រូវនឹង exm.cls / tests.cls (= c.n) ១០០% · ប្ដូរ CL ត្រូវប្ដូរទីនេះផង */
+/* បញ្ជីថ្នាក់ = script.js `CL` (ដកបុព្វបទ «M-») → ត្រូវនឹង exm.cls / tests.cls / pcls.cls (= c.n) ១០០% · ប្ដូរ CL ត្រូវប្ដូរទីនេះផង */
 const CLASSES="7NGS-B,7NGS-C,7NGS-P,7NGS-BO,7NGS-CO,7NGS-PO,8NGS-B,8NGS-C,8NGS-P1,8NGS-P2,8NGS-P3,8NGS-BO,9NGS-B1,9NGS-B2,9NGS-C1,9NGS-C2,9NGS-P1,9NGS-P2,9NGS-P3,9NGS-BO,9NGS-CO,10NGS-B,10NGS-C,10NGS-P1,10NGS-P2,10NGS-P3,11NGS-C,11NGS-P,12NGS-A,12NGS-B,10GT-Ele/Electro-Y1,10GT-ICT-Y1,11GT-ICT-Y2".split(",");
 /* 🌐 ប្រឡង / តេស្តបើកទូលាយ (Guest)៖ open==true && guest==true → សិស្សក្រៅប្រព័ន្ធចុចចូលបានភ្លាម (វាយឈ្មោះខ្លួនឯង) */
 function guestHtml(){
   const g=(open||[]).filter(x=>x.m.guest===true).sort(itemSort);
   if(!g.length)return"";
   return `<div class="card ex" style="border:2px solid #86efac"><h3 style="margin:0 0 6px;font-size:1.02rem">🟢 🌐 ប្រឡង / តេស្តបើកទូលាយ (Guest)</h3><p class="note" style="margin:0 0 4px">សម្រាប់សិស្សក្រៅប្រព័ន្ធ · វាយឈ្មោះខ្លួនឯងដើម្បីចូលធ្វើ</p>
-  ${g.map(x=>{const {m,kind}=x,tag=kind==="test"?"☑️ តេស្តពហុជម្រើស":"📝 ប្រឡងបើក",tm=kind==="test"?(+m.dur?`⏱ ${kn(+m.dur)} នាទី`:"⏱ មិនកំណត់ម៉ោង"):`⏱ ${kn(+m.dur||0)} នាទី · នៅសល់ ${kn(Math.max(0,Math.round((+m.endMs-Date.now())/60000)))} នាទី`;return `<a class="btn" style="text-align:left" href="${itemHref(x)}">🟢 🌐 ${esc(itemTitle(x))} <span style="font-weight:400;font-size:.82rem;display:block">${tag} · ${tm}${m.cls?" · "+esc(m.cls):""}</span></a>`}).join("")}</div>`;
+  ${g.map(x=>{const {m,kind}=x,tag=kind==="test"?"☑️ តេស្តពហុជម្រើស":kind==="pexam"?"🏁 ប្រឡង ៦ កម្រិត":"📝 ប្រឡងបើក",tm=kind==="test"?(+m.dur?`⏱ ${kn(+m.dur)} នាទី`:"⏱ មិនកំណត់ម៉ោង"):kind==="pexam"?(m.ex&&typeof m.ex.t==="number"&&isFinite(m.ex.t)?`⏱ ${leftTxt(m.ex.t)}`:"⏱ កំពុងបើក"):`⏱ ${kn(+m.dur||0)} នាទី · នៅសល់ ${kn(Math.max(0,Math.round((+m.endMs-Date.now())/60000)))} នាទី`;return `<a class="btn" style="text-align:left" href="${itemHref(x)}">🟢 🌐 ${esc(itemTitle(x))} <span style="font-weight:400;font-size:.82rem;display:block">${tag} · ${tm}${m.cls?" · "+esc(m.cls):""}</span></a>`}).join("")}</div>`;
 }
 function pickView(){
   $("tools").hidden=true;$("sub").textContent="វិទ្យាល័យបឹងត្របែក";
@@ -156,6 +174,13 @@ function listView(){
       const dm=+m.dur?`⏱ ${kn(+m.dur)} នាទី`:"⏱ មិនកំណត់ម៉ោង";
       return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip t">☑️ តេស្តពហុជម្រើស</span><span class="chip">🏫 ${esc(m.cls)}</span><span class="chip">${dm}</span>${nq}<span class="chip g">🟢 កំពុងបើក</span></div>
       <a class="btn" href="${itemHref(x)}">☑️ ចូលធ្វើតេស្ត</a></div>`;
+    }
+    if(kind==="pexam"){
+      const e=m.ex||{}, ls=Array.isArray(e.ls)&&e.ls.length?e.ls:(+e.l>0?[e.l]:[]);
+      const nl=ls.length?`<span class="chip">📚 ${kn(ls.length)} មេរៀន</span>`:"";
+      const dl=typeof e.t==="number"&&isFinite(e.t)?` · ${leftTxt(e.t)}`:"";
+      return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip p">🏁 ប្រឡង ៦ កម្រិត</span><span class="chip">🏫 ${esc(m.cls)}</span>${nl}<span class="chip">🎯 ជាប់ ≥ ${kn(+e.p||80)}%</span><span class="chip g">🟢 កំពុងបើក${dl}</span></div>
+      <a class="btn" href="${itemHref(x)}">🏁 ចូលប្រឡង ៦ កម្រិត</a></div>`;
     }
     const left=Math.max(0,Math.round((+m.endMs-Date.now())/60000));
     return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip">📝 ប្រឡងបើក</span><span class="chip">🏫 ${esc(m.cls)}</span><span class="chip">⏱ ${kn(+m.dur||0)} នាទី</span><span class="chip g">🟢 កំពុងបើក · នៅសល់ ${kn(left)} នាទី</span></div>

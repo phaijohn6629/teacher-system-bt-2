@@ -353,7 +353,7 @@ service cloud.firestore {
     }
     match /pcls/{code} {
       allow get: if resource.data.open == true || active();
-      allow list: if active();
+      allow list: if active() || resource.data.ex.on == true;   // 📲 student.html៖ query where(ex.on==true) ដោយមិនបាច់ Login
       allow create: if isAdmin() || isOwner(request.resource.data.o);
       allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);   // 🛡️ ម្ចាស់មិនអាចផ្ទេរ o
       allow delete: if isAdmin() || isOwner(resource.data.o);
