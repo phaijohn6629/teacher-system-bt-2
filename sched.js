@@ -43,7 +43,7 @@ MAP.sig={
 };
 function getSig(id){return sigs.r[id]&&sigs.r[id].d||""}
 function saveSg(){push("sig")}
-function saveS(){push("sched");stWatch()}
+function saveS(){push("sched");stWatch();if(window.DEMO)DEMO.later()}
 /* ប៊ូតុង 💾 រក្សាទុក៖ បង្ហាញស្ថានភាពពិត (មិនទាន់/កំពុង/បាន/បរាជ័យ) · ចុចដើម្បីរក្សាទុកភ្លាម (ក្រៅពីរក្សាទុកស្វ័យប្រវត្តិ) */
 var stPoll=null;
 function stUI(st){

@@ -60,6 +60,18 @@ tr.tr td{background:var(--soft);font-weight:700}
 td.hit{background:#fdecc0;color:#1c2b27;font-weight:700}
 .bar label{align-self:center;color:var(--mute);font-size:.9rem;margin:0}
 #xt select{width:auto;min-width:140px;margin-bottom:0}#xt input[type=date]{min-width:145px;margin-bottom:0}
+/* 🎓 ថ្នាក់និទស្សន៍៖ ព្រមាន · របាយការណ៍ · វិលជុំ */
+#xt .xw{display:block;color:#b45309;font-size:.76rem;margin-top:3px}
+#xt th,#xt td{padding-left:7px;padding-right:7px}#xt select{min-width:108px}#xt .xrp{min-width:150px}#xt .xst{font-size:.82rem;margin-bottom:4px;white-space:nowrap}#xt .xrp button{white-space:nowrap}
+#xrot{padding:10px 14px}#xrot summary{cursor:pointer}
+.xchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;margin:8px 0}.xchk label{display:flex;gap:6px;align-items:center;margin:0}.xchk input{width:auto;margin:0}
+@media screen and (max-width:640px){
+  #xt{min-width:0}#xt thead{display:none}#xt tbody,#xt tr,#xt td{display:block;width:auto}
+  #xt tr{border-bottom:3px solid var(--line);padding:6px 4px}
+  #xt td{display:grid;grid-template-columns:92px minmax(0,1fr);gap:2px 8px;border:0;padding:4px 6px;align-items:center}
+  #xt td::before{content:attr(data-l);color:var(--mute);font-size:.8rem;grid-row:span 2}
+  #xt td>*{grid-column:2}#xt select,#xt input,#xt input[type=date]{width:100%;min-width:0}
+}
 .pb{display:inline-block;width:90px;height:8px;background:var(--soft);border-radius:4px;vertical-align:middle}.pb i{display:block;height:100%;background:var(--accent);border-radius:4px}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--brand);color:var(--brand-ink);padding:10px 18px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:.9rem;z-index:999;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.show{opacity:1}

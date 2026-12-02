@@ -22,6 +22,7 @@
 | `lessons.js` / `lessonedit.js` | Slide lessons + teacher CMS | មេរៀនសង្ខេបជាស្លាយ (ផ្ទាំង p20) · កម្មវិធីកែរបស់គ្រូ (រួមទាំង «🎓 ផ្ទាំងសិក្សាហ្វឹកហាត់») |
 | `practice*.js` | Question generators per grade | ម៉ាស៊ីនបង្កើតលំហាត់តាមថ្នាក់ (ប្រើទាំងទំព័រហ្វឹកហាត់ និងវិញ្ញាសា) |
 | `exgen.js` | Cambodian-format exam templates | គំរូលំហាត់ប្រឡងទម្រង់កម្ពុជា (BacII · ឌីប្លូម) |
+| `demorpt.js` | Demonstration class (p4) | ថ្នាក់និទស្សន៍៖ វិលជុំ · ថ្ងៃបុណ្យ/កាលវិភាគ · របាយការណ៍ |
 | `att.js` | Attendance logic | គ្រប់គ្រងការចុះវត្តមាន |
 | `meetings.js` | Meeting minutes / PLC | កំណត់ហេតុប្រជុំ និង PLC |
 | `lsguard.js` | Browser storage guard | ការពារ localStorage/sessionStorage ពេញ (សម្អាតស្វ័យប្រវត្តិ · TTL) — គ្រប់ទំព័រ |
@@ -60,6 +61,15 @@
 - Student pages (`test.html`, `exam.html`) use Firestore **Lite**, which has no timeout of its own: wrap every call with `to(promise, ms)` / `retry()`.
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
+
+### ✅ Demonstration class (p4): rotation, holiday/timetable auto-fill, reports (2026-12-02) — `demorpt.js` (new), `script.js`, `sched.js`, `firestore.rules` (**must be published**), `storeadm.js`, `tests/demo.js`, guide ch. 7, `sw.js` v213 (rules published by the user 2026-12-02)
+- p4 UI and events live in `demorpt.js` (`window.DEMO`); `script.js` keeps `ex`, date helpers and CSV. Pure logic sits between `/*@CORE*/` and `/*@END*/` (tested).
+- **Rotation:** one demo class per month, teachers take turns. Excluded = `cfg/ex.skip` (default `T009` សុំ សុងហៃ, `T011` គីម មិថុនា) + disabled accounts. «🔄 រៀបវិលជុំឡើងវិញ» (Admin, preview + confirm) changes only unlocked rows.
+- **Locked row** = has a report, or date ≤ today. Unlocked rows are auto-filled from `sched` (Mon–Fri only, no `D` duty, no Saturday) and moved off `holOf` holidays within the same month (same week → later → earlier); no candidate → row kept with ⚠️. Runs only when `teachers/ex/sched/exrpt` are server-confirmed; writes only by Admin or the row owner. `YHOL` still needs lunar holidays added yearly; school vacations are not in the calendar.
+- **Reports:** `exrpt/{YYYY-MM}_{teacher}` (same fields and 33 criteria as `obsrows`, plus `m`, `tnm`), `cfg/exrpt.th`. Create/delete = Admin/ប្រធាន/អនុប្រធាន; observer (one) scores; demo teacher edits part 1 + 3. `dt` and `o` editable by leads only. Never touches observation data.
+- Backup: `BKC`, `demoReports` (restore **merges**, never deletes), `storeadm.js` `COLS`.
+- **Security:** `obs.json`/`extracted_data.json` (real observation records) were untracked 2026-12-02 and gitignored; they are still in git history (commit `bcce8ce`), and `script.js` `OBS_RESTORES` still hard-codes two records.
+- **Security:** `demo_data.json`/`obs_data.json` (full backups) were removed from `main` history and force-pushed; they are gitignored. Never commit backup files (public repo). Local copies: `~/Desktop/MTS/_private_backup_2026-12-02/`.
 
 ### ✅ Grade 10 lesson 3.4 «វិសមីការ» aligned, AM-GM added as point 6 (2026-11-26) — `curriculum10.js`, `practice10.js` (`G34` block before «៤.១»), `hubdata.js`, `exam.js` `PTK["10|34"]`
 - `curriculum10.js`: new point «6. មធ្យមនព្វន្ត និងមធ្យមធរណីមាត្រ (AM-GM)». To keep lesson 34 at 18 h, points 5 and 6 are 1 h each (were 2 h for point 5).

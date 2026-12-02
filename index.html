@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=172">
+<link rel="stylesheet" href="style.css?v=173">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=3">
@@ -200,15 +200,22 @@
 <!-- ផ្ទាំងទី ៣៖ ថ្នាក់និទស្សន៍ -->
 <section id="p4" hidden>
 <div class="seg gseg" role="tablist" aria-label="និទស្សន៍ និងសង្កេត"><button type="button" data-go="p4" aria-selected="true">🎓 ថ្នាក់និទស្សន៍</button><button type="button" data-go="p6" aria-selected="false">🔍 សង្កេតថ្នាក់</button></div>
+<div class="seg" id="xseg"><button type="button" data-xv="1" aria-selected="true">📅 កាលវិភាគ</button><button type="button" data-xv="2" aria-selected="false">📝 ទម្រង់របាយការណ៍</button><button type="button" data-xv="3" aria-selected="false">📊 សង្ខេប · ប្រវត្តិ</button></div>
+<div id="xv1">
   <div class="bar">
     <label for="xd">ថ្ងៃប្រចាំខែ៖</label><select id="xd"></select>
     <label for="xw">សប្ដាហ៍ក្នុងខែ៖</label><select id="xw"></select>
     <label for="xy">ឆ្នាំចាប់ផ្ដើម៖</label><input id="xy" type="number" style="flex:0 0 95px;width:95px">
     <button id="xexp">នាំចេញជា Excel (CSV)</button>
   </div>
+  <details class="card" id="xrot"><summary><b>👥 គ្រូក្នុងវិលជុំថ្នាក់និទស្សន៍</b> <span id="xrn"></span></summary><div id="xrl"></div></details>
   <div class="wrap"><table id="xt"></table></div>
+  <p class="note">💡 ជួរអនាគតដែលមិនទាន់មានរបាយការណ៍ ទាញថ្នាក់ ម៉ោង និងថ្ងៃ ពីកាលវិភាគបង្រៀន ហើយជៀសថ្ងៃបុណ្យ/សៅរ៍–អាទិត្យ ដោយស្វ័យប្រវត្តិ។</p>
   <h3 style="margin:18px 0 8px">តារាងសង្ខេបកាលបរិច្ឆេទតាមគ្រូ</h3>
   <div class="wrap"><table id="xs"></table></div>
+</div>
+<div id="xv2" hidden><div class="bar"><button type="button" id="xpv">‹ មុន</button><select id="xi" aria-label="ជ្រើសរបាយការណ៍"></select><button type="button" id="xnx">បន្ទាប់ ›</button><button type="button" id="xpr" class="primary">🖨️ បោះពុម្ពរបាយការណ៍នេះ</button><button type="button" id="xdel" class="danger">🗑 លុប</button></div><div id="xf"></div></div>
+<div id="xv3" hidden><div class="bar"><label for="xyf">បង្ហាញ៖</label><select id="xyf"><option value="y">ឆ្នាំសិក្សានេះ</option><option value="all">ទាំងអស់</option></select><button type="button" id="x3pr" class="primary">🖨️ បោះពុម្ពសង្ខេប</button></div><div class="wrap"><table id="x3t"></table></div><h3 style="margin:18px 0 8px">ប្រវត្តិរបាយការណ៍</h3><div class="wrap"><table id="x3h"></table></div><details style="margin-top:14px"><summary>កម្រិតនិទ្ទេស (ភាគរយនៃ ១៦៥)</summary><div id="xth" style="padding:10px 0"></div></details></div>
 </section>
 
 <!-- ផ្ទាំងទី ៤៖ លទ្ធផលសិក្សា -->
@@ -682,16 +689,17 @@
 <script>/* រូបឡូហ្គោ៖ ទាញជាឯកសារ (cache បាន) រួចបម្លែងជា data URI សម្រាប់ផ្ទាំងបោះពុម្ព */
 [].forEach.call(document.querySelectorAll("img[data-inl]"),function(im){try{fetch(im.getAttribute("src")).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onload=function(){im.src=f.result;if(im.id==="ngsLogo"&&"LOGO" in window)window.LOGO=f.result};f.readAsDataURL(b)}).catch(function(){})}catch(e){}});</script>
 <script src="lsguard.js?v=2"></script>
-<script src="storeadm.js?v=3"></script>
+<script src="storeadm.js?v=4"></script>
 <script src="khcal.js?v=1"></script>
 <script src="asc_pdf.js?v=2"></script>
 <script src="lessonplans.js?v=4"></script>
 <script src="khseg.js?v=3"></script>
 <script src="stid.js?v=3"></script>
-<script src="script.js?v=256"></script>
+<script src="script.js?v=258"></script>
 <script src="colmap.js?v=2"></script>
 <script src="walker.js?v=9"></script>
-<script src="sched.js?v=31"></script>
+<script src="sched.js?v=32"></script>
+<script src="demorpt.js?v=2"></script>
 <script src="fig.js?v=7"></script>
 <script src="xclass.js?v=2"></script>
 <script src="quiz.js?v=57"></script>

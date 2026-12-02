@@ -28,3 +28,5 @@ tools/tiktok_uploads.json
 demo_data.json
 obs_data.json
 teacher-system-backup-*.json
+obs.json
+extracted_data.json
