@@ -7,6 +7,7 @@ var els={};function $(i){return els[i]||(els[i]={addEventListener:function(){},s
 var rs={mx:{7:100,8:100,9:100,10:150,11:125,12:125},c:{},ms:{}},who={id:"T1"},data=[{id:"T1",name:"x"}],M=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
 function isAdm(){return false}function esc(s){return String(s)}function kn(s){return String(s)}function savR(){}function notify(){}function alert(){}
 var QUIZ={nmKey:eval("("+read("quiz.js").match(/function nmKey\(s\)\{[^\n]*\}/)[0]+")")};
+els.msBody={LS:{},addEventListener:function(t,f){(this.LS[t]=this.LS[t]||[]).push(f)},querySelector:function(){return null},querySelectorAll:function(){return[]},style:{},dataset:{},innerHTML:""};
 var src=read("monthly.js").replace("window.renderMs=renderMs;","window.TX={set:function(t,i,m){mT=t;mI=i;mM=m},moTxt:moTxt};window.renderMs=renderMs;");
 eval(src);
 var IO=window.MSIO;
@@ -303,6 +304,128 @@ eq(JSON.stringify(c),keepData,"school buttons never write data");
 c.st[1].id="០០១";files=[];said="";alert=function(m){said=m};els.msXl.onclick();click("sch","all");
 ok(!files.length&&/ID ជាន់/.test(said),"duplicate IDs block the school export");alert=function(){};
 c=setup("12A",[["001","ដារា"]]);els.msXl.onclick();TX.set("T1",0,"2026-11");files=[];click("sch","all");eq(files.length,0,"month changed → no school file");TX.set("T1",0,MO);
+
+/* ---------- 📥 នាំចូលតាមផ្នែក (សកម្មភាព · ស្រាវជ្រាវ · សៀវភៅ) ---------- */
+(function(){
+var S=window.MSSEC,N=[["001","ដារា"],["002","ស្រីពៅ"],["003","វិបុល"],["004","សុខា"],["","លី"]];
+function fresh(cn){var c=mkc(cn||"9A",N);c.ms={};c.ms[MO]={f:{},r:{}};TX.set("T1",0,MO);rs.c.T1=[c];return c}
+function sec(c,rows,k,def){var D=S.detect([{sn:"s",rows:rows}],k);if(!D)return null;return S.plan(c,MR(c),rows,D.hr,D.map,k,def)}
+function put(c,rows,k,def,use){var P=sec(c,rows,k,def);return S.apply(c,MR(c),P,use||{})}
+function r2(x){return Math.round(x*100)/100}
+function val(c,i,k){return r2(IO.calc(c,MR(c).r[STID.key(c.st[i])]||{},MR(c).f)[k])}
+var HQ=["អត្តលេខ","ឈ្មោះសិស្ស","ពិន្ទុ","សរុប"];
+/* បំប្លែង ៖ ថ្នាក់ទី៩ អតិបរមា ១៥ */
+var c=fresh();eq(put(c,[HQ,["001","ដារា",50,50],["002","ស្រីពៅ",40,50],["003","វិបុល",25,50],["004","សុខា",20,40],["","លី",30,40]],"a"),5,"five written");
+eq([0,1,2,3,4].map(function(i){return val(c,i,"a")}),[15,12,7.5,7.5,11.25],"grade 9: /50 and /40 → /15");
+eq(MR(c).r["i:002"],{a:40,af:50,ax:1},"raw + full + mark stored");
+eq(MR(c).f,{},"column full row is never written");
+["7A","8A","9A","10A","11A","12A"].forEach(function(cn){["a","h","b"].forEach(function(k){
+  var c=fresh(cn);put(c,[HQ,["001","ដារា",40,50]],k);eq(val(c,0,k),r2(40/50*IO.maxes(c)[k]),cn+" "+k+" scaled by class maximum");
+  eq(Object.keys(MR(c).r["i:001"]).sort(),[k,k+"f",k+"x"],cn+" "+k+" only the chosen section");
+})});
+/* ផ្នែកផ្សេង និងពិន្ទុផ្សេង មិនប៉ះ */
+c=fresh();MR(c).f={a:20,t1:30};MR(c).r["i:001"]={a:9,b:7,t1:21,t1f:30,t1i:"q/001",c:11,cs:11,o:5};var keep=clone(MR(c));
+put(c,[HQ,["001","ដារា",40,50]],"h");keep.r["i:001"].h=40;keep.r["i:001"].hf=50;keep.r["i:001"].hx=1;eq(MR(c),keep,"importing research leaves everything else");
+/* ប្រភពពិន្ទុពេញ */
+c=fresh();
+eq(sec(c,[["អត្តលេខ","ឈ្មោះ","ពិន្ទុ"],["001","ដារា","30/50"]],"a").items[0].full,50,"cell 30/50");
+eq(sec(c,[["អត្តលេខ","ឈ្មោះ","ពិន្ទុ"],["001","ដារា","៣០ / ៥០"]],"a").items[0].v,30,"Khmer digits 30/50");
+eq(sec(c,[["អត្តលេខ","ឈ្មោះ","ស្រាវជ្រាវ (ពេញ/40)"],["001","ដារា",20]],"h").items[0].full,40,"header (ពេញ/40)");
+eq(sec(c,[["អត្តលេខ","ឈ្មោះ","ពិន្ទុ/30"],["001","ដារា",20]],"b").items[0].full,30,"header /30");
+eq(sec(c,[["អត្តលេខ","ឈ្មោះ","ពិន្ទុ","ពិន្ទុពេញ"],["001","ដារា",20,25]],"a").items[0].full,25,"full column");
+var P=sec(c,[["អត្តលេខ","ឈ្មោះ","ពិន្ទុ"],["","ពិន្ទុពេញ",60],["001","ដារា",20]],"a");eq([P.items.length,P.items[0].full,P.errs.length],[1,60,0],"full row under the header, not a student");
+var NF=[["អត្តលេខ","ឈ្មោះ","ពិន្ទុ"],["001","ដារា",20],["002","ស្រីពៅ",45]];
+P=sec(c,NF,"a");eq([P.needFull,P.items[0].full,P.items[0].pts,S.ready(P)],[2,null,null,false],"no full → teacher must supply it");
+eq(S.apply(c,MR(c),P,{}),0,"nothing written without a full mark");eq(MR(c).r,{},"still empty");
+ok(/data-x=ok disabled/.test(S.body(c,P,{})),"confirm button disabled");
+P=sec(c,NF,"a",50);eq([S.ready(P),P.items[1].pts],[true,13.5],"teacher full applied");ok(!/data-x=ok disabled/.test(S.body(c,P,{})),"confirm enabled");
+P=sec(c,NF,"a",40);eq([P.items.length,P.errs.length,P.needFull],[1,1,2],"over the teacher's full → rejected");
+[0,-5,NaN,5000].forEach(function(f){ok(!S.ready(sec(c,NF,"a",f)),"invalid teacher full "+f)});
+eq(sec(c,[HQ,["001","ដារា",20,50]],"a",10).items[0].full,50,"teacher full never overrides the file");
+P=sec(c,[["អត្តលេខ","ឈ្មោះ","ពិន្ទុ/40"],["001","ដារា","20/50"]],"a");eq([P.items.length,P.errs.length],[0,1],"conflicting fulls rejected");
+P=sec(c,[HQ,["001","ដារា",51,50],["002","ស្រីពៅ",-1,50],["003","វិបុល","80%",50],["004","សុខា",5,0],["","លី","abc",50]],"a");eq([P.items.length,P.errs.length],[0,5],"over, negative, percent, zero full, text");
+P=sec(c,[HQ,["001","ដារា","",50],["002","ស្រីពៅ",0,50]],"a");eq([P.items.length,P.items[0].v,P.errs.length],[1,0,0],"blank skipped, zero kept");
+eq(sec(c,[["Student ID","Name","Score","Total"],["001","ដារា",5,12]],"a").items[0].full,null,"«Total» is never taken as the full mark");
+eq(sec(c,[["អត្តលេខ","ឈ្មោះ","សកម្មភាព","សរុប"],["001","ដារា",5,12]],"a").items[0].full,null,"«សរុប» ignored unless the score column is «ពិន្ទុ»");
+eq(S.detect([{sn:"s",rows:[["អត្តលេខ","ឈ្មោះ","សរុប/100"],["001","ដារា",5]]}],"a"),null,"a monthly total is not a score column");
+eq(S.detect([{sn:"s",rows:[["ឈ្មោះ","ពិន្ទុ","ស្រាវជ្រាវ"],["ដារា",1,2]]}],"h").map.s,2,"the section's own column wins");
+/* CSV លទ្ធផលតេស្ត ៖ ក្បាលពិត ពី quiz.js resRows */
+var QH=eval(read("quiz.js").match(/function resRows\(t\)\{var R=grade\(t\);return\[(\[[^\]]*\])\]/)[1]);
+c=fresh();c.st.push({id:"ក7",n:"ចាន់"});
+function row(i,n,sid,sc){return[i,n,sid,sc,40,(sc/40*100).toFixed(1)+"%","",0,0,0,""]}
+var csv=[QH,row(1,"ដារា","001",20),row(2,"ចាន់",STID.sid({id:"ក7"},0),30),row(3,"លី","n5",40),row(4,"ស្រីពៅ","002",10)];
+P=sec(c,csv,"a");eq([P.errs,P.items.map(function(x){return[x.key,x.full,x.by]})],[[],[["i:001",40,"id"],["i:ក7",40,"id"],["n:លី",40,"name"],["i:002",40,"id"]]],"quiz CSV: leading zeros, Khmer ID, n5 matched by name");
+eq(P.items[0].pts,7.5,"20/40 → 7.5");
+P=sec(c,[QH,row(1,"គ្មានទេ","n9",4)],"a");eq([P.items.length,P.errs.length],[0,1],"n9 with unknown name skipped");
+eq(S.readOpt("a.CSV"),{type:"array",codepage:65001,raw:true},"CSV read as UTF-8 text");eq(S.readOpt("a.xlsx"),{type:"array"},"xlsx unchanged");
+/* សុវត្ថិភាពការផ្គូផ្គង */
+c=fresh();var n0=c.st.length;
+P=sec(c,[HQ,["001","ផ្សេង",1,50],["999","ថ្មី",1,50]],"a");eq([P.items.length,P.errs.length,c.st.length],[0,2,n0],"wrong name and unknown ID skipped, no new student");
+P=sec(c,[HQ,["001","ដារា",1,50],["001","ដារា",2,50]],"a");eq(P.items.length,0,"repeated student skipped");
+c.st[1].id="001";P=sec(c,[HQ,["001","ដារា",1,50]],"a");eq([P.items.length,P.errs.length],[0,1],"duplicate ID skipped");
+c=fresh();P=sec(c,[HQ,["០០១","ដារា",1,50]],"a");eq(P.items[0].key,"i:001","Khmer digit ID");
+P=sec(c,[HQ,[1,"ដារា",1,50]],"a");eq(P.items[0].by,"zero","stripped zeros matched with the name");ok(/Excel លុបសូន្យ/.test(S.body(c,P,{})),"and flagged");
+/* ពិន្ទុចាស់ → ថ្មី · ពិន្ទុវាយដោយដៃមិនធីក */
+c=fresh();MR(c).r["i:001"]={a:13};MR(c).r["i:002"]={a:10,af:20,ax:1};MR(c).r["i:003"]={a:40,af:50,ax:1};
+var F3=[HQ,["001","ដារា",25,50],["002","ស្រីពៅ",40,50],["003","វិបុល",40,50],["004","សុខា",10,50]];
+P=sec(c,F3,"a");eq(P.items.map(function(x){return[x.kind,S.on(x,{}),x.old,x.pts]}),[["manual",false,13,7.5],["imp",true,7.5,12],["same",false,12,12],["new",true,null,3]],"kinds, default ticks, old → new");
+eq(S.apply(c,MR(c),P,{}),2,"only new and previously imported");eq(MR(c).r["i:001"],{a:13},"manual score kept");
+P=sec(c,F3,"a");eq(P.items.filter(function(x){return S.on(x,{})}).length,0,"re-import changes nothing");
+S.apply(c,MR(c),P,{"i:001":true});eq(MR(c).r["i:001"],{a:25,af:50,ax:1},"ticked manual score replaced");
+put(c,[HQ,["001","ដារា",30,30]],"a");eq([MR(c).r["i:001"],val(c,0,"a")],[{a:30,af:30,ax:1},15],"a later file replaces, never averages");
+/* ចងចាំពិន្ទុពេញ */
+c=fresh();put(c,[HQ,["001","ដារា",40,50],["002","ស្រីពៅ",15,15]],"a");MR(c).r["i:003"]={a:12};
+var again=clone(c);eq(val(again,0,"a"),12,"survives a JSON round trip");
+IO.setFull(MR(c),"a","20");eq([MR(c).r["i:001"].af,MR(c).r["i:002"].af,val(c,0,"a"),val(c,2,"a")],[50,15,12,9],"column full change keeps imported fulls, applies to typed scores");
+IO.setFull(MR(c),"a","");eq([val(c,0,"a"),val(c,2,"a")],[12,12],"clearing it too");
+IO.tests(c,MR(c),{t1:tst("q",30,[["001","ដារា",3]])});eq(MR(c).r["i:001"].af,50,"test sync leaves it");
+var e=STID.edit(c,0,"id","900");eq([e.ok,MR(c).r["i:900"].af,MR(c).r["i:900"].ax],[true,50,1],"ID change moves full and mark");
+c=fresh();MR(c).r["i:001"]={h:4};MR(c).r["i:OLD"]={a:40,af:50,ax:1};STID.edit(c,0,"id","OLD",{merge:true});eq(MR(c).r["i:OLD"],{a:40,af:50,ax:1,h:4},"merge keeps the mark");
+/* វាយដោយដៃ */
+c=fresh();put(c,[HQ,["001","ដារា",40,50],["002","ស្រីពៅ",25,50]],"a");
+var r=MR(c).r["i:001"];IO.setScore(c,MR(c),r,"a","12");eq([r,val(c,0,"a"),MR(c).r["i:002"].af],[{a:12},12,50],"typing 12 gives 12 · classmates keep /50");
+/* _RMP ៖ នាំចេញ → ស្ដារ */
+c=fresh();put(c,[HQ,["001","ដារា",40,50],["002","ស្រីពៅ",15,15]],"a");var t0=[val(c,0,"a"),val(c,1,"a")],file1=file(c);
+eq(plan(c,file1).items,[],"unchanged export re-imports nothing");
+delete MR(c).r["i:001"];delete MR(c).r["i:002"];run(c,file1);
+eq([MR(c).r["i:001"],MR(c).r["i:002"],[val(c,0,"a"),val(c,1,"a")]],[{a:40,af:50,ax:1},{a:15,af:15,ax:1},t0],"restore brings back full and mark (even full = maximum)");
+cell(file1,0,"a",9);run(c,file1);eq([MR(c).r["i:001"],val(c,0,"a")],[{a:9},9],"edited in the file → ordinary score");
+/* ទម្រង់តារាងចាស់ ដកសញ្ញា ពេលតម្លៃប្ដូរ */
+c=fresh();put(c,[HQ,["001","ដារា",40,50]],"a");var L=[["អត្តលេខ","ឈ្មោះសិស្ស","សកម្មភាពក្នុងថ្នាក់"],["001","ដារា",10]];
+var D=IO.detect([{sn:"s",rows:L}],c,TX.moTxt());IO.apply(c,MR(c),IO.plan(c,MR(c),L,D.hr,D.map,D.type));eq(MR(c).r["i:001"],{a:10},"old table import drops full and mark");
+/* App សាលា */
+c=fresh();put(c,[HQ,["001","ដារា",40,50]],"a");eq(window.MSSCH.build(c,{act:1})[1][2],12,"school export shows the converted score");
+/* ក្រឡាវាយដោយដៃ ៖ បាញ់ event ពិត */
+c=fresh();put(c,[HQ,["001","ដារា",40,50]],"a");
+function El(v){var cl={};var el={value:v,dataset:{mk:"a"},classList:{add:function(x){cl[x]=1},remove:function(x){delete cl[x]},contains:function(x){return!!cl[x]}},parentNode:{querySelector:function(){return null}},insertAdjacentHTML:function(){}};
+  var tr={dataset:{mi:"0"},querySelector:function(){return{}}};el.closest=function(){return tr};return el}
+function fire(t,el,extra){var ev=Object.assign({target:el,preventDefault:function(){}},extra||{});els.msBody.LS[t].forEach(function(f){f(ev)})}
+function type(el,v){el.value=v;fire("input",el)}
+var orig={a:40,af:50,ax:1},el=El("40");
+fire("focusin",el);type(el,"4");eq(MR(c).r["i:001"],{a:4},"typing replaces the imported score");
+type(el,"44");eq([MR(c).r["i:001"],el.classList.contains("bad")],[orig,true],"over the maximum → rejected, imported score back");
+fire("focusout",el);eq([el.value,el.classList.contains("bad"),MR(c).r["i:001"]],["40",false,orig],"box shows the kept score");
+fire("focusin",el);type(el,"1");fire("keydown",el,{key:"Escape"});eq([el.value,MR(c).r["i:001"]],["40",orig],"Esc restores");fire("focusout",el);
+fire("focusin",el);type(el,"abc");fire("focusout",el);eq(MR(c).r["i:001"],orig,"text rejected");
+fire("focusin",el);type(el,"១៤");fire("focusout",el);eq([MR(c).r["i:001"],val(c,0,"a")],[{a:14},14],"typed 14 is 14");
+fire("focusin",el);type(el,"");fire("focusout",el);eq(MR(c).r["i:001"],undefined,"clearing deletes");
+MR(c).f={a:20};fire("focusin",el);type(el,"18");fire("focusout",el);eq([MR(c).r["i:001"],val(c,0,"a")],[{a:18},13.5],"with a column full /20 typed scores are out of 20");
+ok(/វាយដោយដៃគិតលើ \/20/.test(window.MSPRINT.screen(c,true)),"screen reminds about the column full");
+MR(c).f={};put(c,[HQ,["001","ដារា",40,50]],"a",undefined,{"i:001":true});ok(/📥 \/50/.test(window.MSPRINT.screen(c,true)),"imported cell is marked");
+/* ផ្ទាំងពិត ៖ ជ្រើសគោលដៅ · Preview · បញ្ជាក់ */
+var h=S.target(c);["a","h","b","full"].forEach(function(k){ok(h.indexOf("data-tgt="+k+">")>0,"target dialog offers "+k)});
+c=fresh();var oldDoc=window.document,body={innerHTML:""},d={showModal:function(){this.open=true},close:function(){this.open=false},querySelector:function(){return body}};
+window.document={getElementById:function(){return d},activeElement:null};
+S.preview(c,"b",{sn:"s",rows:NF,hr:0,map:{id:0,n:1,s:2},file:"តេស្ត-8B-2026-12-01.csv"});
+ok(/data-secfull/.test(d.innerHTML)&&/8B/.test(d.innerHTML),"asks for the full mark and warns about another class");
+function tap(){d.onclick({target:{closest:function(){return{dataset:{x:"ok"}}}}})}
+d.open=true;tap();eq(MR(c).r,{},"confirm without a full writes nothing");
+d.open=false;S.preview(c,"b",{sn:"s",rows:NF,hr:0,map:{id:0,n:1,s:2},file:"x.csv"});
+d.oninput({target:{dataset:{secfull:""},value:"៥០"}});eq(MR(c).r,{},"preview never writes");tap();
+eq(MR(c).r["i:002"],{b:45,bf:50,bx:1},"confirmed import written");
+c=fresh();S.preview(c,"b",{sn:"s",rows:[HQ,["001","ដារា",1,50]],hr:0,map:{id:0,n:1,s:2,full:3},file:"x.csv"});TX.set("T1",0,"2026-11");tap();eq(MR(c).r,{},"month changed during preview → nothing written");TX.set("T1",0,MO);
+window.document=oldDoc;
+})();
 
 /* ---------- បោះពុម្ព / PDF ៖ A4 បញ្ឈរ ដោយគ្មាន «ពិន្ទុដើមដែលបញ្ចូល» ---------- */
 function inf(){return{school:"សាលា",year:"2026-2027"}}function LOGOBT(){return"logo.jpg"}function wpFoot(){return"<div class=cxf></div>"}function tn(){return"គ្រូ"}

@@ -417,6 +417,15 @@
 - Choices 60% / closed 20% / open 20% / all. **The school app reads only the first score column**, so a single-part export (60%, closed or open) always writes its score into **column C** (header «ពិន្ទុសកម្មភាព (60%)» unchanged) and D–G have no cell; «all» keeps C = 60%, D = closed, E = open, F = Total, G = Grade. ID = text, `STID.norm`. Values = `calc()` points on the class scale (grade 12 /125 → 75/25/25). Headers stay 60/20/20 even if Admin changes weights (dialog warns). Duplicate IDs block it; students sharing a data key stay blank. File `studentGrade-{class}-{YYYY-MM}-{part}.xlsx`.
 - The `_RMP` export/import is unchanged; the school file is export-only. Not yet tried in the real school app. The guide book (ch. 8) does not describe it yet.
 
+### ✅ Monthly scores: import into one section from Excel/CSV (2026-12-02) — `monthly.js`, `stid.js`, `tests/monthly_io.js`, `sw.js` v211
+- «📥 នាំចូល Excel/CSV» first asks for the target: `a` · `h` · `b`, or «📄 ទម្រង់ពេញ» (old `_RMP`/template/table path, still `.xlsx/.xls` only). Section mode refuses `_RMP` files.
+- Stored per cell: `r[k]` raw, `r[k+"f"]` full, `r[k+"x"]=1` (imported). **Import never writes `R.f`.** `setFull` keeps imported fulls, `STID.mergeRec` moves `x`, `_RMP` snapshots carry it as the 4th element. `calc` is unchanged.
+- Full mark sources: `30/50` cell · «ពិន្ទុពេញ» column (or «សរុប» only when the score header is «ពិន្ទុ», the quiz CSV) · header `(ពេញ/50)` · «ពិន្ទុពេញ» row. Conflicts rejected; none → the teacher must type it in the preview. «Total» and «សរុប/100» are never full marks.
+- Matching via `findStu` (never creates students); quiz-CSV `n3` ids (no-ID students) match by unique name. CSV is read with `codepage:65001, raw:true`.
+- Manual typing removes `f`/`x`. **User decision:** a column full set in the «ពិន្ទុពេញ» row still applies to typed scores (reminder shown). For `a/h/b`, typed values over the full are rejected; invalid input or Esc restores the previous cell.
+- Preview ticks new and previously imported scores; hand-typed scores are unticked. A later file replaces (no sum or average).
+- Deferred (stage 2): Excel export of the 🏆 practice table (needs a defined full mark first). Not yet tried on the live site with a teacher's real file.
+
 ## Future Roadmap / Pending Task — Exam syllabus-point alignment (planned 2026-11-23, **no code changed yet**)
 
 ### Audit findings (exam.js, exgen.js)

@@ -36,7 +36,7 @@ function mergeRec(to,from){
   var out={};
   MSC.forEach(function(col){
     var src=from&&from[col]!=null?from:to&&to[col]!=null?to:null;if(!src)return;
-    [col,col+"m",col+"f",col+"i"].concat(col==="c"?["cs"]:[]).forEach(function(f){if(src[f]!=null)out[f]=src[f]});
+    [col,col+"m",col+"f",col+"i",col+"x"].concat(col==="c"?["cs"]:[]).forEach(function(f){if(src[f]!=null)out[f]=src[f]});
   });
   return out;
 }
