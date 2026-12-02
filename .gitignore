@@ -23,3 +23,8 @@ obs_restore_*.json
 !.env.example
 tiktok_token.json
 tools/tiktok_uploads.json
+
+# 🔐 Backup ទិន្នន័យពិត (មានទិន្នន័យសិស្ស/គ្រូ) — repo សាធារណៈ ហាម push ដាច់ខាត
+demo_data.json
+obs_data.json
+teacher-system-backup-*.json
