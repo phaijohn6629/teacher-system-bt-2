@@ -287,6 +287,7 @@ function khDateHtml(prefix,dv,ov,ro){
    la/wa = តម្លៃដែលបំពេញស្វ័យប្រវត្តិ (ដើម្បីដឹងថា Workplan មិនមែនគ្រូវាយដោយដៃ ហើយដកចេញវិញពេលលុបសកម្មភាព) */
 function wrSync(){
   if(!canEd(tsT)||typeof wr==="undefined")return;
+  if(!inputsReady(["ts","wr","cx","sched"]))return;   /* ប្រភពមិនទាន់មកដល់ → កុំលុបខ្លឹមសារ/ម៉ោងស្វ័យប្រវត្តិ */
   var y=+tsMo.slice(0,4),m=+tsMo.slice(5,7),n=dim(y,m),by={},ch=false;
   (wr.r[tsT]||[]).forEach(function(e){
     if((e.d||"").slice(0,7)!==tsMo)return;

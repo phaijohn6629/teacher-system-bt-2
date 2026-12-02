@@ -1,5 +1,5 @@
 /* ===== 🧰 ឃ្លាំងវិធីសាស្ត្របង្រៀន (Teaching Methods Playbook) · ផ្ទាំង p22 =====
-   Vanilla JS · ទិន្នន័យ `TM.list` ងាយបន្ថែមវិធីថ្មី (ចម្លង object មួយ) · SVG គូរដោយកូដ (គ្មានរូបភាព · គ្មាន emoji ក្នុង SVG)
+   Vanilla JS · ទិន្នន័យ `TMLIB.list` ងាយបន្ថែមវិធីថ្មី (ចម្លង object មួយ) · SVG គូរដោយកូដ (គ្មានរូបភាព · គ្មាន emoji ក្នុង SVG)
    ផ្នែក SVG: `svg:"jigsaw"|"cafe"|"e5"|"flip"|"induct"|"inquiry"` · គ្រប់ជំហាន `phases[i]` ត្រូវនឹង <g data-ph=i> */
 (function(){
 "use strict";
@@ -306,5 +306,5 @@ window.renderTm=function(){
   document.getElementById("tmGrid").addEventListener("click",function(e){var c=e.target.closest(".tm-card");if(c)openM(c.dataset.id)});
   paint();
 };
-window.TM={list:LIST,svg:SV,printHtml:printHtml};
+window.TMLIB={list:LIST,svg:SV,printHtml:printHtml};   /* ❗ កុំប្រើឈ្មោះ TM៖ ជាបញ្ជីម៉ោងបង្រៀនក្នុង script.js */
 })();

@@ -130,6 +130,7 @@ function cxPOpts(r){
 /* ថ្ងៃនេះ និងថ្ងៃខាងមុខ ធ្វើតាមកាលវិភាគបច្ចុប្បន្ន (កាលវិភាគប្រែប្រួលតាមសិស្ស/គ្រូ)៖
    ដកជួរពីកាលវិភាគដែលលែងត្រូវ (តែជួរទទេ) ហើយបន្ថែមម៉ោង/ថ្នាក់ថ្មី · ថ្ងៃកន្លងហើយមិនប៉ះ */
 function cxSyncFuture(){
+  if(!inputsReady(["cx","sched"]))return;   /* កាលវិភាគមិនទាន់មកដល់ → កុំលុបជួរថ្ងៃខាងមុខ */
   var rec=cxRec(false);if(!rec||!rec.auto||!canEd(cxT))return;
   var td=cxToday(),n0=rec.rows.length,up=0;
   rec.rows.forEach(function(r){if(!r.s&&!r.x&&onSched(r)){r.s=1;up++}});   /* ជួរចាស់ដែលត្រូវកាលវិភាគ → ចងចាំថាត្រឹមត្រូវ */
@@ -144,7 +145,7 @@ function renderCx(){
   if(!cxT||(!adm&&cxT!==who.id)||!data.some(function(t){return t.id===cxT}))cxT=who.id;
   cxMigrate();
   var r0=cxRec(false);   /* បង្កើតជួរតាមកាលវិភាគដោយស្វ័យប្រវត្តិ ម្ដងគត់ក្នុងមួយខែ (ជួរដែលគ្រូលុបចោល មិនត្រឡប់មកវិញទេ) */
-  if((!r0||!r0.auto)&&canEd(cxT)&&cxClasses(cxT).mine.length){cxFill(true);var r1=cxRec(false);if(r1){r1.auto=1;saveCx()}}
+  if(inputsReady(["cx","sched"])&&(!r0||!r0.auto)&&canEd(cxT)&&cxClasses(cxT).mine.length){cxFill(true);var r1=cxRec(false);if(r1){r1.auto=1;saveCx()}}
   cxSyncFuture();
   $("cxT").innerHTML=data.filter(function(t){return adm||t.id===who.id}).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===cxT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   $("cxM").value=cxMo;

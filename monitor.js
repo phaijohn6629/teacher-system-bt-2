@@ -66,7 +66,7 @@ function migPw(k){
 
 /* ---------- ខាងគ្រូ៖ បញ្ចូលទិន្នន័យដែលប្រធានថ្នាក់បានកែ ---------- */
 function teachApply(){
-  if(isMon()||!who||!sy.first.mc||!sy.first.rs||!sy.first.cx)return;
+  if(isMon()||!who||!inputsReady(["mc","rs","cx"]))return;
   var chR=false,any=false;
   Object.keys(mcd.r).forEach(function(k){
     var d=mcd.r[k],j=d.j;
@@ -90,6 +90,7 @@ var tTm=null,tLast={};
 function tSched(ms){clearTimeout(tTm);tTm=setTimeout(tWrite,ms==null?1500:ms)}
 function tWrite(){
   if(isMon()||!who||!window.FB||!FB.runTransaction)return;
+  if(!inputsReady(["teachers","rs","mc","sched","cx"]))return;   /* មិនទាន់មានកាលវិភាគ/សម្រង់ → កុំជាន់ mc ដោយបញ្ជីទទេ (srvReady ហៅម្ដងទៀត) */
   Object.keys(mcd.r).forEach(function(k){
     var d=mcd.r[k];if(!(isAdm()||who.id===d.o))return;
     if(d.j&&d.j.by==="m"&&d.j.at>(d.ack||0))return;            /* ប្រធានថ្នាក់មានការកែមិនទាន់បញ្ចូល → teachApply មុន */
@@ -124,6 +125,7 @@ var _start=window.startSync;
 window.startSync=function(){
   if(!isMon())return _start();
   stopSync();sy.cache={};sy.got={};sy.first={};sy.synced={};sy.seeded={};
+  sy.subd={};sy.srv={};sy.err={};sy.wait={};sy.E=seGet();sy.t0=Date.now();sy.started=true;   /* subscribe() ត្រូវការទាំងនេះ · ខ្វះ → ប្រធានថ្នាក់ Login មិនបាន */
   subscribe("mc");
 };
 
