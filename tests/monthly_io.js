@@ -1,0 +1,152 @@
+/* 🧪 ការការពារពិន្ទុប្រចាំខែ និងអត្តលេខសិស្ស ៖ stid.js + monthly.js (កូដពិត) · ដំណើរការ៖ jsc tests/monthly_io.js */
+var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
+function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
+var window=this;window.window=this;
+load("stid.js");
+var els={};function $(i){return els[i]||(els[i]={addEventListener:function(){},style:{},dataset:{},querySelector:function(){return null},querySelectorAll:function(){return[]},innerHTML:""})}
+var rs={mx:{7:100,8:100,9:100,10:150,11:125,12:125},c:{},ms:{}},who={id:"T1"},data=[{id:"T1",name:"x"}],M=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+function isAdm(){return false}function esc(s){return String(s)}function kn(s){return String(s)}function savR(){}function notify(){}function alert(){}
+var QUIZ={nmKey:eval("("+read("quiz.js").match(/function nmKey\(s\)\{[^\n]*\}/)[0]+")")};
+var src=read("monthly.js").replace("window.renderMs=renderMs;","window.TX={rowsOut:rowsOut,set:function(t,i,m){mT=t;mI=i;mM=m},moTxt:moTxt};window.renderMs=renderMs;");
+eval(src);
+var IO=window.MSIO;
+function st(list){return list.map(function(x){return{id:x[0],n:x[1]}})}
+function mkc(name,list){return{n:name,st:st(list)}}
+function tst(id,nq,subs,names){var by={},bn={},d={};subs.forEach(function(s){by[s[0]]=s[2];var k=QUIZ.nmKey(s[1]);if(k in bn)d[k]=1;else bn[k]=s[0]});Object.keys(d).forEach(function(k){delete bn[k]});
+  return{t:{id:id,title:id},n:nq,by:by,bn:bn,names:(names||subs).map(function(s){return{k:s[0],n:s[1]}})}}
+function R0(){return{f:{},r:{}}}
+function pts(c,R,i,k){return IO.calc(c,R.r[STID.key(c.st[i])]||{},R.f||{})[k]}
+
+/* ---------- អត្តលេខ ---------- */
+eq(STID.norm(" ០០១ "),"001","Khmer digits → Latin");
+ok(STID.sid({id:"០០១"},0)!==STID.sid({id:"០០២"},1),"distinct Khmer-digit IDs stay distinct");
+eq(STID.sid({id:"០០១"},0),STID.sid({id:"001"},0),"Khmer = Latin digits");
+eq(STID.sid({id:"S-001"},0),"S-001","Latin ID unchanged (old tests)");
+eq(STID.sid({id:"A.1"},0),"A_1","ASCII punctuation as before");
+eq(STID.sid({},2),"n3","no ID → roll number");
+ok(STID.sid({id:"ក1"},0)!==STID.sid({id:"ខ1"},0),"Khmer letters distinct");
+ok(/^[A-Za-z0-9_-]{1,64}$/.test(STID.sid({id:"សិស្សលេខ០០១២៣៤៥៦"},0)),"sid is rules-safe");
+eq(STID.dups(mkc("12A",[["001","a"],["០០១","b"],["2","c"]])),[[0,1]],"duplicates found across digit systems");
+eq(STID.dups(mkc("12A",[["","a"],["","b"]])),[],"blank IDs are not duplicates");
+
+/* ---------- ផ្គូផ្គងតេស្ត ---------- */
+var base=[["S1","ដារា"],["S2","ស្រីពៅ"],["S3","វិបុល"]],subs=[["S1","ដារា",10],["S2","ស្រីពៅ",20],["S3","វិបុល",30]];
+eq(IO.match(mkc("12A",[base[2],base[0],base[1]]),tst("q",30,subs)).s,{0:30,1:10,2:20},"reordered list matches by ID");
+var m=IO.match(mkc("12A",[["S1","ផ្សេង"],["S9","ដារា"]]),tst("q",30,subs));
+eq(m.s,{1:10},"reassigned ID: score follows the name, not the ID");eq(m.mis.length,1,"mismatch reported");
+m=IO.match(mkc("12A",[["S1","ដារ៉ា"]]),tst("q",30,subs));eq(m.s,{},"ID with different name → not assigned");eq(m.mis[0].test,"ដារា","warning carries test name");
+eq(IO.match({n:"12A",st:[{id:"S1",n:"ដារ៉ា",pn:["ដារា"]}]},tst("q",30,subs)).s,{0:10},"renamed student (old name remembered) matches");
+eq(IO.match(mkc("12A",[["S1","ដារា"],["S1","ស្រីពៅ"]]),tst("q",30,[["S1","ដារា",10]])).s,{0:10},"duplicate ID: only the named student gets it");
+eq(IO.match(mkc("12A",[["S1","x"],["S1","y"]]),tst("q",30,[["S1","z",10]])).s,{},"duplicate ID, unknown name: nobody");
+eq(IO.match(mkc("12A",[["០០១","ក"],["០០២","ខ"]]),tst("q",30,[["___","ខ",9]],[["___","ក"],["___","ខ"]])).s,{1:9},"old '___' test: matched by name only");
+eq(IO.match(mkc("12A",[["","ក"],["","ក"]]),tst("q",30,[["n1","ក",9]])).s,{},"same names without ID: nobody");
+
+/* ---------- Sync មិនលុប (ករណី C) ---------- */
+var c=mkc("12A",base),R=R0();IO.tests(c,R,{t1:tst("q1",30,subs),c:tst("qc",40,[["S1","ដារា",40]])});
+eq(R.r["i:S1"].t1,10,"synced");var snap=JSON.stringify(R.r);
+IO.tests(c,R,{});eq(JSON.stringify(R.r),snap,"test not found: scores kept");eq([R.f.t1,R.src.t1.gone,R.src.c.gone],[30,1,1],"marked missing, full kept");
+IO.tests(c,R,{t1:tst("q1",30,subs),c:tst("qc",40,[["S1","ដារា",40]])});eq(R.src.t1.gone,undefined,"found again");
+IO.tests(c,R,{t1:tst("q1",30,[])});eq(R.r["i:S2"].t1,20,"empty result set: scores kept");
+IO.tests(c,R,{t1:tst("q1",30,[subs[0],subs[2]],subs)});eq(R.r["i:S2"],undefined,"attempt reset → score removed");eq(R.r["i:S3"].t1,30,"others stay");
+IO.tests(c,R,{t1:tst("q2",20,[["S1","ដារា",5]])});eq([R.r["i:S1"].t1,R.r["i:S3"],R.f.t1],[5,undefined,20],"replaced test with submissions");
+c=mkc("12A",base);R=R0();IO.tests(c,R,{t1:tst("q1",30,subs)});c.st[1].n="ឈ្មោះថ្មីសុទ្ធ";IO.tests(c,R,{t1:tst("q1",30,subs)});eq(R.r["i:S2"].t1,20,"name mismatch after sync: existing score kept");
+c=mkc("12A",[["S1","ដារា"],["S1","ដារា២"]]);R={f:{},r:{"i:S1":{t1:7}},src:{t1:{id:"q1",n:30}}};IO.tests(c,R,{t1:tst("q1",30,[["S1","ដារា",10]])});eq(R.r["i:S1"].t1,7,"shared key never written");
+c=mkc("12A",base);R={f:{t1:30},r:{"i:S1":{t1:10},"i:S2":{t1:20}},src:{t1:{id:"q1",n:30}}};IO.tests(c,R,{t1:tst("q1",30,[subs[0]],subs)});eq(R.r["i:S2"],undefined,"legacy record: reset still detected");
+
+/* ---------- ករណី A និង B · ថ្នាក់ទី៧–១២ ---------- */
+["7A","8A","9A","10A","11A","12A"].forEach(function(cn){
+  var X=IO.maxes({n:cn}),g=parseInt(cn),T=rs.mx[g];
+  eq([X.act,X.c,X.o].map(function(v){return Math.round(v*100)/100}),[T*0.6,T*0.2,T*0.2].map(function(v){return Math.round(v*100)/100}),cn+" 60/20/20");
+  /* A៖ វាយតេស្តក្រដាសមុន (ពេញ = អតិបរមា) ហើយតេស្តអនឡាញមកក្រោយ */
+  var c=mkc(cn,base),R=R0(),r=R.r["i:S2"]={},paper=Math.round(X.t*0.8*100)/100;
+  IO.setScore(c,R,r,"t1",String(paper));var before=pts(c,R,1,"t");
+  IO.tests(c,R,{t1:tst("q",30,[subs[0]],subs)});
+  ok(Math.abs(pts(c,R,1,"t")-before)<1e-9,cn+" case A: paper score unchanged "+pts(c,R,1,"t")+" vs "+before);
+  ok(Math.abs(pts(c,R,0,"t")-10/30*X.t)<1e-9,cn+" case A: online score scaled by 30");
+  /* B៖ ពិន្ទុពេញដោយដៃ ១០០ + តេស្ត ៣០ លំហាត់ */
+  c=mkc(cn,base);R=R0();IO.setFull(R,"t1","100");r=R.r["i:S2"]={};IO.setScore(c,R,r,"t1","50");
+  IO.tests(c,R,{t1:tst("q",30,[["S3","វិបុល",30]],subs)});
+  ok(Math.abs(pts(c,R,2,"t")-X.t)<1e-9,cn+" case B: 30/30 = full");ok(Math.abs(pts(c,R,1,"t")-X.t/2)<1e-9,cn+" case B: 50/100 = half");
+  IO.setFull(R,"t1","200");ok(Math.abs(pts(c,R,1,"t")-X.t/4)<1e-9,cn+" manual full edit applies to paper scores");ok(Math.abs(pts(c,R,2,"t")-X.t)<1e-9,cn+" … not to online scores");
+  /* ប្រឡងបិទ */
+  c=mkc(cn,base);R=R0();IO.tests(c,R,{c:tst("qc",40,[["S1","ដារា",40],["S2","ស្រីពៅ",20]])});
+  eq([R.r["i:S1"].c,R.r["i:S2"].c],[X.c,X.c/2],cn+" closed exam scaled");
+});
+/* ទិន្នន័យចាស់ដែលគ្មានពិន្ទុពេញតាមសិស្ស */
+c=mkc("12A",base);R={f:{},r:{"i:S2":{t1:15,t1m:1}}};IO.tests(c,R,{t1:tst("q",30,[subs[0]],subs)});ok(Math.abs(pts(c,R,1,"t")-15)<1e-9,"legacy paper score pinned before full changes");
+
+/* ---------- នាំចូល ---------- */
+c=mkc("12A",[["001","សុខ ដារា"],["002","ចាន់ ពៅ"],["","លី ណា"],["004","ស្ទួន"],["005","ស្ទួន"]]);
+var rows=[["អត្តលេខ","ឈ្មោះសិស្ស","សកម្មភាពក្នុងថ្នាក់","ប្រឡងបិទ","ប្រឡងបើក"],
+  ["០០២","ចាន់ ពៅ",10,20,21],["001","សុខ ដារា",5,"",""],["","លី ណា",6,7,8],["001x","សុខ ដារា",1,1,1],["002","ផ្សេង",1,1,1],["","ស្ទួន",1,"",""],["","មិនស្គាល់",1,"",""],["005","ស្ទួន",99,26,"abc"]];
+var D=IO.detect([{sn:"s",rows:rows}],c,"ខែធ្នូ ឆ្នាំ2026");eq([D.ok,D.type,D.hr],[true,"table",0],"header table recognised");
+R={f:{},r:{"i:001":{c:22}}};var snapR=JSON.stringify(R),P=IO.plan(c,R,rows,D.hr,D.map,D.type);
+eq(JSON.stringify(R),snapR,"plan writes nothing");
+eq(P.items.map(function(x){return[x.key,x.by]}),[["i:002","id"],["i:001","id"],["n:លី ណា","name"]],"ID first, then unique name");
+ok(P.errs.length>=6,"unknown ID, mismatched name, ambiguous, unknown, over max, non-number reported: "+P.errs.length);
+IO.apply(c,R,P);eq(R.r["i:002"],{a:10,c:20,o:21},"written to the ID owner");eq(R.r["i:001"],{c:22,a:5},"blank cell keeps old score");
+eq(c.st.length,5,"import never creates students");ok(!R.r["i:005"],"row with only invalid values writes nothing");
+var dupRows=[rows[0],["001","",1,"",""],["001","",2,"",""]];eq(IO.plan(c,R0(),dupRows,0,D.map,"table").items.length,0,"same student twice → skipped");
+ok(!IO.detect([{sn:"s",rows:[["a","b"],[1,2]]}],c,"x").ok,"unknown format rejected");
+ok(!IO.detect([{sn:"s",rows:[["ពិន្ទុប្រចាំខែ · មុខវិជ្ជា គណិតវិទ្យា · ថ្នាក់ 11A · ខែធ្នូ ឆ្នាំ2026 · x"],[],["ឈ្មោះសិស្ស","ប្រឡងបិទ/25"]]}],c,"ខែធ្នូ ឆ្នាំ2026").ok,"export of another class rejected");
+ok(!IO.detect([{sn:"s",rows:[["ឈ្មោះសិស្ស","ប្រឡងបិទ/30"],["a",1]]}],c,"x").ok,"wrong maximum rejected");
+function tpl(g){var A=[[],["","",g],[],["","","","",20,"","",20,20],[],[],[]];A.push([1,"សុខ","ដារា","ប",10,"","",15,18,"","","","","",20,21]);return A}
+ok(!IO.detect([{sn:"x",rows:tpl(9)}],c,"x").ok,"template of another grade rejected");
+D=IO.detect([{sn:"x",rows:tpl(12)}],c,"x");eq(D.type,"tpl","template recognised");
+c=mkc("12A",[["1","សុខ ដារា"],["2","ចាន់ ពៅ"]]);R={f:{a:10},r:{"i:2":{a:5}}};
+var old=pts(c,R,1,"a");IO.apply(c,R,IO.plan(c,R,tpl(12),D.hr,D.map,"tpl"));
+eq([R.r["i:1"].a,R.f.a],[10,20],"template scores + full");ok(Math.abs(pts(c,R,1,"a")-old)<1e-9,"students not in the file keep their value");
+/* Export → Import ត្រឡប់ (គ្រប់ថ្នាក់) */
+["7A","10A","12A"].forEach(function(cn){
+  var c=mkc(cn,base),X=IO.maxes({n:cn});c.st.forEach(function(s){s.g="ប្រុស"});c.ms={"2026-12":{f:{},r:{"i:S1":{a:1,h:2,b:3,c:4,o:5,t1:6},"i:S3":{a:7,o:X.o}}}};
+  rs.c={T1:[c]};TX.set("T1",0,"2026-12");
+  var A=[["ពិន្ទុប្រចាំខែ · មុខវិជ្ជា គណិតវិទ្យា · ថ្នាក់ "+cn+" · "+TX.moTxt()+" · x"],[]].concat(TX.rowsOut(c));
+  var shuffled=A.slice(0,3).concat(A.slice(3).reverse());
+  var D=IO.detect([{sn:cn,rows:shuffled}],c,TX.moTxt());eq([D.ok,D.hr],[true,2],cn+" own export recognised");
+  var R=R0(),P=IO.plan(c,R,shuffled,D.hr,D.map,D.type);IO.apply(c,R,P);
+  eq(R.r["i:S1"],{a:1,h:2,b:3,c:4,o:5},cn+" round trip S1");eq(R.r["i:S3"],{a:7,o:X.o},cn+" round trip S3");ok(!R.r["i:S2"],cn+" empty student untouched");eq(P.errs,[],cn+" no errors");
+});
+
+/* ---------- កែ ID / ឈ្មោះ ---------- */
+function full(){return{n:"12A",st:st([["S1","ដារា"],["S2","ស្រីពៅ"],["","លី"]]),ms:{"2026-11":{f:{},r:{"i:S1":{c:20},"n:លី":{a:3}}},"2026-12":{f:{},r:{"i:S1":{t1:5,t1f:30}}}},org:{n:6,r:{"i:S1":{g:2,ro:"h"}},ph:{"i:S1":"data:x"}},seat:{lay:"d2",s:["i:S2","i:S1"],abMap:{"i:S1":"ខ","i:S2":"ក"}}}}
+c=full();var e=STID.edit(c,0,"id","១០០");
+eq([e.ok,c.st[0].id,e.moved],[true,"100",["i:S1","i:100"]],"ID normalised and moved");
+eq([c.ms["2026-11"].r["i:100"].c,c.ms["2026-12"].r["i:100"].t1f,c.org.r["i:100"].ro,c.org.ph["i:100"],c.seat.s[1],c.seat.abMap["i:100"]],[20,30,"h","data:x","i:100","ខ"],"scores, group, photo, seat moved");
+ok(!c.ms["2026-11"].r["i:S1"]&&!c.org.r["i:S1"],"old key empty");eq(STID.aliasMap(c),{"i:S1":"i:100"},"alias for monitor data");eq(c.km.length,1,"attendance migration queued");
+c=full();e=STID.edit(c,1,"id","S1");ok(!e.ok&&e.error&&c.st[1].id==="S2","duplicate ID blocked");
+c=full();c.st[0].id="001";ok(!STID.edit(c,1,"id","០០១").ok,"duplicate blocked across digit systems");
+c=full();e=STID.edit(c,2,"id","S3");eq([e.ok,c.ms["2026-11"].r["i:S3"].a],[true,3],"adding an ID keeps the name-keyed scores");
+c=full();e=STID.edit(c,2,"n","លី ណា");eq([c.ms["2026-11"].r["n:លី ណា"].a,c.st[2].pn],[3,["លី"]],"renaming a student without ID moves scores");
+c=full();e=STID.edit(c,0,"n","ដារ៉ា");eq([e.moved,c.ms["2026-11"].r["i:S1"].c],[null,20],"renaming a student with ID keeps the key");
+c=full();c.ms["2026-11"].r["i:OLD"]={c:9,o:8};e=STID.edit(c,0,"id","OLD");ok(!e.ok&&e.confirm&&c.st[0].id==="S1","leftover data needs confirmation");
+e=STID.edit(c,0,"id","OLD",{merge:true});eq(c.ms["2026-11"].r["i:OLD"],{c:20,o:8},"merge: student's own value wins");
+c=full();c.st.push({id:"",n:"កែវ"});ok(!STID.edit(c,3,"n","លី").ok,"renaming onto another no-ID student with data is blocked");
+c=full();ok(!STID.edit(c,2,"n","").ok,"cannot blank the only identifier of a student with data");
+c=full();c.st[1].id="S1";c.st[1].n="ស្ទួន";e=STID.edit(c,1,"id","S7");eq([e.ok,!!e.warn,c.ms["2026-11"].r["i:S1"].c,e.moved],[true,true,20,null],"fixing a duplicate leaves shared data with the remaining holder");
+
+/* ---------- នាំចូលបញ្ជីសិស្ស ---------- */
+c={n:"12A",st:st([["","ដារា"],["","ស្រីពៅ"]]),ms:{"2026-12":{f:{},r:{"n:ដារា":{c:11}}}}};
+var list=[{id:"០០១",n:"ដារា",row:2},{id:"002",n:"ស្រីពៅ",row:3},{id:"003",n:"ថ្មី",row:4}];
+P=STID.rosterPlan(c,list);eq([P.upd.length,P.add.length,P.errs.length],[2,1,0],"adding IDs matches existing students");
+STID.rosterApply(c,P,function(o){return{id:o.id,n:o.n}});eq([c.st.length,c.st[0].id,c.ms["2026-12"].r["i:001"].c],[3,"001",11],"no duplicates, scores follow the new ID");
+P=STID.rosterPlan(c,list);eq([P.upd.length,P.add.length],[3,0],"re-import is idempotent");
+P=STID.rosterPlan(c,[{id:"001",n:"ផ្សេង"}],{strictName:true});eq([P.upd.length,P.errs.length],[0,1],"strict: ID with another name rejected");
+P=STID.rosterPlan(c,[{id:"001",n:"ផ្សេង"}]);eq([P.upd.length,P.warns.length],[1,1],"roster: name change is warned");
+P=STID.rosterPlan(c,[{id:"900",n:"ដារា"}]);eq([P.upd.length,P.add.length,P.errs.length],[0,0,1],"same name with another ID is not duplicated");
+c=mkc("12A",[["1","សុខ"],["","សុខ"]]);P=STID.rosterPlan(c,[{id:"1",n:"សុខ"},{id:"2",n:"សុខ"}]);eq([P.upd.map(function(u){return u.i}),P.add.length],[[0,1],0],"namesakes resolved by ID first");
+c=mkc("12A",[["","សុខ"],["","សុខ"]]);P=STID.rosterPlan(c,[{id:"5",n:"សុខ"}]);eq([P.upd.length,P.add.length,P.errs.length],[0,0,1],"ambiguous namesakes rejected");
+eq(STID.rosterPlan({st:[]},[{id:"1",n:"a"},{id:"១",n:"b"}]).add.length,1,"duplicate ID inside a file");
+
+/* ---------- វត្តមានតាមម៉ោង ---------- */
+var att={"01":{"1":{r:{"i:S1":"U","i:S2":"L"},tx:"",at:100}},"09":{"2":{r:{"i:S1":"E"},at:900}}};
+ok(STID.renameAtt(att,[["i:S1","i:100",500]],st([["100","ដារា"],["S2","ស្រីពៅ"],["S1","អ្នកថ្មី"]])),"attendance changed");
+eq([att["01"]["1"].r["i:100"],att["01"]["1"].r["i:S1"],att["09"]["2"].r["i:S1"]],["U",undefined,"E"],"history moves; later records of the new holder stay");
+eq(att["01"]["1"].tx,"ដារា(A), ស្រីពៅ(L)","excerpt text rebuilt");
+
+/* ---------- ការភ្ជាប់ក្នុងកូដ ---------- */
+var q=read("quiz.js"),sj=read("script.js"),ix=read("index.html");
+ok(/function openTest2\(\)\{[\s\S]{0,1500}STID\.dups\(c\)/.test(q),"test creation blocks duplicate IDs");
+ok(/STID\.sid\(s,i\)/.test(q)&&/STID\.sid\(s,i\)/.test(read("exam.js")),"quiz and exam use the shared sid");
+ok(/stuBind\("rtb","r"\);stuBind\("ptb","p"\)/.test(sj)&&!/s\.id=e\.target\.value/.test(sj),"IDs are committed, not saved per keystroke");
+ok(ix.indexOf("stid.js")>0&&ix.indexOf("stid.js")<ix.indexOf('"script.js'),"stid.js loads before script.js");
+print("monthly_io: checks "+n+" bad "+bad);

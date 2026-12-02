@@ -310,9 +310,10 @@ function goOnline(){
   var E=X.E,F=window.FB,c=myCls().filter(function(x){return x.n===E.cls})[0];
   if(!c||(!c.st.length&&!E.guest)){alert("ថ្នាក់ «"+E.cls+"» មិនទាន់មានបញ្ជីឈ្មោះសិស្សទេ (ឬបើក 🌐 Guest Mode ដើម្បីឱ្យសិស្សវាយឈ្មោះខ្លួនឯង)");return}
   if(!confirm("បើកប្រឡងអនឡាញ «"+EXP.head(E)+"» ឥឡូវនេះ?\n\n• រយៈពេល "+E.dur+" នាទី (ចាប់ពីពេលនេះ)\n• សិស្សមើលប្រធានលើទូរស័ព្ទ ហើយសរសេរចម្លើយលើក្រដាស\n• អស់ម៉ោង → ប្រធានលាក់ដោយស្វ័យប្រវត្តិ"))return;
+  if(STID.dups(c).length){alert("មានអត្តលេខសិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return}
   goingOn=true;
   var code=code6(),endMs=Date.now()+(+E.dur||45)*60000,names=c.st.map(function(s,i){
-    return{k:String(s.id||("n"+(i+1))).replace(/[^A-Za-z0-9_-]/g,"_"),n:s.n,ab:abFor(E,c,s,i)}});
+    return{k:STID.sid(s,i),n:s.n,ab:abFor(E,c,s,i)}});
   Promise.all([F.setDoc(F.doc(window.db,"exm",E.id),{o:E.o,t:EXP.head(E),cls:E.cls,ext:!!c.isExternal,sub:E.sub,dur:+E.dur||45,endMs:endMs,open:true,lx:lxOf(E),names:names,guest:!!E.guest,sch:inf().school}),
     F.setDoc(F.doc(window.db,"exq",E.id+"_"+code),{o:E.o,t:E.id,j:pub(E)})]).then(function(){
     E.on={open:true,code:code,endMs:endMs};

@@ -46,7 +46,9 @@ function open(o){
   var st={sn:names[0],hr:0,map:{},pick:{}};
   names.forEach(function(sn){st.pick[sn]=true});
   function rows(){return rowsOf(wb,st.sn)}
-  function reguess(){var R=rows();st.hr=guessHr(R,o.fields);st.map=guessMap(R[st.hr],o.fields)}
+  /* o.preset={sn,hr,map} = ទម្រង់ដែលអ្នកហៅបានស្គាល់រួច */
+  var pre=o.preset;if(pre&&names.indexOf(pre.sn)>=0)st.sn=pre.sn;
+  function reguess(){var R=rows();if(pre&&pre.sn===st.sn){st.hr=pre.hr;st.map=Object.assign({},pre.map);return}st.hr=guessHr(R,o.fields);st.map=guessMap(R[st.hr],o.fields)}
   reguess();
   var d=dlg("dlgColMap");
   function draw(){

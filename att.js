@@ -245,8 +245,30 @@ p8.addEventListener("click",function(e){
   else if(a==="save"){if(!canDay(x,A.day)||!A.ed)return;save(x)}
 });
 var _renderP=window.renderP;
-window.renderP=function(){_renderP();var c=curCls(),k=c?rt+"|"+c.n:"";if(k!==A.cls){A.cls=k;A.ed=null;A.draft={}}box();
+window.renderP=function(){_renderP();var c=curCls(),k=c?rt+"|"+c.n:"";if(k!==A.cls){A.cls=k;A.ed=null;A.draft={}}box();pendMigrate();
   /* គ្រូបើកផ្ទាំងម្ដងក្នុង Session → ផ្ញើម៉ោងសិក្សាថ្មី (sca) ទៅគណនីប្រធានថ្នាក់ */
   if(!isMon()&&who&&A.sy!==who.id&&window.MONUI&&MONUI.sync){A.sy=who.id;try{MONUI.sync()}catch(e){}}};
-window.ATT={periodsAll:periodsAll,box:box};
+/* 🆔 ID/ឈ្មោះសិស្សប្ដូរ (c.km ពី stid.js) → ផ្ទេរគន្លឹះក្នុង att/… · បរាជ័យ (គ្មានបណ្ដាញ) → នៅក្នុង c.km សាកម្ដងទៀតពេលបើកផ្ទាំង */
+var mig={},migAt={};
+function migrate(tid,c){
+  if(!c||!c.km||!c.km.length||isMon()||!window.FB||!window.db||!FB.getDocs)return Promise.resolve(false);
+  var cn=c.n,k=tid+"_"+ck(cn);if(mig[k])return mig[k].then(function(){return migrate(tid,clsOf(tid,cn))});
+  var pend=c.km.slice(),done=JSON.stringify(pend);migAt[k]=Date.now();
+  function clsOf(t,n){return(rs.c[t]||[]).filter(function(x){return x.n===n})[0]}
+  mig[k]=FB.getDocs(FB.query(FB.collection(db,"att"),FB.where("k","==",k))).then(function(sn){
+    if(sn.metadata&&sn.metadata.fromCache)throw new Error("offline");
+    var ids=[];sn.forEach(function(x){ids.push(x.id)});
+    return ids.reduce(function(p,id){return p.then(function(){var ref=FB.doc(db,"att",id);
+      return FB.runTransaction(db,function(tx){return tx.get(ref).then(function(s){
+        if(!s.exists())return;var d=s.data().d||{},cc=clsOf(tid,cn)||c;
+        if(STID.renameAtt(d,pend,cc.st))tx.update(ref,{d:d});
+      })}).then(function(){delete A.docs[id]})})},Promise.resolve());
+  }).then(function(){
+    var cc=clsOf(tid,cn);if(cc&&cc.km&&JSON.stringify(cc.km.slice(0,pend.length))===done){cc.km=cc.km.slice(pend.length);if(!cc.km.length)delete cc.km;savR()}
+    delete mig[k];box();return true;
+  }).catch(function(e){delete mig[k];console.warn("att migrate:",e&&(e.code||e.message));return false});
+  return mig[k];
+}
+function pendMigrate(){var c=typeof curCls==="function"&&curCls();if(c&&c.km&&!isMon()&&canM()&&Date.now()-(migAt[rt+"_"+ck(c.n)]||0)>60000)migrate(rt,c)}
+window.ATT={periodsAll:periodsAll,box:box,migrate:migrate};
 })();

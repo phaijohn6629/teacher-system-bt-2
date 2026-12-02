@@ -602,7 +602,8 @@ function openTest2(){
   var cl=myClasses(mk.tid),c=cl[mk.ci];if(!c||!mk.items)return Promise.resolve();
   var id=uid().slice(-8),items=mk.items.map(function(q){var o={id:q.id,t:q.t,q:q.q};if(q.t==="mc")o.ch=q.ch;if(q.fg)o.fg=q.fg;if(q.im)o.im=1;return o}),keys={};
   mk.items.forEach(function(q){keys[q.id]=q.t==="mc"?{t:"mc",a:+q.a}:{t:"num",a:String(q.a)};if(q.sl)keys[q.id].s=String(q.sl).slice(0,4000)});
-  var names=c.st.map(function(s,i){return{k:String(s.id||("n"+(i+1))).replace(/[^A-Za-z0-9_-]/g,"_"),n:s.n}});
+  if(STID.dups(c).length){alert("មិនអាចបើកតេស្តបានទេ ព្រោះមាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID នៅផ្ទាំង «សិស្ស និងអវត្តមាន» ជាមុន។");return Promise.resolve()}
+  var names=c.st.map(function(s,i){return{k:STID.sid(s,i),n:s.n}});
   var guest=!!($("qmGu")&&$("qmGu").checked)||!!mk.guest;
   if(guest&&!openTest2.v2){alert("🌐 Guest Mode ត្រូវការ firestore.rules កំណែថ្មី (v2) · សូម Admin Publish ជាមុន");return Promise.resolve()}
   var kind=(c.isExternal||guest)?"g":(mk.kind||"g"),mo=kind==="g"?"":(($("qmM")||{}).value||curMo());
@@ -911,7 +912,8 @@ window.QUIZVIEW=function(){return QV};
 /* ===================== 🏆 តារាងហាត់ថ្នាក់ (practice.html#c=កូដ) =====================
    pcls/{កូដ} = {o, cls, g, names:[{k,n}], open, cr} · prt/{កូដ}_{k} = ពានរង្វាន់របស់សិស្ស {t:{"មេរៀន-កម្រិត":ms}} */
 var PC={list:null,ci:0,rows:{},busy:false};
-function pcKey(s,i){return String(s.id||("n"+(i+1))).replace(/[^A-Za-z0-9_-]/g,"_")}
+function pcKey(s,i){return STID.sid(s,i)}
+function pcDup(c){if(!c||!STID.dups(c).length)return false;alert("មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return true}
 function pcNames(c){return c.st.map(function(s,i){return{k:pcKey(s,i),n:s.n||("សិស្ស "+(i+1))}})}
 function pcUrl(code){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"practice.html#c="+code}
 function pcLoad(){return qGet("pcls",["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.list=a},function(e){console.error("pcls:",e);PC.list=[];PC.err=e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ (សូម Admin Publish firestore.rules កំណែថ្មី · មាន pcls/prt)":"មិនអាចផ្ទុកបានទេ"})}
@@ -1036,6 +1038,7 @@ function pcExAct(a,p){
 function pcAct(a){
   var cl=myClasses(who.id),c=cl[PC.ci];if(!c)return;var p=PC.list.filter(function(x){return x.cls===c.n})[0];
   if(a==="pcnew"){
+    if(pcDup(c))return;
     var code=uid().slice(-10),doc={o:who.id,cls:c.n,g:XC.gc(c)||0,ext:!!c.isExternal,names:pcNames(c),open:true,cr:new Date().toISOString()};PC.busy=true;renderPrac();
     FB.setDoc(FB.doc(db,"pcls",code),doc).then(function(){PC.busy=false;PC.list.push(Object.assign({id:code},doc));PC.rows[code]={};renderPrac();notify("បានបង្កើតតំណហ្វឹកហាត់")},function(e){PC.busy=false;renderPrac();alert(e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ · សូម Admin Publish firestore.rules កំណែថ្មី (មាន pcls/prt)":"មិនអាចបង្កើតបានទេ")});
     return;
@@ -1046,7 +1049,7 @@ function pcAct(a){
   if(a==="pcqr"){showLinkUrl(pcUrl(p.id),"🧮 តំណហ្វឹកហាត់ថ្នាក់ "+c.n);return}
   if(a==="pcrf"){delete PC.rows[p.id];renderPrac();return}
   if(a==="pcgu"){var gv=!p.guest;FB.updateDoc(FB.doc(db,"pcls",p.id),{guest:gv}).then(function(){p.guest=gv;renderPrac();notify(gv?"បានបើក Guest Mode · សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងបាន":"បានបិទ Guest Mode")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
-  if(a==="pcnm"){var nm=pcNames(c);FB.updateDoc(FB.doc(db,"pcls",p.id),{names:nm}).then(function(){p.names=nm;renderPrac();notify("បានធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+nm.length+" នាក់)")},function(){alert("មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ")});return}
+  if(a==="pcnm"){if(pcDup(c))return;var nm=pcNames(c);FB.updateDoc(FB.doc(db,"pcls",p.id),{names:nm}).then(function(){p.names=nm;renderPrac();notify("បានធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+nm.length+" នាក់)")},function(){alert("មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ")});return}
   if(a==="pctg"){var o=!p.open;FB.updateDoc(FB.doc(db,"pcls",p.id),{open:o}).then(function(){p.open=o;renderPrac();notify(o?"បានបើកតំណ":"បានបិទតំណ · សិស្សមិនអាចផ្ញើពានរង្វាន់បានទេ")},function(){alert("មិនអាចប្ដូរបានទេ")})}
 }
 /* សម្រាប់ «ពិន្ទុប្រចាំខែ» (monthly.js)៖ បញ្ជីតេស្តរបស់គ្រូ និងពិន្ទុតាមសិស្ស */

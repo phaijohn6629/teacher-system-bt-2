@@ -11,6 +11,7 @@
 | `sched.js` | Schedule & Timesheet | គ្រប់គ្រងកាលវិភាគ និងតារាងម៉ោងបង្រៀន |
 | `monitor.js` | Class Monitoring & Sync | គ្រប់គ្រងគណនីប្រធានថ្នាក់ និងការ Sync ទិន្នន័យថ្នាក់ (`mc`) |
 | `classorg.js` | Class structure & seat plan | រចនាសម្ព័ន្ធថ្នាក់ · ប្លង់តុ · វិញ្ញាសា ក/ខ តាមកៅអី · ចាប់ក្រុម 3D · ចាប់រើសតុ/សិស្ស |
+| `stid.js` | Student ID integrity | អត្តលេខសិស្ស៖ ផ្គូផ្គង · រារាំង ID ជាន់ · ផ្ទេរគន្លឹះពេលកែ (ផ្ទុកមុន `script.js`) |
 | `monthly.js` | Monthly scores | ពិន្ទុប្រចាំខែ (តេស្ត ១/២ ស្វ័យប្រវត្តិ + វាយដោយដៃ) |
 | `quiz.js` | Quiz builder (teacher side) | បង្កើតតេស្ត · ធនាគារលំហាត់ · លទ្ធផលតេស្ត |
 | `test.html` | Quiz page (student side) | ទំព័រសិស្សធ្វើតេស្ត (ជ្រើសចម្លើយ · ផ្ញើ) |
@@ -394,6 +395,15 @@
   - Exact repeated text is never used.
 - Paper ខ: item j has the same form as paper ក item j, with different numbers (≈99%). 🔄 on one item gives a new form, and paper ខ follows it.
 - The exam generator makes open-response items, so there are no auto-generated distractors. Multiple-choice options exist only in the quiz bank (`quiz.js`), entered by teachers.
+
+### ✅ Monthly-score data protection + student ID integrity (2026-12-02) — `stid.js` (new), `monthly.js`, `script.js`, `colmap.js`, `quiz.js`, `exam.js`, `att.js`, `monitor.js`, `tests/monthly_io.js`
+- **Per-score full mark:** `r[k+"f"]` overrides the column full `R.f[k]` in `calc`. Paper scores keep the full shown when typed; test scores keep the test's question count; `r[k+"i"]` = `testId/sid`. `maxes`, `scaleC`, `EXP.total` unchanged.
+- **Sync (`applyTests`) never deletes** when a test is not found (`src[k].gone`) or has no submissions. An auto score is removed only if the test was replaced, the attempt was reset, or that submission now belongs to another student. Keys shared by two students are never written.
+- **Matching:** ID first, and the test name must agree (or a remembered old name `s.pn`); otherwise a warning with «✔ ជាមនុស្សតែមួយ». Duplicate IDs are not matched by ID.
+- **Monthly import:** only the legacy template (C2 = grade) or a header table (incl. own export, same class/month/maximums). ID → unique name; never creates students; preview before writing; t1/t2 not imported. The Excel export still has no ID column (Stage 3).
+- **IDs:** Khmer digits → Latin (`STID.norm`/`STID.sid`). Name/ID inputs commit when editing ends (not per keystroke; skipped during `keepFocus` redraw). `STID.edit` blocks duplicates and moves `ms`/`org`/`seat` keys; `att/…` docs migrate via the `c.km` queue (`ATT.migrate`, retried until it succeeds); `s.pk` lets monitor data keyed by old keys still apply. Practice trophies (`prt`) are not moved.
+- Tests and exams cannot be opened for a class with duplicate IDs. Roster/score/paste imports use `STID.rosterPlan` (no duplicate students).
+- **Pending:** Stage 3 (60/20/20 export/import with ID column), Stage 4 rules (missing component, absent test, c/o input over max). User guide ch. 8 not yet updated for this.
 
 ## Future Roadmap / Pending Task — Exam syllabus-point alignment (planned 2026-11-23, **no code changed yet**)
 
