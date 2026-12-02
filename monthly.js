@@ -3,6 +3,7 @@
    - ពិន្ទុអតិបរមាសរុបតាមថ្នាក់ = rs.mx (ដូចផ្ទាំងលទ្ធផលសិក្សា)
    - ភាគរយ និងកម្រិតនិទ្ទេស = rs.ms (Admin កែ · cfg/rs)
    - នាំចេញ/នាំចូល Excel ទម្រង់ ៦០/២០/២០ (សន្លឹកលាក់ _RMP) — មើលផ្នែក «ដំណាក់កាល ៣» ខាងក្រោម
+   - នាំចេញទម្រង់ App សាលា (៧ ជួរឈរ · គ្មាន _RMP) — មើលផ្នែក «🏫 ទម្រង់ App សាលា»
    - ពិន្ទុរបស់ថ្នាក់ = c.ms["YYYY-MM"] = {f:{ពិន្ទុពេញ}, r:{គន្លឹះសិស្ស:{a,t1,t2,h,b,c,o}}} (rs/{ID គ្រូ})
    - តេស្តលើកទី១/ទី២ យកពីផ្នែក «📝 តេស្ត» (ប្រភេទ លើកទី១/ទី២ និងខែ) ដោយស្វ័យប្រវត្តិ · តេស្តទូទៅមិនរាប់
    - គ្រូអាចវាយ/កែពិន្ទុតេស្តដោយដៃ (តេស្តលើក្រដាស)៖ r.t1m/r.t2m = 1 (ពិន្ទុពេញ៖ R.fm.t1/t2) → ស្វ័យប្រវត្តិមិនជាន់ · លុបទទេ → ត្រឡប់ទៅស្វ័យប្រវត្តិ
@@ -643,14 +644,49 @@ function exportName(c,stages){
   var part=STG.every(function(S){return stages[S[0]]})?"":STG.filter(function(S){return stages[S[0]]}).map(function(S){return"-"+EXFN[S[0]]+stagePct(S[0])}).join("");
   return"ពិន្ទុប្រចាំខែ-"+SUBJ+"-"+String(c.n).replace(/[\\\/:*?"<>|]/g,"-")+"-"+mM+part+".xlsx";
 }
+/* ---------- 🏫 ទម្រង់ App សាលា (studentGrade-*.xlsx) ----------
+   សន្លឹកតែមួយ «Sheet1» · ក្បាលនៅជួរទី ១ · ៧ ជួរឈរថេរ · គ្មាន _RMP / ចំណងជើង · ពិន្ទុ = calc() (មិននាំចូលត្រឡប់ទេ)
+   ⚠️ ក្បាល D/E មានតួ U+200B ៥ តួ ដូចឯកសាររបស់ App សាលា — កុំលុប */
+var SCHH=["Student ID","Name","ពិន្ទុសកម្មភាព (60%)","ពិន្ទុប្រឡង ​​​​​(ទម្រង់បិទ) (20%)","ពិន្ទុប្រឡង ​​​​​(ទម្រង់បើក) (20%)","Total","Grade"];
+var SCHM=[["act",{act:1},"ពិន្ទុសកម្មភាព (60%)","សកម្មភាព60"],["c",{c:1},"ពិន្ទុប្រឡង (ទម្រង់បិទ) (20%)","ប្រឡងបិទ20"],["o",{o:1},"ពិន្ទុប្រឡង (ទម្រង់បើក) (20%)","ប្រឡងបើក20"],["all",{act:1,c:1,o:1},"ទាំងអស់ (60/20/20 + Total + Grade)","ទាំងអស់"]];
+/* → aoa · ផ្នែកដែលមិនជ្រើស ឬគ្មានពិន្ទុ = null (ក្រឡាទទេ) · Total/Grade តែពេលជ្រើសទាំង ៣ · គន្លឹះទិន្នន័យជាន់ → ទុកទទេ */
+function buildSchool(c,stages){
+  var R=rec(c,false),F=R.f||{},sh=sharedKeys(c),all=STG.every(function(S){return stages[S[0]]});
+  return[SCHH.slice()].concat(c.st.map(function(s){
+    var kk=key(s),o=calc(c,sh[kk]?{}:(R.r||{})[kk]||{},F);
+    function v(on,x){return on&&x!=null?r2(x):null}
+    return[STID.norm(s.id),String(s.n||"").trim(),v(stages.act,o.act),v(stages.c,o.c),v(stages.o,o.o),v(all,o.tot),all&&o.g?o.g:null];
+  }));
+}
+function schoolWorkbook(c,stages){
+  var A=buildSchool(c,stages),ws=XLSX.utils.aoa_to_sheet(A);
+  ws["!cols"]=[12,24,22,30,30,9,7].map(function(w){return{wch:w}});
+  A.forEach(function(row,r){if(!r)return;var x=ws[XLSX.utils.encode_cell({r:r,c:0})];if(x){x.t="s";x.z="@"}});
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sheet1");
+  return wb;
+}
+function schoolName(c,stages){
+  var m=SCHM.filter(function(x){return STG.every(function(S){return!x[1][S[0]]===!stages[S[0]]})})[0];
+  return"studentGrade-"+String(c.n).replace(/[\\\/:*?"<>|]/g,"-")+"-"+mM+"-"+m[3]+".xlsx";
+}
+function schoolHtml(c){
+  var W=cfg().w,X=maxes(c),R=rec(c,false),F=R.f||{};
+  var std=[["act",60],["c",20],["o",20]].every(function(x){return stagePct(x[0])===x[1]});
+  var part=c.st.filter(function(s){var o=calc(c,(R.r||{})[key(s)]||{},F);return o.tot!=null&&(o.act==null||o.c==null||o.o==null)}).length;
+  return"<h4 style='margin:8px 0 4px'>🏫 ទម្រង់ App សាលា (សម្រាប់បញ្ចូលប្រព័ន្ធសាលា)</h4><div class=ms-exm>"+
+    SCHM.map(function(m){return"<button type=button data-sch="+m[0]+"><b>🏫 "+m[2]+"</b><small>Student ID · Name · ពិន្ទុ"+(m[0]==="all"?" · Total · Grade":" (ជួរផ្សេងទុកទទេ)")+"</small></button>"}).join("")+"</div>"+
+    "<p class=note>ពិន្ទុពេញតាមថ្នាក់ "+esc(c.n)+"៖ សកម្មភាព /"+fmt(X.act)+" · បិទ /"+fmt(X.c)+" · បើក /"+fmt(X.o)+" · Total /"+fmt(X.T)+"</p>"+
+    (std?"":"<p class=cxwarn>⚠️ ភាគរយដែល Admin កំណត់ គឺ "+stagePct("act")+"/"+stagePct("c")+"/"+stagePct("o")+" ប៉ុន្តែក្បាលតារាងរបស់ App សាលាសរសេរ 60/20/20 ជានិច្ច — សូមពិនិត្យមុនបញ្ចូល។</p>")+
+    (part?"<p class=cxwarn>⚠️ សិស្ស "+kn(part)+" នាក់ មានពិន្ទុមិនទាន់គ្រប់ ៣ ផ្នែក — Total និង Grade គិតតែពិន្ទុដែលមាន។</p>":"");
+}
 function exportHtml(c){
   var noId=c.st.filter(function(s){return!STID.norm(s.id)}).length,dup=STID.dupText(c);
-  return"<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>⬇️ នាំចេញ Excel</h2><p style='margin:0 0 8px'>ថ្នាក់ <b>"+esc(c.n)+"</b> · "+moTxt()+" · ជ្រើសឯកសារដែលត្រូវទាញចេញ៖</p><div class=ms-exm>"+
+  return"<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>⬇️ នាំចេញ Excel</h2><p style='margin:0 0 8px'>ថ្នាក់ <b>"+esc(c.n)+"</b> · "+moTxt()+" · ជ្រើសឯកសារដែលត្រូវទាញចេញ៖</p>"+schoolHtml(c)+"<h4 style='margin:12px 0 4px'>✏️ ទម្រង់ Rean Math Prime (កែ ហើយនាំចូលត្រឡប់វិញ)</h4><div class=ms-exm>"+
     EXM.map(function(m){var pct=m[0]==="all"?STG.map(function(S){return stagePct(S[0])}).join("/"):stagePct(m[0])+"%";
       return"<button type=button data-exm="+m[0]+"><b>⬇️ "+m[2]+" ("+pct+")</b><small>អត្តលេខ · ឈ្មោះសិស្ស · "+m[3]+"</small></button>"}).join("")+"</div>"+
     (noId?"<p class=cxwarn>⚠️ សិស្ស "+kn(noId)+" នាក់ មិនទាន់មានអត្តលេខ — ប្រអប់អត្តលេខនឹងទទេក្នុងឯកសារ។ សូមបញ្ចូលនៅផ្ទាំង «សិស្ស និងអវត្តមាន» មុននាំចូលប្រព័ន្ធសាលា។</p>":"")+
-    (dup?"<p class=cxwarn>⚠️ មាន ID ជាន់គ្នា — សូមកែមុននាំចេញ។</p>":"")+
-    "<p class=note>ឯកសារនីមួយៗកែ ហើយនាំចូលវិញបាន (ផ្គូផ្គងតាមអត្តលេខ) — កុំលុបសន្លឹកលាក់ «"+META+"»។ ជួរសរុបរួម និងនិទ្ទេស មានតែក្នុង «ទាំង ៣ ផ្នែក»។</p>"+
+    (dup?"<p class=cxwarn>⚠️ មាន ID ជាន់គ្នា — សូមកែមុននាំចេញ (ទម្រង់ App សាលាត្រូវបានផ្អាក)។</p>":"")+
+    "<p class=note>ឯកសារទម្រង់ Rean Math Prime កែ ហើយនាំចូលវិញបាន (ផ្គូផ្គងតាមអត្តលេខ) — កុំលុបសន្លឹកលាក់ «"+META+"»។ ជួរសរុបរួម និងនិទ្ទេស មានតែក្នុង «ទាំង ៣ ផ្នែក»។</p>"+
     "<div class=dlgf><button type=button data-x=cancel>បិទ</button></div></form>";
 }
 $("msXl").onclick=function(){
@@ -658,11 +694,12 @@ $("msXl").onclick=function(){
   d.innerHTML=exportHtml(c);d.onchange=null;
   d.onclick=function(e){
     if(e.target.closest("[data-x]")){d.close();return}
-    var b=e.target.closest("[data-exm]");if(!b)return;
-    var m=EXM.filter(function(x){return x[0]===b.dataset.exm})[0];if(!m)return;
+    var sb=e.target.closest("[data-sch]"),b=sb||e.target.closest("[data-exm]");if(!b)return;
+    var m=(sb?SCHM:EXM).filter(function(x){return x[0]===(sb?b.dataset.sch:b.dataset.exm)})[0];if(!m)return;
     loadXL(function(){
       var cc=cls();if(!cc||mT!==ct||cc.n!==cn||mM!==cmo){d.close();alert("ថ្នាក់ ឬខែបានប្ដូរ — សូមសាកម្ដងទៀត។");return}
-      var fn=exportName(cc,m[1]);XLSX.writeFile(workbook(cc,m[1]),fn);notify("បានទាញចេញ៖ "+fn);   /* ប្រអប់នៅបើក → ទាញឯកសារបន្តបាន */
+      if(sb&&STID.dups(cc).length){alert("មាន ID ជាន់គ្នា — សូមកែមុននាំចេញទម្រង់ App សាលា៖\n"+STID.dupText(cc));return}
+      var fn=(sb?schoolName:exportName)(cc,m[1]);XLSX.writeFile((sb?schoolWorkbook:workbook)(cc,m[1]),fn);notify("បានទាញចេញ៖ "+fn);   /* ប្រអប់នៅបើក → ទាញឯកសារបន្តបាន */
     });
   };
   d.showModal();
@@ -698,4 +735,5 @@ function autoPrint(){
 if(window.addEventListener)window.addEventListener("beforeprint",autoPrint);
 window.MSPRINT={html:printHtml,screen:msHtml,auto:autoPrint,widths:PRW};
 window.MSEXP={modes:EXM,name:exportName,html:exportHtml};
+window.MSSCH={head:SCHH,modes:SCHM,build:buildSchool,workbook:schoolWorkbook,name:schoolName};
 })();

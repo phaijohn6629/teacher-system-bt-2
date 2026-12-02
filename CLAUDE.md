@@ -412,6 +412,11 @@
 - **Policy (user decision):** one test missing → average the other; incomplete students keep total/grade. `calc`, `maxes`, `scaleC`, `EXP.total` unchanged.
 - Guide ch. 8, FAQ, quick ref and version table (១.១) updated; PDF regenerated (126 pages).
 
+### ✅ Monthly scores: school-app export format `studentGrade-*.xlsx` (2026-12-02) — `monthly.js`, `tests/monthly_io.js`
+- Export dialog «🏫 ទម្រង់ App សាលា»: one sheet `Sheet1`, header on row 1, 7 columns `Student ID · Name · ពិន្ទុសកម្មភាព (60%) · ពិន្ទុប្រឡង (ទម្រង់បិទ) (20%) · …(ទម្រង់បើក) (20%) · Total · Grade`; no title rows, no `_RMP`. **Headers D/E contain five U+200B exactly like the school sample — do not remove.**
+- Choices 60% / closed 20% / open 20% / all; unselected columns have no cell; Total/Grade only in «all». ID = text, `STID.norm`. Values = `calc()` points on the class scale (grade 12 /125 → 75/25/25). Headers stay 60/20/20 even if Admin changes weights (dialog warns). Duplicate IDs block it; students sharing a data key stay blank. File `studentGrade-{class}-{YYYY-MM}-{part}.xlsx`.
+- The `_RMP` export/import is unchanged; the school file is export-only. Not yet tried in the real school app. The guide book (ch. 8) does not describe it yet.
+
 ## Future Roadmap / Pending Task — Exam syllabus-point alignment (planned 2026-11-23, **no code changed yet**)
 
 ### Audit findings (exam.js, exgen.js)

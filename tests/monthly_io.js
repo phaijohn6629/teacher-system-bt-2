@@ -251,6 +251,49 @@ click("x","cancel");ok(!dlg.open,"close button");
 TX.set("T1",0,"2026-12");els.msXl.onclick();TX.set("T1",0,"2026-11");var nf=files.length,said="";alert=function(m){said=m};click("exm","c");
 ok(files.length===nf&&said,"month changed while the dialog is open → nothing exported");alert=function(){};TX.set("T1",0,"2026-12");
 
+/* ---------- 🏫 នាំចេញទម្រង់ App សាលា (studentGrade-*.xlsx) ---------- */
+var SH=window.MSSCH,Z="​​​​​";
+var HEAD=["Student ID","Name","ពិន្ទុសកម្មភាព (60%)","ពិន្ទុប្រឡង "+Z+"(ទម្រង់បិទ) (20%)","ពិន្ទុប្រឡង "+Z+"(ទម្រង់បើក) (20%)","Total","Grade"];
+function r2_(x){return x==null?null:Math.round(x*100)/100}
+function want(c,i,m){var o=IO.calc(c,MR(c).r[STID.key(c.st[i])]||{},MR(c).f),all=m==="all";
+  return[STID.norm(c.st[i].id),c.st[i].n,m==="act"||all?r2_(o.act):null,m==="c"||all?r2_(o.c):null,m==="o"||all?r2_(o.o):null,all?r2_(o.tot):null,all&&o.g?o.g:null]}
+TX.set("T1",0,MO);
+["7A","8A","9A","10A","11A","12A"].forEach(function(cn){
+  var c=setup(cn,[["0110108","ដារា"],["០១០៩៨៣៥","ស្រីពៅ"],[" 0111248 ","លី"],["0111249","គ្មានពិន្ទុ"]]),keep=JSON.stringify(c),X=IO.maxes(c);
+  c.ms[MO].r={"i:0110108":{a:15,t1:21,t1f:30,h:3,b:4,c:X.c/2,o:X.o},"i:០១០៩៨៣៥":{c:7},"i: 0111248 ":{o:3,h:2}};keep=JSON.stringify(c);
+  SH.modes.forEach(function(m){
+    var wb=SH.workbook(c,m[1]),ws=wb.Sheets.Sheet1,A=ws._aoa,L=cn+" school "+m[0];
+    eq(wb.SheetNames,["Sheet1"],L+": one sheet, no _RMP");ok(!wb.Workbook,L+": nothing hidden");
+    eq(A[0],HEAD,L+": 7 headers on row 1");eq(A.length,5,L+": header + one row per student");
+    eq(A.slice(1),[0,1,2,3].map(function(i){return want(c,i,m[0])}),L+": values = calc(), other columns empty");
+    eq([1,2,3,4].map(function(r){return[ws[r+",0"].v,ws[r+",0"].t,ws[r+",0"].z]}),["0110108","0109835","0111248","0111249"].map(function(v){return[v,"s","@"]}),L+": ID is text, Latin digits, leading zero kept");
+  });
+  var full=SH.build(c,ALL)[1];
+  eq([full[3],full[4]],[r2_(X.c/2),r2_(X.o)],cn+" exam points on the class scale");
+  eq(full[5],r2_(full[2]+full[3]+full[4]),cn+" total = 60 + 20 + 20");
+  eq(SH.build(c,ALL)[4].slice(2),[null,null,null,null,null],cn+" student without scores stays blank");
+  /* លំដាប់ជួរបញ្ជី ៖ ពិន្ទុតាម ID */
+  var rows=SH.build(c,ALL).slice(1);c.st.reverse();eq(SH.build(c,ALL).slice(1),rows.reverse(),cn+" reordered roster: scores follow the ID");c.st.reverse();
+  eq(JSON.stringify(c),keep,cn+" school export never writes data");
+});
+/* ការកំណត់របស់ Admin ៖ ពិន្ទុអតិបរមា និងភាគរយ */
+c=setup("12A",[["001","ដារា"]]);c.ms[MO].r={"i:001":{a:200,af:200,t1:30,t1f:30,h:999,b:999,c:999,o:999}};rs.mx[12]=200;
+eq(SH.build(c,ALL)[1].slice(2),[120,40,40,200,"A"],"Admin maximum 200");
+rs.ms={w:{a:.1,t:.1,h:.2,b:.1,c:.25,o:.25}};eq(SH.build(c,ALL)[1].slice(2),[100,50,50,200,"A"],"Admin weights drive the values");
+eq(SH.build(c,ALL)[0],HEAD,"school headers stay fixed");els.msXl.onclick();ok(/50\/25\/25/.test(dlg.innerHTML),"non-60/20/20 weights are warned");
+delete rs.ms;rs.mx[12]=125;
+/* គន្លឹះជាន់ (គ្មាន ID ឈ្មោះដូចគ្នា) → ទុកទទេ */
+c=setup("12A",[["","លី"],["","លី"]]);eq(SH.build(c,ALL).slice(1).map(function(r){return r.slice(2)}),[[null,null,null,null,null],[null,null,null,null,null]],"shared key: no score copied to either student");
+/* ប៊ូតុងពិត · ឈ្មោះឯកសារ */
+c=setup("12A",[["001","ដារា"],["002","ស្រីពៅ"]]);keepData=JSON.stringify(c);files=[];els.msXl.onclick();
+["act","c","o","all"].forEach(function(m){ok(dlg.innerHTML.indexOf("data-sch="+m+">")>0,"dialog offers school "+m);click("sch",m)});
+eq(files.map(function(f){return f.fn}),["សកម្មភាព60","ប្រឡងបិទ20","ប្រឡងបើក20","ទាំងអស់"].map(function(p){return"studentGrade-12A-2026-12-"+p+".xlsx"}),"school file names: class, month, part");
+eq(files.map(function(f){return f.wb.SheetNames.join()}),["Sheet1","Sheet1","Sheet1","Sheet1"],"every school file is single sheet");
+eq(JSON.stringify(c),keepData,"school buttons never write data");
+c.st[1].id="០០១";files=[];said="";alert=function(m){said=m};els.msXl.onclick();click("sch","all");
+ok(!files.length&&/ID ជាន់/.test(said),"duplicate IDs block the school export");alert=function(){};
+c=setup("12A",[["001","ដារា"]]);els.msXl.onclick();TX.set("T1",0,"2026-11");files=[];click("sch","all");eq(files.length,0,"month changed → no school file");TX.set("T1",0,MO);
+
 /* ---------- បោះពុម្ព / PDF ៖ A4 បញ្ឈរ ដោយគ្មាន «ពិន្ទុដើមដែលបញ្ចូល» ---------- */
 function inf(){return{school:"សាលា",year:"2026-2027"}}function LOGOBT(){return"logo.jpg"}function wpFoot(){return"<div class=cxf></div>"}function tn(){return"គ្រូ"}
 var printed="";function doPrint(h){printed=h}function khSeg(h){return h}
