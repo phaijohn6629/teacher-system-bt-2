@@ -1373,3 +1373,26 @@ body.mon #allMenu{display:none!important}
 /* ឯកសារបោះពុម្ពពិត (@media print ប៉ុណ្ណោះ — មិនប៉ះ html2canvas/PDF ដែលកាត់តាមតួអក្សរពេល overflow-wrap:break-word) · ZWSP ពី khseg.js ជាចំណុចបំបែកពាក្យ */
 @media print{.pg,#prt .pg{word-break:normal;line-break:auto;hyphens:manual}
 .pg :is(td,th) .mt-p,.pg :is(td,th)[style*="justify"],.pg td.cell-j{text-align:left!important;text-justify:auto}}
+/* 🗓️ ពិន្ទុប្រចាំខែ ៖ ប្រអប់នាំចេញដាច់ដោយឡែក */
+.ms-exm{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.ms-exm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;width:100%}
+.ms-exm small{font-weight:400;opacity:.75}
+/* 🖨️ ពិន្ទុប្រចាំខែ ៖ A4 បញ្ឈរ (បោះពុម្ព + PDF) · ជួរឈរកំណត់ទទឹងថេរ */
+@page mspg{size:A4 portrait;margin:10mm}
+.pg.msp{page:mspg;box-sizing:border-box;max-width:100%}
+.pg.msp table.ct.mspt{table-layout:fixed;width:100%;min-width:0;box-sizing:border-box}
+.pg.msp table.ct.mspt :is(th,td){padding:3px 2px;font-size:9pt;line-height:1.65;overflow:hidden;overflow-wrap:break-word;white-space:normal}
+.pg.msp table.ct.mspt th{font-size:8pt;line-height:1.6}
+.pg.msp table.ct.mspt th small{font-size:7.5pt;font-weight:400}
+.pg.msp table.ct.mspt td.mn{text-align:left;padding-left:4px;font-weight:700}
+.pg.msp table.ct.mspt td.mid{font-size:8.5pt;overflow-wrap:anywhere}
+.pg.msp .cxf{gap:3mm;margin-left:0;margin-right:0}
+.pg.msp .cxf .moul{font-size:8.5pt!important;line-height:1.9!important}
+.pg.msp .cxr{min-width:62mm;font-size:9pt}
+/* PDF (html2canvas)៖ បំបែកតាមតួអក្សរធ្វើឱ្យអក្សរខ្មែរខូច → បិទ break-word/kerning ក្នុងឯកសារនេះ */
+.pdfw .pg.msp,.pdfw .pg.msp :is(table.ct.mspt th,table.ct.mspt td,div,b,small,span,p){word-break:normal!important;overflow-wrap:normal!important;letter-spacing:0!important;font-kerning:none}
+/* PDF៖ html2canvas គូសបន្ទាត់ collapse ជាន់ពីរ → ប្រើ separate (បន្ទាត់ ស្ដាំ+ក្រោម) */
+.pdfw .pg.msp table.ct.mspt{border-collapse:separate;border-spacing:0;border:0}
+.pdfw .pg.msp table.ct.mspt :is(th,td){border:0;border-right:1px solid #000;border-bottom:1px solid #000}
+.pdfw .pg.msp table.ct.mspt :is(thead tr:first-child th,tr.pdfpad td){border-top:1px solid #000}
+.pdfw .pg.msp table.ct.mspt :is(thead tr:first-child th:first-child,tbody td:first-child){border-left:1px solid #000}

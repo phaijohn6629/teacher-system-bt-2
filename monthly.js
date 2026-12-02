@@ -622,13 +622,6 @@ $("msImp").onclick=function(){
 window.MSIO={build:buildExport,workbook:workbook,sheets:sheetsOf,meta:readMeta,planS:planStages,applyS:applyStages,writes:writes,detect:detect,plan:planImport,apply:applyImport,tests:applyTests,match:matchFull,calc:calc,maxes:maxes,setScore:setScore,setFull:setFull};
 
 /* ---------- ⬇️ នាំចេញ Excel · 🖨️ បោះពុម្ព ---------- */
-function rowsOut(c){
-  var R=rec(c,false),F=R.f||{},X=maxes(c),out=[["ល.រ","ឈ្មោះសិស្ស","ភេទ","សកម្មភាព(ដើម)","តេស្ត១(ដើម)","តេស្ត២(ដើម)","ស្រាវជ្រាវ(ដើម)","សៀវភៅ(ដើម)",
-    "សកម្មភាព/"+fmt(X.a),"តេស្ត/"+fmt(X.t),"ស្រាវជ្រាវ/"+fmt(X.h),"សៀវភៅ/"+fmt(X.b),"សរុបសកម្មភាព/"+fmt(X.act),"ប្រឡងបិទ/"+fmt(X.c),"ប្រឡងបើក/"+fmt(X.o),"សរុប/"+fmt(X.T),"និទ្ទេស"]];
-  c.st.forEach(function(s,i){var r=(R.r||{})[key(s)]||{},o=calc(c,r,F),v=function(x){return x==null?"":r2(x)};
-    out.push([i+1,s.n,s.g||"",v(r.a),v(r.t1),v(r.t2),v(r.h),v(r.b),v(o.a),v(o.t),v(o.h),v(o.b),v(o.act),v(o.c),v(o.o),v(o.tot),o.g])});
-  return out;
-}
 function moTxt(){var p=mM.split("-");return"ខែ"+M[+p[1]-1]+" ឆ្នាំ"+kn(p[0])}
 /* XLSX workbook ពី buildExport ៖ ក្បាលក្រុមបញ្ចូលគ្នា · ID ជាអក្សរ (រក្សាសូន្យ) · កំណត់ចំណាំពិន្ទុពេញ · សន្លឹកលាក់ _RMP */
 function workbook(c,stages){
@@ -643,32 +636,66 @@ function workbook(c,stages){
   return wb;
 }
 function sheetsOf(wb){return wb.SheetNames.map(function(n){return{sn:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:true})}})}
+/* ជម្រើសនាំចេញដាច់ដោយឡែក (បញ្ចូលប្រព័ន្ធសាលា) ៖ [គន្លឹះ, ដំណាក់កាល, ចំណងជើង, ជួរពិន្ទុ] · គ្រប់ជម្រើសមាន អត្តលេខ + ឈ្មោះ + _RMP */
+var EXM=[["act",{act:1},"ពិន្ទុសកម្មភាព","សកម្មភាព · តេស្ត១ · តេស្ត២ · ស្រាវជ្រាវ · សៀវភៅ · សរុបសកម្មភាព"],["c",{c:1},"ពិន្ទុប្រឡង (ទម្រង់បិទ)","ប្រឡងបិទ"],["o",{o:1},"ពិន្ទុប្រឡង (ទម្រង់បើក)","ប្រឡងបើក"],["all",{act:1,c:1,o:1},"ទាំង ៣ ផ្នែក","ពិន្ទុទាំងអស់ · សរុប · និទ្ទេស"]];
+var EXFN={act:"សកម្មភាព",c:"ប្រឡងបិទ",o:"ប្រឡងបើក"};
+function exportName(c,stages){
+  var part=STG.every(function(S){return stages[S[0]]})?"":STG.filter(function(S){return stages[S[0]]}).map(function(S){return"-"+EXFN[S[0]]+stagePct(S[0])}).join("");
+  return"ពិន្ទុប្រចាំខែ-"+SUBJ+"-"+String(c.n).replace(/[\\\/:*?"<>|]/g,"-")+"-"+mM+part+".xlsx";
+}
+function exportHtml(c){
+  var noId=c.st.filter(function(s){return!STID.norm(s.id)}).length,dup=STID.dupText(c);
+  return"<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>⬇️ នាំចេញ Excel</h2><p style='margin:0 0 8px'>ថ្នាក់ <b>"+esc(c.n)+"</b> · "+moTxt()+" · ជ្រើសឯកសារដែលត្រូវទាញចេញ៖</p><div class=ms-exm>"+
+    EXM.map(function(m){var pct=m[0]==="all"?STG.map(function(S){return stagePct(S[0])}).join("/"):stagePct(m[0])+"%";
+      return"<button type=button data-exm="+m[0]+"><b>⬇️ "+m[2]+" ("+pct+")</b><small>អត្តលេខ · ឈ្មោះសិស្ស · "+m[3]+"</small></button>"}).join("")+"</div>"+
+    (noId?"<p class=cxwarn>⚠️ សិស្ស "+kn(noId)+" នាក់ មិនទាន់មានអត្តលេខ — ប្រអប់អត្តលេខនឹងទទេក្នុងឯកសារ។ សូមបញ្ចូលនៅផ្ទាំង «សិស្ស និងអវត្តមាន» មុននាំចូលប្រព័ន្ធសាលា។</p>":"")+
+    (dup?"<p class=cxwarn>⚠️ មាន ID ជាន់គ្នា — សូមកែមុននាំចេញ។</p>":"")+
+    "<p class=note>ឯកសារនីមួយៗកែ ហើយនាំចូលវិញបាន (ផ្គូផ្គងតាមអត្តលេខ) — កុំលុបសន្លឹកលាក់ «"+META+"»។ ជួរសរុបរួម និងនិទ្ទេស មានតែក្នុង «ទាំង ៣ ផ្នែក»។</p>"+
+    "<div class=dlgf><button type=button data-x=cancel>បិទ</button></div></form>";
+}
 $("msXl").onclick=function(){
-  var c=cls();if(!c)return;var on={act:true,c:true,o:true},d=dlg3("dlgMsExp"),ct=mT,cn=c.n,cmo=mM;
-  function draw(){
-    var any=STG.some(function(S){return on[S[0]]}),all=STG.every(function(S){return on[S[0]]});
-    d.innerHTML="<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>⬇️ នាំចេញ Excel</h2><p style='margin:0 0 8px'>ថ្នាក់ <b>"+esc(cn)+"</b> · "+moTxt()+"</p>"+stageBoxes(on)+
-      "<p class=note>អត្តលេខ និងឈ្មោះសិស្ស មានជានិច្ច · ជួរសរុប និងនិទ្ទេស មានតែពេលជ្រើសទាំង ៣"+(all?"":" (ពេលនេះមិនមាន)")+"។ ឯកសារនេះកែ ហើយនាំចូលវិញបាន — កុំលុបសន្លឹកលាក់ «"+META+"»។</p>"+
-      "<div class=dlgf><button type=button data-x=cancel>បោះបង់</button><button type=button class=primary data-x=ok"+(any?"":" disabled")+">នាំចេញ</button></div></form>";
-  }
-  d.onchange=function(e){if(e.target.dataset.stg){on[e.target.dataset.stg]=e.target.checked;draw()}};
+  var c=cls();if(!c)return;var d=dlg3("dlgMsExp"),ct=mT,cn=c.n,cmo=mM;
+  d.innerHTML=exportHtml(c);d.onchange=null;
   d.onclick=function(e){
-    var b=e.target.closest("[data-x]");if(!b||b.disabled)return;d.close();if(b.dataset.x!=="ok")return;
+    if(e.target.closest("[data-x]")){d.close();return}
+    var b=e.target.closest("[data-exm]");if(!b)return;
+    var m=EXM.filter(function(x){return x[0]===b.dataset.exm})[0];if(!m)return;
     loadXL(function(){
-      var cc=cls();if(!cc||mT!==ct||cc.n!==cn||mM!==cmo){alert("ថ្នាក់ ឬខែបានប្ដូរ — សូមសាកម្ដងទៀត។");return}
-      var part=STG.every(function(S){return on[S[0]]})?"":"-"+STG.filter(function(S){return on[S[0]]}).map(function(S){return stagePct(S[0])+S[0]}).join("-");
-      XLSX.writeFile(workbook(cc,on),"ពិន្ទុប្រចាំខែ-"+SUBJ+"-"+cn+"-"+cmo+part+".xlsx");
+      var cc=cls();if(!cc||mT!==ct||cc.n!==cn||mM!==cmo){d.close();alert("ថ្នាក់ ឬខែបានប្ដូរ — សូមសាកម្ដងទៀត។");return}
+      var fn=exportName(cc,m[1]);XLSX.writeFile(workbook(cc,m[1]),fn);notify("បានទាញចេញ៖ "+fn);   /* ប្រអប់នៅបើក → ទាញឯកសារបន្តបាន */
     });
   };
-  draw();d.showModal();
+  d.showModal();
 };
-$("msPr").onclick=function(){
-  var c=cls();if(!c)return;var A=rowsOut(c),I=inf();
-  var h="<div class='pg osum msp'><div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
+/* 🖨️ ឯកសារបោះពុម្ព / PDF ៖ A4 បញ្ឈរ · មិនបង្ហាញ «ពិន្ទុដើមដែលបញ្ចូល» (មានតែលើអេក្រង់កែពិន្ទុ) · ការគណនាដដែល (calc) */
+var PRW=[5,11,19.5,4.5,7,7,7,7,7.5,6.5,6.5,6.5,5];   /* ទទឹងជួរឈរ (%) · ផលបូក ១០០ */
+function printTable(c){
+  var R=rec(c,false),F=R.f||{},X=maxes(c),act=stagePct("act");
+  var max=function(v){return"<small>/"+fmt(v)+"</small>"},th2=function(h,v){return"<th rowspan=2>"+h+"<br>"+max(v)+"</th>"};
+  return"<table class='ct mspt'><colgroup>"+PRW.map(function(w){return"<col style='width:"+w+"%'>"}).join("")+"</colgroup><thead>"+
+    "<tr><th rowspan=2>ល.រ</th><th rowspan=2>អត្តលេខ</th><th rowspan=2>ឈ្មោះសិស្ស</th><th rowspan=2>ភេទ</th><th colspan=5>ពិន្ទុសកម្មភាព "+act+"%</th>"+
+    th2("ប្រឡង<br>បិទ "+stagePct("c")+"%",X.c)+th2("ប្រឡង<br>បើក "+stagePct("o")+"%",X.o)+th2("សរុប",X.T)+"<th rowspan=2>និទ្ទេស</th></tr>"+
+    "<tr>"+[["សកម្ម<br>ភាព",X.a],["តេស្ត",X.t],["ស្រាវ<br>ជ្រាវ",X.h],["សៀវភៅ",X.b],["សរុប",X.act]].map(function(x){return"<th>"+x[0]+"<br>"+max(x[1])+"</th>"}).join("")+"</tr></thead>"+
+    c.st.map(function(s,i){var o=calc(c,(R.r||{})[key(s)]||{},F),v=function(k){return"<td>"+fmt(o[k])+"</td>"};
+      return"<tbody><tr><td>"+(i+1)+"</td><td class=mid>"+esc(s.id||"")+"</td><td class=mn>"+esc(s.n)+"</td><td>"+esc((s.g||"").slice(0,1))+"</td>"+v("a")+v("t")+v("h")+v("b")+"<td><b>"+fmt(o.act)+"</b></td>"+v("c")+v("o")+"<td><b>"+fmt(o.tot)+"</b></td><td><b>"+esc(o.g)+"</b></td></tr></tbody>"}).join("")+"</table>";
+}
+function printHtml(c){
+  var I=inf();
+  return"<div class='pg msp'><div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
    "<div class=hl><div style='display:flex;align-items:center;gap:10px'><img src='"+LOGOBT()+"' class=logo style='border-radius:50%' alt=''><div><b>"+esc(I.school)+"</b><br>កម្មវិធីសាលារៀនជំនាន់ថ្មី</div></div><div style='text-align:right'>ឆ្នាំសិក្សា៖ <b>"+esc(I.year)+"</b></div></div>"+
    "<h2 class=moul style='text-align:center;font-size:13pt;margin:4px 0 2px'>តារាងពិន្ទុប្រចាំខែ</h2><p style='text-align:center;margin:0 0 6px'>ថ្នាក់ <b>"+esc(c.n)+"</b> · មុខវិជ្ជា <b>"+esc(SUBJ)+"</b> · "+moTxt()+" · គ្រូ៖ <b>"+esc(tn(mT))+"</b></p>"+
-   "<table class=ct><thead><tr>"+A[0].map(function(x){return"<th>"+esc(x)+"</th>"}).join("")+"</tr></thead><tbody>"+A.slice(1).map(function(r){return"<tr>"+r.map(function(x,j){return"<td"+(j===1?" style='text-align:left'":"")+">"+esc(x)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table>"+
-   wpFoot(mT,tn(mT),"គ្រូបង្រៀន",true)+"</div>";
+   printTable(c)+wpFoot(mT,tn(mT),"គ្រូបង្រៀន",true)+"</div>";
+}
+$("msPr").onclick=function(){
+  var c=cls();if(!c)return;var h=printHtml(c);
   window.SCHX.fontsOk().then(function(){doPrint(h)});
 };
+/* ⌘P / Ctrl+P ពេលផ្ទាំង p18 កំពុងបើក → បោះពុម្ពឯកសារដដែល (មិនមែនតារាងកែពិន្ទុ) · prtClean (script.js) សម្អាតក្រោយ */
+function autoPrint(){
+  var B=document.body;if(B.classList.contains("pm")||B.classList.contains("lpp")||$("p18").hidden)return;
+  var c=cls();if(!c)return;$("prt").innerHTML=khSeg(printHtml(c));B.classList.add("pm");
+}
+if(window.addEventListener)window.addEventListener("beforeprint",autoPrint);
+window.MSPRINT={html:printHtml,screen:msHtml,auto:autoPrint,widths:PRW};
+window.MSEXP={modes:EXM,name:exportName,html:exportHtml};
 })();

@@ -7,7 +7,7 @@ var els={};function $(i){return els[i]||(els[i]={addEventListener:function(){},s
 var rs={mx:{7:100,8:100,9:100,10:150,11:125,12:125},c:{},ms:{}},who={id:"T1"},data=[{id:"T1",name:"x"}],M=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
 function isAdm(){return false}function esc(s){return String(s)}function kn(s){return String(s)}function savR(){}function notify(){}function alert(){}
 var QUIZ={nmKey:eval("("+read("quiz.js").match(/function nmKey\(s\)\{[^\n]*\}/)[0]+")")};
-var src=read("monthly.js").replace("window.renderMs=renderMs;","window.TX={rowsOut:rowsOut,set:function(t,i,m){mT=t;mI=i;mM=m},moTxt:moTxt};window.renderMs=renderMs;");
+var src=read("monthly.js").replace("window.renderMs=renderMs;","window.TX={set:function(t,i,m){mT=t;mI=i;mM=m},moTxt:moTxt};window.renderMs=renderMs;");
 eval(src);
 var IO=window.MSIO;
 function st(list){return list.map(function(x){return{id:x[0],n:x[1]}})}
@@ -96,11 +96,16 @@ D=IO.detect([{sn:"x",rows:tpl(12)}],c,"x");eq(D.type,"tpl","template recognised"
 c=mkc("12A",[["1","សុខ ដារា"],["2","ចាន់ ពៅ"]]);R={f:{a:10},r:{"i:2":{a:5}}};
 var old=pts(c,R,1,"a");IO.apply(c,R,IO.plan(c,R,tpl(12),D.hr,D.map,"tpl"));
 eq([R.r["i:1"].a,R.f.a],[10,20],"template scores + full");ok(Math.abs(pts(c,R,1,"a")-old)<1e-9,"students not in the file keep their value");
+/* ឯកសារនាំចេញចាស់ (ដំណាក់កាល ២ · គ្មាន _RMP) — ត្រូវនាំចូលបានដដែល */
+function stage2(c,R){var X=IO.maxes(c),F=R.f||{},out=[["ល.រ","ឈ្មោះសិស្ស","ភេទ","សកម្មភាព(ដើម)","តេស្ត១(ដើម)","តេស្ត២(ដើម)","ស្រាវជ្រាវ(ដើម)","សៀវភៅ(ដើម)","សកម្មភាព/"+X.a,"តេស្ត/"+X.t,"ស្រាវជ្រាវ/"+X.h,"សៀវភៅ/"+X.b,"សរុបសកម្មភាព/"+X.act,"ប្រឡងបិទ/"+Math.round(X.c*100)/100,"ប្រឡងបើក/"+Math.round(X.o*100)/100,"សរុប/"+X.T,"និទ្ទេស"]];
+  c.st.forEach(function(s,i){var r=R.r[STID.key(s)]||{},o=IO.calc(c,r,F),v=function(x){return x==null?"":Math.round(x*100)/100};
+    out.push([i+1,s.n,s.g||"",v(r.a),v(r.t1),v(r.t2),v(r.h),v(r.b),v(o.a),v(o.t),v(o.h),v(o.b),v(o.act),v(o.c),v(o.o),v(o.tot),o.g])});
+  return out}
 /* Export → Import ត្រឡប់ (គ្រប់ថ្នាក់) */
 ["7A","10A","12A"].forEach(function(cn){
   var c=mkc(cn,base),X=IO.maxes({n:cn});c.st.forEach(function(s){s.g="ប្រុស"});c.ms={"2026-12":{f:{},r:{"i:S1":{a:1,h:2,b:3,c:4,o:5,t1:6},"i:S3":{a:7,o:X.o}}}};
   rs.c={T1:[c]};TX.set("T1",0,"2026-12");
-  var A=[["ពិន្ទុប្រចាំខែ · មុខវិជ្ជា គណិតវិទ្យា · ថ្នាក់ "+cn+" · "+TX.moTxt()+" · x"],[]].concat(TX.rowsOut(c));
+  var A=[["ពិន្ទុប្រចាំខែ · មុខវិជ្ជា គណិតវិទ្យា · ថ្នាក់ "+cn+" · "+TX.moTxt()+" · x"],[]].concat(stage2(c,c.ms["2026-12"]));
   var shuffled=A.slice(0,3).concat(A.slice(3).reverse());
   var D=IO.detect([{sn:cn,rows:shuffled}],c,TX.moTxt());eq([D.ok,D.hr],[true,2],cn+" own export recognised");
   var R=R0(),P=IO.plan(c,R,shuffled,D.hr,D.map,D.type);IO.apply(c,R,P);
@@ -204,6 +209,75 @@ eq(IO.meta([{sn:"_RMP",rows:[["RMP",1],["row","k","{bad"]]}]),null,"corrupt _RMP
 c=mkc("12A",base);var X=IO.maxes(c),one=IO.calc(c,{t2:X.t},{}),none=IO.calc(c,{a:X.a},{});
 eq([one.t,none.t],[X.t,null],"one test missing → average of the rest; both missing → none");
 ok(none.tot===X.a&&none.g==="F","incomplete student still shows total and grade");
+
+/* ---------- នាំចេញដាច់ដោយឡែក ៦០ / ២០ បិទ / ២០ បើក (ចុចប៊ូតុងពិត → workbook → នាំចូលវិញ) ---------- */
+var files=[],noted=[],dlg={showModal:function(){this.open=true},close:function(){this.open=false}};
+window.document={getElementById:function(){return dlg},activeElement:null};
+function loadXL(cb){cb()}
+notify=function(m){noted.push(m)};
+var XLSX={utils:{
+  aoa_to_sheet:function(a){var ws={_aoa:clone(a)};a.forEach(function(r,i){r.forEach(function(v,j){ws[i+","+j]={v:v,t:typeof v==="number"?"n":"s"}})});return ws},
+  encode_cell:function(x){return x.r+","+x.c},book_new:function(){return{SheetNames:[],Sheets:{}}},
+  book_append_sheet:function(wb,ws,n){wb.SheetNames.push(n);wb.Sheets[n]=ws},
+  sheet_to_json:function(ws){return clone(ws._aoa)}},
+  writeFile:function(wb,fn){files.push({wb:wb,fn:fn})}};
+function click(attr,val){var b={dataset:{},disabled:false};b.dataset[attr]=val;dlg.onclick({target:{closest:function(q){return q==="[data-"+attr+"]"?b:null}}})}
+c=setup("12A",[["001","ដារា"],["002","ស្រីពៅ"],["","លី"]]);
+els.msXl.onclick();
+["act","c","o","all"].forEach(function(m){ok(dlg.innerHTML.indexOf("data-exm="+m+">")>0,"dialog offers "+m)});
+ok(/សកម្មភាព \(60%\)/.test(dlg.innerHTML)&&/ទម្រង់បិទ\) \(20%\)/.test(dlg.innerHTML)&&/ទម្រង់បើក\) \(20%\)/.test(dlg.innerHTML)&&/\(60\/20\/20\)/.test(dlg.innerHTML),"labels with percentages");
+ok(/សិស្ស 1 នាក់ មិនទាន់មានអត្តលេខ/.test(dlg.innerHTML),"missing ID warned");
+var keepData=JSON.stringify(c);
+["act","c","o","all"].forEach(function(m){click("exm",m)});
+eq(files.length,4,"one file per click");ok(dlg.open,"dialog stays open for the next file");eq(JSON.stringify(c),keepData,"export never writes data");
+eq(files.map(function(f){return f.fn.replace("ពិន្ទុប្រចាំខែ-គណិតវិទ្យា-12A-2026-12","")}),["-សកម្មភាព60.xlsx","-ប្រឡងបិទ20.xlsx","-ប្រឡងបើក20.xlsx",".xlsx"],"distinct file names");
+var WANT={0:["សកម្មភាព","តេស្ត១","តេស្ត២","ស្រាវជ្រាវ","សៀវភៅ","សរុបសកម្មភាព"],1:["ប្រឡងបិទ"],2:["ប្រឡងបើក"]};
+[0,1,2].forEach(function(i){
+  var wb=files[i].wb,ws=wb.Sheets[wb.SheetNames[0]],H=ws._aoa[2];
+  eq(H.slice(0,4),["ល.រ","អត្តលេខ","ឈ្មោះសិស្ស","ភេទ"],i+" ID and name columns");
+  eq(H.slice(4).map(function(h){return h.replace(/ \(.*|\/.*/,"")}),WANT[i],i+" only its own score columns");
+  eq([3,4,5].map(function(r){return[ws[r+",1"].v,ws[r+",1"].t,ws[r+",1"].z,ws[r+",2"].v]}),[["001","s","@","ដារា"],["002","s","@","ស្រីពៅ"],["","s","@","លី"]],i+" ID kept as text (leading zeros)");
+  eq(wb.SheetNames[1],"_RMP",i+" metadata sheet");eq(wb.Workbook.Sheets[1].Hidden,1,i+" metadata hidden");
+});
+/* បញ្ចូលឯកសារទាំង ៣ វិញ ម្ដងមួយ (ជួរច្រឡំលំដាប់) ៖ ផ្គូផ្គងតាម ID · មិនប៉ះផ្នែកផ្សេង */
+[["h",1,0],["c",9,1],["o",8,2]].forEach(function(q){
+  var sh=IO.sheets(files[q[2]].wb),A=sh[0].rows,ci=-1;A[2].forEach(function(h,j){if(RX[q[0]].test(h))ci=j});
+  A[3][ci]=q[1];sh[0].rows=A.slice(0,3).concat(A.slice(3).reverse());
+  var before=clone(MR(c).r),P=plan(c,sh);eq(kinds(P),["i:001 "+q[0]+" edit"],q[0]+" file: one edit");eq(P.items[0].by,"id",q[0]+" matched by ID");
+  IO.applyS(c,MR(c),P,{act:1,c:1,o:1},{});before["i:001"][q[0]]=q[1];if(q[0]==="c")before["i:001"].cs=MR(c).r["i:001"].cs;
+  eq(MR(c).r,before,q[0]+" file touches only its own score");
+});
+click("x","cancel");ok(!dlg.open,"close button");
+TX.set("T1",0,"2026-12");els.msXl.onclick();TX.set("T1",0,"2026-11");var nf=files.length,said="";alert=function(m){said=m};click("exm","c");
+ok(files.length===nf&&said,"month changed while the dialog is open → nothing exported");alert=function(){};TX.set("T1",0,"2026-12");
+
+/* ---------- បោះពុម្ព / PDF ៖ A4 បញ្ឈរ ដោយគ្មាន «ពិន្ទុដើមដែលបញ្ចូល» ---------- */
+function inf(){return{school:"សាលា",year:"2026-2027"}}function LOGOBT(){return"logo.jpg"}function wpFoot(){return"<div class=cxf></div>"}function tn(){return"គ្រូ"}
+var printed="";function doPrint(h){printed=h}function khSeg(h){return h}
+window.SCHX={fontsOk:function(){return{then:function(f){f()}}}};
+c=setup("12A",[["001","ដារា"],["002","ស្រីពៅ"],["","លី"]]);keepData=JSON.stringify(c);
+els.msPr.onclick();var h=printed;
+ok(/^<div class='pg msp'>/.test(h)&&!/\b(osum|land)\b/.test(h),"portrait page (no landscape class)");
+ok(!/ពិន្ទុដើម|\(ដើម\)|ms-in|<input/.test(h),"raw input group is not printed");
+ok(/ពិន្ទុសកម្មភាព 60%/.test(h)&&/បិទ 20%/.test(h)&&/បើក 20%/.test(h),"60 / 20 / 20 headings");
+var rows=h.split("</thead>")[1].split("</table>")[0].split("<tr>").slice(1),cells=rows.map(function(r){return r.split(/<td[^>]*>/).slice(1).map(function(x){return x.replace(/<\/?(td|tr|b|tbody)>/g,"")})});
+eq(cells.map(function(r){return r.length}),[13,13,13],"13 columns");eq((h.match(/<col /g)||[]).length,13,"one width per column");
+eq(Math.round(window.MSPRINT.widths.reduce(function(s,x){return s+x},0)*10)/10,100,"widths add to 100%");
+eq(cells.map(function(r){return r[1]}),["001","002",""],"ID column printed");
+var o=IO.calc(c,MR(c).r["i:001"],MR(c).f),f2=function(x){return x==null?"":String(Math.round(x*100)/100)};
+eq(cells[0].slice(4),[o.a,o.t,o.h,o.b,o.act,o.c,o.o,o.tot].map(f2).concat([o.g]),"printed numbers = calc()");
+eq(JSON.stringify(c),keepData,"printing never writes data");
+var scr=window.MSPRINT.screen(c,true);
+ok(/ពិន្ទុដើមដែលបញ្ចូល/.test(scr)&&["a","t1","t2","h","b"].every(function(k){return scr.indexOf("data-mk="+k+" ")>0}),"edit screen keeps the raw input group");
+var css=read("style.css");
+ok(/@page mspg\{size:A4 portrait;margin:10mm\}/.test(css)&&/\.pg\.msp\{page:mspg/.test(css),"named A4 portrait page");
+ok(/\.pg\.msp table\.ct\.mspt\{table-layout:fixed;width:100%;min-width:0/.test(css),"fixed layout, global min-width removed");
+ok((h.match(/<tbody>/g)||[]).length===3,"one tbody per student (PDF page breaks row by row)");
+ok(/\.pdfw \.pg\.msp[^{]*\{word-break:normal!important;overflow-wrap:normal!important/.test(css),"html2canvas keeps Khmer shaping");
+/* Ctrl+P */
+var cls_=[],prt=$("prt");document.body={classList:{contains:function(x){return cls_.indexOf(x)>=0},add:function(x){cls_.push(x)}}};
+$("p18").hidden=true;window.MSPRINT.auto();eq(cls_,[],"Ctrl+P elsewhere is left alone");
+$("p18").hidden=false;window.MSPRINT.auto();ok(cls_[0]==="pm"&&/pg msp/.test(prt.innerHTML),"Ctrl+P on p18 prints the same document");
 
 /* ---------- កែ ID / ឈ្មោះ ---------- */
 function full(){return{n:"12A",st:st([["S1","ដារា"],["S2","ស្រីពៅ"],["","លី"]]),ms:{"2026-11":{f:{},r:{"i:S1":{c:20},"n:លី":{a:3}}},"2026-12":{f:{},r:{"i:S1":{t1:5,t1f:30}}}},org:{n:6,r:{"i:S1":{g:2,ro:"h"}},ph:{"i:S1":"data:x"}},seat:{lay:"d2",s:["i:S2","i:S1"],abMap:{"i:S1":"ខ","i:S2":"ក"}}}}
