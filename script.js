@@ -3306,25 +3306,13 @@ function gt(i){var s=0,n=0;OC.forEach(function(_,g){var v=gs(i,g);if(v!==""){s+=
 function lvl(p){return p>=ob.th[0]/100?OL[0]:p>=ob.th[1]/100?OL[1]:p>=ob.th[2]/100?OL[2]:OL[3]}
 function tots(i){var T=gt(i);return T===""?"សរុប៖ —":"សរុប៖ <b>"+T+" / 165</b> ("+(T/165*100).toFixed(1)+"%) · <b>"+lvl(T/165)+"</b>"}
 function oopt(sel){return(obsLead()?data:data.filter(function(t){return t.id===sel})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>"}).join("")}
-function renderO(){obsRAuto();[1,2,3].forEach(function(n){$("ov"+n).hidden=n!==ov});
+function renderO(){[1,2,3].forEach(function(n){$("ov"+n).hidden=n!==ov});
 [].forEach.call(document.querySelectorAll("#oseg button"),function(b){b.setAttribute("aria-selected",+b.dataset.ov===ov)});
 $("od").innerHTML=DY.map(function(d,i){return"<option value="+i+(i===ob.d?" selected":"")+">"+d+"</option>"}).join("");
 $("oy").value=ob.y;
 $("om").innerHTML="<option value=-1"+(om===-1?" selected":"")+">ទាំងអស់</option>"+XM.slice(0,9).map(function(m,i){return"<option value="+i+(i===om?" selected":"")+">"+M[m-1]+"</option>"}).join("");
 if(ov===1)renderO1();if(ov===2)renderO2();if(ov===3)renderO3()}
-/* ស្ដារកំណត់ត្រាសង្កេតដែលបាត់ (ជួរទទេប៉ុណ្ណោះ) · រកគ្រូតាម id រួចតាមឈ្មោះ ក្នុងបញ្ជីគ្រូ។ auto = Admin ស្ដារឱ្យ ក្រោយទិន្នន័យ Server មកដល់ · មិនដូច្នោះទេ មានប៊ូតុង */
-var OBS_RESTORES=[];
-function obsRTeacher(x){var z=function(v){return String(v||"").replace(/[\u200b\u200c\u200d]/g,"")};
-  var t=x.id?data.filter(function(u){return u.id===x.id})[0]:null;if(t)return t;
-  var m=data.filter(function(u){return z(u.name).indexOf(x.nm)>=0});return m.length===1?m[0]:null}
-function obsRCan(x){var r=ob.r[x.i];return isAdm()&&!!obsRTeacher(x)&&!!r&&gt(x.i)===""}
-function obsRList(){return OBS_RESTORES.filter(obsRCan)}
-function obsRApply(x){var t=obsRTeacher(x);if(!t||!obsRCan(x))return false;
-  var r=normObsRow(jcl(x.row),t.id);r.t=t.id;r.o=(data.filter(function(u){return u.id===x.by})[0]||{}).id||ob.r[x.i].o||"";
-  ob.r[x.i]=r;saveO();return true}
-function obsRSrv(){var n=sy.need&&sy.need.obs;return !!n&&!!sy.srv&&!!sy.srv.obs&&Object.keys(sy.srv.obs).length>=n}
-function obsRAuto(){if(!obsRSrv())return false;var ch=false;obsRList().forEach(function(x){if(x.auto&&obsRApply(x))ch=true});return ch}
-function renderO1(){obsRAuto();var rb=$("orst");if(rb){var L=obsRList();rb.hidden=!L.length;rb.innerHTML=L.map(function(x,k){return"<button type=button data-or='"+k+"'>♻️ ស្ដារកំណត់ត្រាសង្កេត "+esc(obsRTeacher(x).name)+"</button> "}).join("")}
+function renderO1(){
 var b="";
 var xh=0,hm=-1;
 ob.r.forEach(function(r,i){var mi=r.x?XM.indexOf(omn(i)):Math.floor(i/4);if(om!==-1&&mi!==om)return;if(!obsVis(r))return;var t=gt(i);
@@ -3440,7 +3428,6 @@ var isAdmin = obsLead()||(a[1]!=="dt"&&a[1]!=="t"&&obsEdit(r));
 if(!isAdmin) { alert("លោកគ្រូមិនមានសិទ្ធិកែប្រែកាលវិភាគសង្កេតនេះទេ!"); renderO1(); return; }
 if(a[1]==="dt"&&e.target.value&&!wkday(e.target.value)){alert("សូមជ្រើសថ្ងៃច័ន្ទ ដល់ថ្ងៃសុក្រ ប៉ុណ្ណោះ!");renderO1();return}
 r[a[1]]=e.target.value;saveO();renderO1();};
-if($("orst"))$("orst").onclick=function(e){var b=e.target.closest("button[data-or]");if(!b)return;var x=obsRList()[+b.dataset.or];if(x&&obsRApply(x)){oc=x.i;ov=2;renderO()}};
 $("ov1t").onclick=function(e){var b=e.target.closest("button");if(b&&b.dataset.of!=null){oc=+b.dataset.of;ov=2;renderO()}
   if(b&&b.dataset.odel!=null&&obsLead()){var i=+b.dataset.odel,r=ob.r[i];if(!r||!r.x)return;if(gt(i)!==""&&!confirm("ការសង្កេតនេះមានពិន្ទុរួចហើយ។ លុបមែនទេ?"))return;
     ob.r.splice(i,1);if(oc>=ob.r.length)oc=0;saveO();renderO()}};
