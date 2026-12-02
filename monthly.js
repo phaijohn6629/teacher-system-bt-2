@@ -646,16 +646,18 @@ function exportName(c,stages){
 }
 /* ---------- 🏫 ទម្រង់ App សាលា (studentGrade-*.xlsx) ----------
    សន្លឹកតែមួយ «Sheet1» · ក្បាលនៅជួរទី ១ · ៧ ជួរឈរថេរ · គ្មាន _RMP / ចំណងជើង · ពិន្ទុ = calc() (មិននាំចូលត្រឡប់ទេ)
+   ⚠️ App សាលាអានតែជួរពិន្ទុទី ១ (C) ៖ ទាញផ្នែកតែមួយ (សកម្មភាព/បិទ/បើក) → ដាក់ក្នុង C ជានិច្ច · D–G ទទេ · «ទាំងអស់» → C/D/E/F/G
    ⚠️ ក្បាល D/E មានតួ U+200B ៥ តួ ដូចឯកសាររបស់ App សាលា — កុំលុប */
 var SCHH=["Student ID","Name","ពិន្ទុសកម្មភាព (60%)","ពិន្ទុប្រឡង ​​​​​(ទម្រង់បិទ) (20%)","ពិន្ទុប្រឡង ​​​​​(ទម្រង់បើក) (20%)","Total","Grade"];
 var SCHM=[["act",{act:1},"ពិន្ទុសកម្មភាព (60%)","សកម្មភាព60"],["c",{c:1},"ពិន្ទុប្រឡង (ទម្រង់បិទ) (20%)","ប្រឡងបិទ20"],["o",{o:1},"ពិន្ទុប្រឡង (ទម្រង់បើក) (20%)","ប្រឡងបើក20"],["all",{act:1,c:1,o:1},"ទាំងអស់ (60/20/20 + Total + Grade)","ទាំងអស់"]];
-/* → aoa · ផ្នែកដែលមិនជ្រើស ឬគ្មានពិន្ទុ = null (ក្រឡាទទេ) · Total/Grade តែពេលជ្រើសទាំង ៣ · គន្លឹះទិន្នន័យជាន់ → ទុកទទេ */
+/* → aoa · ផ្នែកតែមួយ → C · ជួរដែលមិនប្រើ ឬគ្មានពិន្ទុ = null (ក្រឡាទទេ) · D/E/Total/Grade តែពេលជ្រើសទាំង ៣ · គន្លឹះទិន្នន័យជាន់ → ទុកទទេ */
 function buildSchool(c,stages){
   var R=rec(c,false),F=R.f||{},sh=sharedKeys(c),all=STG.every(function(S){return stages[S[0]]});
+  var colC=all?"act":STG.filter(function(S){return stages[S[0]]})[0][0];
   return[SCHH.slice()].concat(c.st.map(function(s){
     var kk=key(s),o=calc(c,sh[kk]?{}:(R.r||{})[kk]||{},F);
     function v(on,x){return on&&x!=null?r2(x):null}
-    return[STID.norm(s.id),String(s.n||"").trim(),v(stages.act,o.act),v(stages.c,o.c),v(stages.o,o.o),v(all,o.tot),all&&o.g?o.g:null];
+    return[STID.norm(s.id),String(s.n||"").trim(),v(true,o[colC]),v(all,o.c),v(all,o.o),v(all,o.tot),all&&o.g?o.g:null];
   }));
 }
 function schoolWorkbook(c,stages){
@@ -674,7 +676,7 @@ function schoolHtml(c){
   var std=[["act",60],["c",20],["o",20]].every(function(x){return stagePct(x[0])===x[1]});
   var part=c.st.filter(function(s){var o=calc(c,(R.r||{})[key(s)]||{},F);return o.tot!=null&&(o.act==null||o.c==null||o.o==null)}).length;
   return"<h4 style='margin:8px 0 4px'>🏫 ទម្រង់ App សាលា (សម្រាប់បញ្ចូលប្រព័ន្ធសាលា)</h4><div class=ms-exm>"+
-    SCHM.map(function(m){return"<button type=button data-sch="+m[0]+"><b>🏫 "+m[2]+"</b><small>Student ID · Name · ពិន្ទុ"+(m[0]==="all"?" · Total · Grade":" (ជួរផ្សេងទុកទទេ)")+"</small></button>"}).join("")+"</div>"+
+    SCHM.map(function(m){return"<button type=button data-sch="+m[0]+"><b>🏫 "+m[2]+"</b><small>Student ID · Name · "+(m[0]==="all"?"ពិន្ទុ · Total · Grade":"ពិន្ទុក្នុងជួរ C «"+SCHH[2]+"» (ជួរផ្សេងទុកទទេ)")+"</small></button>"}).join("")+"</div>"+
     "<p class=note>ពិន្ទុពេញតាមថ្នាក់ "+esc(c.n)+"៖ សកម្មភាព /"+fmt(X.act)+" · បិទ /"+fmt(X.c)+" · បើក /"+fmt(X.o)+" · Total /"+fmt(X.T)+"</p>"+
     (std?"":"<p class=cxwarn>⚠️ ភាគរយដែល Admin កំណត់ គឺ "+stagePct("act")+"/"+stagePct("c")+"/"+stagePct("o")+" ប៉ុន្តែក្បាលតារាងរបស់ App សាលាសរសេរ 60/20/20 ជានិច្ច — សូមពិនិត្យមុនបញ្ចូល។</p>")+
     (part?"<p class=cxwarn>⚠️ សិស្ស "+kn(part)+" នាក់ មានពិន្ទុមិនទាន់គ្រប់ ៣ ផ្នែក — Total និង Grade គិតតែពិន្ទុដែលមាន។</p>":"");

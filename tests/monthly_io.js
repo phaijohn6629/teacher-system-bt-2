@@ -256,7 +256,7 @@ var SH=window.MSSCH,Z="​​​​​";
 var HEAD=["Student ID","Name","ពិន្ទុសកម្មភាព (60%)","ពិន្ទុប្រឡង "+Z+"(ទម្រង់បិទ) (20%)","ពិន្ទុប្រឡង "+Z+"(ទម្រង់បើក) (20%)","Total","Grade"];
 function r2_(x){return x==null?null:Math.round(x*100)/100}
 function want(c,i,m){var o=IO.calc(c,MR(c).r[STID.key(c.st[i])]||{},MR(c).f),all=m==="all";
-  return[STID.norm(c.st[i].id),c.st[i].n,m==="act"||all?r2_(o.act):null,m==="c"||all?r2_(o.c):null,m==="o"||all?r2_(o.o):null,all?r2_(o.tot):null,all&&o.g?o.g:null]}
+  return[STID.norm(c.st[i].id),c.st[i].n,r2_(o[all?"act":m]),all?r2_(o.c):null,all?r2_(o.o):null,all?r2_(o.tot):null,all&&o.g?o.g:null]}
 TX.set("T1",0,MO);
 ["7A","8A","9A","10A","11A","12A"].forEach(function(cn){
   var c=setup(cn,[["0110108","ដារា"],["០១០៩៨៣៥","ស្រីពៅ"],[" 0111248 ","លី"],["0111249","គ្មានពិន្ទុ"]]),keep=JSON.stringify(c),X=IO.maxes(c);
@@ -265,9 +265,19 @@ TX.set("T1",0,MO);
     var wb=SH.workbook(c,m[1]),ws=wb.Sheets.Sheet1,A=ws._aoa,L=cn+" school "+m[0];
     eq(wb.SheetNames,["Sheet1"],L+": one sheet, no _RMP");ok(!wb.Workbook,L+": nothing hidden");
     eq(A[0],HEAD,L+": 7 headers on row 1");eq(A.length,5,L+": header + one row per student");
-    eq(A.slice(1),[0,1,2,3].map(function(i){return want(c,i,m[0])}),L+": values = calc(), other columns empty");
+    eq(A.slice(1),[0,1,2,3].map(function(i){return want(c,i,m[0])}),L+": values = calc(), single part in column C, other columns empty");
     eq([1,2,3,4].map(function(r){return[ws[r+",0"].v,ws[r+",0"].t,ws[r+",0"].z]}),["0110108","0109835","0111248","0111249"].map(function(v){return[v,"s","@"]}),L+": ID is text, Latin digits, leading zero kept");
   });
+  /* App សាលាស្គាល់តែជួរ C ៖ បិទ/បើក ត្រូវនៅ C ហើយ D–G គ្មានក្រឡា (ពិនិត្យលើសន្លឹកពិត) */
+  [["act",X.act],["c",X.c/2],["o",X.o]].forEach(function(p){
+    var m=SH.modes.filter(function(x){return x[0]===p[0]})[0],ws=SH.workbook(c,m[1]).Sheets.Sheet1,L=cn+" "+p[0]+" only";
+    var o=IO.calc(c,MR(c).r["i:0110108"],MR(c).f);
+    eq(ws["1,2"]&&ws["1,2"].v,r2_(o[p[0]]),L+": score written in column C");
+    if(p[0]!=="act")eq(ws["1,2"].v,r2_(p[1]),L+": column C on the class scale");
+    ok([1,2,3,4].every(function(r){return[3,4,5,6].every(function(k){var x=ws[r+","+k];return!x||x.v==null||x.v===""})}),L+": D/E/F/G empty");
+  });
+  var al=SH.workbook(c,ALL).Sheets.Sheet1,ao=IO.calc(c,MR(c).r["i:0110108"],MR(c).f);
+  eq([2,3,4,5,6].map(function(k){return al["1,"+k]&&al["1,"+k].v}),[r2_(ao.act),r2_(ao.c),r2_(ao.o),r2_(ao.tot),ao.g],cn+" all: C/D/E/F/G filled as before");
   var full=SH.build(c,ALL)[1];
   eq([full[3],full[4]],[r2_(X.c/2),r2_(X.o)],cn+" exam points on the class scale");
   eq(full[5],r2_(full[2]+full[3]+full[4]),cn+" total = 60 + 20 + 20");
