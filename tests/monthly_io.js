@@ -104,8 +104,106 @@ eq([R.r["i:1"].a,R.f.a],[10,20],"template scores + full");ok(Math.abs(pts(c,R,1,
   var shuffled=A.slice(0,3).concat(A.slice(3).reverse());
   var D=IO.detect([{sn:cn,rows:shuffled}],c,TX.moTxt());eq([D.ok,D.hr],[true,2],cn+" own export recognised");
   var R=R0(),P=IO.plan(c,R,shuffled,D.hr,D.map,D.type);IO.apply(c,R,P);
-  eq(R.r["i:S1"],{a:1,h:2,b:3,c:4,o:5},cn+" round trip S1");eq(R.r["i:S3"],{a:7,o:X.o},cn+" round trip S3");ok(!R.r["i:S2"],cn+" empty student untouched");eq(P.errs,[],cn+" no errors");
+  eq(R.r["i:S1"],{a:1,h:2,b:3,c:4,o:5},cn+" round trip S1");eq(R.r["i:S3"],{a:7,o:X.o},cn+" round trip S3");ok(!R.r["i:S2"],cn+" empty student untouched");eq(P.errs.filter(function(x){return!/_RMP/.test(x)}),[],cn+" no errors");eq(P.errs.length,1,cn+" Stage 2 export: tests skipped with one notice");
 });
+
+/* ---------- ដំណាក់កាល ៣ ៖ ទម្រង់ ៦០ / ២០ / ២០ ---------- */
+var tn=function(){return"គ្រូ"};
+var ALL={act:1,c:1,o:1},MO="2026-12";
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function setup(cn,list){
+  var c=mkc(cn,list||[["001","ដារា"],["002","ស្រីពៅ"],["","លី"]]),X=IO.maxes(c);
+  c.st.forEach(function(s){s.g="ប្រុស"});
+  c.ms={};c.ms[MO]={f:{t1:30,a:20},src:{t1:{id:"q",n:30},c:{id:"qc",n:40}},r:{
+    "i:001":{a:15,t1:21,t1f:30,t1i:"q/001",t2:8,t2m:1,t2f:10,h:3,b:4,c:X.c/2,cs:X.c/2,o:5},
+    "i:002":{a:50,af:100,t1:12,t1m:1,t1f:30,c:7},
+    "n:លី":{o:X.o,h:2}}};
+  rs.c={T1:[c]};TX.set("T1",0,MO);return c;
+}
+function file(c,stages){var E=IO.build(c,stages||ALL);return[{sn:c.n,rows:clone(E.aoa)},{sn:"_RMP",rows:clone(E.meta)}]}
+function col(f,re){var H=f[0].rows[2];for(var i=0;i<H.length;i++)if(re.test(H[i]))return i;return-1}
+var RX={id:/^អត្តលេខ/,n:/^ឈ្មោះ/,a:/^សកម្មភាព \(/,t1:/^តេស្ត១/,t2:/^តេស្ត២/,h:/^ស្រាវ/,b:/^សៀវភៅ/,c:/^ប្រឡងបិទ/,o:/^ប្រឡងបើក/,act:/^សរុបសកម្មភាព/,tot:/^សរុប\//,g:/^និទ្ទេស/};
+function cell(f,row,k,v){var r=f[0].rows[3+row],i=col(f,RX[k]);if(v===undefined)return r[i];r[i]=v}
+function MR(c){return c.ms[MO]}
+function plan(c,f){return IO.planS(c,MR(c),f)}
+function kinds(P){var a=[];P.items.forEach(function(x){x.cells.forEach(function(q){a.push(x.key+" "+q.k+" "+q.kind)})});return a}
+function run(c,f,stages,use){var P=plan(c,f);ok(P.ok,"plan ok "+P.error);return IO.applyS(c,MR(c),P,stages||ALL,use)}
+
+["7A","8A","9A","10A","11A","12A"].forEach(function(cn){
+  var c=setup(cn),f=file(c),before=JSON.stringify(c);
+  var P=plan(c,f);eq([P.ok,P.items.length,P.errs,P.warns],[true,0,[],[]],cn+" untouched round trip has nothing to write");
+  run(c,f);eq(JSON.stringify(c),before,cn+" data identical (flags and own fulls kept)");
+  var X=IO.maxes(c);
+  eq(f[0].rows[2],["ល.រ","អត្តលេខ","ឈ្មោះសិស្ស","ភេទ","សកម្មភាព (ពេញ/20)","តេស្ត១ (ពេញ/30)","តេស្ត២ (ពេញ/"+Math.round(X.t*100)/100+")","ស្រាវជ្រាវ (ពេញ/"+Math.round(X.h*100)/100+")","សៀវភៅ (ពេញ/"+Math.round(X.b*100)/100+")","សរុបសកម្មភាព/"+Math.round(X.act*100)/100,"ប្រឡងបិទ/"+Math.round(X.c*100)/100,"ប្រឡងបើក/"+Math.round(X.o*100)/100,"សរុប/"+X.T,"និទ្ទេស"],cn+" columns");
+  eq(f[0].rows[1].filter(function(x){return x}),["ពិន្ទុសកម្មភាព (60%)","ពិន្ទុប្រឡង (ទម្រង់បិទ) (20%)","ពិន្ទុប្រឡង (ទម្រង់បើក) (20%)","លទ្ធផល (គណនាស្វ័យប្រវត្តិ)"],cn+" group headings");
+  /* គ្រូកែក្នុងឯកសារ */
+  cell(f,0,"h",1);cell(f,2,"c",X.c);run(c,f);eq([MR(c).r["i:001"].h,MR(c).r["n:លី"].c],[1,X.c],cn+" edits written");
+});
+
+/* ដំណាក់កាលនីមួយៗ */
+[["act",["a","t1","t2","h","b","act"]],["c",["c"]],["o",["o"]]].forEach(function(S){
+  var only={};only[S[0]]=1;var c=setup("12A"),f=file(c,only);
+  eq([f[0].rows[2].length,col(f,RX.tot),col(f,RX.g)],[4+S[1].length,-1,-1],S[0]+" alone: own columns, no result columns");
+  var P=plan(c,f);eq([Object.keys(P.present),P.items.length],[[S[0]],0],S[0]+" alone round trip");
+});
+var c=setup("12A"),f=file(c);cell(f,0,"a",11);cell(f,0,"c",9);cell(f,0,"o",8);var keep=clone(MR(c).r["i:001"]);
+run(c,f,{c:1});keep.c=9;eq(MR(c).r["i:001"],keep,"only the selected stage is written");
+
+/* ការបញ្ចូលគ្នា ៣ ផ្លូវ */
+c=setup("12A");f=file(c);cell(f,0,"a","");run(c,f);eq(MR(c).r["i:001"].a,15,"blank keeps");
+c=setup("12A");f=file(c);cell(f,0,"b",0);run(c,f);eq(MR(c).r["i:001"].b,0,"typed zero is written");
+c=setup("12A");f=file(c);MR(c).r["i:001"].h=9;eq(kinds(plan(c,f)),["i:001 h stale"],"system newer");run(c,f);eq(MR(c).r["i:001"].h,9,"stale file does not overwrite");
+c=setup("12A");f=file(c);cell(f,0,"h",7);MR(c).r["i:001"].h=9;var P=plan(c,f);eq(kinds(P),["i:001 h conflict"],"both changed");
+eq(IO.applyS(c,MR(c),P,ALL,{}).cells,0,"conflict keeps system by default");eq(MR(c).r["i:001"].h,9,"kept");IO.applyS(c,MR(c),P,ALL,{"i:001|h":1});eq(MR(c).r["i:001"].h,7,"ticked: file value");
+c=setup("12A");f=file(c);cell(f,0,"h",7);MR(c).r["i:001"].h=7;eq(kinds(plan(c,f)),[],"same value on both sides is not a conflict");
+c=setup("12A");f=file(c);delete MR(c).r["i:002"];P=plan(c,f);eq(kinds(P),["i:002 a restore","i:002 t1 restore","i:002 c restore"],"manual scores restored");
+c=setup("12A");var t0=IO.calc(c,MR(c).r["i:002"],MR(c).f);f=file(c);delete MR(c).r["i:002"];run(c,f);eq(IO.calc(c,MR(c).r["i:002"],MR(c).f),t0,"restore gives the same result (own fulls)");eq([MR(c).r["i:002"].af,MR(c).r["i:002"].t1m],[100,1],"own full and manual flag restored");
+c=setup("12A");f=file(c);delete MR(c).r["i:001"].t1;delete MR(c).r["i:001"].c;eq(kinds(plan(c,f)),["i:001 t1 autoskip","i:001 c autoskip"],"removed auto scores are not resurrected");run(c,f);eq([MR(c).r["i:001"].t1,MR(c).r["i:001"].c],[undefined,undefined],"stay removed");
+c=setup("12A");f=file(c);cell(f,0,"t1",25);run(c,f);eq([MR(c).r["i:001"].t1,MR(c).r["i:001"].t1m,MR(c).r["i:001"].t1f,MR(c).r["i:001"].t1i],[25,1,30,undefined],"edited auto test → manual");
+IO.tests(c,MR(c),{t1:tst("q",30,[["001","ដារា",3]])});eq(MR(c).r["i:001"].t1,25,"sync does not overwrite it");
+c=setup("12A");f=file(c);cell(f,0,"c",20);run(c,f);IO.tests(c,MR(c),{c:tst("qc",40,[["001","ដារា",40]])});eq(MR(c).r["i:001"].c,20,"edited closed exam survives sync");
+c=setup("12A");f=file(c);cell(f,0,"t1",25);MR(c).f.t1=40;run(c,f);eq(MR(c).r["i:001"].t1f,30,"edit keeps the full shown in the file header");
+
+/* ពិន្ទុពេញតាមក្រឡា */
+c=setup("12A");var E=IO.build(c,ALL);ok(E.notes.some(function(n){return n.r===4&&/\/100/.test(n.t)}),"cell with its own full is annotated");
+f=file(c);eq(cell(f,1,"a"),50,"raw value above the column full is exported");eq(plan(c,f).errs,[],"and re-imports without error");
+cell(f,1,"a",60);ok(plan(c,f).errs.length===1,"edited value is checked against the header full");
+cell(f,1,"a",18);run(c,f);eq([MR(c).r["i:002"].a,MR(c).r["i:002"].af],[18,undefined],"edited value uses the header full");
+
+/* ការផ្គូផ្គង */
+c=setup("12A");f=file(c);var rr=f[0].rows;f[0].rows=rr.slice(0,3).concat(rr.slice(3).reverse());f[0].rows[3][col(f,RX.b)]=1;run(c,f);eq(MR(c).r["n:លី"].b,1,"shuffled rows");eq(MR(c).r["i:001"].b,4,"others untouched");
+c=setup("12A");f=file(c);cell(f,0,"id","០០១");cell(f,0,"h",6);run(c,f);eq(MR(c).r["i:001"].h,6,"Khmer digits");
+c=setup("12A");f=file(c);cell(f,0,"id",1);cell(f,0,"h",6);P=plan(c,f);eq([P.items[0].by,P.warns.length],["zero",1],"stripped zeros matched and flagged");eq(kinds(P),["i:001 h edit"],"baseline still found");
+c=setup("12A",[["001","ដារា"],["01","ដារា"],["","លី"]]);f=file(c);cell(f,0,"id",1);cell(f,0,"h",6);P=plan(c,f);ok(!P.items.some(function(x){return x.cells.some(function(q){return q.k==="h"&&q.v===6})}),"ambiguous stripped zeros skipped");
+c=setup("12A");f=file(c);cell(f,0,"n","ផ្សេង");cell(f,0,"h",6);P=plan(c,f);eq([P.items.length,P.errs.length],[0,1],"ID with another name skipped");
+c=setup("12A");f=file(c);c.st[1].id="001";cell(f,0,"h",6);P=plan(c,f);ok(P.items.every(function(x){return x.key!=="i:001"})&&P.errs.length>0,"duplicate ID skipped");
+c=setup("12A");f=file(c);f[0].rows.push(clone(f[0].rows[3]));cell(f,0,"h",6);eq(plan(c,f).items.length,0,"repeated row skipped");
+c=setup("12A");f=file(c);STID.edit(c,0,"id","900");cell(f,0,"h",6);P=plan(c,f);eq(kinds(P),["i:900 h edit"],"ID changed after export");eq(P.items[0].by,"oldid","via old key");
+c=setup("12A");f=file(c);STID.edit(c,2,"id","003");cell(f,2,"h",6);eq(kinds(plan(c,f)),["i:003 h edit"],"ID added after export");
+c=setup("12A");f=file(c);var n0=c.st.length;f[0].rows.push([4,"999","ថ្មី","",1]);P=plan(c,f);eq([P.items.length,P.errs.length,c.st.length],[0,1,n0],"unknown student never created");
+
+/* ការបដិសេធ */
+c=setup("12A");f=file(c);TX.set("T1",0,"2026-11");ok(!IO.planS(c,{},f).ok,"wrong month");TX.set("T1",0,MO);
+c=setup("12A");f=file(c);c.n="11A";ok(!plan(c,f).ok,"wrong class");
+c=setup("12A");f=file(c);rs.mx[12]=100;ok(!plan(c,f).ok,"maximum changed");rs.mx[12]=125;
+c=setup("12A");f=file(c);f[0].rows[2][col(f,RX.c)]="ប្រឡងបិទ/30";ok(!plan(c,f).ok,"wrong header maximum");
+c=setup("12A");f=file(c);cell(f,0,"c",26);cell(f,0,"o",-1);cell(f,0,"h","abc");P=plan(c,f);eq([P.items.length,P.errs.length],[0,3],"over maximum, negative, text");
+c=setup("12A");f=file(c);cell(f,0,"tot",999);cell(f,0,"g","A");P=plan(c,f);eq([P.items.length,P.warns.length],[0,1],"edited calculated columns ignored with a warning");
+c=setup("12A");f=file(c);f[1].rows[3]=["teacher","T9"];cell(f,0,"h",6);eq(kinds(plan(c,f)),["i:001 h conflict"],"another teacher's file: differences need a tick");
+
+/* ភាពត្រូវគ្នា */
+c=setup("12A");f=[file(c)[0]];eq(IO.meta(f),null,"no _RMP");
+var D=IO.detect(f,c,TX.moTxt());eq([D.ok,D.type],[true,"table"],"new sheet without _RMP uses the table import");
+delete c.ms[MO].r["i:002"];P=IO.plan(c,MR(c),f[0].rows,D.hr,D.map,D.type);ok(P.errs.some(function(x){return/តេស្ត/.test(x)}),"tests skipped with a notice");
+IO.apply(c,MR(c),P);eq([MR(c).r["i:002"].a,MR(c).r["i:002"].t1,MR(c).r["i:002"].c],[undefined,undefined,7],"values imported; tests not; value above the header full needs _RMP");
+c=setup("12A");f=[file(c)[0]];c.ms[MO]={f:{a:40},r:{}};D=IO.detect(f,c,TX.moTxt());IO.apply(c,MR(c),IO.plan(c,MR(c),f[0].rows,D.hr,D.map,D.type));
+eq([MR(c).r["i:001"].a,MR(c).r["i:001"].af,MR(c).f.a],[15,20,40],"fallback keeps the full shown in the header");
+eq(IO.meta([{sn:"_RMP",rows:[["RMP",1],["row","k","{bad"]]}]),null,"corrupt _RMP ignored");
+
+/* គោលការណ៍ពិន្ទុ */
+c=mkc("12A",base);var X=IO.maxes(c),one=IO.calc(c,{t2:X.t},{}),none=IO.calc(c,{a:X.a},{});
+eq([one.t,none.t],[X.t,null],"one test missing → average of the rest; both missing → none");
+ok(none.tot===X.a&&none.g==="F","incomplete student still shows total and grade");
 
 /* ---------- កែ ID / ឈ្មោះ ---------- */
 function full(){return{n:"12A",st:st([["S1","ដារា"],["S2","ស្រីពៅ"],["","លី"]]),ms:{"2026-11":{f:{},r:{"i:S1":{c:20},"n:លី":{a:3}}},"2026-12":{f:{},r:{"i:S1":{t1:5,t1f:30}}}},org:{n:6,r:{"i:S1":{g:2,ro:"h"}},ph:{"i:S1":"data:x"}},seat:{lay:"d2",s:["i:S2","i:S1"],abMap:{"i:S1":"ខ","i:S2":"ក"}}}}

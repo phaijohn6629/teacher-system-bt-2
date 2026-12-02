@@ -400,10 +400,17 @@
 - **Per-score full mark:** `r[k+"f"]` overrides the column full `R.f[k]` in `calc`. Paper scores keep the full shown when typed; test scores keep the test's question count; `r[k+"i"]` = `testId/sid`. `maxes`, `scaleC`, `EXP.total` unchanged.
 - **Sync (`applyTests`) never deletes** when a test is not found (`src[k].gone`) or has no submissions. An auto score is removed only if the test was replaced, the attempt was reset, or that submission now belongs to another student. Keys shared by two students are never written.
 - **Matching:** ID first, and the test name must agree (or a remembered old name `s.pn`); otherwise a warning with «✔ ជាមនុស្សតែមួយ». Duplicate IDs are not matched by ID.
-- **Monthly import:** only the legacy template (C2 = grade) or a header table (incl. own export, same class/month/maximums). ID → unique name; never creates students; preview before writing; t1/t2 not imported. The Excel export still has no ID column (Stage 3).
+- **Monthly import:** only the legacy template (C2 = grade) or a header table (incl. own export, same class/month/maximums). ID → unique name; never creates students; preview before writing; t1/t2 not imported without `_RMP` (see Stage 3).
 - **IDs:** Khmer digits → Latin (`STID.norm`/`STID.sid`). Name/ID inputs commit when editing ends (not per keystroke; skipped during `keepFocus` redraw). `STID.edit` blocks duplicates and moves `ms`/`org`/`seat` keys; `att/…` docs migrate via the `c.km` queue (`ATT.migrate`, retried until it succeeds); `s.pk` lets monitor data keyed by old keys still apply. Practice trophies (`prt`) are not moved.
 - Tests and exams cannot be opened for a class with duplicate IDs. Roster/score/paste imports use `STID.rosterPlan` (no duplicate students).
-- **Pending:** Stage 3 (60/20/20 export/import with ID column), Stage 4 rules (missing component, absent test, c/o input over max). User guide ch. 8 not yet updated for this.
+- **Pending:** Stage 4 (reject over-maximum c/o typed on screen).
+
+### ✅ Monthly scores 60/20/20 Excel round-trip, Stage 3 (2026-12-02) — `monthly.js`, `tests/monthly_io.js`, guide ch. 8
+- **Export** (dialog, any of the 3 stages): one sheet (ល.រ · អត្តលេខ as text · name · sex · a,t1,t2,h,b + subtotal · closed · open; total + grade only with all 3) plus hidden sheet `_RMP` (version, class, month, teacher, T, per-student exported value/full/auto flag). Raw headers are «… (ពេញ/N)»; a cell whose own full differs gets a comment.
+- **Import with `_RMP`:** ID first (then `s.pk`, then stripped leading zeros if unique + name agrees; name only for students without ID). 3-way merge per cell: teacher edit → write; system newer → keep; both → conflict, keep system unless «យកពីឯកសារ» is ticked; missing manual score → restore; removed auto score → not restored. Edited t1/t2 become manual. Calculated columns ignored. Nothing written before confirm; data changed during preview → preview again.
+- **Without `_RMP`** (Stage 2 export, hand-made table): old table import, t1/t2 skipped with a notice. School template unchanged.
+- **Policy (user decision):** one test missing → average the other; incomplete students keep total/grade. `calc`, `maxes`, `scaleC`, `EXP.total` unchanged.
+- Guide ch. 8, FAQ, quick ref and version table (១.១) updated; PDF regenerated (126 pages).
 
 ## Future Roadmap / Pending Task — Exam syllabus-point alignment (planned 2026-11-23, **no code changed yet**)
 

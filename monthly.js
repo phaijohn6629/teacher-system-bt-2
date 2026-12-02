@@ -2,6 +2,7 @@
    លទ្ធផលសិក្សា › 🗓️ ពិន្ទុប្រចាំខែ (តាមគំរូ «ប្រព័ន្ធដាក់ពិន្ទុប្រចាំខែ.xlsx»)
    - ពិន្ទុអតិបរមាសរុបតាមថ្នាក់ = rs.mx (ដូចផ្ទាំងលទ្ធផលសិក្សា)
    - ភាគរយ និងកម្រិតនិទ្ទេស = rs.ms (Admin កែ · cfg/rs)
+   - នាំចេញ/នាំចូល Excel ទម្រង់ ៦០/២០/២០ (សន្លឹកលាក់ _RMP) — មើលផ្នែក «ដំណាក់កាល ៣» ខាងក្រោម
    - ពិន្ទុរបស់ថ្នាក់ = c.ms["YYYY-MM"] = {f:{ពិន្ទុពេញ}, r:{គន្លឹះសិស្ស:{a,t1,t2,h,b,c,o}}} (rs/{ID គ្រូ})
    - តេស្តលើកទី១/ទី២ យកពីផ្នែក «📝 តេស្ត» (ប្រភេទ លើកទី១/ទី២ និងខែ) ដោយស្វ័យប្រវត្តិ · តេស្តទូទៅមិនរាប់
    - គ្រូអាចវាយ/កែពិន្ទុតេស្តដោយដៃ (តេស្តលើក្រដាស)៖ r.t1m/r.t2m = 1 (ពិន្ទុពេញ៖ R.fm.t1/t2) → ស្វ័យប្រវត្តិមិនជាន់ · លុបទទេ → ត្រឡប់ទៅស្វ័យប្រវត្តិ
@@ -307,8 +308,8 @@ function sidOf(s,i){return STID.sid(s,i)}
 var IMPK=["a","h","b","c","o"],IMPL={a:"សកម្មភាពក្នុងថ្នាក់",h:"ស្រាវជ្រាវ",b:"សៀវភៅកត់ត្រា",c:"ប្រឡងបិទ",o:"ប្រឡងបើក"};
 var IMPF=[{k:"id",l:"អត្តលេខ (ID)",re:/^(id|studentid|stuid|លេខសម្គាល់|លេខសម្កាល់|លេខសំគាល់|អត្តលេខ)/},
   {k:"n",l:"ឈ្មោះ (ឬគោត្តនាម)",re:/^(name|studentname|fullname|ឈ្មោះ|គោត្តនាម)/},{k:"fn",l:"នាម (បើដាច់ជួរ)",re:/^(នាម|firstname)$/},
-  {k:"a",l:IMPL.a,re:/^(សកម្មភាព\(ដើម\)|សកម្មភាពក្នុងថ្នាក់|activity)$/},{k:"h",l:IMPL.h,re:/^(ស្រាវជ្រាវ(\(ដើម\))?|កិច្ចការស្រាវជ្រាវ|research)$/},
-  {k:"b",l:IMPL.b,re:/^(សៀវភៅ(\(ដើម\))?|សៀវភៅកត់ត្រា|notebook)$/},{k:"c",l:IMPL.c,re:/^(ប្រឡងបិទ(\/[\d]+)?|ប្រឡងទម្រង់បិទ|បិទ|closed)$/},
+  {k:"a",l:IMPL.a,re:/^(សកម្មភាព\(ដើម\)|សកម្មភាព\(ពេញ\/\d+\)|សកម្មភាពក្នុងថ្នាក់|activity)$/},{k:"h",l:IMPL.h,re:/^(ស្រាវជ្រាវ(\(ដើម\)|\(ពេញ\/\d+\))?|កិច្ចការស្រាវជ្រាវ|research)$/},
+  {k:"b",l:IMPL.b,re:/^(សៀវភៅ(\(ដើម\)|\(ពេញ\/\d+\))?|សៀវភៅកត់ត្រា|notebook)$/},{k:"c",l:IMPL.c,re:/^(ប្រឡងបិទ(\/[\d]+)?|ប្រឡងទម្រង់បិទ|បិទ|closed)$/},
   {k:"o",l:IMPL.o,re:/^(ប្រឡងបើក(\/[\d]+)?|ប្រឡងទម្រង់បើក|បើក|open)$/}];
 function nk(s){return String(s||"").replace(/[\s\u200b-\u200d]/g,"")}
 function hdr(v){return String(v==null?"":v).toLowerCase().replace(/[\s.]/g,"")}
@@ -339,6 +340,9 @@ function detect(sheets,c,title){
 function planImport(c,R,rows,hr,map,type){
   var X=maxes(c),F=R.f||{},sh=sharedKeys(c),out={items:[],errs:[],over:0,byId:0,byName:0},seen={},clash={};
   if(map.id==null&&map.n==null){out.errs.push("មិនបានជ្រើសជួរអត្តលេខ ឬឈ្មោះ");return out}
+  var own={};if(type!=="tpl")["a","h","b"].forEach(function(k){if(map[k]==null)return;var v=rawFull((rows[hr]||[])[map[k]]);if(v)own[k]=v});
+  var tests=(rows[hr]||[]).some(function(h,ci){return/^តេស្ត[១២]\(/.test(hdr(h))&&rows.slice(hr+1).some(function(r){return String(r[ci]==null?"":r[ci])!==""})});
+  if(tests)out.errs.push("ពិន្ទុតេស្តលើកទី១/ទី២ មិននាំចូលទេ ព្រោះឯកសារគ្មានសន្លឹក «"+META+"» (ទិន្នន័យពេលនាំចេញ)");
   var full={};if(type==="tpl")["a","h","b"].forEach(function(k){if(map[k]==null)return;var v=impNum((rows[3]||[])[map[k]]);if(v>0)full[k]=v});
   for(var r=hr+1;r<rows.length;r++){
     var row=rows[r]||[],txt=function(k){return map[k]==null?"":String(row[map[k]]==null?"":row[map[k]]).trim()};
@@ -364,12 +368,12 @@ function planImport(c,R,rows,hr,map,type){
     seen[kk]=1;
     var vals={},any=false;
     IMPK.forEach(function(k){
-      var raw=txt(k);if(raw==="")return;var v=impNum(row[map[k]]),mx=k==="c"||k==="o"?X[k]:full[k]||num(F[k])||X[k];
+      var raw=txt(k);if(raw==="")return;var v=impNum(row[map[k]]),mx=k==="c"||k==="o"?X[k]:full[k]||own[k]||num(F[k])||X[k];
       if(isNaN(v)||v<0){out.errs.push(L+" · "+IMPL[k]+" «"+raw+"» មិនមែនជាលេខត្រឹមត្រូវ");return}
       if(v>mx+1e-9){out.errs.push(L+" · "+IMPL[k]+" "+v+" លើសពិន្ទុពេញ "+fmt(mx));return}
       vals[k]=v;any=true;
     });
-    if(any)out.items.push({key:kk,name:c.st[i].n,by:by,vals:vals,full:full});
+    if(any)out.items.push({key:kk,name:c.st[i].n,by:by,vals:vals,full:full,own:own});
   }
   out.items=out.items.filter(function(x){return!clash[x.key]});
   out.items.forEach(function(x){if(x.by==="id")out.byId++;else out.byName++;
@@ -390,11 +394,163 @@ function applyImport(c,R,P){
       var f=x.full[k];
       if(f&&!done[k]){done[k]=1;if(num(R.f[k])!==f){Object.keys(R.r).forEach(function(kk){var r=R.r[kk];if(r[k]!=null&&r[k+"f"]==null)r[k+"f"]=num(R.f[k])||X[k]});R.f[k]=f}}
       var o=R.r[x.key]=R.r[x.key]||{};
-      if(f)delete o[k+"f"];else if(o[k]==null||+o[k]!==x.vals[k])delete o[k+"f"];
+      var changed=o[k]==null||+o[k]!==x.vals[k],h=x.own&&x.own[k];
+      if(f||changed)delete o[k+"f"];
+      if(!f&&changed&&h&&h!==(num(R.f[k])||X[k]))o[k+"f"]=h;
       o[k]=x.vals[k];
     });
   });
   return P.items.length;
+}
+/* ---------- 📊 ទម្រង់ ៦០ / ២០ / ២០ (ដំណាក់កាល ៣) ៖ នាំចេញ ↔ នាំចូល ----------
+   សន្លឹកតែមួយ ៖ ចំណងជើង · ក្បាលក្រុម · ក្បាលជួរ · សិស្ស  +  សន្លឹកលាក់ «_RMP» = តម្លៃពេលនាំចេញ
+   នាំចូល ៖ ប្រៀបធៀប ៣ ផ្លូវ (ពេលនាំចេញ ↔ ឯកសារ ↔ ប្រព័ន្ធ) → គ្រូកែ = សរសេរ · ប្រព័ន្ធប្ដូរក្រោយ = រក្សា · ទាំងពីរ = គ្រូជ្រើស
+   មិនប៉ះការគណនា (calc · maxes · scaleC) */
+var META="_RMP",STG=[["act","ពិន្ទុសកម្មភាព",["a","t1","t2","h","b"]],["c","ពិន្ទុប្រឡង (ទម្រង់បិទ)",["c"]],["o","ពិន្ទុប្រឡង (ទម្រង់បើក)",["o"]]];
+var XL={a:"សកម្មភាព",t1:"តេស្ត១",t2:"តេស្ត២",h:"ស្រាវជ្រាវ",b:"សៀវភៅ",c:"ប្រឡងបិទ",o:"ប្រឡងបើក"};
+var XRE={id:/^អត្តលេខ$/,n:/^ឈ្មោះសិស្ស$/,a:/^សកម្មភាព\(ពេញ\/\d+\)$/,t1:/^តេស្ត១\(ពេញ\/\d+\)$/,t2:/^តេស្ត២\(ពេញ\/\d+\)$/,h:/^ស្រាវជ្រាវ\(ពេញ\/\d+\)$/,b:/^សៀវភៅ\(ពេញ\/\d+\)$/,
+  c:/^ប្រឡងបិទ\/\d+$/,o:/^ប្រឡងបើក\/\d+$/,act:/^សរុបសកម្មភាព\/\d+$/,tot:/^សរុប\/\d+$/,g:/^និទ្ទេស$/};
+function isTq(k){return k==="t1"||k==="t2"}
+function stageOf(k){return k==="c"||k==="o"?k:"act"}
+function rawFull(h){var q=/\/\s*([\d.]+)\s*\)?\s*$/.exec(String(h==null?"":h));return q&&+q[1]>0?+q[1]:null}
+function colFull(c,F,k){var X=maxes(c);return k==="c"||k==="o"?X[k]:num(F[k])||X[isTq(k)?"t":k]}
+function stagePct(s){var W=cfg().w;return Math.round((s==="act"?W.a+W.t+W.h+W.b:W[s])*1000)/10}
+/* → {aoa, merges, notes:[{r,c,t}], idCol, meta:[[…]]} (មិនប៉ះ DOM/XLSX) */
+function buildExport(c,stages){
+  var R=rec(c,false),F=R.f||{},X=maxes(c),sh=sharedKeys(c),all=STG.every(function(s){return stages[s[0]]});
+  var head=["ល.រ","អត្តលេខ","ឈ្មោះសិស្ស","ភេទ"],grp=["","","",""],cols=[null,null,null,null],merges=[],notes=[];
+  STG.forEach(function(S){
+    if(!stages[S[0]])return;var from=head.length;
+    S[2].forEach(function(k){head.push(k==="c"||k==="o"?XL[k]+"/"+fmt(X[k]):XL[k]+" (ពេញ/"+fmt(colFull(c,F,k))+")");cols.push(k)});
+    if(S[0]==="act"){head.push("សរុបសកម្មភាព/"+fmt(X.act));cols.push("act")}
+    S[2].concat(S[0]==="act"?[0]:[]).forEach(function(_,i){grp.push(i?"":S[1]+" ("+stagePct(S[0])+"%)")});
+    if(head.length-from>1)merges.push({s:{r:1,c:from},e:{r:1,c:head.length-1}});
+  });
+  if(all){merges.push({s:{r:1,c:head.length},e:{r:1,c:head.length+1}});grp.push("លទ្ធផល (គណនាស្វ័យប្រវត្តិ)","");head.push("សរុប/"+fmt(X.T),"និទ្ទេស");cols.push("tot","g")}
+  var title="ពិន្ទុប្រចាំខែ · មុខវិជ្ជា "+SUBJ+" · ថ្នាក់ "+c.n+" · "+moTxt()+" · "+tn(mT);
+  var aoa=[[title],grp,head],meta=[["RMP",1],["class",c.n],["month",mM],["teacher",mT],["T",X.T]];
+  c.st.forEach(function(s,i){
+    var kk=key(s),r=(R.r||{})[kk]||{},o=calc(c,r,F),snap={v:{},calc:{}},row=[];
+    cols.forEach(function(k,ci){
+      if(k===null){row.push([i+1,String(s.id||""),s.n,s.g||""][ci]);return}
+      if(k==="g"){row.push(o.g);snap.calc.g=o.g;return}
+      if(k==="act"||k==="tot"){var cv=o[k]==null?"":r2(o[k]);row.push(cv);snap.calc[k]=cv;return}
+      var v=num(r[k]);row.push(v==null?"":r2(v));if(v==null)return;
+      var f=k==="c"||k==="o"?X[k]:fullOf(r,F,k)||colFull(c,F,k);
+      var auto=k==="c"?r.cs!=null&&+r.c===+r.cs:isTq(k)&&!r[k+"m"];
+      snap.v[k]=[r2(v),f,auto?1:0];
+      if(Math.abs(f-colFull(c,F,k))>1e-9)notes.push({r:aoa.length,c:ci,t:"ពិន្ទុពេញរបស់ក្រឡានេះ៖ /"+fmt(f)+" (បើកែ ពិន្ទុថ្មីគិតតាមពិន្ទុពេញក្នុងក្បាលជួរ)"});
+    });
+    aoa.push(row);
+    if(!sh[kk])meta.push(["row",kk,JSON.stringify(snap)]);
+  });
+  return{aoa:aoa,merges:merges,notes:notes,idCol:1,meta:meta};
+}
+/* sheets = [{sn,rows}] → ទិន្នន័យពេលនាំចេញ ឬ null (គ្មាន/ខូច) */
+function readMeta(sheets){
+  var s=sheets.filter(function(x){return x.sn===META})[0];if(!s||!s.rows[0]||s.rows[0][0]!=="RMP"||+s.rows[0][1]!==1)return null;
+  var m={rows:{}};
+  try{s.rows.slice(1).forEach(function(r){if(r[0]==="row")m.rows[r[1]]=JSON.parse(r[2]);else m[r[0]]=r[1]})}catch(e){return null}
+  return m;
+}
+function findTable(sheets){
+  for(var i=0;i<sheets.length;i++){if(sheets[i].sn===META)continue;var A=sheets[i].rows;
+    for(var j=0;j<Math.min(10,A.length);j++){
+      var m={};(A[j]||[]).forEach(function(h,ci){var x=hdr(h);if(x)Object.keys(XRE).some(function(k){if(m[k]==null&&XRE[k].test(x)){m[k]=ci;return true}return false})});
+      if(m.id!=null&&m.n!=null&&Object.keys(XL).some(function(k){return m[k]!=null}))return{sn:sheets[i].sn,rows:A,hr:j,map:m};
+    }}
+  return null;
+}
+function bare(id){return/^\d+$/.test(id)?id.replace(/^0+(?=\d)/,""):""}
+/* ផ្គូផ្គងជួរ ↔ សិស្ស ៖ ID → ID ចាស់ (s.pk) → ID ដែល Excel លុបសូន្យខាងមុខ → ឈ្មោះ (សិស្សគ្មាន ID) */
+function findStu(c,id,name){
+  function named(s){return!!name&&[s.n].concat(s.pn||[]).map(nk).indexOf(nk(name))>=0}
+  function pick(f){var a=[];c.st.forEach(function(s,i){if(f(s))a.push(i)});return a}
+  var h;
+  if(id){
+    h=pick(function(s){return STID.sameId(s.id,id)});
+    if(h.length>1)return{error:"ID ជាន់គ្នាក្នុងថ្នាក់"};
+    if(h.length){var s=c.st[h[0]];return!name||named(s)?{i:h[0],by:"id"}:{error:"ID នេះជារបស់ «"+s.n+"» — ឈ្មោះមិនត្រូវគ្នា"}}
+    h=pick(function(s){return named(s)&&(s.pk||[]).some(function(k){return k.indexOf("i:")===0&&STID.sameId(k.slice(2),id)})});
+    if(h.length===1)return{i:h[0],by:"oldid"};
+    var z=bare(id);
+    h=z?pick(function(s){return bare(STID.norm(s.id))===z&&named(s)}):[];
+    if(h.length===1)return{i:h[0],by:"zero"};
+    if(h.length>1)return{error:"ID ច្រើនត្រូវគ្នា បន្ទាប់ពី Excel លុបសូន្យខាងមុខ"};
+    return{error:"រកអត្តលេខនេះក្នុងថ្នាក់មិនឃើញ"};
+  }
+  h=pick(function(s){return!!name&&nk(s.n)===nk(name)&&!s.id});
+  if(!h.length)h=pick(function(s){return!!name&&nk(s.n)===nk(name)&&(s.pk||[]).indexOf("n:"+s.n)>=0});
+  if(h.length===1)return{i:h[0],by:"name"};
+  return{error:h.length?"ឈ្មោះដូចគ្នាច្រើននាក់ — ត្រូវមានអត្តលេខ":"រកសិស្សគ្មាន ID ឈ្មោះនេះមិនឃើញ"};
+}
+/* ផែនការ (មិនសរសេរអ្វីទេ) → {ok,error} | {ok:true,sn,present,items:[{key,name,by,cells:[{k,kind,v,cur,full}]}],errs,warns}
+   kind ៖ edit · restore · conflict · stale (ប្រព័ន្ធថ្មីជាង → រក្សា) · autoskip (ពិន្ទុតេស្តស្វ័យប្រវត្តិដែលប្រព័ន្ធបានដក) */
+function planStages(c,R,sheets){
+  var m=readMeta(sheets),T=findTable(sheets);
+  if(!m)return{ok:false,error:"គ្មានទិន្នន័យពេលនាំចេញ"};
+  if(!T)return{ok:false,error:"រកក្បាលតារាង (អត្តលេខ · ឈ្មោះសិស្ស · ជួរពិន្ទុ) មិនឃើញ — សូមកុំប្ដូរឈ្មោះជួរក្នុងឯកសារ"};
+  var X=maxes(c),F=R.f||{},sh=sharedKeys(c),out={ok:true,sn:T.sn,present:{},items:[],errs:[],warns:[]};
+  if(String(m["class"])!==String(c.n)||String(m.month)!==mM)return{ok:false,error:"ឯកសារនេះសម្រាប់ថ្នាក់ "+m["class"]+" ខែ "+m.month+" មិនមែនថ្នាក់ "+c.n+" "+moTxt()+" ទេ។"};
+  if(Math.abs(+m.T-X.T)>1e-9)return{ok:false,error:"ពិន្ទុអតិបរមារបស់ថ្នាក់បានប្ដូរ (ឯកសារ /"+m.T+" · ប្រព័ន្ធ /"+fmt(X.T)+")។ សូមនាំចេញឯកសារថ្មី។"};
+  var same=String(m.teacher)===mT;
+  if(!same)out.warns.push("ឯកសារនេះនាំចេញពីថ្នាក់របស់គ្រូផ្សេង — ពិន្ទុដែលខុសពីប្រព័ន្ធ ត្រូវបានចាត់ជា «ជាន់គ្នា»");
+  var H=T.rows[T.hr],bad=["c","o"].filter(function(k){return T.map[k]!=null&&Math.abs(rawFull(H[T.map[k]])-X[k])>0.01});
+  if(bad.length)return{ok:false,error:"ពិន្ទុអតិបរមាក្នុងក្បាលតារាង («"+H[T.map[bad[0]]]+"») មិនត្រូវនឹងថ្នាក់ "+c.n+" (/"+fmt(X[bad[0]])+") ទេ។"};
+  var keys=Object.keys(XL).filter(function(k){return T.map[k]!=null});
+  keys.forEach(function(k){out.present[stageOf(k)]=1});
+  var seen={},clash={},calcEdit=0;
+  for(var r=T.hr+1;r<T.rows.length;r++){
+    var row=T.rows[r]||[],txt=function(k){return T.map[k]==null?"":String(row[T.map[k]]==null?"":row[T.map[k]]).trim()};
+    var id=STID.norm(txt("id")),name=txt("n");if(!id&&!name)continue;
+    var L="ជួរទី "+(r+1)+"៖ "+name+(id?" ("+id+")":""),f=findStu(c,id,name);
+    if(f.error){out.errs.push(L+" · "+f.error+" — រំលង");continue}
+    var s=c.st[f.i],kk=key(s);
+    if(sh[kk]){out.errs.push(L+" · សិស្សច្រើននាក់ប្រើគន្លឹះទិន្នន័យតែមួយ (ID/ឈ្មោះជាន់) — រំលង");continue}
+    if(seen[kk]){clash[kk]=1;out.errs.push(L+" · សិស្ស «"+s.n+"» មានច្រើនជួរក្នុងឯកសារ — រំលងទាំងអស់");continue}
+    seen[kk]=1;
+    if(f.by==="zero")out.warns.push("«"+s.n+"» ៖ ID ក្នុងឯកសារ «"+id+"» ផ្គូផ្គងនឹង «"+s.id+"» (Excel លុបសូន្យខាងមុខ)");
+    var snap=null;
+    if(same)[id?"i:"+id:"n:"+name,kk].concat(s.pk||[]).some(function(k){snap=m.rows[k]||null;return!!snap});
+    var cur=(R.r||{})[kk]||{},cells=[];
+    if(snap)["act","tot","g"].forEach(function(k){if(T.map[k]==null||snap.calc[k]===undefined)return;var a=txt(k),b=String(snap.calc[k]);if(k==="g"?a!==b:a===""?b!=="":Math.abs(impNum(a)-+b)>0.006||b==="")calcEdit++});
+    keys.forEach(function(k){
+      var raw=txt(k);if(raw==="")return;
+      var v=impNum(row[T.map[k]]);
+      if(isNaN(v)||v<0){out.errs.push(L+" · "+XL[k]+" «"+raw+"» មិនមែនជាលេខត្រឹមត្រូវ");return}
+      var now=num(cur[k]),b=snap&&snap.v[k]||null,hf=rawFull(H[T.map[k]]),cell={k:k,v:v,cur:now,full:hf};
+      if(now!=null&&r2(now)===r2(v))return;
+      if(snap&&b&&r2(v)===r2(+b[0])){   /* គ្រូមិនបានកែក្រឡានេះ */
+        if(now!=null)cell.kind="stale";else if(b[2])cell.kind="autoskip";else{cell.kind="restore";cell.full=+b[1]||hf}
+      }else if(snap)cell.kind=(b?now!=null&&r2(now)===r2(+b[0]):now==null)?"edit":"conflict";
+      else cell.kind=now==null?"edit":"conflict";
+      if(cell.kind!=="stale"&&cell.kind!=="autoskip"&&v>cell.full+1e-9){out.errs.push(L+" · "+XL[k]+" "+v+" លើសពិន្ទុពេញ "+fmt(cell.full));return}
+      cells.push(cell);
+    });
+    if(cells.length)out.items.push({key:kk,name:s.n,by:f.by,cells:cells});
+  }
+  out.items=out.items.filter(function(x){return!clash[x.key]});
+  if(calcEdit)out.warns.push("ជួរគណនាស្វ័យប្រវត្តិ (សរុប · និទ្ទេស) ត្រូវបានកែ "+calcEdit+" ក្រឡា — មិននាំចូលទេ");
+  return out;
+}
+/* ក្រឡាដែលនឹងសរសេរ ៖ edit · restore · conflict ដែលគ្រូធីក use["គន្លឹះ|ជួរ"] · តែក្នុងដំណាក់កាលដែលជ្រើស */
+function writes(P,stages,use){
+  var a=[];P.items.forEach(function(x){x.cells.forEach(function(q){
+    if(stages[stageOf(q.k)]&&(q.kind==="edit"||q.kind==="restore"||(q.kind==="conflict"&&use&&use[x.key+"|"+q.k])))a.push({key:x.key,q:q})})});
+  return a;
+}
+function applyStages(c,R,P,stages,use){
+  var W=writes(P,stages,use),who_={};if(!W.length)return{cells:0,students:0};
+  R.f=R.f||{};R.r=R.r||{};
+  W.forEach(function(w){
+    var q=w.q,k=q.k,o=R.r[w.key]=R.r[w.key]||{};who_[w.key]=1;
+    o[k]=q.v;
+    if(k==="c"||k==="o")return;
+    delete o[k+"f"];delete o[k+"i"];
+    var differs=Math.abs(q.full-colFull(c,R.f,k))>1e-9;
+    if(isTq(k)){o[k+"m"]=1;if(differs||!(R.fm&&R.fm[k]))o[k+"f"]=q.full}else if(differs)o[k+"f"]=q.full;
+  });
+  return{cells:W.length,students:Object.keys(who_).length};
 }
 function importPreview(c,P,type,sn){
   var ct=mT,cn=c.n,cmo=mM;
@@ -408,14 +564,53 @@ function importPreview(c,P,type,sn){
     var n=applyImport(cc,rec(cc,true),P);savR();renderMs();notify("បាននាំចូលពិន្ទុ "+n+" នាក់");
   }});
 }
+function dlg3(id){var d=document.getElementById(id);if(!d){d=document.createElement("dialog");d.id=id;d.className="wide";document.body.appendChild(d)}return d}
+function stageBoxes(on,avail){return"<div class=cm-sheets>"+STG.filter(function(S){return!avail||avail[S[0]]}).map(function(S){return"<label><input type=checkbox data-stg="+S[0]+(on[S[0]]?" checked":"")+"> "+S[1]+" ("+stagePct(S[0])+"%)</label>"}).join("")+"</div>"}
+/* មើលជាមុននាំចូលទម្រង់ ៦០/២០/២០ ៖ ជ្រើសដំណាក់កាល · ធីក «យកពីឯកសារ» សម្រាប់ពិន្ទុជាន់គ្នា · មិនសរសេរមុនចុចបញ្ជាក់ */
+function stagePreview(c,sheets,P){
+  var ct=mT,cn=c.n,cmo=mM,on=Object.assign({},P.present),use={},d=dlg3("dlgMsImp");
+  var KL={edit:"គ្រូកែ",restore:"ស្ដារ"},BY={id:"ID",oldid:"ID ចាស់",zero:"ID (សូន្យ)",name:"ឈ្មោះ"};
+  function list(kind){var a=[];P.items.forEach(function(x){x.cells.forEach(function(q){if(on[stageOf(q.k)]&&(!kind||q.kind===kind))a.push({x:x,q:q})})});return a}
+  function val(v){return v==null?"—":fmt(v)}
+  function table(rows,head,cell){return"<div class=wrap style='max-height:230px;overflow:auto'><table class=cm-pv style='min-width:0;width:100%'><thead><tr>"+head.map(function(h){return"<th>"+h+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(cell).join("")+"</tbody></table></div>"}
+  function draw(){
+    var W=writes(P,on,use),C=list("conflict"),ch=list("edit").concat(list("restore")),st=list("stale").length,au=list("autoskip").length,top=d.scrollTop;
+    var notes=P.warns.concat(P.errs);
+    d.innerHTML="<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>📥 មើលជាមុននាំចូលពិន្ទុ</h2><p style='margin:0 0 6px'>ថ្នាក់ <b>"+esc(cn)+"</b> · "+moTxt()+" · សន្លឹក «"+esc(P.sn)+"»</p>"+
+      "<b>នាំចូលដំណាក់កាល៖</b>"+stageBoxes(on,P.present)+
+      "<ul><li>គ្រូកែក្នុងឯកសារ៖ <b>"+kn(list("edit").length)+"</b> · ស្ដារពិន្ទុដែលបាត់៖ <b>"+kn(list("restore").length)+"</b> · ជាន់គ្នា៖ <b>"+kn(C.length)+"</b></li>"+
+      (st?"<li>ប្រព័ន្ធមានពិន្ទុថ្មីជាងឯកសារ (រក្សាក្នុងប្រព័ន្ធ)៖ <b>"+kn(st)+"</b></li>":"")+(au?"<li>ពិន្ទុតេស្តស្វ័យប្រវត្តិដែលប្រព័ន្ធបានដក (មិនស្ដារ)៖ <b>"+kn(au)+"</b></li>":"")+
+      "<li>ប្រអប់ទទេក្នុងឯកសារ មិនលុបពិន្ទុ · មិនបង្កើតសិស្សថ្មី</li></ul>"+
+      (C.length?"<h4 style='margin:8px 0 4px'>⚠️ ពិន្ទុជាន់គ្នា (លំនាំដើម៖ រក្សាក្នុងប្រព័ន្ធ)</h4>"+table(C,["<span style='display:block'>យកពីឯកសារ</span><input type=checkbox data-useall aria-label='យកពីឯកសារទាំងអស់' style='width:auto'"+(C.every(function(e){return use[e.x.key+"|"+e.q.k]})?" checked":"")+">","សិស្ស","ជួរ","ក្នុងប្រព័ន្ធ","ក្នុងឯកសារ"],function(e){var id=e.x.key+"|"+e.q.k;return"<tr><td><input type=checkbox data-use='"+esc(id)+"' aria-label='យកពីឯកសារ' style='width:auto'"+(use[id]?" checked":"")+"></td><td class=nm>"+esc(e.x.name)+"</td><td>"+XL[e.q.k]+"</td><td>"+val(e.q.cur)+"</td><td>"+val(e.q.v)+" /"+fmt(e.q.full)+"</td></tr>"}):"")+
+      (ch.length?"<h4 style='margin:8px 0 4px'>ពិន្ទុដែលនឹងសរសេរ</h4>"+table(ch,["សិស្ស","ផ្គូផ្គង","ជួរ","ចាស់","ថ្មី","ប្រភេទ"],function(e){return"<tr><td class=nm>"+esc(e.x.name)+"</td><td>"+BY[e.x.by]+"</td><td>"+XL[e.q.k]+"</td><td>"+val(e.q.cur)+"</td><td>"+val(e.q.v)+" /"+fmt(e.q.full)+"</td><td>"+KL[e.q.kind]+"</td></tr>"}):"")+
+      (notes.length?"<details class=cm-err open><summary>⚠️ ចំណុចត្រូវពិនិត្យ ("+kn(notes.length)+")</summary><ol>"+notes.slice(0,300).map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ol></details>":"")+
+      "<div class=dlgf><button type=button data-x=cancel>បោះបង់</button>"+(W.length?"<button type=button class=primary data-x=ok>សរសេរពិន្ទុ "+kn(W.length)+" ក្រឡា</button>":"<span class=note>គ្មានពិន្ទុត្រូវសរសេរទេ</span>")+"</div></form>";
+    d.scrollTop=top;
+  }
+  d.onchange=function(e){var t=e.target;
+    if(t.dataset.stg)on[t.dataset.stg]=t.checked;
+    else if(t.dataset.use!=null)use[t.dataset.use]=t.checked;
+    else if(t.dataset.useall!=null)list("conflict").forEach(function(q){use[q.x.key+"|"+q.q.k]=t.checked});
+    else return;draw()};
+  d.onclick=function(e){
+    var b=e.target.closest("[data-x]");if(!b)return;d.close();if(b.dataset.x!=="ok")return;
+    var cc=cls();if(!cc||!canE()||mT!==ct||cc.n!==cn||mM!==cmo){alert("ថ្នាក់ ឬខែបានប្ដូរ — មិនបាននាំចូលទេ។ សូមសាកម្ដងទៀត។");return}
+    var Q=planStages(cc,rec(cc,false),sheets);
+    if(!Q.ok||JSON.stringify(Q.items)!==JSON.stringify(P.items)){alert("ពិន្ទុ ឬបញ្ជីសិស្សបានប្ដូរពេលកំពុងមើល — សូមពិនិត្យម្ដងទៀត។");if(Q.ok)stagePreview(cc,sheets,Q);else alert(Q.error);return}
+    var res=applyStages(cc,rec(cc,true),Q,on,use);savR();renderMs();notify("បាននាំចូលពិន្ទុ "+res.cells+" ក្រឡា ("+res.students+" នាក់)");
+  };
+  draw();if(!d.open)d.showModal();
+}
 $("msImp").onclick=function(){
   var c=cls();if(!c||!canE())return;
   var f=document.createElement("input");f.type="file";f.accept=".xlsx,.xls";
   f.onchange=function(){var file=f.files[0];if(!file)return;loadXL(function(){var r=new FileReader();r.onload=function(ev){
     var wb;try{wb=XLSX.read(ev.target.result,{type:"array"})}catch(x){alert("មិនអាចអានឯកសារនេះបានទេ");return}
     var sheets=wb.SheetNames.map(function(n){return{sn:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:true})}});
+    if(readMeta(sheets)){var P=planStages(c,rec(c,false),sheets);if(!P.ok){alert(P.error);return}stagePreview(c,sheets,P);return}
+    sheets=sheets.filter(function(s){return s.sn!==META});
     var D=detect(sheets,c,moTxt());if(!D.ok){alert(D.error);return}
-    COLMAP.open({title:"📥 នាំចូលពិន្ទុប្រចាំខែ — ផ្ទៀងផ្ទាត់ជួរឈរ",wb:wb,fields:IMPF,preset:{sn:D.sn,hr:D.hr,map:D.map},note:"ត្រូវមានអត្តលេខ ឬឈ្មោះ និងជួរពិន្ទុយ៉ាងតិចមួយ។",onOk:function(res){
+    COLMAP.open({title:"📥 នាំចូលពិន្ទុប្រចាំខែ — ផ្ទៀងផ្ទាត់ជួរឈរ",wb:{SheetNames:sheets.map(function(s){return s.sn}),Sheets:wb.Sheets},fields:IMPF,preset:{sn:D.sn,hr:D.hr,map:D.map},note:"ត្រូវមានអត្តលេខ ឬឈ្មោះ និងជួរពិន្ទុយ៉ាងតិចមួយ។",onOk:function(res){
       var sh=res.sheets[0];
       if((sh.map.id==null&&sh.map.n==null)||!IMPK.some(function(k){return sh.map[k]!=null})){alert("សូមជ្រើសជួរអត្តលេខ ឬឈ្មោះ និងជួរពិន្ទុយ៉ាងតិចមួយ");return}
       var type=D.type==="tpl"&&sh.sn===D.sn?"tpl":"table";
@@ -424,7 +619,7 @@ $("msImp").onclick=function(){
   };r.readAsArrayBuffer(file)})};
   f.click();
 };
-window.MSIO={detect:detect,plan:planImport,apply:applyImport,tests:applyTests,match:matchFull,calc:calc,maxes:maxes,setScore:setScore,setFull:setFull};
+window.MSIO={build:buildExport,workbook:workbook,sheets:sheetsOf,meta:readMeta,planS:planStages,applyS:applyStages,writes:writes,detect:detect,plan:planImport,apply:applyImport,tests:applyTests,match:matchFull,calc:calc,maxes:maxes,setScore:setScore,setFull:setFull};
 
 /* ---------- ⬇️ នាំចេញ Excel · 🖨️ បោះពុម្ព ---------- */
 function rowsOut(c){
@@ -435,12 +630,37 @@ function rowsOut(c){
   return out;
 }
 function moTxt(){var p=mM.split("-");return"ខែ"+M[+p[1]-1]+" ឆ្នាំ"+kn(p[0])}
+/* XLSX workbook ពី buildExport ៖ ក្បាលក្រុមបញ្ចូលគ្នា · ID ជាអក្សរ (រក្សាសូន្យ) · កំណត់ចំណាំពិន្ទុពេញ · សន្លឹកលាក់ _RMP */
+function workbook(c,stages){
+  var E=buildExport(c,stages),ws=XLSX.utils.aoa_to_sheet(E.aoa);
+  ws["!merges"]=E.merges;ws["!cols"]=E.aoa[2].map(function(h,i){return{wch:i===0?5:i===2?22:i===3?6:i===E.idCol?12:15}});
+  E.aoa.forEach(function(row,r){if(r<3)return;var x=ws[XLSX.utils.encode_cell({r:r,c:E.idCol})];if(x){x.t="s";x.z="@"}});
+  E.notes.forEach(function(n){var x=ws[XLSX.utils.encode_cell({r:n.r,c:n.c})];if(x){x.c=[{a:"RMP",t:n.t}];x.c.hidden=true}});
+  var wb=XLSX.utils.book_new(),sn=c.n.replace(/[\\\/?*\[\]:]/g,"-").slice(0,30)||"scores";
+  XLSX.utils.book_append_sheet(wb,ws,sn===META?"scores":sn);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(E.meta),META);
+  wb.Workbook={Sheets:[{Hidden:0},{Hidden:1}]};
+  return wb;
+}
+function sheetsOf(wb){return wb.SheetNames.map(function(n){return{sn:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:true})}})}
 $("msXl").onclick=function(){
-  var c=cls();if(!c)return;var A=rowsOut(c);
-  loadXL(function(){
-    var ws=XLSX.utils.aoa_to_sheet([["ពិន្ទុប្រចាំខែ · មុខវិជ្ជា "+SUBJ+" · ថ្នាក់ "+c.n+" · "+moTxt()+" · "+tn(mT)],[]].concat(A));ws["!cols"]=[{wch:5},{wch:22}].concat(A[0].slice(2).map(function(){return{wch:12}}));
-    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,c.n.slice(0,30));XLSX.writeFile(wb,"ពិន្ទុប្រចាំខែ-"+SUBJ+"-"+c.n+"-"+mM+".xlsx");
-  });
+  var c=cls();if(!c)return;var on={act:true,c:true,o:true},d=dlg3("dlgMsExp"),ct=mT,cn=c.n,cmo=mM;
+  function draw(){
+    var any=STG.some(function(S){return on[S[0]]}),all=STG.every(function(S){return on[S[0]]});
+    d.innerHTML="<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>⬇️ នាំចេញ Excel</h2><p style='margin:0 0 8px'>ថ្នាក់ <b>"+esc(cn)+"</b> · "+moTxt()+"</p>"+stageBoxes(on)+
+      "<p class=note>អត្តលេខ និងឈ្មោះសិស្ស មានជានិច្ច · ជួរសរុប និងនិទ្ទេស មានតែពេលជ្រើសទាំង ៣"+(all?"":" (ពេលនេះមិនមាន)")+"។ ឯកសារនេះកែ ហើយនាំចូលវិញបាន — កុំលុបសន្លឹកលាក់ «"+META+"»។</p>"+
+      "<div class=dlgf><button type=button data-x=cancel>បោះបង់</button><button type=button class=primary data-x=ok"+(any?"":" disabled")+">នាំចេញ</button></div></form>";
+  }
+  d.onchange=function(e){if(e.target.dataset.stg){on[e.target.dataset.stg]=e.target.checked;draw()}};
+  d.onclick=function(e){
+    var b=e.target.closest("[data-x]");if(!b||b.disabled)return;d.close();if(b.dataset.x!=="ok")return;
+    loadXL(function(){
+      var cc=cls();if(!cc||mT!==ct||cc.n!==cn||mM!==cmo){alert("ថ្នាក់ ឬខែបានប្ដូរ — សូមសាកម្ដងទៀត។");return}
+      var part=STG.every(function(S){return on[S[0]]})?"":"-"+STG.filter(function(S){return on[S[0]]}).map(function(S){return stagePct(S[0])+S[0]}).join("-");
+      XLSX.writeFile(workbook(cc,on),"ពិន្ទុប្រចាំខែ-"+SUBJ+"-"+cn+"-"+cmo+part+".xlsx");
+    });
+  };
+  draw();d.showModal();
 };
 $("msPr").onclick=function(){
   var c=cls();if(!c)return;var A=rowsOut(c),I=inf();
