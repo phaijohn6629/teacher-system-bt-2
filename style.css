@@ -1442,7 +1442,9 @@ body.mon #allMenu{display:none!important}
 .pgp-doc *{box-sizing:border-box;box-shadow:none;text-shadow:none}
 .pgp-doc b{font-weight:700}
 .pgp-mu,.pgp-doc .pgp-mu{font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;line-height:1.9}
-.pgp-top{text-align:center;margin-bottom:3mm}.pgp-title{font-size:14pt}.pgp-year{font-size:11pt}
+.pgp-top{position:relative;text-align:center;margin-bottom:3mm}
+/* ឡូហ្គោនៅជ្រុងឆ្វេងលើ ក្នុងកម្ពស់ចំណងជើង (absolute) → មិនបន្ថែមកម្ពស់ ចំនួនទំព័រមិនប្រែ · ចំណងជើងនៅកណ្ដាលទំព័រ */
+.pgp-doc .pgp-logo{position:absolute;left:0;top:0;display:block;width:13.9mm;height:19mm;max-width:none;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pgp-title{font-size:14pt}.pgp-year{font-size:11pt}
 .pgp-info{margin-bottom:3mm}
 .pgp-r3,.pgp-r2{display:grid;gap:0 4mm}.pgp-r3{grid-template-columns:1.5fr 1fr .8fr}.pgp-r2{grid-template-columns:1fr 1fr}
 .pgp-info span{min-width:0;overflow-wrap:anywhere}

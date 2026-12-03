@@ -90,14 +90,16 @@ function parseImport(o,me){
 }
 function exportObj(me,docs,now){return{type:"rean-pgp",v:1,o:me,date:now,docs:docs}}
 
-/* ---------- ឯកសារបោះពុម្ព (opt = {sig, lunar(y,m,d), qr:{url:dataURL}}) ---------- */
+/* ---------- ឯកសារបោះពុម្ព (opt = {logo, sig, lunar(y,m,d), qr:{url:dataURL}}) ---------- */
 var DOTS="................";
 function dateTxt(s){var a=okDate(s)?s.split("-").map(Number):null;return a?"ថ្ងៃទី"+kh(a[2])+" ខែ"+MON[a[1]-1]+" ឆ្នាំ"+kh(a[0]):""}
 function val(v,dots){return v?"<span class=pgp-v>"+h(v)+"</span>":"<span class=pgp-dots>"+(dots||DOTS)+"</span>"}
 function box(v,cls){return"<div class='pgp-box "+(cls||"")+(v?"":" pgp-empty")+"'>"+h(v)+"</div>"}
-function head(d,y,title){
+/* ឡូហ្គោក្រសួង = data URL ដែលផ្ទុកទុកមុន (prepLogo) → មិនពឹងបណ្ដាញពេលបោះពុម្ព */
+function logoImg(v){return v&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?"<img class=pgp-logo src='"+v+"' alt='ក្រសួងអប់រំ យុវជន និងកីឡា'>":""}
+function head(d,y,title,opt){
   var i=d.info,sx=function(k,t){return"<span class='pgp-pick"+(i.gender===k?" on":"")+"'>"+t+"</span>"};
-  return"<div class=pgp-top><div class='pgp-title pgp-mu'>"+title+"</div><div class='pgp-year pgp-mu'>ឆ្នាំសិក្សា "+yearLabel(y)+"</div></div>"+
+  return"<div class=pgp-top>"+logoImg(opt&&opt.logo)+"<div class='pgp-title pgp-mu'>"+title+"</div><div class='pgp-year pgp-mu'>ឆ្នាំសិក្សា "+yearLabel(y)+"</div></div>"+
   "<div class=pgp-info>"+
   "<div class=pgp-r3><span>ឈ្មោះគ្រូ៖ "+val(i.name)+"</span><span>ភេទ៖ "+sx("M","ប្រុស")+" / "+sx("F","ស្រី")+"</span><span>អាយុ៖ "+val(i.age&&kh(i.age),"......")+" ឆ្នាំ</span></div>"+
   "<div class=pgp-r2><span>សាលា៖ "+val(i.school)+"</span><span>មុខវិជ្ជាបង្រៀន៖ "+val(i.subject)+"</span></div>"+
@@ -138,7 +140,7 @@ function planParts(d,y,opt){
   var sk=twoCol(ckList(SKL_ID,SKL,d.skills,function(k,t){return h(t)+(k===SKL_SUB?" <span class=pgp-sub>(មុខវិជ្ជា៖ "+val(d.skillSubject,"..........")+")</span>":"")}));
   var strat=d.goals.map(function(g,i){return"<div class=pgp-strat><div class='pgp-gt pgp-mu'>ផែនការយុទ្ធសាស្ត្រ · គោលដៅទី"+kh(i+1)+"</div>"+STRAT.map(function(s){return"<div class=pgp-st><b>"+s[1]+"</b>"+box(g[s[0]],"pgp-ans")+"</div>"}).join("")+"</div>"});
   return{
-    intro:[head(d,y,T_PLAN)].concat(q),
+    intro:[head(d,y,T_PLAN,opt)].concat(q),
     body:["<div class=pgp-str><div class=pgp-h>"+STR_Q+"</div>"+s+"<div class=pgp-other>ភាពខ្លាំងផ្សេងទៀត៖ "+val(d.strengthOther,"................................................................")+"</div></div>"]
       .concat(goals,"<div class=pgp-skills><div class=pgp-h>"+SKL_Q+"</div>"+sk+"</div>",strat),
     tail:planSign(d,opt)
@@ -163,7 +165,7 @@ function logParts(d,y,i,opt){
   opt=opt||{};
   var g=d.goals[i],list=d.log[g.id],v=latest(list),p=pct(v);
   return{
-    head:head(d,y,T_LOG)+"<div class=pgp-goal>"+goalHead(g,i)+"</div>",
+    head:head(d,y,T_LOG,opt)+"<div class=pgp-goal>"+goalHead(g,i)+"</div>",
     cont:"<div class=pgp-top><div class='pgp-title pgp-mu'>"+T_LOG+" (ត)</div><div class='pgp-year pgp-mu'>ឆ្នាំសិក្សា "+yearLabel(y)+" · គោលដៅទី"+kh(i+1)+"</div></div>",
     entries:list.map(function(e){return entryHtml(e,list.length>1,opt)}),
     tail:"<div class=pgp-tail><div class=pgp-level><b>"+L_LEVEL+"</b>"+scale(v)+"<div class=pgp-pct><div class=pgp-bar><i style='width:"+(p||0)+"%'></i></div><span>សម្រេចបាន "+(p===null?"......":kh(p))+"%</span></div></div>"+logSign(d,opt)+"</div>"
@@ -329,9 +331,19 @@ function prepQR(){
     });
   }));
 }
+/* ផ្ទុក និង decode ឡូហ្គោទុកមុន · បរាជ័យ/យឺត → អាចព្យាយាមម្ដងទៀត */
+var LOGO_URL="logo-moeys.jpg",logoData="",logoP=null;
+function prepLogo(){
+  if(logoData)return null;
+  if(logoP)return logoP;
+  var load=fetch(LOGO_URL).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.blob()}).then(function(b){
+    return new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(String(f.result).replace(/^data:[^;,]*/,"data:image/jpeg"))};f.onerror=no;f.readAsDataURL(b)});
+  }).then(function(u){return new Promise(function(ok,no){var im=new Image();im.onload=function(){logoData=u;S.logo=im;ok()};im.onerror=no;im.src=u})});
+  return logoP=Promise.race([load,new Promise(function(ok){setTimeout(ok,8000)})]).catch(function(e){console.error("pgp logo",e)}).then(function(){logoP=null});
+}
 function popt(){
   var sig=root.SCHX?safeSrc(SCHX.getSig(me())):"";
-  return{sig:sig,qr:qrCache(),lunar:root.KhCal?function(y,m,d){return KhCal.fmt(y,m,d)}:null};
+  return{logo:logoData,sig:sig,qr:qrCache(),lunar:root.KhCal?function(y,m,d){return KhCal.fmt(y,m,d)}:null};
 }
 /* វាស់កម្ពស់ក្នុងប្រអប់ក្រៅអេក្រង់ (ទទឹងផ្ទៃសរសេរ A4) រួចចែកសន្លឹក */
 function measure(list,mm){
@@ -362,11 +374,14 @@ function fitNotes(){
 function logHtml(){var opt=popt();return"<div class='pgp-doc pgp-log'>"+S.d.goals.map(function(g,i){var L=layoutGoal(i,opt);return logGoalHtml(L.parts,L.pages)}).join("")+"</div>"}
 function print(kind){
   draftSet();
-  var go=function(){var o=popt();realPrint(kind==="plan"?planHtml(S.d,S.y,o,layoutPlan(o)):logHtml())};
-  var fonts=!!document.fonts&&!(typeof FONTS_READY!=="undefined"&&FONTS_READY);
-  var w=kind==="log"?prepQR():null;
-  if(w){notify("⏳ កំពុងរៀបចំ QR…");w.then(function(){go()});return}   /* Safari៖ បើ print មិនបើក សូមចុចម្ដងទៀត (QR រួចហើយ) */
-  if(fonts&&root.SCHX)SCHX.fontsOk().then(go);else go();
+  var go=function(){
+    if(!logoData&&!confirm("⚠️ មិនអាចផ្ទុកឡូហ្គោក្រសួងបានទេ (សូមពិនិត្យអ៊ីនធឺណិត)\n\nOK = បោះពុម្ពដោយគ្មានឡូហ្គោ"))return;
+    var o=popt();realPrint(kind==="plan"?planHtml(S.d,S.y,o,layoutPlan(o)):logHtml());
+  };
+  var w=[prepLogo(),kind==="log"?prepQR():null].filter(Boolean);
+  if(w.length)notify("⏳ កំពុងរៀបចំឯកសារបោះពុម្ព…");
+  if(document.fonts&&!(typeof FONTS_READY!=="undefined"&&FONTS_READY)&&root.SCHX)w.push(SCHX.fontsOk());
+  if(w.length)Promise.all(w).then(go);else go();   /* Safari៖ បើ print មិនបើក សូមចុចម្ដងទៀត (រួចរាល់ហើយ) */
 }
 
 /* ---------- Cloud ---------- */
@@ -497,6 +512,7 @@ function onClick(e){
   }
 }
 if(root.document&&el()){
+  var lw=prepLogo();if(lw)lw.then(function(){if(logoData&&S.d&&S.tab==="log")fitSoon()});
   el().addEventListener("input",onInput);el().addEventListener("change",onChange);el().addEventListener("click",onClick);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&S.t)draftSet()});
   window.addEventListener("beforeunload",function(e){if(S.dirty&&adm()){draftSet();e.preventDefault();e.returnValue=""}});

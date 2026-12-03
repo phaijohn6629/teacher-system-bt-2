@@ -63,6 +63,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 Ministry logo in Plan and Log print headers (2026-12-03) — `pgp.js`, `style.css`, `logo-moeys.jpg`, `tests/pgp.js`, `sw.js` v220
+- `logo-moeys.jpg` (352×480) is the cropped, web-sized copy used by the app; `Meouy_Logo.jpg` is the original source.
+- It sits `position:absolute` at the top-left of the title block (13.9×19 mm), adding no height, so the title stays centred. A logo stacked above the title was tried and gave 6 pages for both the blank plan and log.
+- `prepLogo()` fetches it as a data URL and decodes it on load; `print()` waits for it, and asks before printing without it. Continuation «(ត)» sheets have no logo.
+- Verified in headless Chrome (real `index.html`, Firebase blocked): blank and filled plan = 5 pages, log = 3; logo complete at `window.print()`. Not tested in Safari.
+
 ### ✅ p23 plan signature layout (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v218
 - Plan: two columns (reviewer left: «បានឃើញ និងពិនិត្យ» + `sign.leftTitle` + new `sign.leftSub` «អនុប្រធាន» + `leftName`; maker right) and a centred «បានឃើញ និងឯកភាព» block with no name. `.pgp-two` stretches both columns (`.pgp-sghd` flex:1) so signature spaces and names align even when a name is blank. The Log sheet shares the structure.
 - Saved docs without `leftSub`: the old default title becomes the new «ជ.ប្រធាន…» + subtitle; a custom title is kept with an empty subtitle. Reviewer names stay blank in code.

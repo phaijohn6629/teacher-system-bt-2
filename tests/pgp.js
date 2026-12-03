@@ -75,6 +75,11 @@ ok(JSON.stringify(bp)==="[[0,1,2],[3,4,5],[6],[7]]","plan: signature moves toget
 var lh2=planHtml(blank({}),"2026",{},{intro:[[0,1,2,3,4,5,6,7,8]],body:bp});
 ok(lh2.split("<div class=pgp-sheet>").length===6&&lh2.split("<div class=pgp-sign>").length===2,"one sheet per page, one signature");
 ok(lh2.slice(lh2.lastIndexOf("<div class=pgp-sheet>")).indexOf("<div class=pgp-strat>")>0&&lh2.slice(lh2.lastIndexOf("<div class=pgp-sheet>")).indexOf("<div class=pgp-sign>")>0,"last sheet = strategy + signature");
+/* ឡូហ្គោក្រសួងនៅក្បាលឯកសារ */
+var LG={logo:"data:image/jpeg;base64,AAAA"},lg=logParts(s,"2026",0,LG);
+ok(planHtml(s,"2026",LG).split("class=pgp-logo").length===2&&lg.head.indexOf("class=pgp-logo")<lg.head.indexOf(T_LOG)&&lg.head.indexOf("class=pgp-logo")>0,"logo in plan and log header");
+ok(lg.cont.indexOf("pgp-logo")<0&&planHtml(s,"2026",{}).indexOf("pgp-logo")<0&&planHtml(s,"2026",{logo:"x' onerror='y"}).indexOf("onerror")<0,"no logo on continuation, bad data dropped");
+ok(P.indexOf('LOGO_URL="logo-moeys.jpg"')>0&&/var w=\[prepLogo\(\)/.test(P),"print waits for logo");
 /* ការតភ្ជាប់ · សិទ្ធិ · ឯកជនភាព */
 ok(H.indexOf('<section id="p23" hidden></section>')>0&&H.indexOf('data-p="p23"')<0&&H.indexOf("pgp.js")<0,"index: empty section, no static menu or script");
 ok(/function admMount\(\)\{\s*if\(!isAdm\(\)\|\|LAZY\.pgp\)return;/.test(S),"mount is Admin only");
