@@ -1,0 +1,483 @@
+/* ========================================================================
+   🧭 ផែនការ និងកំណត់ត្រាគន្លងអាជីពគ្រូបង្រៀន (p23) — សម្រាប់តែ Admin
+   - ផ្ទុកតែពេល Admin ចូល (script.js → admMount) · គ្រូ និងប្រធានថ្នាក់មិនទាញឯកសារនេះ
+   - ទិន្នន័យ៖ Firestore pgp/{ID Admin}_{ឆ្នាំចាប់ផ្ដើម} = {o,y,r,j,u} · អាន/សរសេរបានតែ Admin ម្ចាស់ (firestore.rules)
+   - ❗ repo សាធារណៈ៖ ក្នុងឯកសារនេះមានតែពាក្យក្នុងទម្រង់ទទេ ហាមសរសេរទិន្នន័យផ្ទាល់ខ្លួនក្នុងកូដ
+   - Restore ចាស់មិនបញ្ចូល cloud.* ទេ → មាន Export/Import ផ្ទាល់ខ្លួន
+   ======================================================================== */
+(function(root){
+"use strict";
+/*@CORE*/
+var REFL=[
+  ["reflect","1a","១.ក. ចូរសរសេរពីអ្វី(ពេលវេលា)ដែលអ្នកពេញចិត្តបំផុតណាមួយពីកម្មវិធីកាលពីខែកន្លងទៅ ឬពីឆ្នាំមុន?"],
+  ["reflect","1b","១.ខ. តើកត្តាអ្វីខ្លះ ដែលធ្វើឲ្យអ្នកពេញចិត្តចំពោះពេលវេលាមួយនោះបំផុត?"],
+  ["reflect","2a","២.ក. ចូរសរសេរពីអ្វី(ពេលវេលា)ដែលអ្នកមិនពេញចិត្តបំផុតណាមួយកាលពីខែកន្លងទៅ ឬពីឆ្នាំមុន?"],
+  ["reflect","2b","២.ខ. តើអ្វីខ្លះដែលធ្វើឱ្យអ្នកមិនពេញចិត្តសោះ?"],
+  ["interest","3a","៣.ក. តើអ្វីដែលធ្វើឲ្យអ្នកចាប់អារម្មណ៍ជាងគេ ចំពោះការងាររបស់អ្នកជាគ្រូបង្រៀន?"],
+  ["interest","3b","៣.ខ. តើបំណិនអ្វីខ្លះដែលអ្នកមានរួចជាស្រេច ដែលចាំបាច់ ដើម្បីសម្រេចចំណាប់អារម្មណ៍នេះ?"],
+  ["interest","3c","៣.គ. ក្នុងការងាររបស់អ្នក តើអ្វីដែលសំខាន់សម្រាប់អ្នកជាងគេបំផុត?"],
+  ["interest","3d","៣.ឃ. តើក្នុងការងាររបស់អ្នកមានឧបសគ្គអ្វីខ្លះ? ដែលរារាំងអ្នកមិនឲ្យអ្នកធ្វើជាគ្រូ ឬអ្នកដឹកនាំល្អបាន។"]
+];
+var STR_Q="៤. សូមជ្រើសរើសភាពខ្លាំងរបស់អ្នកពីតារាងខាងក្រោម។ (គូសគ្រីស ឬគូសរង្វង់លើពាក្យ)";
+/* លេខសម្គាល់ s01…/k01… ជាអចិន្ត្រៃយ៍៖ ចម្លើយចាស់ភ្ជាប់តាមលេខនេះ · បន្ថែមពាក្យថ្មីត្រូវប្រើលេខថ្មី */
+var STR=["ការរៀបចំ","ការងារពិសោធន៍","ជួយគាំទ្រសហការី","ជួយគាំទ្រសិស្ស","ការឆ្លើយសំណួរ","ផលិតសម្ភារឧបទេស","ធ្វើការជាមួយក្រុមប្រឹក្សាកុមារ","បញ្ជ្រាបបច្ចេកវិជ្ជាព័ត៌មានក្នុងមេរៀន","ប្រើសម្ភារៈក្នុងបណ្ណាល័យក្នុងមេរៀន","បំណិនបង្រៀន (ឧ. ពន្យល់ច្បាស់ល្អ)","ឆ្លុះបញ្ចាំងវិជ្ជាជីវៈ","ការគ្រប់គ្រងថ្នាក់","ការចាត់ចែងការងារក្រុម","ការសួរសំណួរ","ផ្សារភ្ជាប់មេរៀនជាមួយបច្ចេកវិជ្ជាព័ត៌មាន/បំណិនជីវិត","ការចាត់ចែងក្លឹបមុខវិជ្ជា","ចំណេះដឹងមូលដ្ឋាន","ធ្វើឱ្យបរិយាកាសក្នុងថ្នាក់ល្អ","ធ្វើឲ្យការរៀនសូត្រសប្បាយរីករាយ","ការគ្រប់គ្រង (ក្លឹបមុខវិជ្ជា)","ទាញប្រយោជន៍ពីបន្ទប់មុខវិជ្ជា","ការរៀនសូត្របែបការសម្របតម្រូវ","ការប្រើពេលវេលាមានប្រសិទ្ធភាព","ធ្វើការដោយប្រើបច្ចេកវិជ្ជាព័ត៌មាន","ការជួយសិស្សដែលមានតម្រូវការពិសេស","ការផលិតកិច្ចការសិស្ស/កសាងធនាគារសំណួរ"];
+var SKL_Q="ដើម្បីសម្រេចបានគោលដៅទាំងនេះ ខ្ញុំត្រូវអភិវឌ្ឍបំណិនទាក់ទងនឹង (គូសវង់ជម្រើស៣នៅក្នុងបញ្ជីសម្រាប់ជ្រើសរើស)៖";
+var SKL=["ការងារក្រុមប្រឹក្សាកុមារ","ការរៀបចំបន្ទប់ (មុខវិជ្ជា)","ការគ្រប់គ្រងថ្នាក់","ការជួយគាំទ្រដល់សហការីជាគ្រូបង្រៀនដូចគ្នា","តួនាទីរបស់គ្រូបង្រៀន","វិធីសាស្ត្រគរុកោសល្យ និងការបង្រៀន","ក្លឹបសិក្សាតាមមុខវិជ្ជា","ការប្រើប្រាស់បច្ចេកវិជ្ជាព័ត៌មាន","ការបញ្ជ្រាបការប្រើប្រាស់បច្ចេកវិជ្ជាព័ត៌មានទៅក្នុងមេរៀន","ការបញ្ជ្រាបការប្រើប្រាស់បណ្ណាល័យទៅក្នុងមេរៀន","ការបញ្ជ្រាបការប្រើប្រាស់បញ្ជីបំណិនជីវិតទៅក្នុងមេរៀន","ពង្រឹងចំណេះដឹងលើមុខវិជ្ជាឯកទេសឲ្យបានស៊ីជម្រៅ","ការជួយសិស្សត្រូវការជំនួយពិសេស"];
+var SKL_SUB="k12",SKL_MAX=3,LOG_MAX=30,SIZE_MAX=180000;
+var STRAT=[["before","មុនពេល"],["during","កំឡុងពេល"],["after","ក្រោយពេល"]];
+var T_PLAN="ផែនការគន្លងអាជីពគ្រូបង្រៀន",T_LOG="កំណត់ត្រាគន្លងអាជីព",L_LEVEL="កម្រិតសមត្ថភាពបច្ចុប្បន្ន",
+  L_ACT="សកម្មភាពនានាសម្រាប់ឈានទៅសម្រេចគោលដៅ",L_NOTE="កំណត់សម្គាល់អំពីសកម្មភាពខាងលើ",L_SEEN="បានឃើញ និងពិនិត្យ",L_AGREE="បានឃើញ និងឯកភាព",L_MAKER="អ្នកធ្វើផែនការគន្លងអាជីព",
+  D_HEAD="ប្រធានក្រុមបច្ចេកទេសគណិតវិទ្យា",D_MGMT="ជ.គណៈគ្រប់គ្រងសាលារៀនជំនាន់ថ្មី";
+var MON=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+
+function id2(p,i){return p+(i<9?"0":"")+(i+1)}
+function gid(i){return"g"+(i+1)}
+function h(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function kh(n){return String(n).replace(/\d/g,function(d){return"០១២៣៤៥៦៧៨៩"[d]})}
+function okYear(y){return/^20\d\d$/.test(String(y))}
+function yearLabel(y){return kh(+y)+" - "+kh(+y+1)}
+function str(v,n){return typeof v==="string"?v.slice(0,n):typeof v==="number"&&isFinite(v)?String(v).slice(0,n):""}
+function score(v){if(v===null||v===undefined||v==="")return null;v=Number(v);return isFinite(v)&&v>=0&&v<=10?Math.round(v):null}
+function pct(v){v=score(v);return v===null?null:v*10}
+function okDate(s){return/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s||"")?s:""}
+function okLink(u){u=String(u||"").trim();return u.length<=500&&/^https:\/\/[^\s"'<>`\\]+\.[^\s"'<>`\\]+$/i.test(u)?u:""}
+function entry(e){e=e&&typeof e==="object"?e:{};return{date:okDate(e.date),act:str(e.act,3000),note:str(e.note,3000),score:score(e.score),url:str(e.url,500).trim()}}
+function entryEmpty(e){return!(e.date||e.act||e.note||e.url||e.score!==null)}
+function pick(list,all,max){var out=[];(Array.isArray(list)?list:[]).forEach(function(k){if(all.indexOf(k)>=0&&out.indexOf(k)<0)out.push(k)});return max?out.slice(0,max):out}
+var STR_ID=STR.map(function(x,i){return id2("s",i)}),SKL_ID=SKL.map(function(x,i){return id2("k",i)});
+/* សម្អាតទិន្នន័យ (Cloud · draft · ឯកសារនាំចូល) ទៅរចនាសម្ព័ន្ធតែមួយ · វាលមិនស្គាល់ត្រូវបោះចោល */
+function clean(o){
+  o=o&&typeof o==="object"?o:{};
+  var i=o.info||{},s=o.sign||{},d={v:1,fv:1,info:{},reflect:{},interest:{},goals:[],log:{},sign:{}};
+  d.info={name:str(i.name,200),gender:i.gender==="M"||i.gender==="F"?i.gender:"",age:str(i.age,3).replace(/[^0-9០-៩]/g,""),school:str(i.school,200),subject:str(i.subject,200),phone:str(i.phone,60),email:str(i.email,120)};
+  REFL.forEach(function(q){d[q[0]][q[1]]=str((o[q[0]]||{})[q[1]],3000)});
+  d.strengths=pick(o.strengths,STR_ID);d.strengthOther=str(o.strengthOther,200);
+  d.skills=pick(o.skills,SKL_ID,SKL_MAX);d.skillSubject=str(o.skillSubject,100);
+  for(var n=0;n<3;n++){
+    var g=(Array.isArray(o.goals)&&o.goals[n])||{},k=gid(n),L=o.log&&o.log[k];
+    d.goals.push({id:k,dur:str(g.dur,300),text:str(g.text,3000),score:score(g.score),before:str(g.before,3000),during:str(g.during,3000),after:str(g.after,3000)});
+    d.log[k]=(Array.isArray(L)?L:[]).slice(0,LOG_MAX).map(entry);
+    if(!d.log[k].length)d.log[k].push(entry());
+  }
+  d.sign={date:okDate(s.date),logDate:okDate(s.logDate),place:str(s.place,100)||"រាជធានីភ្នំពេញ",
+    leftTitle:s.leftTitle===undefined?D_HEAD:str(s.leftTitle,200),leftName:str(s.leftName,200),
+    agreeTitle:s.agreeTitle===undefined?D_MGMT:str(s.agreeTitle,200),
+    logTitle:s.logTitle===undefined?D_MGMT:str(s.logTitle,200),logName:str(s.logName,200),showSig:s.showSig===true};
+  return d;
+}
+function blank(info){var d=clean({info:info||{}});d.skillSubject=d.info.subject;return d}
+/* ចម្លងសម្រាប់ឆ្នាំថ្មី៖ រក្សាព័ត៌មាន · ឆ្លុះបញ្ចាំង · ភាពខ្លាំង · បំណិន · គោលដៅ និងយុទ្ធសាស្ត្រ · លុបពិន្ទុ · កំណត់ត្រា · តំណភស្តុតាង · កាលបរិច្ឆេទហត្ថលេខា */
+function dup(src){
+  var d=clean(JSON.parse(JSON.stringify(src)));
+  d.goals.forEach(function(g){g.score=null;d.log[g.id]=[entry()]});
+  d.sign.date="";d.sign.logDate="";
+  return d;
+}
+/* កម្រិតចុងក្រោយនៃគោលដៅមួយ = ពិន្ទុនៃកំណត់ត្រាដែលមានកាលបរិច្ឆេទថ្មីបំផុត (ស្មើគ្នា/គ្មានកាលបរិច្ឆេទ → ជួរក្រោយ) */
+function latest(list){var best=null,bd="";(list||[]).forEach(function(e){if(e.score!==null&&(best===null||e.date>=bd)){best=e.score;bd=e.date}});return best}
+/* នាំចូល៖ ឯកសារ Export របស់ផ្ទាំងនេះ ឬ Backup ពេញលេញ (cloud.pgp · យកតែឯកសាររបស់ខ្លួន) */
+function parseImport(o,me){
+  var out=[],seen={};
+  function add(y,data){if(!okYear(y)||seen[y]||!data||typeof data!=="object")return;seen[y]=1;out.push({y:String(y),data:clean(data)})}
+  var from="";
+  if(o&&o.type==="rean-pgp"&&o.docs&&typeof o.docs==="object"){from=str(o.o,40);Object.keys(o.docs).forEach(function(y){add(y,o.docs[y])})}
+  else if(o&&o.cloud&&o.cloud.pgp){Object.keys(o.cloud.pgp).forEach(function(k){var v=o.cloud.pgp[k];if(!v||v.o!==me)return;var j;try{j=JSON.parse(v.j)}catch(e){return}add(v.y,j)})}
+  else return null;
+  out.sort(function(a,b){return a.y<b.y?-1:1});
+  return{list:out,from:from};
+}
+function exportObj(me,docs,now){return{type:"rean-pgp",v:1,o:me,date:now,docs:docs}}
+
+/* ---------- ឯកសារបោះពុម្ព (opt = {sig, lunar(y,m,d), qr:{url:dataURL}}) ---------- */
+var DOTS="................";
+function dateTxt(s){var a=okDate(s)?s.split("-").map(Number):null;return a?"ថ្ងៃទី"+kh(a[2])+" ខែ"+MON[a[1]-1]+" ឆ្នាំ"+kh(a[0]):""}
+function val(v,dots){return v?"<span class=pgp-v>"+h(v)+"</span>":"<span class=pgp-dots>"+(dots||DOTS)+"</span>"}
+function box(v,cls){return"<div class='pgp-box "+(cls||"")+(v?"":" pgp-empty")+"'>"+h(v)+"</div>"}
+function head(d,y,title){
+  var i=d.info,sx=function(k,t){return"<span class='pgp-pick"+(i.gender===k?" on":"")+"'>"+t+"</span>"};
+  return"<div class=pgp-top><div class='pgp-title pgp-mu'>"+title+"</div><div class='pgp-year pgp-mu'>ឆ្នាំសិក្សា "+yearLabel(y)+"</div></div>"+
+  "<div class=pgp-info>"+
+  "<div class=pgp-r3><span>ឈ្មោះគ្រូ៖ "+val(i.name)+"</span><span>ភេទ៖ "+sx("M","ប្រុស")+" / "+sx("F","ស្រី")+"</span><span>អាយុ៖ "+val(i.age&&kh(i.age),"......")+" ឆ្នាំ</span></div>"+
+  "<div class=pgp-r2><span>សាលា៖ "+val(i.school)+"</span><span>មុខវិជ្ជាបង្រៀន៖ "+val(i.subject)+"</span></div>"+
+  "<div class=pgp-r2><span>ទូរស័ព្ទ៖ "+val(i.phone)+"</span><span>អ៊ីម៉ែល៖ "+val(i.email)+"</span></div></div>";
+}
+function scale(v){v=score(v);var s="";for(var n=0;n<=10;n++)s+="<span class='pgp-n"+(v===n?" on":"")+"'>"+kh(n)+"</span>";return"<div class=pgp-scale>"+s+"</div>"}
+function sigDate(d,iso,opt){
+  var a=okDate(iso)?iso.split("-").map(Number):null,lu=a&&opt.lunar?opt.lunar(a[0],a[1],a[2]):"";
+  return(lu?"<div class=pgp-lu>"+h(lu)+"</div>":"<div class=pgp-lu>ថ្ងៃ.............. ខែ.............. ឆ្នាំ.............. ព.ស. ..........</div>")+
+    "<div>"+h(d.sign.place)+" "+(a?h(dateTxt(iso)):"ថ្ងៃទី......... ខែ............. ឆ្នាំ"+"..........")+"</div>";
+}
+function signer(cls,top,title,name){return"<div class='pgp-sg "+cls+"'><div class=pgp-mu>"+top+"</div>"+(title?"<div class=pgp-mu>"+h(title)+"</div>":"")+"<div class=pgp-space></div>"+(name?"<div class=pgp-mu>"+h(name)+"</div>":"")+"</div>"}
+function maker(d,iso,opt){
+  var sig=opt.sig&&d.sign.showSig?opt.sig:"";
+  return"<div class='pgp-sg pgp-right'>"+sigDate(d,iso,opt)+"<div class=pgp-mu>"+L_MAKER+"</div><div class=pgp-space>"+(sig?"<img src='"+h(sig)+"' alt=''>":"")+"</div>"+(d.info.name?"<div class=pgp-mu>"+h(d.info.name)+"</div>":"")+"</div>";
+}
+function planSign(d,opt){
+  return"<div class=pgp-sign><div class=pgp-two>"+signer("pgp-left",L_SEEN,d.sign.leftTitle,d.sign.leftName)+maker(d,d.sign.date,opt)+"</div>"+
+    signer("pgp-center",L_AGREE,d.sign.agreeTitle,"")+"</div>";
+}
+function logSign(d,opt){return"<div class=pgp-sign><div class=pgp-two>"+signer("pgp-left",L_SEEN,d.sign.logTitle,d.sign.logName)+maker(d,d.sign.logDate,opt)+"</div></div>"}
+/* តារាងធីក ២ ជួរឈរ អានពីលើចុះក្រោម */
+function ckList(ids,names,on,labelOf){
+  return ids.map(function(k,i){var sel=on.indexOf(k)>=0;
+    return"<div class='pgp-ck"+(sel?" on":"")+"'><span class=pgp-tick>"+(sel?"✓":"")+"</span><span class=pgp-num>"+kh(i+1)+".</span><span><span class=pgp-word>"+labelOf(k,names[i])+"</span></span></div>"});
+}
+function twoCol(items){var half=Math.ceil(items.length/2);return"<div class=pgp-cols><div>"+items.slice(0,half).join("")+"</div><div>"+items.slice(half).join("")+"</div></div>"}
+function goalHead(g,i){return"<div class='pgp-gt pgp-mu'>គោលដៅទី"+kh(i+1)+"</div><div class=pgp-dur>"+(g.dur?"<span class=pgp-v>"+h(g.dur)+"</span>":"ក្នុងរយៈពេល ................ ចាប់ពី ................ ដល់ ................")+"</div>"+box(g.text,"pgp-goaltext")}
+function planHtml(d,y,opt){
+  opt=opt||{};
+  var q=REFL.map(function(r){return"<div class=pgp-q><div class=pgp-qt>"+r[2]+"</div>"+box(d[r[0]][r[1]],"pgp-ans")+"</div>"}).join("");
+  var s=twoCol(ckList(STR_ID,STR,d.strengths,function(k,t){return h(t)}));
+  var goals=d.goals.map(function(g,i){return"<div class=pgp-goal>"+goalHead(g,i)+"<div class=pgp-level><b>"+L_LEVEL+"</b>"+scale(g.score)+"</div></div>"}).join("");
+  var sk=twoCol(ckList(SKL_ID,SKL,d.skills,function(k,t){return h(t)+(k===SKL_SUB?" <span class=pgp-sub>(មុខវិជ្ជា៖ "+val(d.skillSubject,"..........")+")</span>":"")}));
+  var strat=d.goals.map(function(g,i){return"<div class=pgp-strat><div class='pgp-gt pgp-mu'>ផែនការយុទ្ធសាស្ត្រ · គោលដៅទី"+kh(i+1)+"</div>"+STRAT.map(function(s){return"<div class=pgp-st><b>"+s[1]+"</b>"+box(g[s[0]],"pgp-ans")+"</div>"}).join("")+"</div>"});
+  return"<div class='pgp-doc pgp-plan'><div class=pgp-sheet>"+head(d,y,T_PLAN)+q+"</div>"+
+    "<div class=pgp-sheet><div class=pgp-h>"+STR_Q+"</div>"+s+"<div class=pgp-other>ភាពខ្លាំងផ្សេងទៀត៖ "+val(d.strengthOther,"................................................................")+"</div>"+goals+
+    "<div class=pgp-skills><div class=pgp-h>"+SKL_Q+"</div>"+sk+"</div>"+
+    strat.slice(0,2).join("")+"<div class=pgp-end>"+strat[2]+planSign(d,opt)+"</div></div></div>";
+}
+/* ---------- កំណត់ត្រា៖ ប្លុកសម្រាប់ចែកទំព័រ ---------- */
+function entryHtml(e,many,opt){
+  var url=okLink(e.url),qr=url&&opt.qr&&opt.qr[url],okqr=qr&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(qr);
+  var side=url?"<div class=pgp-ev><b>ភស្តុតាង</b>"+(okqr?"<img class=pgp-qr src='"+qr+"' alt='QR'>":"")+"<div class=pgp-url>"+h(okqr&&url.length>110?url.slice(0,108)+"…":url)+"</div></div>":"";   /* តំណវែង៖ QR ផ្ទុកតំណពេញ */
+  return"<div class='pgp-entry"+(many?" many":"")+(url?" ev":"")+"'><div class=pgp-eh><span>កាលបរិច្ឆេទ៖ "+val(dateTxt(e.date),"..........................")+"</span>"+
+    (many&&e.score!==null?"<span>"+L_LEVEL+"៖ "+kh(e.score)+"/១០ · សម្រេចបាន "+kh(pct(e.score))+"%</span>":"")+"</div>"+
+    "<b>"+L_ACT+"</b>"+box(e.act,"pgp-act")+
+    "<div class=pgp-nr><div class=pgp-nc><b>"+L_NOTE+"</b>"+box(e.note,"pgp-note")+"</div>"+side+"</div></div>";
+}
+function logParts(d,y,i,opt){
+  opt=opt||{};
+  var g=d.goals[i],list=d.log[g.id],v=latest(list),p=pct(v);
+  return{
+    head:head(d,y,T_LOG)+"<div class=pgp-goal>"+goalHead(g,i)+"</div>",
+    cont:"<div class=pgp-top><div class='pgp-title pgp-mu'>"+T_LOG+" (ត)</div><div class='pgp-year pgp-mu'>ឆ្នាំសិក្សា "+yearLabel(y)+" · គោលដៅទី"+kh(i+1)+"</div></div>",
+    entries:list.map(function(e){return entryHtml(e,list.length>1,opt)}),
+    tail:"<div class=pgp-tail><div class=pgp-level><b>"+L_LEVEL+"</b>"+scale(v)+"<div class=pgp-pct><div class=pgp-bar><i style='width:"+(p||0)+"%'></i></div><span>សម្រេចបាន "+(p===null?"......":kh(p))+"%</span></div></div>"+logSign(d,opt)+"</div>"
+  };
+}
+/* ចែកកំណត់ត្រាទៅជាសន្លឹក (កម្ពស់គិតជា px) · សន្លឹកចុងក្រោយត្រូវមានកន្លែងសម្រាប់ tail · ធាតុដែលវែងជាងសន្លឹក នៅតែឯង (browser កាត់បន្ត) */
+function paginate(H,hHead,hCont,hs,hTail){
+  var pages=[[]],used=hHead;
+  hs.forEach(function(x,i){
+    if(pages[pages.length-1].length&&used+x>H){pages.push([]);used=hCont}
+    pages[pages.length-1].push(i);used+=x;
+  });
+  var tail=true;
+  if(used<=H&&used+hTail>H){   /* ធាតុវែងលើសសន្លឹក → tail ហូរបន្តតាមក្រោយ */
+    var last=pages[pages.length-1];
+    if(last.length>1){var m=last.pop();pages.push([m])}
+    else pages.push([]);
+  }
+  return{pages:pages,tail:tail};
+}
+function logGoalHtml(P,pages){
+  return pages.map(function(ids,n){return"<div class=pgp-sheet>"+(n?P.cont:P.head)+ids.map(function(i){return P.entries[i]}).join("")+(n===pages.length-1?P.tail:"")+"</div>"}).join("");
+}
+/*@END*/
+
+/* ======================== ផ្ទាំងកែ (Browser) ======================== */
+var S={st:"idle",err:"",cloud:{},y:"",d:null,r:0,dirty:false,saving:false,tab:"plan",pages:null,t:null};
+var PAGE_MM=264,WIDTH_MM=175;
+function el(){return document.getElementById("p23")}
+function adm(){return typeof isAdm==="function"&&isAdm()}
+function F(){return root.FB}
+function me(){return who.id}
+function nowY(){return String(typeof syStart==="function"?parseInt(syStart(),10):new Date().getFullYear())}
+function dkey(y){return"pgpDraft_"+me()+"_"+y}
+function draftGet(y){try{var o=JSON.parse(sessionStorage.getItem(dkey(y)));return o&&o.d?o:null}catch(e){return null}}
+function draftSet(){
+  clearTimeout(S.t);S.t=null;
+  if(!adm()||!S.d||!S.dirty)return;
+  var v=JSON.stringify({d:S.d,r:S.r});
+  try{if(root.LSG)LSG.set(sessionStorage,dkey(S.y),v);else sessionStorage.setItem(dkey(S.y),v)}catch(e){}
+}
+function draftDel(y){try{sessionStorage.removeItem(dkey(y))}catch(e){}}
+function draftYears(){var out=[],p="pgpDraft_"+me()+"_";try{for(var i=0;i<sessionStorage.length;i++){var k=sessionStorage.key(i);if(k&&k.indexOf(p)===0&&okYear(k.slice(p.length)))out.push(k.slice(p.length))}}catch(e){}return out}
+function years(){var m={},c=+nowY();[S.y,String(c),String(c+1)].concat(Object.keys(S.cloud),draftYears()).forEach(function(y){if(okYear(y))m[y]=1});return Object.keys(m).sort()}
+function defaults(){
+  var t=(typeof data!=="undefined"&&data||[]).filter(function(x){return x.id===me()})[0];
+  if(t&&typeof tinfo==="function")t=tinfo(t);
+  return{name:who.name||"",gender:t&&t.g==="ស្រី"?"F":t&&t.g==="ប្រុស"?"M":"",school:typeof inf==="function"?inf().school:"",subject:t&&t.sub||""};
+}
+function openYear(y){
+  draftSet();
+  S.y=String(y);var dr=draftGet(S.y),c=S.cloud[S.y];
+  if(dr){S.d=clean(dr.d);S.r=dr.r|0;S.dirty=true}
+  else if(c){S.d=clean(c.data);S.r=c.r;S.dirty=false}
+  else{S.d=blank(defaults());S.r=0;S.dirty=false}
+  paint();
+}
+function fetchAll(){
+  var f=F();
+  if(!f||!root.db)return Promise.reject({code:"offline"});
+  return f.getDocs(f.query(f.collection(root.db,"pgp"),f.where("o","==",me()))).then(function(sn){
+    var m={};sn.forEach(function(d){var v=d.data(),j;if(!v||!okYear(v.y))return;try{j=JSON.parse(v.j)}catch(e){console.error("pgp parse",v.y);return}m[v.y]={r:v.r|0,data:clean(j)}});
+    return m;
+  });
+}
+function errText(e){
+  var c=e&&e.code||"";
+  if(/permission-denied/.test(c))return"Cloud បដិសេធ (permission-denied)៖ សូម Publish «firestore.rules» ថ្មីក្នុង Firebase Console រួចចុច «↻ ទាញពី Cloud»";
+  if(/unavailable|offline|network/.test(c))return"មិនអាចភ្ជាប់ Cloud បានទេ · សូមពិនិត្យអ៊ីនធឺណិត";
+  return"កំហុស Cloud៖ "+(c||e&&e.message||e);
+}
+function load(){
+  S.st="loading";paint();
+  return fetchAll().then(function(m){S.cloud=m;S.err=""},function(e){console.error("pgp load",e);S.err=errText(e)}).then(function(){
+    S.st="ready";var y=S.y||(S.cloud[nowY()]||draftGet(nowY())?nowY():Object.keys(S.cloud).sort().pop()||nowY());
+    S.y="";openYear(y);
+  });
+}
+/* ហៅពី show()/refreshView() រាល់ snapshot → មិនគូរឡើងវិញ បើផ្ទាំងបានបង្ហាញរួច */
+function render(){
+  var b=el();if(!b)return;
+  if(!adm()){b.innerHTML="";return}
+  if(S.st==="idle")return load();
+  if(!b.firstChild)paint();
+}
+
+/* ---------- HTML ផ្ទាំងកែ ---------- */
+function inp(k,v,ph,max,type){return"<input data-k='"+k+"' value='"+h(v)+"'"+(ph?" placeholder='"+h(ph)+"'":"")+" maxlength="+(max||200)+(type?" type="+type:"")+">"}
+function area(k,v,rows){return"<textarea data-k='"+k+"' rows="+(rows||3)+" maxlength=3000>"+h(v)+"</textarea>"}
+function fld(label,html){return"<label class=pgp-f><span>"+label+"</span>"+html+"</label>"}
+function dateF(label,k,v){return fld(label,"<input type=date data-k='"+k+"' value='"+h(v)+"'>")}
+function scaleE(k,v){var s="";for(var n=0;n<=10;n++)s+="<button type=button data-sc='"+k+"' data-v="+n+" class='"+(v===n?"on":"")+"' aria-pressed="+(v===n)+">"+kh(n)+"</button>";return"<div class=pgp-escale>"+s+"<span>"+(v===null?"—":"សម្រេចបាន "+kh(pct(v))+"%")+"</span></div>"}
+function ckE(attr,ids,names,on){return"<div class=pgp-ecks>"+ids.map(function(k,i){return"<label><input type=checkbox "+attr+"="+k+(on.indexOf(k)>=0?" checked":"")+"><span>"+kh(i+1)+". "+h(names[i])+"</span></label>"}).join("")+"</div>"}
+function infoE(){
+  var i=S.d.info;
+  return"<section class=pgp-card><h3>ព័ត៌មានផ្ទាល់ខ្លួន</h3><div class=pgp-grid>"+fld("ឈ្មោះគ្រូ",inp("info.name",i.name))+
+    fld("ភេទ","<select data-k='info.gender'><option value=''>—</option><option value=M"+(i.gender==="M"?" selected":"")+">ប្រុស</option><option value=F"+(i.gender==="F"?" selected":"")+">ស្រី</option></select>")+
+    fld("អាយុ (ឆ្នាំ)",inp("info.age",i.age,"",3))+fld("សាលា",inp("info.school",i.school))+fld("មុខវិជ្ជាបង្រៀន",inp("info.subject",i.subject))+
+    fld("ទូរស័ព្ទ",inp("info.phone",i.phone,"",60,"tel"))+fld("អ៊ីម៉ែល",inp("info.email",i.email,"",120,"email"))+"</div></section>";
+}
+function planE(){
+  var d=S.d,s=d.sign;
+  return"<section class=pgp-card><h3>ឆ្លុះបញ្ចាំង និងចំណាប់អារម្មណ៍ (១–៣)</h3>"+REFL.map(function(r){return fld(r[2],area(r[0]+"."+r[1],d[r[0]][r[1]]))}).join("")+"</section>"+
+    "<section class=pgp-card><h3>"+STR_Q+"</h3>"+ckE("data-str",STR_ID,STR,d.strengths)+fld("ភាពខ្លាំងផ្សេងទៀត",inp("strengthOther",d.strengthOther))+"</section>"+
+    d.goals.map(function(g,i){var p="goals."+i+".";return"<section class=pgp-card><h3>គោលដៅទី"+kh(i+1)+"</h3>"+fld("រយៈពេល",inp(p+"dur",g.dur,"ក្នុងរយៈពេល ... ចាប់ពី... ដល់...",300))+fld("គោលដៅ",area(p+"text",g.text))+
+      "<div class=pgp-f><span>"+L_LEVEL+"</span>"+scaleE(p+"score",g.score)+"</div>"+STRAT.map(function(x){return fld(x[1],area(p+x[0],g[x[0]]))}).join("")+"</section>"}).join("")+
+    "<section class=pgp-card><h3>"+SKL_Q+"</h3><p class=note id=pgpSkN>បានជ្រើស "+kh(d.skills.length)+"/៣</p>"+ckE("data-skl",SKL_ID,SKL,d.skills)+fld("មុខវិជ្ជា (លេខ ១២)",inp("skillSubject",d.skillSubject,"គណិតវិទ្យា",100))+"</section>"+
+    "<section class=pgp-card><h3>ហត្ថលេខា (ផែនការ)</h3><div class=pgp-grid>"+fld(L_SEEN+" · តួនាទី",inp("sign.leftTitle",s.leftTitle))+fld("ឈ្មោះ",inp("sign.leftName",s.leftName))+fld(L_AGREE+" · តួនាទី",inp("sign.agreeTitle",s.agreeTitle))+
+      fld("ទីកន្លែង",inp("sign.place",s.place,"",100))+dateF("កាលបរិច្ឆេទ (ទទេ = ចន្លោះសរសេរដៃ)","sign.date",s.date)+"</div>"+sigChk()+"</section>";
+}
+function sigChk(){return"<label class=pgp-chk><input type=checkbox data-sig"+(S.d.sign.showSig?" checked":"")+"> ដាក់រូបហត្ថលេខារបស់ខ្ញុំ (ពី ⚙️ ការកំណត់ · Timesheet)</label>"}
+function linkNote(u){return!u?"":okLink(u)?"<small class=pgp-ok>✅ នឹងបោះពុម្ពជា QR</small>":"<small class=pgp-bad>⚠️ ត្រូវជាតំណ https://… (មិនបោះពុម្ពទេ)</small>"}
+function logE(){
+  var d=S.d,s=d.sign;
+  return d.goals.map(function(g,i){var L=d.log[g.id];
+    return"<section class=pgp-card><h3>គោលដៅទី"+kh(i+1)+"</h3><p class=pgp-goalp>"+(g.text?h(g.text):"<i>មិនទាន់សរសេរគោលដៅ (ផ្ទាំង «ផែនការ»)</i>")+"</p><p class=note data-fit="+i+"></p>"+
+      L.map(function(e,n){var p="log."+g.id+"."+n+".";return"<div class=pgp-eed><div class=pgp-eeh><b>កំណត់ត្រាទី"+kh(n+1)+"</b>"+(L.length>1?"<button type=button class=danger data-del='"+g.id+":"+n+"'>🗑️</button>":"")+"</div>"+
+        dateF("កាលបរិច្ឆេទ",p+"date",e.date)+fld(L_ACT,area(p+"act",e.act,4))+fld(L_NOTE,area(p+"note",e.note,3))+"<div class=pgp-f><span>"+L_LEVEL+"</span>"+scaleE(p+"score",e.score)+"</div>"+
+        fld("តំណភស្តុតាង (https · មិនចាំបាច់)",inp(p+"url",e.url,"https://…",500,"url"))+"<div data-ln='"+p+"url'>"+linkNote(e.url)+"</div></div>"}).join("")+
+      "<button type=button data-add="+g.id+(L.length>=LOG_MAX?" disabled":"")+">＋ បន្ថែមកំណត់ត្រា</button></section>"}).join("")+
+    "<section class=pgp-card><h3>ហត្ថលេខា (កំណត់ត្រា)</h3><div class=pgp-grid>"+fld(L_SEEN+" · តួនាទី",inp("sign.logTitle",s.logTitle))+fld("ឈ្មោះ",inp("sign.logName",s.logName))+dateF("កាលបរិច្ឆេទ (ទទេ = ចន្លោះសរសេរដៃ)","sign.logDate",s.logDate)+"</div>"+sigChk()+"</section>";
+}
+function status(){return S.saving?"⏳ កំពុងរក្សាទុក…":S.dirty?"● មិនទាន់រក្សាទុក":S.r?"✅ បានរក្សាទុកក្នុង Cloud":"ថ្មី (មិនទាន់មានក្នុង Cloud)"}
+function paintStatus(){var e=document.getElementById("pgpSt");if(e){e.textContent=status();e.className="pgp-status"+(S.dirty?" dirty":"")}var b=document.getElementById("pgpSave");if(b)b.disabled=S.saving}
+function paint(){
+  var b=el();if(!b||!adm())return;
+  if(S.st!=="ready"){b.innerHTML="<div class=pgp-ui><p class=note>⏳ កំពុងផ្ទុក…</p></div>";return}
+  var y=window.scrollY;
+  b.innerHTML="<div class=pgp-ui><h2>🧭 ផែនការ និងកំណត់ត្រាគន្លងអាជីពគ្រូបង្រៀន</h2><p class=note>🛡️ ឯកជនសម្រាប់ Admin · រក្សាទុកក្នុង Cloud របស់អ្នកតែប៉ុណ្ណោះ</p>"+
+    (S.err?"<div class=pgp-err role=alert>⚠️ "+h(S.err)+"</div>":"")+
+    "<div class=pgp-tools><label>ឆ្នាំសិក្សា <select data-year>"+years().map(function(v){return"<option value="+v+(v===S.y?" selected":"")+">"+yearLabel(v)+(S.cloud[v]?" ✓":"")+"</option>"}).join("")+"</select></label>"+
+    "<button type=button class=primary id=pgpSave data-a=save>💾 រក្សាទុក</button><button type=button data-a=dup>📄 ចម្លងសម្រាប់ឆ្នាំថ្មី</button>"+
+    "<button type=button data-a=prPlan>🖨️ ផែនការ</button><button type=button data-a=prLog>🖨️ កំណត់ត្រា</button>"+
+    "<span id=pgpSt></span></div>"+
+    "<div class=pgp-tools><button type=button data-a=reload>↻ ទាញពី Cloud</button><button type=button data-a=exp>⬇️ Export</button><button type=button data-a=imp>⬆️ Import</button><button type=button class=danger data-a=del>🗑️ លុបឆ្នាំនេះ</button><input type=file accept='.json,application/json' data-file hidden></div>"+
+    "<div class=pgp-tabs role=tablist><button type=button role=tab data-tab=plan aria-selected="+(S.tab==="plan")+">ផែនការ</button><button type=button role=tab data-tab=log aria-selected="+(S.tab==="log")+">កំណត់ត្រា</button></div>"+
+    infoE()+(S.tab==="plan"?planE():logE())+"</div>";
+  window.scrollTo(0,y);
+  paintStatus();
+  if(S.tab==="log")fit();
+}
+function setPath(path,v){var a=path.split("."),o=S.d;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
+function touch(){
+  S.dirty=true;paintStatus();
+  clearTimeout(S.t);S.t=setTimeout(draftSet,400);
+}
+var fitT=null;
+function fitSoon(){clearTimeout(fitT);fitT=setTimeout(function(){if(S.tab==="log")fit()},700)}
+/* វាស់ភ្លាម ហើយវាស់ម្ដងទៀតពេល QR រួច (QR ធ្វើឱ្យប្លុកខ្ពស់ជាង) */
+function fit(){fitNotes();var w=prepQR();if(w)w.then(function(){if(S.tab==="log"&&el().querySelector("[data-fit]"))fitNotes()})}
+
+/* ---------- បោះពុម្ព ---------- */
+function qrCache(){return S.qr||(S.qr={})}
+function logUrls(){var u=[];S.d.goals.forEach(function(g){S.d.log[g.id].forEach(function(e){var x=okLink(e.url);if(x&&u.indexOf(x)<0)u.push(x)})});return u}
+function prepQR(){
+  var m=qrCache(),need=logUrls().filter(function(u){return!(u in m)});
+  if(!need.length||typeof lpQData!=="function")return null;
+  return Promise.all(need.map(function(u){
+    return Promise.race([lpQData(u),new Promise(function(ok){setTimeout(function(){ok("")},6000)})]).then(function(q){
+      if(q)m[u]=q;else if(typeof lpQC!=="undefined")delete lpQC[u];
+    });
+  }));
+}
+function popt(){
+  var sig=root.SCHX?safeSrc(SCHX.getSig(me())):"";
+  return{sig:sig,qr:qrCache(),lunar:root.KhCal?function(y,m,d){return KhCal.fmt(y,m,d)}:null};
+}
+/* វាស់កម្ពស់ក្នុងប្រអប់ក្រៅអេក្រង់ (ទទឹងផ្ទៃសរសេរ A4) រួចចែកសន្លឹក */
+function layoutGoal(i,opt){
+  var P=logParts(S.d,S.y,i,opt),w=document.createElement("div");
+  w.className="pgp-measure";
+  var seg=function(x){var s=typeof khSeg==="function"?khSeg(x):x;return"<div class=pgp-m>"+s+"</div>"};
+  w.innerHTML="<div class='pgp-doc pgp-log'>"+[P.head,P.cont,P.tail].concat(P.entries).map(seg).join("")+"<div class=pgp-mm style='height:"+PAGE_MM+"mm'></div></div>";
+  document.body.appendChild(w);
+  var hs=[].map.call(w.querySelectorAll(".pgp-m"),function(x){return x.getBoundingClientRect().height});
+  var H=w.querySelector(".pgp-mm").getBoundingClientRect().height;w.remove();
+  var R=paginate(H-18,hs[0],hs[1],hs.slice(3),hs[2]);
+  return{parts:P,pages:R.pages};
+}
+function fitNotes(){
+  if(!S.d)return;var opt=popt();
+  [].forEach.call(el().querySelectorAll("[data-fit]"),function(p){
+    var n=layoutGoal(+p.dataset.fit,opt).pages.length;
+    p.textContent=n>1?"⚠️ គោលដៅនេះនឹងបោះពុម្ព "+kh(n)+" ទំព័រ (ទំព័របន្តមានសញ្ញា «(ត)»)":"📄 ល្មម ១ ទំព័រ A4";
+  });
+}
+function logHtml(){var opt=popt();return"<div class='pgp-doc pgp-log'>"+S.d.goals.map(function(g,i){var L=layoutGoal(i,opt);return logGoalHtml(L.parts,L.pages)}).join("")+"</div>"}
+function print(kind){
+  draftSet();
+  var go=function(){realPrint(kind==="plan"?planHtml(S.d,S.y,popt()):logHtml())};
+  var fonts=!!document.fonts&&!(typeof FONTS_READY!=="undefined"&&FONTS_READY);
+  var w=kind==="log"?prepQR():null;
+  if(w){notify("⏳ កំពុងរៀបចំ QR…");w.then(function(){go()});return}   /* Safari៖ បើ print មិនបើក សូមចុចម្ដងទៀត (QR រួចហើយ) */
+  if(fonts&&root.SCHX)SCHX.fontsOk().then(go);else go();
+}
+
+/* ---------- Cloud ---------- */
+function write(y,d,base,force){
+  var f=F();if(!f||!root.db)return Promise.reject({code:"offline"});
+  var j=JSON.stringify(d);
+  if(j.length>SIZE_MAX)return Promise.reject({code:"too-large",message:"ទិន្នន័យធំពេក សូមកាត់អត្ថបទ ឬកំណត់ត្រាខ្លះ"});
+  var ref=f.doc(root.db,"pgp",me()+"_"+y);
+  return f.runTransaction(root.db,function(tx){
+    return tx.get(ref).then(function(sn){
+      var cur=sn.exists()?sn.data().r|0:0;
+      if(!force&&cur!==base)throw{pgpConflict:true,r:cur};
+      var doc={r:cur+1,j:j,u:new Date().toISOString()};
+      if(sn.exists())tx.update(ref,doc);else{doc.o=me();doc.y=y;tx.set(ref,doc)}
+      return cur+1;
+    });
+  }).then(function(r){S.cloud[y]={r:r,data:clean(JSON.parse(j))};return r});
+}
+function save(force){
+  if(S.saving||!S.d)return;
+  var y=S.y,sent=JSON.stringify(S.d),base=S.r;
+  S.saving=true;paintStatus();
+  write(y,S.d,base,force).then(function(r){
+    S.saving=false;S.err="";
+    if(S.y===y){S.r=r;if(JSON.stringify(S.d)===sent){S.dirty=false;draftDel(y)}else draftSet()}
+    else{var dr=draftGet(y);if(dr&&JSON.stringify(dr.d)===sent)draftDel(y)}
+    notify("✅ បានរក្សាទុកក្នុង Cloud");saved(y);
+  },function(e){
+    S.saving=false;paintStatus();draftSet();
+    if(e&&e.pgpConflict){
+      if(confirm("ឆ្នាំនេះត្រូវបានរក្សាទុកពីឧបករណ៍ ឬ Tab ផ្សេង។\n\nOK = សរសេរជាន់ដោយទិន្នន័យលើអេក្រង់\nCancel = កុំរក្សាទុក (អត្ថបទរបស់អ្នកនៅដដែល · ចុច «↻ ទាញពី Cloud» ដើម្បីមើលកំណែថ្មី)"))save(true);
+      return;
+    }
+    console.error("pgp save",e&&e.code);alert("មិនបានរក្សាទុកទេ (សេចក្ដីព្រាងនៅដដែល)\n\n"+(e&&e.code==="too-large"?e.message:errText(e)));
+  });
+}
+/* ក្រោយរក្សាទុក៖ កែតែស្ថានភាព (មិនគូរផ្ទាំងឡើងវិញ → មិនបាត់ cursor) */
+function saved(y){
+  var b=el(),o=b.querySelector("[data-year] option[value='"+y+"']"),er=b.querySelector(".pgp-err");
+  if(o&&o.textContent.indexOf("✓")<0)o.textContent+=" ✓";
+  if(er)er.remove();paintStatus();
+}
+function duplicate(){
+  var src=S.d,t=prompt("ចម្លងទៅឆ្នាំសិក្សាណា? (វាយឆ្នាំចាប់ផ្ដើម)",String(+S.y+1));
+  if(t===null)return;
+  t=t.trim().replace(/[០-៩]/g,function(c){return"០១២៣៤៥៦៧៨៩".indexOf(c)});
+  if(!okYear(t)||t===S.y){alert("សូមវាយឆ្នាំ ៤ ខ្ទង់ ដែលខុសពីឆ្នាំបច្ចុប្បន្ន (ឧ. 2027)");return}
+  if(S.cloud[t]||draftGet(t)){alert("ឆ្នាំ "+yearLabel(t)+" មានទិន្នន័យរួចហើយ · មិនសរសេរជាន់ទេ");return}
+  var d=dup(src);
+  write(t,d,0,false).then(function(){notify("✅ បានចម្លងទៅឆ្នាំ "+yearLabel(t));openYear(t)},function(e){
+    if(e&&e.pgpConflict){alert("ឆ្នាំ "+yearLabel(t)+" មានក្នុង Cloud រួចហើយ · មិនសរសេរជាន់ទេ · សូមចុច «↻ ទាញពី Cloud»");return}
+    alert("មិនអាចចម្លងបានទេ\n\n"+errText(e));
+  });
+}
+function reload(){
+  if(S.dirty&&!confirm("បោះបង់ការកែដែលមិនទាន់រក្សាទុកនៃឆ្នាំ "+yearLabel(S.y)+" ហើយទាញពី Cloud?"))return;
+  clearTimeout(S.t);draftDel(S.y);S.dirty=false;S.d=null;load();
+}
+function removeYear(){
+  var y=S.y;
+  if(!confirm("លុបផែនការ និងកំណត់ត្រាឆ្នាំ "+yearLabel(y)+" ជាអចិន្ត្រៃយ៍?\n\nសូម ⬇️ Export ជាមុន"))return;
+  var f=F(),p=S.cloud[y]?f.deleteDoc(f.doc(root.db,"pgp",me()+"_"+y)):Promise.resolve();
+  p.then(function(){delete S.cloud[y];clearTimeout(S.t);draftDel(y);S.dirty=false;S.d=null;S.y="";openYear(Object.keys(S.cloud).sort().pop()||nowY());notify("🗑️ បានលុប")},function(e){alert("មិនអាចលុបបានទេ\n\n"+errText(e))});
+}
+function doExport(){
+  draftSet();
+  var docs={};Object.keys(S.cloud).forEach(function(y){docs[y]=S.cloud[y].data});
+  draftYears().forEach(function(y){var d=draftGet(y);if(d)docs[y]=clean(d.d)});
+  if(S.dirty)docs[S.y]=S.d;
+  if(!Object.keys(docs).length)docs[S.y]=S.d;
+  var d=new Date(),z=function(x){return("0"+x).slice(-2)};
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(exportObj(me(),docs,d.toISOString()),null,2)],{type:"application/json"}));
+  a.download="rean-pgp-backup-"+d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+".json";document.body.appendChild(a);a.click();a.remove();
+  notify("⬇️ Export "+kh(Object.keys(docs).length)+" ឆ្នាំ · ឯកសារនេះមានទិន្នន័យផ្ទាល់ខ្លួន សូមរក្សាទុកឱ្យមានសុវត្ថិភាព");
+}
+function doImport(file){
+  var rd=new FileReader();
+  rd.onload=function(){
+    var r=null;try{r=parseImport(JSON.parse(rd.result),me())}catch(e){}
+    if(!r){alert("ឯកសារមិនត្រឹមត្រូវ (ត្រូវជាឯកសារ Export ផ្ទាំងនេះ ឬ Backup ពេញលេញ)");return}
+    if(!r.list.length){alert("រកមិនឃើញផែនការរបស់ "+me()+" ក្នុងឯកសារនេះទេ");return}
+    var msg="នាំចូល "+kh(r.list.length)+" ឆ្នាំ៖\n"+r.list.map(function(x){return"• "+yearLabel(x.y)+(S.cloud[x.y]||draftGet(x.y)?" (⚠️ សរសេរជាន់ទិន្នន័យដែលមាន)":" (ថ្មី)")}).join("\n")+
+      (r.from&&r.from!==me()?"\n\n⚠️ ឯកសារនេះ Export ពីគណនី "+r.from:"")+"\n\nបន្ត?";
+    if(!confirm(msg))return;
+    var done=0;
+    r.list.reduce(function(p,x){return p.then(function(){return write(x.y,x.data,0,true).then(function(){done++;draftDel(x.y)})})},Promise.resolve()).then(function(){
+      clearTimeout(S.t);S.dirty=false;S.d=null;S.y="";openYear(r.list[r.list.length-1].y);notify("✅ បាននាំចូល "+kh(done)+" ឆ្នាំ");
+    },function(e){alert("នាំចូលបាន "+kh(done)+"/"+kh(r.list.length)+" ឆ្នាំ\n\n"+errText(e))});
+  };
+  rd.readAsText(file);
+}
+
+/* ---------- ព្រឹត្តិការណ៍ ---------- */
+function onInput(e){
+  var t=e.target,k=t.dataset&&t.dataset.k;if(!k||!S.d)return;
+  setPath(k,t.value);touch();
+  if(/\.url$/.test(k)){var n=el().querySelector("[data-ln='"+k+"']");if(n)n.innerHTML=linkNote(t.value)}
+  if(/^(log|goals|info)\./.test(k))fitSoon();
+}
+function onChange(e){
+  var t=e.target,d=S.d;if(!d)return;
+  if(t.hasAttribute("data-year")){openYear(t.value);return}
+  if(t.hasAttribute("data-file")){if(t.files[0])doImport(t.files[0]);t.value="";return}
+  if(t.dataset.k)return onInput(e);
+  if(t.dataset.str){d.strengths=STR_ID.filter(function(k){return k===t.dataset.str?t.checked:d.strengths.indexOf(k)>=0});touch();return}
+  if(t.dataset.skl){
+    if(t.checked&&d.skills.length>=SKL_MAX){t.checked=false;notify("ជ្រើសបានត្រឹមតែ ៣ ប៉ុណ្ណោះ · សូមដកមួយចេញជាមុន");return}
+    d.skills=SKL_ID.filter(function(k){return k===t.dataset.skl?t.checked:d.skills.indexOf(k)>=0});
+    var n=document.getElementById("pgpSkN");if(n)n.textContent="បានជ្រើស "+kh(d.skills.length)+"/៣";touch();return}
+  if(t.hasAttribute("data-sig")){d.sign.showSig=t.checked;touch();fitSoon()}
+}
+function onClick(e){
+  var b=e.target.closest("button");if(!b||!el().contains(b)||!S.d)return;
+  var x=b.dataset;
+  if(x.tab){S.tab=x.tab;paint();return}
+  if(x.sc){var v=+x.v,a=x.sc.split("."),o=S.d;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=o[a[a.length-1]]===v?null:v;touch();paint();return}
+  if(x.add){if(S.d.log[x.add].length<LOG_MAX){S.d.log[x.add].push(entry());touch();paint()}return}
+  if(x.del){var p=x.del.split(":"),L=S.d.log[p[0]];if(!entryEmpty(L[+p[1]])&&!confirm("លុបកំណត់ត្រានេះ?"))return;L.splice(+p[1],1);if(!L.length)L.push(entry());touch();paint();return}
+  switch(x.a){
+    case"save":save();break;
+    case"dup":duplicate();break;
+    case"prPlan":print("plan");break;
+    case"prLog":print("log");break;
+    case"reload":reload();break;
+    case"exp":doExport();break;
+    case"imp":el().querySelector("[data-file]").click();break;
+    case"del":removeYear();break;
+  }
+}
+if(root.document&&el()){
+  el().addEventListener("input",onInput);el().addEventListener("change",onChange);el().addEventListener("click",onClick);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&S.t)draftSet()});
+  window.addEventListener("beforeunload",function(e){if(S.dirty&&adm()){draftSet();e.preventDefault();e.returnValue=""}});
+}
+root.renderPgp=render;
+root.PGP={_state:S,_logHtml:logHtml,_print:print};
+})(typeof window!=="undefined"?window:this);

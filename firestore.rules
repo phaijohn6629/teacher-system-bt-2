@@ -583,6 +583,29 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
       allow update: if isAdmin() && changedOnly(['rd']);
     }
+    // ===================== 🧭 ផែនការ និងកំណត់ត្រាគន្លងអាជីព (pgp.js) =====================
+    // ឯកជនរបស់ Admin៖ doc ID = "<ID Admin>_<ឆ្នាំចាប់ផ្ដើម>" · គ្រូ ប្រធានថ្នាក់ និង Admin ផ្សេង អាន/សរសេរមិនបាន
+    match /pgp/{id} {
+      function pgpOk() {
+        return request.resource.data.keys().hasOnly(['o','y','r','j','u'])
+          && request.resource.data.y is string && request.resource.data.y.matches('20[0-9]{2}')
+          && request.resource.data.r is int
+          && request.resource.data.j is string && request.resource.data.j.size() < 200000
+          && request.resource.data.u is string && request.resource.data.u.size() < 40;
+      }
+      // get៖ ផ្អែកលើ ID (ឯកសារឆ្នាំថ្មីមិនទាន់មាន ក៏ពិនិត្យបានក្នុង transaction)
+      allow get: if isAdmin() && id.matches(myId() + '_20[0-9]{2}');
+      allow list: if isAdmin() && resource.data.o == myId();
+      allow create: if isAdmin() && pgpOk()
+        && request.resource.data.o == myId()
+        && id == myId() + '_' + request.resource.data.y
+        && request.resource.data.r == 1;
+      allow update: if isAdmin() && pgpOk()
+        && resource.data.o == myId() && request.resource.data.o == resource.data.o
+        && request.resource.data.y == resource.data.y
+        && request.resource.data.r == resource.data.r + 1;
+      allow delete: if isAdmin() && resource.data.o == myId();
+    }
     match /{document=**} {
       allow read, write: if false;
     }

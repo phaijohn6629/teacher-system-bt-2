@@ -25,6 +25,7 @@
 | `demorpt.js` | Demonstration class (p4) | ថ្នាក់និទស្សន៍៖ វិលជុំ · ថ្ងៃបុណ្យ/កាលវិភាគ · របាយការណ៍ |
 | `att.js` | Attendance logic | គ្រប់គ្រងការចុះវត្តមាន |
 | `meetings.js` | Meeting minutes / PLC | កំណត់ហេតុប្រជុំ និង PLC |
+| `pgp.js` | Professional Growth Plan & Log (p23, **Admin only**) | ផែនការ និងកំណត់ត្រាគន្លងអាជីពគ្រូបង្រៀន |
 | `lsguard.js` | Browser storage guard | ការពារ localStorage/sessionStorage ពេញ (សម្អាតស្វ័យប្រវត្តិ · TTL) — គ្រប់ទំព័រ |
 | `storeadm.js` | Storage panel in ⚙️ Settings | ទំហំផ្ទុកឧបករណ៍ · ចំនួន/ទំហំឯកសារ Firestore · សម្អាតតេស្តចាស់ (Admin) |
 | `tools/upload_youtube.py` | Manim → YouTube uploader | បង្ហោះវីដេអូទៅ Channel «Rean-Maths» ហើយភ្ជាប់តំណទៅ `hub.js` (`VIDEOS`) |
@@ -61,6 +62,15 @@
 - Student pages (`test.html`, `exam.html`) use Firestore **Lite**, which has no timeout of its own: wrap every call with `to(promise, ms)` / `retry()`.
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
+
+### ✅ Professional Growth Plan & Log (p23, Admin only) (2026-12-03) — `pgp.js` (new), `tests/pgp.js`, `script.js`, `style.css`, `index.html`, `firestore.rules` (**must be published**), `.gitignore`, `sw.js` v216
+- Menu, `#tabs` button, `LAZY.pgp`/`NEED.p23`/`TAB_SUB.p23` are created only by `admMount()` (script.js, Admin branch of `goApp`). Never add p23 to `FN`/`SNG`/`LAZY` statically. `index.html` holds only an empty `<section id=p23>`.
+- Data: `pgp/{adminId}_{startYear}` = `{o,y,r,j,u}`; rules = Admin **and** owner only. Save = transaction with `r` check; unsaved drafts in `sessionStorage` (`pgpDraft_`). Backup uses an owner-filtered query in `bkCloud` (not `BKC`, not `storeadm.js` `COLS`). The existing Restore ignores `cloud.*`, so the tab has its own Export/Import (`rean-pgp-*.json`, gitignored; also reads a full backup).
+- Public repo: only blank official wording is in code (8 questions, 26 strengths, 13 skills, user-supplied; keep it exact). Item ids `s01…`/`k01…` are permanent. Never put real answers in code or tests.
+- Print = `realPrint` (vector), named page `pgp` (A4, 15/15/18/20 mm). Plan has 3 signers, Log 2. Log: one sheet per goal; `layoutGoal`/`paginate` add «(ត)» sheets; % = score × 10; goal scale shows the latest dated entry's score. Evidence = https only, QR via `lpQData`.
+- «ដើម្បីសម្រេច…» skills max 3. Duplicate-year clears scores, log entries, links and signature dates; refuses an existing year.
+- Verified in headless Chrome (real `index.html`, fake Firebase over CDP): Admin flows, teacher/monitor see nothing and never request `pgp.js`, PDFs and QR decode. `firestore.rules` not tested against a real emulator. The guide book does not describe this tab.
+- `tests/practice.js` is randomized and can report `bad 1`/`bad 2` on unchanged code (seen 1 of 12 runs on HEAD); re-run.
 
 ### ✅ Demonstration class (p4): rotation, holiday/timetable auto-fill, reports (2026-12-02) — `demorpt.js` (new), `script.js`, `sched.js`, `firestore.rules` (**must be published**), `storeadm.js`, `tests/demo.js`, guide ch. 7, `sw.js` v214 (rules published by the user 2026-12-02)
 - p4 UI and events live in `demorpt.js` (`window.DEMO`); `script.js` keeps `ex`, date helpers and CSV. Pure logic sits between `/*@CORE*/` and `/*@END*/` (tested).

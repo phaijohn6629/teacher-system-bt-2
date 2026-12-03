@@ -208,6 +208,7 @@ function goApp(user,p){
     $("mkAll").style.display=isAdm()?"inline-block":"none";
     $("tRec").style.display=$("tRecL").style.display=isAdm()?"inline-block":"none";
     updateUserInfo();
+    admMount();
     show("p0");
     if(isAdm()){loadUsers().then(function(){render()});migrateLegacy().then(startSync,startSync)}
     else startSync();
@@ -2044,17 +2045,18 @@ function lazy(g){
 }
 setTimeout(function(){var go=function(){Object.keys(LAZY).forEach(function(g){lazy(g).catch(function(){})})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});else go()},2500);
 function show(p){
+  if(p==="p23"&&!isAdm())p="p0";   /* 🛡️ ផ្ទាំង Admin */
   if(p!=="p0"&&sy.started&&!sy.ph2)phase2();   /* ⚡ បើកផ្ទាំងផ្សេង → ទាញទិន្នន័យដំណាក់កាលទី២ ភ្លាម */
   if(sy.started)ensureSub(TAB_SUB[p]);   /* ⚡ Lazy Subscribe៖ ទាញ collection តែពេលបើកផ្ទាំងនោះ */
   var need=(NEED[p]||[]).filter(function(g){return!lzD[g]});
   if(need.length){
-    ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22"].forEach(function(x){$(x).hidden=x!==p});
+    ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].forEach(function(x){$(x).hidden=x!==p});
     syncNav(p);show.want=p;
     Promise.all(need.map(lazy)).then(function(){if(show.want===p&&!$(p).hidden)show(p)},function(){notify("⚠️ មិនអាចទាញយកផ្ទាំងនេះបានទេ · សូមពិនិត្យអ៊ីនធឺណិត ហើយចុចម្ដងទៀត")});
     return;
   }
   show.want=p;
-  ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22"].forEach(function(x){$(x).hidden=x!==p});
+  ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].forEach(function(x){$(x).hidden=x!==p});
   [].forEach.call(document.querySelectorAll("#tabs button"),function(b){b.setAttribute("aria-selected",b.dataset.p===p)});
   if(p==="p1")render();
   if(p==="p2"){renderK();renderS()}
@@ -2077,6 +2079,7 @@ function show(p){
   if(p==="p20"&&window.renderLs)renderLs();
   if(p==="p21")renderLp();
   if(p==="p22"&&window.renderTm)renderTm();
+  if(p==="p23"&&window.renderPgp)renderPgp();
   if(p==="p0")renderDash();syncNav(p);
 }
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(b)show(b.dataset.p)};
@@ -2824,6 +2827,16 @@ document.addEventListener("click",function(e){var g=e.target.closest(".gseg butt
 $("fnav").onclick=function(e){
   if(e.target.closest("#fnMore")){$("allMenu").hidden=false;return}
   var b=e.target.closest("button[data-p]");if(b)show(b.dataset.p)};
+/* 🛡️ ផ្ទាំងសម្រាប់តែ Admin (p23 · pgp.js)៖ ម៉ឺនុយ និងការផ្ទុកកូដ បង្កើតតែពេល Admin ចូល → គ្រូ/ប្រធានថ្នាក់ មិនឃើញ និងមិនទាញឯកសារ
+   ការការពារពិតប្រាកដនៅក្នុង firestore.rules (match /pgp) */
+function admMount(){
+  if(!isAdm()||LAZY.pgp)return;
+  LAZY.pgp=["pgp.js?v=5"];NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
+  var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
+  tb.dataset.p="p23";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
+  $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g><div class=sn-h>🛡️ Admin</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");
+  var g=document.querySelector("#allMenu .am-guide");if(g)g.insertAdjacentHTML("beforebegin","<button type=button data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button>");
+}
 /* ម៉ឺនុយចំហៀងខាងឆ្វេង (អេក្រង់ធំ ≥1200px)៖ ស្លាយចេញ/ចូល · ចងចាំស្ថានភាពក្នុង localStorage */
 var SNG=[["ទូទៅ",["p0","p1"]],["ការងាររដ្ឋបាល",["p2","p9","p13","p19"]],["មេរៀន · កិច្ចតែងការ",["p20","p21","p22"]],["និទស្សន៍ · សង្កេត",["p4","p6"]],["លទ្ធផលសិក្សា",["p5","p7","p17","p18","p8"]],["គ្រប់គ្រងថ្នាក់រៀន",["p12","p14","p15","p16"]],["ឯកសារ",["p10","p11"]]];
 function buildSnav(){
@@ -2870,7 +2883,7 @@ function avHtml(id,name,sz){
   if(p&&okPhoto(p.photo))return"<img class=av src='"+p.photo+"' alt='' width="+s+" height="+s+" style='width:"+s+"px;height:"+s+"px'>";
   return"<span class=av-i style='width:"+s+"px;height:"+s+"px;font-size:"+Math.round(s*.48)+"px'>"+esc(Array.from(String(name||id).trim())[0]||"?")+"</span>";
 }
-function curPage(){return["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22"].filter(function(x){return !$(x).hidden})[0]||"p0"}
+function curPage(){return["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].filter(function(x){return !$(x).hidden})[0]||"p0"}
 function subProfiles(){
   if(sy.profSub)return;sy.profSub=1;
   try{
@@ -3109,6 +3122,7 @@ function bkCloud(){
   var one=function(c,q){return F.getDocs(q||F.collection(window.db,c)).then(function(sn){var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()})}).catch(function(e){err.push(c+": "+(e.code||e.message))})};
   var ps=BKC.map(function(c){return one(c)});
   ps.push(one("dl",F.query(F.collection(window.db,"dl"),F.where("o","==",who.id))));   /* កំណត់ហេតុប្រចាំថ្ងៃ = ឯកជន → តែរបស់ខ្លួន */
+  ps.push(one("pgp",F.query(F.collection(window.db,"pgp"),F.where("o","==",who.id))));   /* 🧭 ផែនការគន្លងអាជីព = ឯកជន → តែរបស់ខ្លួន */
   return Promise.all(ps).then(function(){return{cloud:out,err:err}});
 }
 function bkPayload(full){
@@ -3647,7 +3661,7 @@ document.addEventListener("focusout",function(e){
 function refreshView(){
   if($("appSection").hidden)return;
   if(pickerBusy()){rvWait=true;return}
-  var c=["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22"].filter(function(x){return !$(x).hidden})[0]||"p0";
+  var c=["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].filter(function(x){return !$(x).hidden})[0]||"p0";
   keepFocus(function(){show(c)});
   if(window.DEMO)DEMO.later();   /* ថ្នាក់និទស្សន៍៖ តាមកាលវិភាគបង្រៀនថ្មី */
 }

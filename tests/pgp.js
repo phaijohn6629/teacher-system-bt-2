@@ -1,0 +1,73 @@
+/* 🧪 ផែនការ/កំណត់ត្រាគន្លងអាជីព (pgp.js · Admin) · ដំណើរការ៖ jsc tests/pgp.js */
+var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
+var P=read("pgp.js"),S=read("script.js"),R=read("firestore.rules"),H=read("index.html"),G=read(".gitignore");
+eval(P.slice(P.indexOf("/*@CORE*/"),P.indexOf("/*@END*/")));
+/* ទម្រង់ផ្លូវការ */
+ok(REFL.length===8&&REFL.map(function(r){return r[1]}).join()==="1a,1b,2a,2b,3a,3b,3c,3d","8 questions");
+ok(STR.length===26&&STR_ID[0]==="s01"&&STR_ID[25]==="s26","26 strengths");
+ok(SKL.length===13&&SKL_ID[11]===SKL_SUB,"13 skills, #12 has subject");
+ok(STR[0]==="ការរៀបចំ"&&STR[25]==="ការផលិតកិច្ចការសិស្ស/កសាងធនាគារសំណួរ"&&SKL[12]==="ការជួយសិស្សត្រូវការជំនួយពិសេស","wording ends");
+/* ទិន្នន័យ */
+var b=blank({name:"គ្រូ ក",subject:"គណិតវិទ្យា"});
+ok(b.goals.length===3&&b.log.g1.length===1&&b.log.g3.length===1,"3 goals, 1 entry each");
+ok(b.sign.leftTitle===D_HEAD&&b.sign.agreeTitle===D_MGMT&&b.sign.logTitle===D_MGMT,"default titles");
+ok(b.skillSubject==="គណិតវិទ្យា"&&!b.sign.showSig,"subject default, signature off");
+ok(JSON.stringify(clean(b))===JSON.stringify(b),"clean is stable");
+var c=clean({skills:["k01","k02","k02","zz","k03","k04"],strengths:["s02","s99"],goals:[{score:15},{score:"7"},{score:0}],log:{g1:[{score:11,date:"2026-13-01",url:" https://a.com/x "}]},sign:{leftTitle:"",showSig:"yes"},info:{age:"3x5",gender:"Z"},extra:1});
+ok(c.skills.join()==="k01,k02,k03","skills unique, known, max 3");
+ok(c.strengths.join()==="s02","unknown strength dropped");
+ok(c.goals[0].score===null&&c.goals[1].score===7&&c.goals[2].score===0,"score range");
+ok(c.log.g1[0].score===null&&c.log.g1[0].date===""&&c.log.g1[0].url==="https://a.com/x","entry cleaned");
+ok(c.sign.leftTitle===""&&c.sign.showSig===false,"emptied title stays empty");
+ok(c.info.age==="35"&&c.info.gender===""&&!("extra" in c),"info cleaned");
+ok(pct(7)===70&&pct(0)===0&&pct(10)===100&&pct(null)===null&&pct("")===null,"percent = score*10");
+ok(okLink("https://drive.google.com/x?a=1&b=2")&&!okLink("http://a.com")&&!okLink("javascript:alert(1)")&&!okLink("https://a.com/'onerror=")&&!okLink("https://nodot"),"https only");
+ok(latest([{score:3,date:"2026-12-01"},{score:8,date:"2026-11-01"},{score:null,date:"2027-01-01"}])===3,"latest by date");
+ok(latest([{score:2,date:""},{score:5,date:""}])===5&&latest([{score:null,date:""}])===null,"latest without date");
+/* ចម្លងឆ្នាំថ្មី */
+var s=blank({name:"ក"});s.reflect["1a"]="x";s.goals[0].text="goal";s.goals[0].score=6;s.goals[0].before="p";s.skills=["k01"];s.strengths=["s01"];
+s.log.g1=[entry({date:"2026-12-01",act:"a",url:"https://a.com/1"}),entry({act:"b"})];s.sign.date="2026-12-01";s.sign.logDate="2027-01-01";
+var keep=JSON.stringify(s),d=dup(s);
+ok(JSON.stringify(s)===keep,"source untouched");
+ok(d.reflect["1a"]==="x"&&d.goals[0].text==="goal"&&d.goals[0].before==="p"&&d.skills[0]==="k01"&&d.strengths[0]==="s01","content copied");
+ok(d.goals[0].score===null&&d.log.g1.length===1&&entryEmpty(d.log.g1[0])&&!d.sign.date&&!d.sign.logDate,"progress reset");
+/* នាំចូល */
+var ex=exportObj("T001",{"2026":s},"x"),r=parseImport(JSON.parse(JSON.stringify(ex)),"T001");
+ok(r.list.length===1&&JSON.stringify(r.list[0].data)===JSON.stringify(clean(s)),"export → import round trip");
+r=parseImport({cloud:{pgp:{T001_2026:{o:"T001",y:"2026",j:JSON.stringify(s)},T002_2026:{o:"T002",y:"2027",j:"{}"},T001_bad:{o:"T001",y:"x",j:"{}"},T001_2028:{o:"T001",y:"2028",j:"{"}}}},"T001");
+ok(r.list.length===1&&r.list[0].y==="2026","full backup: own valid docs only");
+ok(parseImport({teachers:[]},"T001")===null&&parseImport(null,"T001")===null,"foreign file rejected");
+/* ឯកសារបោះពុម្ព */
+var evil=blank({name:"<img src=x onerror=alert(1)>"});evil.reflect["1a"]="<script>";evil.goals[0].text="</div><b>";evil.sign.leftTitle="<i>";evil.log.g1[0].act="<u>";evil.log.g1[0].url="https://a.com/?q=1&x=2";
+var ph=planHtml(evil,"2026",{}),lp=logParts(evil,"2026",0,{qr:{"https://a.com/?q=1&x=2":"x' onerror='y"}}),lh=lp.head+lp.entries.join("")+lp.tail;
+ok(ph.indexOf("<img")<0&&ph.indexOf("<script")<0&&ph.indexOf("<i>")<0&&lh.indexOf("<u>")<0,"user text escaped");
+ok(lh.indexOf("onerror='y")<0&&lh.indexOf("q=1&amp;x=2")>0,"bad QR data dropped, link escaped");
+ph=planHtml(s,"2026",{sig:"data:image/png;base64,AAAA"});
+ok(ph.indexOf(T_PLAN)>0&&ph.indexOf("ឆ្នាំសិក្សា ២០២៦ - ២០២៧")>0,"title and year");
+ok(REFL.every(function(q){return ph.indexOf(q[2])>0})&&ph.indexOf(STR_Q)>0&&ph.indexOf(SKL_Q)>0,"all prompts");
+ok((ph.match(/class='pgp-ck/g)||[]).length===39&&(ph.match(/class='pgp-ck on'/g)||[]).length===2,"39 tick items, 2 on");
+ok([L_SEEN,L_AGREE,L_MAKER,D_HEAD,D_MGMT,"រាជធានីភ្នំពេញ"].every(function(t){return ph.indexOf(t)>0}),"plan signature blocks");
+ok(ph.indexOf("data:image")<0,"signature image off by default");
+s.sign.showSig=true;ok(planHtml(s,"2026",{sig:"data:image/png;base64,AAAA"}).indexOf("data:image/png;base64,AAAA")>0,"signature image on");
+lp=logParts(s,"2026",0,{});
+ok(lp.head.indexOf(T_LOG)>0&&lp.entries.length===2&&lp.tail.indexOf(L_AGREE)<0&&lp.tail.indexOf(L_MAKER)>0,"log: 2 signers");
+ok(lp.entries[0].indexOf(L_ACT)>0&&lp.entries[0].indexOf(L_NOTE)>0&&lp.entries[0].indexOf("pgp-ev")>0&&lp.entries[1].indexOf("pgp-ev")<0,"evidence box only with link");
+s.log.g1[0].score=7;ok(logParts(s,"2026",0,{}).tail.indexOf("សម្រេចបាន ៧០%")>0,"percent shown");
+/* ចែកសន្លឹក */
+function pg(hs,t){return JSON.stringify(paginate(100,30,10,hs,t).pages)}
+ok(pg([40],20)==="[[0]]","one entry one page");
+ok(pg([60],20)==="[[0],[]]","single tall entry → signature to next sheet");
+ok(pg([30,30,30],20)==="[[0,1],[2]]","overflow continues");
+ok(pg([30,30],20)==="[[0],[1]]","signature never alone when an entry can move");
+ok(pg([300],20)==="[[0]]","oversize entry flows, signature follows it");
+/* ការតភ្ជាប់ · សិទ្ធិ · ឯកជនភាព */
+ok(H.indexOf('<section id="p23" hidden></section>')>0&&H.indexOf('data-p="p23"')<0&&H.indexOf("pgp.js")<0,"index: empty section, no static menu or script");
+ok(/function admMount\(\)\{\s*if\(!isAdm\(\)\|\|LAZY\.pgp\)return;/.test(S),"mount is Admin only");
+ok(!/var LAZY=\{[^\n]*pgp/.test(S)&&!/var SNG=[^\n]*p23/.test(S)&&!/var FN=[^\n]*p23/.test(S),"not in static lists");
+ok(S.indexOf('if(p==="p23"&&!isAdm())p="p0"')>0,"show() guard");
+ok(!/var BKC=\[[^\]]*"pgp"/.test(S)&&S.indexOf('F.collection(window.db,"pgp"),F.where("o","==",who.id)')>0,"backup uses owner query");
+var rb=R.slice(R.indexOf("match /pgp/{id}"),R.indexOf("match /{document=**}",R.indexOf("match /pgp/{id}")));
+var al=rb.match(/allow [^;]+;/g)||[];
+ok(al.length===5&&al.every(function(a){return a.indexOf("isAdmin()")>0&&a.indexOf("myId()")>0}),"every pgp rule: Admin + own");
+ok(G.indexOf("rean-pgp-*.json")>=0,"export files ignored by git");
+print("pgp: checks "+n+" bad "+bad);
