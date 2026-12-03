@@ -54,6 +54,14 @@ ok([L_SEEN,L_AGREE,L_MAKER,D_HEAD,D_MGMT,"រាជធានីភ្នំព�
 ok(ph.indexOf("data:image")<0,"signature image off by default");
 var sg=ph.slice(ph.indexOf("<div class=pgp-sign>")),ce=sg.slice(sg.indexOf("pgp-center"));
 ok(sg.indexOf("<div>"+L_SEEN+"</div><div class=pgp-mu>"+D_HEAD+"</div><div class=pgp-mu>"+D_SUB+"</div>")>0,"top-left lines and fonts");
+var sn=blank({name:"គ្រូ ខ"});sn.sign.leftName="ឈ្មោះអ្នកពិនិត្យ";var snh=planHtml(sn,"2026",{});
+ok(snh.indexOf("ឈ្មោះអ្នកពិនិត្យ")<0&&snh.indexOf("<div class='pgp-nm pgp-mu'>&nbsp;</div>")>0&&snh.indexOf("<div class='pgp-nm pgp-mu'>គ្រូ ខ</div>")>0,"plan prints only the maker's name");
+ok(P.indexOf('inp("sign.leftName"')<0,"no plan reviewer name field");
+/* កម្រិតអក្សរ */
+var fake=function(c){return function(lv){return new Array(c[PLAN_LV.indexOf(lv)])}};
+ok(fitLevel(4,fake([4,4,4])).lv===""&&fitLevel(4,fake([5,4,4])).lv==="pgp-t1"&&fitLevel(1,fake([2,2,1])).lv==="pgp-t2","fit: loosest level reaching the target");
+ok(fitLevel(1,fake([3,3,3])).lv===""&&fitLevel(1,fake([3,2,2])).lv==="pgp-t1","fit: shrink only when it saves a page");
+var T1=[[0]];T1.lv="pgp-t1";ok(planHtml(blank({}),"2026",{},[[[0]],T1]).split("<div class='pgp-sheet pgp-t1'>").length===2,"level class on that part only");
 ok(ce.indexOf("<div>"+L_AGREE+"</div><div class=pgp-mu>"+D_MGMT+"</div>")>0&&ce.indexOf("pgp-nm")<0&&(sg.match(/pgp-nm/g)||[]).length===2,"center block has no name");
 s.sign.showSig=true;ok(planHtml(s,"2026",{sig:"data:image/png;base64,AAAA"}).indexOf("data:image/png;base64,AAAA")>0,"signature image on");
 lp=logParts(s,"2026",0,{});

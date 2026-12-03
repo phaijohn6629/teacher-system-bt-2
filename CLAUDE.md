@@ -63,6 +63,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 plan: 5 pages again with real-length answers (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v222
+- Plan prints **no reviewer or approver name** (top-left keeps an empty name row so both blocks stay level; the «ឈ្មោះ» input was removed, saved `sign.leftName` is kept but unused). Titles unchanged: «ជ.ប្រធាន…» + «អនុប្រធាន», «ជ.គណៈគ្រប់គ្រង…». The Log still prints its names.
+- Frame: fixed 167 mm × min 250 mm, navy 2pt outer + thin inner line. Measure width 157.5 mm now equals the printed text width, `PLAN_MM=242`.
+- `fitLevel()` picks the loosest type level (`""`, `pgp-t1`, `pgp-t2`) that reaches `PLAN_PAGES=[4,1]`; it shrinks only when that saves a page. Signature size never changes.
+- Verified with fictitious data in headless Chrome and WKWebView `printOperation` (@page margins): blank 5, user-length 5, much longer 6 pages. Not yet confirmed on the live site. The CLI harness must use a fresh Chrome profile (cached `pgp.js` gave false results).
+
 ### ✅ p23 plan print aligned with the official form (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v221
 - Plan print now carries the full blank official wording (intro, italic notes, answer lead-ins, «ចំណាប់អារម្មណ៍ និងចំណុចខ្លាំង», text around the strength table, «គោលដៅ និងគន្លងអាជីព», level note, strategy intro, closing). Obvious typos of the paper form were corrected (រឺ→ឬ etc.); strengths stay numbered 1–26 (the paper repeats ២៣).
 - Layout: gender tick boxes, double blue page frame (`.pgp-plan .pgp-sheet`, 248 mm), strength table 3×9 with circled numbers, scroll-shaped 0–10 bar, one-column skills list, «➤/❖» strategy, one answer line = one bullet. Two page groups (`planParts().groups`): strategy starts a new sheet; `PLAN_MM=236`, measure width 154 mm. The Log layout is unchanged.
