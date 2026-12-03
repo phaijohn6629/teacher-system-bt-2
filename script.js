@@ -2836,7 +2836,7 @@ $("fnav").onclick=function(e){
    ការការពារពិតប្រាកដនៅក្នុង firestore.rules (match /pgp) */
 function admMount(){
   if(!isAdm()||LAZY.pgp)return;
-  LAZY.pgp=["pgp.js?v=11"];NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
+  LAZY.pgp=["pgp.js?v=12"];NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
   $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g><div class=sn-h>🛡️ Admin</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");

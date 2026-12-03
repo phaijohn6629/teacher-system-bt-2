@@ -52,17 +52,25 @@ ok(REFL.every(function(q){return ph.indexOf(q[2])>0})&&ph.indexOf(STR_Q)>0&&ph.i
 ok((ph.match(/class='pgp-ck/g)||[]).length===39&&(ph.match(/class='pgp-ck on'/g)||[]).length===2,"39 tick items, 2 on");
 ok([L_SEEN,L_AGREE,L_MAKER,D_HEAD,D_MGMT,"រាជធានីភ្នំពេញ"].every(function(t){return ph.indexOf(t)>0}),"plan signature blocks");
 ok(ph.indexOf("data:image")<0,"signature image off by default");
-var sg=ph.slice(ph.indexOf("<div class=pgp-sign>")),ce=sg.slice(sg.indexOf("pgp-center"));
-ok(sg.indexOf("<div>"+L_SEEN+"</div><div class=pgp-mu>"+D_HEAD+"</div><div class=pgp-mu>"+D_SUB+"</div>")>0,"top-left lines and fonts");
+var sg=ph.slice(ph.indexOf("<div class=pgp-sign>"));
+var iA=sg.indexOf("pgp-agree"),iR=sg.indexOf("pgp-review"),iM=sg.indexOf("pgp-right");
+ok(iA>0&&iA<iR&&iR<iM,"stair order: approver left, reviewer middle, maker right");
+ok(sg.indexOf("<div>"+L_SEEN+"</div><div class=pgp-mu>"+D_HEAD+"</div></div>")>0&&sg.indexOf(D_SUB)<0,"reviewer lines, no subtitle");
+ok(sg.indexOf("<div>"+L_AGREE+"</div><div class=pgp-mu>"+D_MGMT+"</div>")>0&&(sg.match(/pgp-nm/g)||[]).length===1,"only the maker has a name row");
 var sn=blank({name:"គ្រូ ខ"});sn.sign.leftName="ឈ្មោះអ្នកពិនិត្យ";var snh=planHtml(sn,"2026",{});
-ok(snh.indexOf("ឈ្មោះអ្នកពិនិត្យ")<0&&snh.indexOf("<div class='pgp-nm pgp-mu'>&nbsp;</div>")>0&&snh.indexOf("<div class='pgp-nm pgp-mu'>គ្រូ ខ</div>")>0,"plan prints only the maker's name");
-ok(P.indexOf('inp("sign.leftName"')<0,"no plan reviewer name field");
+ok(snh.indexOf("ឈ្មោះអ្នកពិនិត្យ")<0&&snh.indexOf("<div class='pgp-nm pgp-mu'>គ្រូ ខ</div>")>0,"plan prints only the maker's name");
+ok(P.indexOf('inp("sign.leftName"')<0&&P.indexOf('inp("sign.leftSub"')<0,"unused reviewer fields removed");
+/* បំពេញទំព័រ */
+var sp=function(x,rem){return x==="B"&&rem>=20?[["B1",rem],["B2",60-rem]]:null};
+var F=fill(100,["A","B","C"],[70,60,50],sp);
+ok(F.list.join()==="A,B1,B2,C"&&F.hs.join()==="70,30,30,50"&&JSON.stringify(paginate(100,0,0,F.hs,0).pages)==="[[0,1],[2,3]]","split block fills the page");
+ok(fill(100,["A","C"],[70,60],sp).list.join()==="A,C","unsplittable block moves whole");
+var GL=[[0,1]];GL.list=["<i1>","<i2>"];ok(planHtml(blank({}),"2026",{tall:true},[GL,[[0]]]).indexOf("<div class=pgp-sheet><i1><i2></div>")>0&&planHtml(blank({}),"2026",{tall:true}).indexOf("pgp-plan pgp-tall")>0,"split list and tall frame used");
 /* កម្រិតអក្សរ */
 var fake=function(c){return function(lv){return new Array(c[PLAN_LV.indexOf(lv)])}};
 ok(fitLevel(4,fake([4,4,4])).lv===""&&fitLevel(4,fake([5,4,4])).lv==="pgp-t1"&&fitLevel(1,fake([2,2,1])).lv==="pgp-t2","fit: loosest level reaching the target");
 ok(fitLevel(1,fake([3,3,3])).lv===""&&fitLevel(1,fake([3,2,2])).lv==="pgp-t1","fit: shrink only when it saves a page");
 var T1=[[0]];T1.lv="pgp-t1";ok(planHtml(blank({}),"2026",{},[[[0]],T1]).split("<div class='pgp-sheet pgp-t1'>").length===2,"level class on that part only");
-ok(ce.indexOf("<div>"+L_AGREE+"</div><div class=pgp-mu>"+D_MGMT+"</div>")>0&&ce.indexOf("pgp-nm")<0&&(sg.match(/pgp-nm/g)||[]).length===2,"center block has no name");
 s.sign.showSig=true;ok(planHtml(s,"2026",{sig:"data:image/png;base64,AAAA"}).indexOf("data:image/png;base64,AAAA")>0,"signature image on");
 lp=logParts(s,"2026",0,{});
 ok(lp.head.indexOf(T_LOG)>0&&lp.entries.length===2&&lp.tail.indexOf(L_AGREE)<0&&lp.tail.indexOf(L_MAKER)>0,"log: 2 signers");

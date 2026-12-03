@@ -130,7 +130,6 @@ function sigDate(d,iso,opt){
   return(lu?"<div class=pgp-lu>"+h(lu)+"</div>":"<div class=pgp-lu>ថ្ងៃ.............. ខែ.............. ឆ្នាំ.............. ព.ស. ..........</div>")+
     "<div>"+h(d.sign.place)+" "+(a?h(dateTxt(iso)):"ថ្ងៃទី......... ខែ............. ឆ្នាំ"+"..........")+"</div>";
 }
-/* ផែនការ៖ ទីតាំងអ្នកពិនិត្យ និងអ្នកឯកភាព មិនបោះឈ្មោះ (ដូចទម្រង់ផ្លូវការ) · name="" = ជួរទទេ ដើម្បីឲ្យប្លុកឆ្វេង-ស្តាំរាបស្មើ */
 /* ប្លុកហត្ថលេខា = ក្បាល (តួនាទី) · ចន្លោះចុះហត្ថលេខា · ឈ្មោះ  (name===null = គ្មានជួរឈ្មោះ) · ក្នុង .pgp-two ចន្លោះ និងឈ្មោះទាំងពីរជួរឈររាបស្មើគ្នា */
 function line(t,mu){return t?"<div"+(mu?" class=pgp-mu":"")+">"+h(t)+"</div>":""}
 function sgBlock(cls,head,img,name){return"<div class='pgp-sg "+cls+"'><div class=pgp-sghd>"+head+"</div><div class=pgp-space>"+img+"</div>"+(name===null?"":"<div class='pgp-nm pgp-mu'>"+(h(name)||"&nbsp;")+"</div>")+"</div>"}
@@ -138,10 +137,12 @@ function maker(d,iso,opt){
   var sig=opt.sig&&d.sign.showSig?opt.sig:"";
   return sgBlock("pgp-right",sigDate(d,iso,opt)+line(L_MAKER,true),sig?"<img src='"+h(sig)+"' alt=''>":"",d.info.name);
 }
+/* ផែនការ៖ ហត្ថលេខាជាកាំជណ្ដើរ ដូចទម្រង់ផ្លូវការ — ស្តាំ (ខ្ពស់) អ្នកធ្វើ · កណ្ដាល អ្នកពិនិត្យ · ឆ្វេង (ទាប) អ្នកឯកភាព
+   អ្នកពិនិត្យ និងអ្នកឯកភាព មិនបោះឈ្មោះ */
 function planSign(d,opt){
   var s=d.sign;
-  return"<div class=pgp-sign><div class=pgp-two>"+sgBlock("pgp-left",line(L_SEEN)+line(s.leftTitle,true)+line(s.leftSub,true),"","")+maker(d,s.date,opt)+"</div>"+
-    sgBlock("pgp-center",line(L_AGREE)+line(s.agreeTitle,true),"",null)+"</div>";
+  return"<div class=pgp-sign><div class=pgp-stair>"+sgBlock("pgp-agree",line(L_AGREE)+line(s.agreeTitle,true),"",null)+
+    sgBlock("pgp-review",line(L_SEEN)+line(s.leftTitle,true),"",null)+maker(d,s.date,opt)+"</div></div>";
 }
 function logSign(d,opt){return"<div class=pgp-sign><div class=pgp-two>"+sgBlock("pgp-left",line(L_SEEN,true)+line(d.sign.logTitle,true),"",d.sign.logName)+maker(d,d.sign.logDate,opt)+"</div></div>"}
 /* ធាតុជ្រើសរើស៖ លេខមានរង្វង់ = បានជ្រើស (ដូចទម្រង់ផ្លូវការ) */
@@ -191,7 +192,7 @@ function planParts(d,y,opt){
   strat=strat.concat(CLOSE.map(function(t){return para(t)}));
   return{groups:[a,strat],tail:planSign(d,opt)};
 }
-function sheets(list,pages,tail){var open=pages.lv?"<div class='pgp-sheet "+pages.lv+"'>":"<div class=pgp-sheet>";return pages.map(function(ids,n){return open+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
+function sheets(list,pages,tail){list=pages.list||list;var open=pages.lv?"<div class='pgp-sheet "+pages.lv+"'>":"<div class=pgp-sheet>";return pages.map(function(ids,n){return open+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
 /* កម្រិតអក្សរនៃសន្លឹកផែនការ ("" = ធម្មតា → តឹងបន្តិច → តឹង) · PLAN_PAGES = ចំនួនទំព័រគោលដៅនៃផ្នែកទាំង ២ (សរុប ៥ ដូចទម្រង់ផ្លូវការ) */
 var PLAN_LV=["","pgp-t1","pgp-t2"],PLAN_PAGES=[4,1];
 /* យកកម្រិតធំបំផុតដែលល្មមចំនួនទំព័រគោលដៅ · បើមិនល្មម យកកម្រិតដែលសន្សំទំព័របាន (មិនបង្រួមអក្សរដោយឥតប្រយោជន៍) */
@@ -207,7 +208,7 @@ function fitLevel(target,run){
 /* L = [[[index…]…] × ២ ផ្នែក] (+ .lv = កម្រិតអក្សរ) ពីការវាស់កម្ពស់ · គ្មាន L → ២ សន្លឹក (browser ចែកទំព័រខ្លួនឯង) */
 function planHtml(d,y,opt,L){
   var P=planParts(d,y,opt);
-  return"<div class='pgp-doc pgp-plan'>"+P.groups.map(function(g,n){return sheets(g,L?L[n]:[g.map(function(_,i){return i})],n===1?P.tail:"")}).join("")+"</div>";
+  return"<div class='pgp-doc pgp-plan"+(opt&&opt.tall?" pgp-tall":"")+"'>"+P.groups.map(function(g,n){return sheets(g,L?L[n]:[g.map(function(_,i){return i})],n===1?P.tail:"")}).join("")+"</div>";
 }
 /* ---------- កំណត់ត្រា៖ ប្លុកសម្រាប់ចែកទំព័រ ---------- */
 function entryHtml(e,many,opt){
@@ -243,6 +244,21 @@ function paginate(H,hHead,hCont,hs,hTail){
   }
   return{pages:pages,tail:tail};
 }
+/* បំពេញទំព័រឲ្យពេញ៖ ប្លុកដែលមិនល្មមកន្លែងសល់ ត្រូវកាត់ជា ២ (split(html,កន្លែងសល់) → [[html,h],[html,h]] ឬ null = ផ្លាស់ទាំងមូល)
+   លទ្ធផលជាបញ្ជីប្លុកថ្មី ដែល paginate() ចែកសន្លឹកតាមធម្មតា */
+function fill(H,list,hs,split){
+  var q=list.map(function(x,i){return[x,hs[i]]}),out=[],oh=[],used=0;
+  while(q.length){
+    var b=q.shift();
+    if(used+b[1]>H){
+      var p=split?split(b[0],H-used):null;
+      if(p){out.push(p[0][0]);oh.push(p[0][1]);q.unshift(p[1]);used=H;continue}
+      if(used)used=0;
+    }
+    out.push(b[0]);oh.push(b[1]);used+=b[1];
+  }
+  return{list:out,hs:oh};
+}
 function logGoalHtml(P,pages){
   return pages.map(function(ids,n){return"<div class=pgp-sheet>"+(n?P.cont:P.head)+ids.map(function(i){return P.entries[i]}).join("")+(n===pages.length-1?P.tail:"")+"</div>"}).join("");
 }
@@ -252,7 +268,7 @@ function logGoalHtml(P,pages){
 var S={st:"idle",err:"",cloud:{},y:"",d:null,r:0,dirty:false,saving:false,tab:"plan",pages:null,t:null};
 /* ផ្ទៃវាស់សម្រាប់ចែកសន្លឹក (ទទឹង = .pgp-measure ក្នុង style.css · ផែនការ៖ ស៊ុមទទឹងថេរ 167mm → ផ្ទៃវាស់ = ផ្ទៃបោះពុម្ពពិត) ៖ តូចជាងទំព័រទាំង Chrome (175×264mm) និង Safari
    (មិនស្គាល់ @page pgp · ≈168×255mm) → រាល់សន្លឹកនៅសល់កន្លែង ចំនួនទំព័រមិនប្រែ (Safari ធ្លាប់បាត់ទំព័រហត្ថលេខា) */
-var PLAN_MM=242,LOG_MM=254;   /* កំណត់ត្រា ១ គោលដៅ ត្រូវល្ម ១ ទំព័រ → ទុកកន្លែងសល់តិចជាង */
+var PLAN_MM=242,PLAN_TALL_MM=256,LOG_MM=254;   /* កំណត់ត្រា ១ គោលដៅ ត្រូវល្ម ១ ទំព័រ → ទុកកន្លែងសល់តិចជាង */
 function el(){return document.getElementById("p23")}
 function adm(){return typeof isAdm==="function"&&isAdm()}
 function F(){return root.FB}
@@ -332,7 +348,7 @@ function planE(){
     d.goals.map(function(g,i){var p="goals."+i+".";return"<section class=pgp-card><h3>គោលដៅទី"+kh(i+1)+"</h3>"+fld("រយៈពេល",inp(p+"dur",g.dur,"ក្នុងរយៈពេល ... ចាប់ពី... ដល់...",300))+fld("គោលដៅ",area(p+"text",g.text))+
       "<div class=pgp-f><span>"+L_LEVEL+"</span>"+scaleE(p+"score",g.score)+"</div>"+STRAT.map(function(x){return fld(x[1],area(p+x[0],g[x[0]]))}).join("")+"</section>"}).join("")+
     "<section class=pgp-card><h3>"+SKL_Q+"</h3><p class=note id=pgpSkN>បានជ្រើស "+kh(d.skills.length)+"/៣</p>"+ckE("data-skl",SKL_ID,SKL,d.skills)+fld("មុខវិជ្ជា (លេខ ១២)",inp("skillSubject",d.skillSubject,"គណិតវិទ្យា",100))+"</section>"+
-    "<section class=pgp-card><h3>ហត្ថលេខា (ផែនការ)</h3><div class=pgp-grid>"+fld(L_SEEN+" · តួនាទី",inp("sign.leftTitle",s.leftTitle))+fld(L_SEEN+" · តួនាទីបន្ថែម (ទទេ = មិនបង្ហាញ)",inp("sign.leftSub",s.leftSub))+fld(L_AGREE+" · តួនាទី",inp("sign.agreeTitle",s.agreeTitle))+
+    "<section class=pgp-card><h3>ហត្ថលេខា (ផែនការ)</h3><div class=pgp-grid>"+fld(L_SEEN+" · តួនាទី",inp("sign.leftTitle",s.leftTitle))+fld(L_AGREE+" · តួនាទី",inp("sign.agreeTitle",s.agreeTitle))+
       fld("ទីកន្លែង",inp("sign.place",s.place,"",100))+dateF("កាលបរិច្ឆេទ (ទទេ = ចន្លោះសរសេរដៃ)","sign.date",s.date)+"</div>"+sigChk()+"</section>";
 }
 function sigChk(){return"<label class=pgp-chk><input type=checkbox data-sig"+(S.d.sign.showSig?" checked":"")+"> ដាក់រូបហត្ថលេខារបស់ខ្ញុំ (ពី ⚙️ ការកំណត់ · Timesheet)</label>"}
@@ -403,6 +419,50 @@ function popt(){
   return{logo:logoData,sig:sig,qr:qrCache(),lunar:root.KhCal?function(y,m,d){return KhCal.fmt(y,m,d)}:null};
 }
 /* វាស់កម្ពស់ក្នុងប្រអប់ក្រៅអេក្រង់ (ទទឹងផ្ទៃសរសេរ A4) រួចចែកសន្លឹក */
+/* Chrome/Edge ស្គាល់ @page pgp (ផ្ទៃ 264mm) → ស៊ុមខ្ពស់ពេញទំព័រ · Safari/ផ្សេងៗ (≈255mm) → ស៊ុម 250mm */
+function tallPage(){return/Chrome\//.test((root.navigator||{}).userAgent||"")}
+/* កាត់ប្លុកអត្ថបទ ត្រង់ព្រំដែនពាក្យ ឲ្យផ្នែកទី១ ល្មមកន្លែងសល់ (rem) · ផ្នែកនីមួយៗយ៉ាងតិច ២ បន្ទាត់ · ក្បាលសំណួរ/ចំណងជើង មិនកាត់ */
+var CUT_IN=".pgp-p,.pgp-li,.pgp-st",NO_CUT=".pgp-top,.pgp-st3,.pgp-goal,.pgp-skills,.pgp-sign";
+function splitter(cls,lv){
+  return function(html,rem){
+    var w=document.createElement("div");
+    w.className="pgp-measure pgp-mplan";
+    w.innerHTML="<div class='pgp-doc "+cls+"'><div class='"+lv+"'><div class=pgp-m></div></div></div>";
+    document.body.appendChild(w);
+    var m=w.querySelector(".pgp-m");
+    try{
+      m.innerHTML=typeof khSeg==="function"?khSeg(html):html;
+      if(m.querySelector(NO_CUT))return null;
+      var src=m.innerHTML,texts=function(){var tw=document.createTreeWalker(m,4),a=[],n;while((n=tw.nextNode()))a.push(n);return a};
+      var cuts=[];
+      texts().forEach(function(n,i){
+        if(!n.parentNode.closest(CUT_IN)||n.parentNode.tagName==="B")return;
+        var v=n.nodeValue;if(i)cuts.push([i,0]);
+        for(var k=1;k<v.length;k++)if(/[ \u200B]/.test(v.charAt(k-1)))cuts.push([i,k]);
+      });
+      /* part(c,first) = HTML ផ្នែកមុន/ក្រោយចំណុចកាត់ + កម្ពស់ + ចំនួនបន្ទាត់នៃធាតុដែលត្រូវកាត់ */
+      var part=function(c,first){
+        m.innerHTML=src;
+        var n=texts()[c[0]],host=n.parentNode.closest(CUT_IN),r=document.createRange();
+        if(first){r.setStart(n,c[1]);r.setEnd(m,m.childNodes.length)}else{r.setStart(m,0);r.setEnd(n,c[1])}
+        r.deleteContents();
+        if(!first)host.classList.add("pgp-cont");
+        var lh=parseFloat(getComputedStyle(host).lineHeight)||20;
+        return{html:m.innerHTML,h:m.getBoundingClientRect().height,lines:Math.round(host.getBoundingClientRect().height/lh),lh:lh};
+      };
+      for(var guard=0;guard<4;guard++){
+        var lo=0,hi=cuts.length-1,best=-1;
+        while(lo<=hi){var mid=(lo+hi)>>1;if(part(cuts[mid],true).h<=rem){best=mid;lo=mid+1}else hi=mid-1}
+        if(best<0)return null;
+        var A=part(cuts[best],true),B=part(cuts[best],false);
+        if(A.lines<2)return null;
+        if(B.lines>=2)return[[A.html,A.h],[B.html,B.h]];
+        rem=A.h-A.lh/2;   /* ផ្នែកក្រោយសល់តែ ១ បន្ទាត់ → បន្ថយផ្នែកមុន ១ បន្ទាត់ */
+      }
+      return null;
+    }finally{w.remove()}
+  };
+}
 function measure(list,mm,cls,lv){
   var w=document.createElement("div");
   w.className="pgp-measure"+(cls?" pgp-mplan":"");
@@ -418,12 +478,14 @@ function layoutGoal(i,opt){
   return{parts:P,pages:paginate(M.H,M.hs[0],M.hs[1],M.hs.slice(3),M.hs[2]).pages};
 }
 function layoutPlan(opt){
-  var P=planParts(S.d,S.y,opt);
+  var P=planParts(S.d,S.y,opt),tall=tallPage(),mm=tall?PLAN_TALL_MM:PLAN_MM,doc="pgp-plan"+(tall?" pgp-tall":"");
   return P.groups.map(function(g,n){
     var tail=n===1;
     return fitLevel(PLAN_PAGES[n],function(lv){
-      var M=measure(tail?g.concat(P.tail):g,PLAN_MM,"pgp-plan",lv);
-      return paginate(M.H,0,0,tail?M.hs.slice(0,-1):M.hs,tail?M.hs[M.hs.length-1]:0).pages;
+      var M=measure(tail?g.concat(P.tail):g,mm,doc,lv);
+      var F=fill(M.H,g,tail?M.hs.slice(0,-1):M.hs,splitter(doc,lv));
+      var pages=paginate(M.H,0,0,F.hs,tail?M.hs[M.hs.length-1]:0).pages;
+      pages.list=F.list;return pages;
     });
   });
 }
@@ -439,7 +501,7 @@ function print(kind){
   draftSet();
   var go=function(){
     if(!logoData&&!confirm("⚠️ មិនអាចផ្ទុកឡូហ្គោក្រសួងបានទេ (សូមពិនិត្យអ៊ីនធឺណិត)\n\nOK = បោះពុម្ពដោយគ្មានឡូហ្គោ"))return;
-    var o=popt();realPrint(kind==="plan"?planHtml(S.d,S.y,o,layoutPlan(o)):logHtml());
+    var o=popt();o.tall=tallPage();realPrint(kind==="plan"?planHtml(S.d,S.y,o,layoutPlan(o)):logHtml());
   };
   var w=[prepLogo(),kind==="log"?prepQR():null].filter(Boolean);
   if(w.length)notify("⏳ កំពុងរៀបចំឯកសារបោះពុម្ព…");

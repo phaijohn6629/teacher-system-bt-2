@@ -63,6 +63,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 plan: staircase signature + full pages (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v223
+- Supersedes the signature layout and 250 mm frame below. Per the user's crop of the official form: maker right (highest) · reviewer centre · approver left (lowest), `.pgp-stair` = one grid cell so rows overlap in width. **No «អនុប្រធាន» and no reviewer/approver names** on the plan (inputs removed; `sign.leftSub`/`leftName` kept in data). Log unchanged.
+- `fill()` + `splitter()`: a text block (`.pgp-p`, `.pgp-li`, `.pgp-st`) that doesn't fit is cut at a word boundary (≥ 2 lines each side) so it continues on the next sheet (`.pgp-cont`). Table, goals, skills and signature never split.
+- Frame height: Chrome/Edge (`tallPage()`, UA `Chrome/`) 262 mm, `PLAN_TALL_MM=256`; others (Safari) 250 mm / 242.
+- Verified with fictitious/stand-in text in headless Chrome and WKWebView: 5 pages; much longer = 6; DOM text identical with and without splitting.
+
 ### ✅ p23 plan: 5 pages again with real-length answers (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v222
 - Plan prints **no reviewer or approver name** (top-left keeps an empty name row so both blocks stay level; the «ឈ្មោះ» input was removed, saved `sign.leftName` is kept but unused). Titles unchanged: «ជ.ប្រធាន…» + «អនុប្រធាន», «ជ.គណៈគ្រប់គ្រង…». The Log still prints its names.
 - Frame: fixed 167 mm × min 250 mm, navy 2pt outer + thin inner line. Measure width 157.5 mm now equals the printed text width, `PLAN_MM=242`.
