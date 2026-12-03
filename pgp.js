@@ -134,7 +134,7 @@ function planHtml(d,y,opt){
   return"<div class='pgp-doc pgp-plan'><div class=pgp-sheet>"+head(d,y,T_PLAN)+q+"</div>"+
     "<div class=pgp-sheet><div class=pgp-h>"+STR_Q+"</div>"+s+"<div class=pgp-other>ភាពខ្លាំងផ្សេងទៀត៖ "+val(d.strengthOther,"................................................................")+"</div>"+goals+
     "<div class=pgp-skills><div class=pgp-h>"+SKL_Q+"</div>"+sk+"</div>"+
-    strat.slice(0,2).join("")+"<div class=pgp-end>"+strat[2]+planSign(d,opt)+"</div></div></div>";
+    strat.join("")+planSign(d,opt)+"</div></div>";
 }
 /* ---------- កំណត់ត្រា៖ ប្លុកសម្រាប់ចែកទំព័រ ---------- */
 function entryHtml(e,many,opt){

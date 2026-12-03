@@ -1159,8 +1159,9 @@ var FONTS_READY=false;
 function khSeg(h,boxes){try{return window.KHSEG?KHSEG.html(h,boxes):h}catch(e){return h}}
 function realPrint(html){
   html=khSeg(html);
+  prtNow();
   $("prt").innerHTML=html;document.body.classList.add("pm");
-  var go=function(){window.print();setTimeout(prtClean,120000)};
+  var go=function(){window.print();setTimeout(prtLater,120000)};
   if(FONTS_READY||!(window.SCHX&&SCHX.fontsOk))go();   /* synchronous */
   else SCHX.fontsOk().then(function(){FONTS_READY=true;go()});
 }
@@ -1266,10 +1267,14 @@ function pdfPaginate(w,pageH,contentW){
     pg.style.overflow="hidden";pg.style.boxSizing="border-box";
   });
 }
-/* សម្អាត #prt ក្រោយបោះពុម្ព ៖ Safari ខ្លះមិនបាញ់ afterprint → ប្រើទាំង afterprint · matchMedia("print") · setTimeout ជំនួយ (មិនប៉ះ DOM កម្មវិធីទេ · CSS @media print លាក់ត្រឹម body.pm ពេលកំពុងព្រីន) */
+/* សម្អាត #prt ក្រោយបោះពុម្ព ៖ កុំលុបភ្លាមពេល afterprint/matchMedia/timer — Chrome (macOS) អាចនៅកំពុងបង្កើតទំព័រ/PDF ពី DOM នេះ
+   → prtLater រង់ចាំការចុច/វាយបន្ទាប់របស់អ្នកប្រើក្នុងទំព័រ (ផ្ទាំងបោះពុម្ពបិទរួច) · #prt លាក់លើអេក្រង់ ហើយ body.pm មានឥទ្ធិពលតែពេលព្រីន */
 function prtClean(){if(window.lpPrintUnmark)lpPrintUnmark();var cps=$("cuPageStyle");if(cps)cps.remove();if(!document.body.classList.contains("pm"))return;document.body.classList.remove("pm");var p=$("prt");if(p)p.innerHTML=""}
-window.addEventListener("afterprint",prtClean);
-try{var _mq=window.matchMedia("print");var _mf=function(e){if(!e.matches)setTimeout(prtClean,300)};if(_mq.addEventListener)_mq.addEventListener("change",_mf);else if(_mq.addListener)_mq.addListener(_mf)}catch(e){}
+var PRTW=false,PRTEV=["pointerdown","keydown"];
+function prtNow(){PRTW=false;PRTEV.forEach(function(t){window.removeEventListener(t,prtNow,true)});prtClean()}
+function prtLater(){if(PRTW)return;PRTW=true;PRTEV.forEach(function(t){window.addEventListener(t,prtNow,true)})}
+window.addEventListener("afterprint",prtLater);
+try{var _mq=window.matchMedia("print");var _mf=function(e){if(!e.matches)prtLater()};if(_mq.addEventListener)_mq.addEventListener("change",_mf);else if(_mq.addListener)_mq.addListener(_mf)}catch(e){}
 /* 💾 ប៊ូតុងរក្សាទុក (ការងាររដ្ឋបាល)៖ បង្ហាញស្ថានភាពពិត (មិនទាន់ · កំពុង · បាន ម៉ោង… · បរាជ័យ) · ចុច = រក្សាទុកភ្លាម
    p2 កិច្ចតែងការ (tasks) · p9 របាយការណ៍ (wr) · p13 Timesheet (ts) · p19 កំណត់ហេតុប្រជុំ (meetings.js · MTSAVE) */
 var SVK={p2:"tasks",p8:"rs",p9:"wr",p13:"ts",p19:"mt"},svAt={},svWas={};
@@ -2035,7 +2040,7 @@ $("lbG").onclick=function(e){
 
 /* មុខងារប្ដូរផ្ទាំង (Tabs) */
 /* ទាញយក JavaScript តែពេលបើកផ្ទាំងដែលត្រូវការ (Lazy Loading) · បន្ទាប់ពីទំព័រទំនេរ ទាញទុកជាមុនដើម្បីប្ដូរផ្ទាំងបានលឿន */
-var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=8", "curriculum11.js?v=2", "curriculum12.js?v=1", "curriculum.js?v=17"],mt:["meetings.js?v=16"],tm:["teachmethods.js?v=4"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
+var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=8", "curriculum11.js?v=2", "curriculum12.js?v=1", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["teachmethods.js?v=4"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
 var NEED={p21:["cur"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
 function lazy(g){
   if(lzP[g])return lzP[g];
@@ -2831,7 +2836,7 @@ $("fnav").onclick=function(e){
    ការការពារពិតប្រាកដនៅក្នុង firestore.rules (match /pgp) */
 function admMount(){
   if(!isAdm()||LAZY.pgp)return;
-  LAZY.pgp=["pgp.js?v=5"];NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
+  LAZY.pgp=["pgp.js?v=6"];NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
   $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g><div class=sn-h>🛡️ Admin</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");

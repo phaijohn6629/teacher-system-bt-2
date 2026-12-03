@@ -273,7 +273,7 @@ function cuDirectPrint(){
   var h=printHtml();
   if(!$("cuPageStyle")){var st=document.createElement("style");st.id="cuPageStyle";st.textContent="@page{size:A4 portrait;margin:0!important}";document.head.appendChild(st)}
   $("prt").innerHTML="<div class=cuprint>"+h+"</div>";document.body.classList.add("pm");
-  var go=function(){window.print();setTimeout(function(){if(window.prtClean)prtClean()},120000)};
+  var go=function(){window.print();setTimeout(function(){if(window.prtLater)prtLater()},120000)};
   requestAnimationFrame(function(){requestAnimationFrame(go)});
 }
 $("cuPr").onclick=function(){fontsOk().then(cuDirectPrint)};

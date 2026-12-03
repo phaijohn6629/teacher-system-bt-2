@@ -63,6 +63,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### 🟡 Print cleanup + p23 plan print hardening (2026-12-03, **not yet confirmed on macOS Chrome**) — `script.js`, `curriculum.js`, `pgp.js`, `style.css`, `sw.js` v217
+- Report: macOS Chrome «Save as PDF» of the p23 plan lost pages after page 4 (Goal 3 strategy + signatures). **Not reproduced** in headless Chrome 158 (real `index.html`, `Page.printToPDF`): HEAD kept all content in 120 randomized plans.
+- `afterprint` / print media change / 120 s timers now call `prtLater()`: `#prt` and `body.pm` are cleaned on the next `pointerdown`/`keydown` in the page (or by the next `realPrint`, via `prtNow()`), never while a print dialog may still be rendering. Do not call `prtClean` from print events again.
+- The `.pgp-end` wrapper (Goal 3 strategy + signatures, `break-inside:avoid`) was removed. Keep `.pgp-sign` as `inline-block`: with `display:block` Chrome split the signature block in 14 of 120 plans.
+
 ### ✅ Professional Growth Plan & Log (p23, Admin only) (2026-12-03) — `pgp.js` (new), `tests/pgp.js`, `script.js`, `style.css`, `index.html`, `firestore.rules` (**must be published**), `.gitignore`, `sw.js` v216
 - Menu, `#tabs` button, `LAZY.pgp`/`NEED.p23`/`TAB_SUB.p23` are created only by `admMount()` (script.js, Admin branch of `goApp`). Never add p23 to `FN`/`SNG`/`LAZY` statically. `index.html` holds only an empty `<section id=p23>`.
 - Data: `pgp/{adminId}_{startYear}` = `{o,y,r,j,u}`; rules = Admin **and** owner only. Save = transaction with `r` check; unsaved drafts in `sessionStorage` (`pgpDraft_`). Backup uses an owner-filtered query in `bkCloud` (not `BKC`, not `storeadm.js` `COLS`). The existing Restore ignores `cloud.*`, so the tab has its own Export/Import (`rean-pgp-*.json`, gitignored; also reads a full backup).
