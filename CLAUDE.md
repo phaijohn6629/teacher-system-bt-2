@@ -434,7 +434,13 @@
 - Matching via `findStu` (never creates students); quiz-CSV `n3` ids (no-ID students) match by unique name. CSV is read with `codepage:65001, raw:true`.
 - Manual typing removes `f`/`x`. **User decision:** a column full set in the «ពិន្ទុពេញ» row still applies to typed scores (reminder shown). For `a/h/b`, typed values over the full are rejected; invalid input or Esc restores the previous cell.
 - Preview ticks new and previously imported scores; hand-typed scores are unticked. A later file replaces (no sum or average).
-- Deferred (stage 2): Excel export of the 🏆 practice table (needs a defined full mark first). Not yet tried on the live site with a teacher's real file.
+- The 🏆 practice table now feeds `a`/`h`/`b` directly (2026-12-03 section below); an Excel export of it is still not built. Not yet tried on the live site with a teacher's real file.
+
+### ✅ Monthly scores: 🏆 practice trophies → `a`/`h`/`b` (2026-12-03) — `monthly.js`, `quiz.js` (`QUIZ.practice`), `style.css`, `tests/monthly_io.js`, guide ch. 8, `sw.js` v215
+- «📥 នាំចូល Excel/CSV» → «🏆 ពីការហ្វឹកហាត់»: teacher picks the column each time (only `a`/`h`/`b`), lessons and levels (PISA unchecked by default). Fresh read of the class's `pcls` + `prt` (official classes only). `practice.js`, `stid.js`, `firestore.rules` and scoring are unchanged.
+- Raw = trophies in the selection (union over links and old/new IDs), full = lessons × levels; recomputed, never added. No trophy → nothing written (no zero). Match by `STID.sid` then `s.pk` IDs, and the name must agree; wrong grade, guests and removed students are reported; duplicate IDs block.
+- Additive field `R.src.pr[col]={sig:"lessons|levels",v:{key:"raw/full"}}`. Default tick: empty cell, or an untouched practice cell whose new selection covers the old one with a percentage not lower. Hand-typed, Excel or unknown-origin cells are unticked. A new selection keeps only the cells written under it. The preview carries the participation-credit note.
+- Verified: `./tests/run.sh` all `bad 0`; headless Chrome with fake Firebase (desktop, 390 px). Not yet tried on the live site with real `prt` data. Guide PDF regenerated (128 pages; a second blank notes page keeps it even).
 
 ## Future Roadmap / Pending Task — Exam syllabus-point alignment (planned 2026-11-23, **no code changed yet**)
 

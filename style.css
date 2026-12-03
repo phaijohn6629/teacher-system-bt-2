@@ -1389,6 +1389,7 @@ body.mon #allMenu{display:none!important}
 .ms-exm{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
 .ms-exm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;width:100%}
 .ms-exm small{font-weight:400;opacity:.75}
+.cm-sheets.ms-prls{max-height:180px;overflow:auto}.ms-prls label{display:flex;align-items:flex-start;margin:3px 0}
 /* 🖨️ ពិន្ទុប្រចាំខែ ៖ A4 បញ្ឈរ (បោះពុម្ព + PDF) · ជួរឈរកំណត់ទទឹងថេរ */
 @page mspg{size:A4 portrait;margin:10mm}
 .pg.msp{page:mspg;box-sizing:border-box;max-width:100%}

@@ -1069,6 +1069,13 @@ window.QUIZ={
       return Promise.all(Object.keys(pick).map(function(k){return self.scores(pick[k]).then(function(S){out[k]={t:pick[k],n:S.n,by:S.by,bn:S.bn,names:S.names}})})).then(function(){return out});
     });
   },
+  /* 🏆 → ពិន្ទុប្រចាំខែ ៖ តំណហ្វឹកហាត់ទាំងអស់របស់ថ្នាក់ផ្លូវការ + ពានរង្វាន់ (អានថ្មីរាល់ដង · មិនប្រើ PC.rows) */
+  practice:function(tid,cls){
+    return qGet("pcls",["o","==",tid]).then(function(sn){
+      var L=[];sn.forEach(function(d){var v=d.data();if(v.cls===cls&&!v.ext)L.push({id:d.id,names:v.names||[]})});
+      return Promise.all(L.map(function(l){return qGet("prt",["c","==",l.id])})).then(function(R){var D=[];R.forEach(function(s){s.forEach(function(d){D.push(d.data())})});return{links:L,docs:D}});
+    });
+  },
   list:function(tid){return qGet("tests",["o","==",tid]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});return a.sort(function(x,y){return(y.cr||"").localeCompare(x.cr||"")})})},
   scores:function(t){
     return Promise.all([dGet("tkeys",t.id),qGet("subs",["t","==",t.id])]).then(function(r){

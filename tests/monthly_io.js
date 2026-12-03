@@ -497,4 +497,99 @@ ok(/function openTest2\(\)\{[\s\S]{0,1500}STID\.dups\(c\)/.test(q),"test creatio
 ok(/STID\.sid\(s,i\)/.test(q)&&/STID\.sid\(s,i\)/.test(read("exam.js")),"quiz and exam use the shared sid");
 ok(/stuBind\("rtb","r"\);stuBind\("ptb","p"\)/.test(sj)&&!/s\.id=e\.target\.value/.test(sj),"IDs are committed, not saved per keystroke");
 ok(ix.indexOf("stid.js")>0&&ix.indexOf("stid.js")<ix.indexOf('"script.js'),"stid.js loads before script.js");
+/* ---------- 🏆 ពីការហ្វឹកហាត់ ---------- */
+(function(){
+var P_=window.MSPR,S=window.MSSEC,MO2="2026-12",ALL=[1,5,2,6,3];
+function fresh(list){var c=mkc("12A",list||[["001","ដារា"],["002","ស្រីពៅ"],["","លី"],["004","សុខា"]]);c.ms={};c.ms[MO2]={f:{},r:{}};TX.set("T1",0,MO2);rs.c.T1=[c];return c}
+function R(c){return c.ms[MO2]}
+function tr(keys){var t={};keys.forEach(function(k,i){t[k]=1000+i});return t}
+function doc(k,n,keys,g){return{c:"x",k:k,n:n,g:g||12,t:tr(keys)}}
+function data(docs,names){return{links:[{id:"L1",names:(names||["001","002","n3","004"]).map(function(k){return{k:k,n:""}})}],docs:docs}}
+function plan(c,d,ls,lv,k){var X=P_.rows(c,d,ls,lv);var P=S.plan(c,R(c),X.rows,X.hr,X.map,k||"a");P_.defaults(c,R(c),P,P_.sig(ls,lv));P.notes=X.notes;return P}
+function run(c,d,ls,lv,k,use){var P=plan(c,d,ls,lv,k);var n=S.apply(c,R(c),P,use||{});P_.record(c,R(c),P,use||{},P_.sig(ls,lv));return n}
+function on(P,use){return P.items.filter(function(x){return S.on(x,use||{})}).map(function(x){return x.key})}
+function noted(P,re){return P.notes.some(function(x){return re.test(x)})}
+
+/* ១ មេរៀន/កម្រិតដែលជ្រើសប៉ុណ្ណោះ · ២ ច្រើនតំណ + គន្លឹះចាស់ មិនរាប់ពីរដង */
+var c=fresh(),d=data([doc("001","ដារា",["1-1","1-5","11-1","11-2","1-4","31-1"])]);
+var X=P_.rows(c,d,[1],ALL);eq(X.rows[1],["001","ដារា",2,5],"only selected lesson and levels; lesson 1 is not lesson 11; PISA not counted");
+eq(P_.rows(c,d,[1,31],[1,5,2,6,3,4]).rows[1],["001","ដារា",4,12],"PISA counted only when ticked");
+c.st[0].pk=["i:900"];d=data([doc("001","ដារា",["1-1","1-5"]),doc("001","ដារា",["1-1","1-2"]),doc("900","ដារា",["1-5","1-6"])]);
+eq(P_.rows(c,d,[1],ALL).rows[1][2],4,"two links + old key: union of trophies");
+eq(P_.sig([31,1],[3,4,1]),"1,31|1,3,4","signature is order-independent");
+
+/* ៣ នាំពីរដង មិនប្ដូរអ្វី */
+c=fresh();d=data([doc("001","ដារា",["31-1","31-5"]),doc("002","ស្រីពៅ",["31-1"]),doc("n3","លី",["31-1","31-5","31-2"])]);
+eq(run(c,d,[31],ALL),3,"three written");eq([R(c).r["i:001"],R(c).r["n:លី"]],[{a:2,af:5,ax:1},{a:3,af:5,ax:1}],"raw = trophies, full = lessons × levels");
+eq(R(c).src.pr.a,{sig:"31|1,5,2,6,3",v:{"i:001":"2/5","i:002":"1/5","n:លី":"3/5"}},"origin recorded");
+eq(R(c).r["i:004"],undefined,"never used the link: no zero");
+var snap=JSON.stringify(c.ms);eq(run(c,d,[31],ALL),0,"nothing to write again");eq(JSON.stringify(c.ms),snap,"second export leaves data byte-identical");
+
+/* ៤ វាយដោយដៃ និង Excel មិនធីកស្រាប់ */
+IO.setScore(c,R(c),R(c).r["i:001"],"a","9");R(c).r["i:002"]={a:7,af:10,ax:1};R(c).r["i:004"]={a:2,af:5,ax:1};
+d.docs.push(doc("004","សុខា",["31-1","31-5","31-2"]));
+var P=plan(c,d,[31],ALL);eq(on(P),[],"typed, imported and unknown-origin cells are unticked");
+eq(P.items.filter(function(x){return x.def===false}).map(function(x){return x.key}),["i:001","i:002","i:004"],"all three need a tick");
+eq(on(P,{"i:002":true}),["i:002"],"teacher may tick one");
+var h=S.body(c,P,{});ok(/data-secall/.test(h)&&/មិនដឹងប្រភព/.test(h),"select-all covers the unticked group");
+
+/* ៥ បន្ថែមមេរៀន → គណនាឡើងវិញ មិនបូក */
+c=fresh();d=data([doc("001","ដារា",["31-1","31-5","41-1","41-5","41-2"]),doc("002","ស្រីពៅ",["31-1","31-5","31-2","31-6","31-3"])]);
+run(c,d,[31],ALL);var st=P_.choose(R(c),{k:"",ls:[],lv:[1],auto:false},"a");eq([st.ls,st.lv],[[31],ALL],"dialog preselects the earlier lessons");
+eq(P_.choose(R(c),st,"h").ls,[],"another column starts empty");
+P=plan(c,d,[31,41],ALL);eq(P.items.map(function(x){return[x.v,x.full,x.def]}),[[5,10,true],[5,10,false]],"recalculated; falling percentage unticked");
+ok(/ភាគរយថយ/.test(P.items[1].tag),"warning for the fall");
+run(c,d,[31,41],ALL);eq([R(c).r["i:001"].a,R(c).r["i:001"].af,R(c).r["i:002"].af],[5,10,5],"not summed; unticked cell kept");
+eq(R(c).src.pr.a,{sig:"31,41|1,5,2,6,3",v:{"i:001":"5/10"}},"new selection keeps only cells written under it");
+eq(on(plan(c,d,[31,41],ALL)),[],"cell left behind now needs a tick");
+P=plan(c,d,[41],ALL);ok(P.items.every(function(x){return x.def===false}),"dropping a lesson is unticked");
+ok(/ដកមេរៀន/.test(P.items[0].tag),"warning for the dropped lesson");
+d.docs[0].t["41-6"]=1;eq(on(plan(c,d,[31,41],ALL)),["i:001"],"new trophy under the same selection is ticked");
+IO.setScore(c,R(c),R(c).r["i:001"],"a","4");eq([R(c).r["i:001"],on(plan(c,d,[31,41],ALL))],[{a:4},[]],"typed over later → manual");
+
+/* ៦ គ្មានទិន្នន័យ / គ្មានពានរង្វាន់ → មិនសរសេរ */
+c=fresh();R(c).r["i:001"]={a:8};d=data([doc("001","ដារា",["41-1"])]);P=plan(c,d,[31],ALL);
+eq(P.items,[],"no trophy in scope: nothing planned");ok(noted(P,/គ្មានពានរង្វាន់.*ដារា/)&&noted(P,/មិនទាន់ប្រើតំណ.*ស្រីពៅ/),"both lists reported");
+eq(run(c,d,[31],ALL),0,"nothing written");eq([R(c).r,R(c).src],[{"i:001":{a:8}},undefined],"existing score stays, no record");
+
+/* ៧ ការបដិសេធ */
+c=fresh([["001","ដារា"],["០០១","ពៅ"]]);ok(/ID/.test(P_.rows(c,data([]),[31],ALL).error),"duplicate ID blocks");
+c=fresh();P=plan(c,data([doc("n3","ផ្សេង",["31-1"]),doc("001","ដារា",["31-1"],11),doc("777","អតីត",["31-1"]),doc("g_abc","ភ្ញៀវ",["31-1"])],["001","n3"]),[31],ALL);
+eq(P.items,[],"wrong name, wrong grade, removed, guest: nothing");
+ok(noted(P,/«ផ្សេង» — មិនយក/)&&noted(P,/កម្រិតថ្នាក់ផ្សេង/)&&noted(P,/អតីត/)&&noted(P,/ភ្ញៀវ/)&&noted(P,/បញ្ជីឈ្មោះរបស់តំណ.*ស្រីពៅ/),"each case reported");
+c=fresh();c.st[2].pn=["លីចាស់"];eq(P_.rows(c,data([doc("n3","លីចាស់",["31-1"])]),[31],ALL).rows[1],["","លី",1,5],"remembered old name matches");
+c=fresh([["001","ដារា"],["900","ស្រីពៅ"]]);c.st[0].pk=["i:900"];eq(P_.rows(c,data([doc("900","ស្រីពៅ",["31-1"])]),[31],ALL).rows.length,2,"old ID now held by another student is theirs only");
+
+/* ID ប្ដូរក្រោយនាំ */
+c=fresh();d=data([doc("001","ដារា",["31-1"])]);run(c,d,[31],ALL);STID.edit(c,0,"id","100");d.docs.push(doc("100","ដារា",["31-5"]));
+P=plan(c,d,[31],ALL);eq([P.items[0].key,P.items[0].v,P.items[0].def],["i:100",2,true],"changed ID: origin found through pk");
+run(c,d,[31],ALL);eq(R(c).src.pr.a.v,{"i:100":"2/5"},"record follows the new key");
+
+/* ៨ ផ្នែកផ្សេង ខែផ្សេង មិនប៉ះ · ៩ src.pr រស់ក្រោយ Sync តេស្ត */
+c=fresh();c.ms["2026-11"]={f:{a:20},r:{"i:001":{a:3}}};R(c).f={a:20,t1:30};R(c).r["i:001"]={b:7,t1:21,t1f:30,c:11,cs:11,o:5};R(c).src={t1:{id:"q",n:30},c:{id:"qc",n:40}};
+var keep=JSON.parse(JSON.stringify(c.ms));run(c,data([doc("001","ដារា",["31-1","31-5"])]),[31],ALL,"h");
+keep[MO2].r["i:001"].h=2;keep[MO2].r["i:001"].hf=5;keep[MO2].r["i:001"].hx=1;keep[MO2].src.pr={h:{sig:"31|1,5,2,6,3",v:{"i:001":"2/5"}}};
+eq(c.ms,keep,"only the chosen column and its record change");
+ok(Math.abs(IO.calc(c,R(c).r["i:001"],R(c).f).h-2/5*IO.maxes(c).h)<1e-9,"converted by the class maximum");
+IO.tests(c,R(c),{t1:tst("q",30,[["001","ដារា",12]])});eq(R(c).src.pr,keep[MO2].src.pr,"test sync keeps the practice record");
+
+/* ផ្ទាំងជ្រើស + មើលជាមុន + បញ្ជាក់ */
+ok(S.target(c).indexOf("data-tgt=prac>")>0,"target dialog offers practice");
+var LS={31:["ដេរីវេ",1,"",3,"x",1],41:["អនុគមន៍",1,"",4,"y",1]};
+h=P_.html(c,R0(),{k:"",ls:[],lv:ALL.slice(),auto:false},LS);
+ok(["a","h","b"].every(function(k){return h.indexOf("data-prk="+k+">")>0})&&!/data-prk=(t1|t2|c|o)\b/.test(h),"only a / h / b, none preselected");
+ok(/data-prv=4> /.test(h)&&/data-prv=1 checked/.test(h)&&/data-x=ok disabled/.test(h),"PISA unchecked, preview disabled until chosen");
+c=fresh();var oldDoc=window.document,el={showModal:function(){this.open=true},close:function(){this.open=false},querySelector:function(){return null}};
+window.document={getElementById:function(){return el},activeElement:null};
+d=data([doc("001","ដារា",["31-1"])]);P_.preview(c,"a",d,[31],ALL);
+ok(/ពិន្ទុលើកទឹកចិត្តការចូលរួម/.test(el.innerHTML),"preview carries the participation note");eq(R(c).r,{},"preview writes nothing");
+function tap(x){el.onclick({target:{closest:function(){return{dataset:{x:x}}}}})}
+tap("cancel");eq([R(c).r,R(c).src],[{},undefined],"cancel writes nothing");
+el.open=false;P_.preview(c,"a",d,[31],ALL);tap("ok");eq([R(c).r["i:001"],R(c).src.pr.a.v],[{a:1,af:5,ax:1},{"i:001":"1/5"}],"confirm writes score and record");
+c=fresh();el.open=false;P_.preview(c,"a",d,[31],ALL);TX.set("T1",0,"2026-11");tap("ok");eq(R(c).r,{},"month changed during preview → nothing");TX.set("T1",0,MO2);
+c=fresh();el.open=false;P_.preview(c,"a",d,[31],ALL);R(c).r["i:001"]={a:9};tap("ok");eq([R(c).r["i:001"],R(c).src],[{a:9},undefined],"score changed during preview → not overwritten");
+window.document=oldDoc;
+ok(/practice:function\(tid,cls\)/.test(read("quiz.js")),"QUIZ.practice exported");
+})();
+
 print("monthly_io: checks "+n+" bad "+bad);
