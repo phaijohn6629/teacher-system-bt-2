@@ -1435,7 +1435,7 @@ body.mon #allMenu{display:none!important}
 .pgp-goalp{white-space:pre-wrap;margin:0 0 6px}
 .pgp-ok{color:var(--brand)}.pgp-bad{color:var(--danger)}
 /* ---------- ឯកសារ A4 (ប្រើទាំងការវាស់ និងបោះពុម្ព) · ផ្ទៃសរសេរ 175 × 264 mm ---------- */
-.pgp-measure{position:absolute;left:-10000px;top:0;width:175mm;visibility:hidden}
+.pgp-measure{position:absolute;left:-10000px;top:0;width:165mm;visibility:hidden}
 .pgp-m,.pgp-sheet{display:flow-root}
 .pgp-sheet{padding-top:2.5mm}   /* ជើង/ស្រៈខ្ពស់នៃអក្សរខ្មែរបន្ទាត់ដំបូង មិនលេចទៅជើងទំព័រមុន */
 .pgp-doc{background:#fff;color:#000;font-family:"Khmer OS Battambang","Battambang",serif;font-size:11pt;line-height:1.7;text-align:left}

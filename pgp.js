@@ -129,17 +129,26 @@ function ckList(ids,names,on,labelOf){
 }
 function twoCol(items){var half=Math.ceil(items.length/2);return"<div class=pgp-cols><div>"+items.slice(0,half).join("")+"</div><div>"+items.slice(half).join("")+"</div></div>"}
 function goalHead(g,i){return"<div class='pgp-gt pgp-mu'>គោលដៅទី"+kh(i+1)+"</div><div class=pgp-dur>"+(g.dur?"<span class=pgp-v>"+h(g.dur)+"</span>":"ក្នុងរយៈពេល ................ ចាប់ពី ................ ដល់ ................")+"</div>"+box(g.text,"pgp-goaltext")}
-function planHtml(d,y,opt){
+/* ផែនការ៖ ប្លុកសម្រាប់ចែកសន្លឹក · intro = ទំព័រសំណួរ · body = ភាពខ្លាំង/គោលដៅ/បំណិន/យុទ្ធសាស្ត្រ (ចាប់ផ្ដើមសន្លឹកថ្មី) · tail = ហត្ថលេខា */
+function planParts(d,y,opt){
   opt=opt||{};
-  var q=REFL.map(function(r){return"<div class=pgp-q><div class=pgp-qt>"+r[2]+"</div>"+box(d[r[0]][r[1]],"pgp-ans")+"</div>"}).join("");
+  var q=REFL.map(function(r){return"<div class=pgp-q><div class=pgp-qt>"+r[2]+"</div>"+box(d[r[0]][r[1]],"pgp-ans")+"</div>"});
   var s=twoCol(ckList(STR_ID,STR,d.strengths,function(k,t){return h(t)}));
-  var goals=d.goals.map(function(g,i){return"<div class=pgp-goal>"+goalHead(g,i)+"<div class=pgp-level><b>"+L_LEVEL+"</b>"+scale(g.score)+"</div></div>"}).join("");
+  var goals=d.goals.map(function(g,i){return"<div class=pgp-goal>"+goalHead(g,i)+"<div class=pgp-level><b>"+L_LEVEL+"</b>"+scale(g.score)+"</div></div>"});
   var sk=twoCol(ckList(SKL_ID,SKL,d.skills,function(k,t){return h(t)+(k===SKL_SUB?" <span class=pgp-sub>(មុខវិជ្ជា៖ "+val(d.skillSubject,"..........")+")</span>":"")}));
   var strat=d.goals.map(function(g,i){return"<div class=pgp-strat><div class='pgp-gt pgp-mu'>ផែនការយុទ្ធសាស្ត្រ · គោលដៅទី"+kh(i+1)+"</div>"+STRAT.map(function(s){return"<div class=pgp-st><b>"+s[1]+"</b>"+box(g[s[0]],"pgp-ans")+"</div>"}).join("")+"</div>"});
-  return"<div class='pgp-doc pgp-plan'><div class=pgp-sheet>"+head(d,y,T_PLAN)+q+"</div>"+
-    "<div class=pgp-sheet><div class=pgp-h>"+STR_Q+"</div>"+s+"<div class=pgp-other>ភាពខ្លាំងផ្សេងទៀត៖ "+val(d.strengthOther,"................................................................")+"</div>"+goals+
-    "<div class=pgp-skills><div class=pgp-h>"+SKL_Q+"</div>"+sk+"</div>"+
-    strat.join("")+planSign(d,opt)+"</div></div>";
+  return{
+    intro:[head(d,y,T_PLAN)].concat(q),
+    body:["<div class=pgp-str><div class=pgp-h>"+STR_Q+"</div>"+s+"<div class=pgp-other>ភាពខ្លាំងផ្សេងទៀត៖ "+val(d.strengthOther,"................................................................")+"</div></div>"]
+      .concat(goals,"<div class=pgp-skills><div class=pgp-h>"+SKL_Q+"</div>"+sk+"</div>",strat),
+    tail:planSign(d,opt)
+  };
+}
+function sheets(list,pages,tail){return pages.map(function(ids,n){return"<div class=pgp-sheet>"+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
+/* L = {intro:[[index…]…],body:[[index…]…]} ពីការវាស់កម្ពស់ · គ្មាន L → ២ សន្លឹក (browser ចែកទំព័រខ្លួនឯង) */
+function planHtml(d,y,opt,L){
+  var P=planParts(d,y,opt),all=function(a){return[a.map(function(_,i){return i})]};
+  return"<div class='pgp-doc pgp-plan'>"+sheets(P.intro,L?L.intro:all(P.intro),"")+sheets(P.body,L?L.body:all(P.body),P.tail)+"</div>";
 }
 /* ---------- កំណត់ត្រា៖ ប្លុកសម្រាប់ចែកទំព័រ ---------- */
 function entryHtml(e,many,opt){
@@ -182,7 +191,9 @@ function logGoalHtml(P,pages){
 
 /* ======================== ផ្ទាំងកែ (Browser) ======================== */
 var S={st:"idle",err:"",cloud:{},y:"",d:null,r:0,dirty:false,saving:false,tab:"plan",pages:null,t:null};
-var PAGE_MM=264,WIDTH_MM=175;
+/* ផ្ទៃវាស់សម្រាប់ចែកសន្លឹក (ទទឹង = .pgp-measure ក្នុង style.css) ៖ តូចជាងផ្ទៃពិតទាំង Chrome (175×264mm) និង Safari
+   (មិនស្គាល់ @page pgp · ≈168×255mm) → រាល់សន្លឹកនៅសល់កន្លែង ចំនួនទំព័រមិនប្រែ (Safari ធ្លាប់បាត់ទំព័រហត្ថលេខា) */
+var PLAN_MM=246,LOG_MM=254;   /* កំណត់ត្រា ១ គោលដៅ ត្រូវល្ម ១ ទំព័រ → ទុកកន្លែងសល់តិចជាង */
 function el(){return document.getElementById("p23")}
 function adm(){return typeof isAdm==="function"&&isAdm()}
 function F(){return root.FB}
@@ -323,16 +334,23 @@ function popt(){
   return{sig:sig,qr:qrCache(),lunar:root.KhCal?function(y,m,d){return KhCal.fmt(y,m,d)}:null};
 }
 /* វាស់កម្ពស់ក្នុងប្រអប់ក្រៅអេក្រង់ (ទទឹងផ្ទៃសរសេរ A4) រួចចែកសន្លឹក */
-function layoutGoal(i,opt){
-  var P=logParts(S.d,S.y,i,opt),w=document.createElement("div");
+function measure(list,mm){
+  var w=document.createElement("div");
   w.className="pgp-measure";
   var seg=function(x){var s=typeof khSeg==="function"?khSeg(x):x;return"<div class=pgp-m>"+s+"</div>"};
-  w.innerHTML="<div class='pgp-doc pgp-log'>"+[P.head,P.cont,P.tail].concat(P.entries).map(seg).join("")+"<div class=pgp-mm style='height:"+PAGE_MM+"mm'></div></div>";
+  w.innerHTML="<div class='pgp-doc'>"+list.map(seg).join("")+"<div class=pgp-mm style='height:"+mm+"mm'></div></div>";
   document.body.appendChild(w);
   var hs=[].map.call(w.querySelectorAll(".pgp-m"),function(x){return x.getBoundingClientRect().height});
   var H=w.querySelector(".pgp-mm").getBoundingClientRect().height;w.remove();
-  var R=paginate(H-18,hs[0],hs[1],hs.slice(3),hs[2]);
-  return{parts:P,pages:R.pages};
+  return{hs:hs,H:H-18};
+}
+function layoutGoal(i,opt){
+  var P=logParts(S.d,S.y,i,opt),M=measure([P.head,P.cont,P.tail].concat(P.entries),LOG_MM);
+  return{parts:P,pages:paginate(M.H,M.hs[0],M.hs[1],M.hs.slice(3),M.hs[2]).pages};
+}
+function layoutPlan(opt){
+  var P=planParts(S.d,S.y,opt),A=measure(P.intro,PLAN_MM),B=measure(P.body.concat(P.tail),PLAN_MM);
+  return{intro:paginate(A.H,0,0,A.hs,0).pages,body:paginate(B.H,0,0,B.hs.slice(0,-1),B.hs[B.hs.length-1]).pages};
 }
 function fitNotes(){
   if(!S.d)return;var opt=popt();
@@ -344,7 +362,7 @@ function fitNotes(){
 function logHtml(){var opt=popt();return"<div class='pgp-doc pgp-log'>"+S.d.goals.map(function(g,i){var L=layoutGoal(i,opt);return logGoalHtml(L.parts,L.pages)}).join("")+"</div>"}
 function print(kind){
   draftSet();
-  var go=function(){realPrint(kind==="plan"?planHtml(S.d,S.y,popt()):logHtml())};
+  var go=function(){var o=popt();realPrint(kind==="plan"?planHtml(S.d,S.y,o,layoutPlan(o)):logHtml())};
   var fonts=!!document.fonts&&!(typeof FONTS_READY!=="undefined"&&FONTS_READY);
   var w=kind==="log"?prepQR():null;
   if(w){notify("⏳ កំពុងរៀបចំ QR…");w.then(function(){go()});return}   /* Safari៖ បើ print មិនបើក សូមចុចម្ដងទៀត (QR រួចហើយ) */

@@ -67,6 +67,14 @@ ok(pg([60],20)==="[[0],[]]","single tall entry → signature to next sheet");
 ok(pg([30,30,30],20)==="[[0,1],[2]]","overflow continues");
 ok(pg([30,30],20)==="[[0],[1]]","signature never alone when an entry can move");
 ok(pg([300],20)==="[[0]]","oversize entry flows, signature follows it");
+/* ផែនការចែកសន្លឹកច្បាស់លាស់៖ ហត្ថលេខាតែមួយ ក្នុងសន្លឹកចុងក្រោយ ជាមួយយុទ្ធសាស្ត្រចុងក្រោយ */
+var PP=planParts(blank({}),"2026",{});
+ok(PP.intro.length===9&&PP.body.length===8,"plan blocks");
+var bp=paginate(100,0,0,[60,20,20,40,30,30,30,30],45).pages;
+ok(JSON.stringify(bp)==="[[0,1,2],[3,4,5],[6],[7]]","plan: signature moves together with last strategy");
+var lh2=planHtml(blank({}),"2026",{},{intro:[[0,1,2,3,4,5,6,7,8]],body:bp});
+ok(lh2.split("<div class=pgp-sheet>").length===6&&lh2.split("<div class=pgp-sign>").length===2,"one sheet per page, one signature");
+ok(lh2.slice(lh2.lastIndexOf("<div class=pgp-sheet>")).indexOf("<div class=pgp-strat>")>0&&lh2.slice(lh2.lastIndexOf("<div class=pgp-sheet>")).indexOf("<div class=pgp-sign>")>0,"last sheet = strategy + signature");
 /* ការតភ្ជាប់ · សិទ្ធិ · ឯកជនភាព */
 ok(H.indexOf('<section id="p23" hidden></section>')>0&&H.indexOf('data-p="p23"')<0&&H.indexOf("pgp.js")<0,"index: empty section, no static menu or script");
 ok(/function admMount\(\)\{\s*if\(!isAdm\(\)\|\|LAZY\.pgp\)return;/.test(S),"mount is Admin only");
