@@ -66,6 +66,10 @@ var F=fill(100,["A","B","C"],[70,60,50],sp);
 ok(F.list.join()==="A,B1,B2,C"&&F.hs.join()==="70,30,30,50"&&JSON.stringify(paginate(100,0,0,F.hs,0).pages)==="[[0,1],[2,3]]","split block fills the page");
 ok(fill(100,["A","C"],[70,60],sp).list.join()==="A,C","unsplittable block moves whole");
 var GL=[[0,1]];GL.list=["<i1>","<i2>"];ok(planHtml(blank({}),"2026",{tall:true},[GL,[[0]]]).indexOf("<div class=pgp-sheet><i1><i2></div>")>0&&planHtml(blank({}),"2026",{tall:true}).indexOf("pgp-plan pgp-tall")>0,"split list and tall frame used");
+/* ចន្លោះបន្ថែមទំព័រគោលដៅ/ផែនការ */
+ok(airFor(1000,10)===AIR_MAX&&airFor(25,10)===2.5&&airFor(19.9,10)===1.9&&airFor(0,10)===0&&airFor(-5,10)===0&&airFor(50,0)===0,"extra spacing never exceeds free room");
+var AP=[[0],[1]];AP.list=["<i1>","<i2>"];AP.air=2.5;var ah=planHtml(blank({}),"2026",{},[AP,[[0]]]);
+ok(ah.indexOf("<div class=pgp-sheet><i1></div><div class=pgp-sheet style='--pgp-air:2.5mm'><i2></div>")>0&&ah.split("--pgp-air").length===2,"extra spacing only on the last sheet of part 1");
 /* កម្រិតអក្សរ */
 var fake=function(c){return function(lv){return new Array(c[PLAN_LV.indexOf(lv)])}};
 ok(fitLevel(4,fake([4,4,4])).lv===""&&fitLevel(4,fake([5,4,4])).lv==="pgp-t1"&&fitLevel(1,fake([2,2,1])).lv==="pgp-t2","fit: loosest level reaching the target");

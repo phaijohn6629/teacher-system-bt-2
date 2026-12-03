@@ -63,6 +63,10 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 plan: more room on page 4 (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v224
+- `spread()` (after `fitLevel`) sets `--pgp-air` (0–`AIR_MAX` 3.2 mm, `airFor`) on the **last sheet of part 1** when it holds goals or «ផែនការ». CSS uses it only for goal, 0–10 scale and skills-block gaps. The amount comes from the measured free space, so pagination and type level never change; a nearly full page gets little extra. Signature sheet untouched.
+- Verified with fictitious data in headless Chrome (standalone harness: real CSS + `pgp.js`): 5 pages in 6 variants; air 1–3.2 mm (0.7–2.6 mm with a Safari user agent in Chrome; real Safari not tested).
+
 ### ✅ p23 plan: staircase signature + full pages (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v223
 - Supersedes the signature layout and 250 mm frame below. Per the user's crop of the official form: maker right (highest) · reviewer centre · approver left (lowest), `.pgp-stair` = one grid cell so rows overlap in width. **No «អនុប្រធាន» and no reviewer/approver names** on the plan (inputs removed; `sign.leftSub`/`leftName` kept in data). Log unchanged.
 - `fill()` + `splitter()`: a text block (`.pgp-p`, `.pgp-li`, `.pgp-st`) that doesn't fit is cut at a word boundary (≥ 2 lines each side) so it continues on the next sheet (`.pgp-cont`). Table, goals, skills and signature never split.

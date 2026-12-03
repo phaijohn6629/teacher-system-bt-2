@@ -192,7 +192,11 @@ function planParts(d,y,opt){
   strat=strat.concat(CLOSE.map(function(t){return para(t)}));
   return{groups:[a,strat],tail:planSign(d,opt)};
 }
-function sheets(list,pages,tail){list=pages.list||list;var open=pages.lv?"<div class='pgp-sheet "+pages.lv+"'>":"<div class=pgp-sheet>";return pages.map(function(ids,n){return open+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
+function sheets(list,pages,tail){list=pages.list||list;var open=pages.lv?"<div class='pgp-sheet "+pages.lv+"'>":"<div class=pgp-sheet>";return pages.map(function(ids,n){var o=pages.air&&n===pages.length-1?open.slice(0,-1)+" style='--pgp-air:"+pages.air+"mm'>":open;return o+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
+/* ចន្លោះបន្ថែមលើទំព័រគោលដៅ/ផែនការ (ទំព័រ ៤)៖ free = កន្លែងសល់ · per = កម្ពស់កើនពេល --pgp-air = 1mm (ឯកតាដូចគ្នា)
+   → តម្លៃ mm (ខ្ទង់ ០.១ បង្គត់ចុះ · មិនលើស AIR_MAX) ដូច្នេះការចែកទំព័រមិនប្រែ */
+var AIR_MAX=3.2;
+function airFor(free,per){return free>0&&per>0?Math.floor(Math.min(AIR_MAX,free/per)*10)/10:0}
 /* កម្រិតអក្សរនៃសន្លឹកផែនការ ("" = ធម្មតា → តឹងបន្តិច → តឹង) · PLAN_PAGES = ចំនួនទំព័រគោលដៅនៃផ្នែកទាំង ២ (សរុប ៥ ដូចទម្រង់ផ្លូវការ) */
 var PLAN_LV=["","pgp-t1","pgp-t2"],PLAN_PAGES=[4,1];
 /* យកកម្រិតធំបំផុតដែលល្មមចំនួនទំព័រគោលដៅ · បើមិនល្មម យកកម្រិតដែលសន្សំទំព័របាន (មិនបង្រួមអក្សរដោយឥតប្រយោជន៍) */
@@ -463,11 +467,11 @@ function splitter(cls,lv){
     }finally{w.remove()}
   };
 }
-function measure(list,mm,cls,lv){
+function measure(list,mm,cls,lv,air){
   var w=document.createElement("div");
   w.className="pgp-measure"+(cls?" pgp-mplan":"");
   var seg=function(x){var s=typeof khSeg==="function"?khSeg(x):x;return"<div class=pgp-m>"+s+"</div>"};
-  w.innerHTML="<div class='pgp-doc "+(cls||"")+"'><div class='"+(lv||"")+"'>"+list.map(seg).join("")+"<div class=pgp-mm style='height:"+mm+"mm'></div></div></div>";
+  w.innerHTML="<div class='pgp-doc "+(cls||"")+"'><div class='"+(lv||"")+"'"+(air?" style='--pgp-air:"+air+"mm'":"")+">"+list.map(seg).join("")+"<div class=pgp-mm style='height:"+mm+"mm'></div></div></div>";
   document.body.appendChild(w);
   var hs=[].map.call(w.querySelectorAll(".pgp-m"),function(x){return x.getBoundingClientRect().height});
   var H=w.querySelector(".pgp-mm").getBoundingClientRect().height;w.remove();
@@ -479,15 +483,25 @@ function layoutGoal(i,opt){
 }
 function layoutPlan(opt){
   var P=planParts(S.d,S.y,opt),tall=tallPage(),mm=tall?PLAN_TALL_MM:PLAN_MM,doc="pgp-plan"+(tall?" pgp-tall":"");
-  return P.groups.map(function(g,n){
+  var L=P.groups.map(function(g,n){
     var tail=n===1;
     return fitLevel(PLAN_PAGES[n],function(lv){
       var M=measure(tail?g.concat(P.tail):g,mm,doc,lv);
       var F=fill(M.H,g,tail?M.hs.slice(0,-1):M.hs,splitter(doc,lv));
       var pages=paginate(M.H,0,0,F.hs,tail?M.hs[M.hs.length-1]:0).pages;
-      pages.list=F.list;return pages;
+      pages.list=F.list;pages.hs=F.hs;pages.H=M.H;return pages;
     });
   });
+  spread(L[0],mm,doc);
+  return L;
+}
+/* ពង្រីកចន្លោះលើសន្លឹកចុងក្រោយនៃផ្នែកទី១ (គោលដៅ · មាត្រ ០–១០ · ផែនការ) ពីកន្លែងដែលនៅសល់ */
+function spread(p,mm,doc){
+  var ids=p[p.length-1],list=ids.map(function(i){return p.list[i]});
+  if(!/class='?pgp-(goal|skills)\b/.test(list.join("")))return;
+  var sum=function(a){return a.reduce(function(s,x){return s+x},0)},used=sum(ids.map(function(i){return p.hs[i]}));
+  var air=airFor(p.H-used,sum(measure(list,mm,doc,p.lv,1).hs)-used);
+  if(air)p.air=air;
 }
 function fitNotes(){
   if(!S.d)return;var opt=popt();

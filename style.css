@@ -1514,17 +1514,19 @@ body.mon #allMenu{display:none!important}
 .pgp-plan .pgp-ck.on .pgp-num{border-color:#1f4e8c;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pgp-blank{padding-left:1.5mm;overflow-wrap:anywhere}
 .pgp-red{color:#c00000}.pgp-un{text-decoration:underline;text-underline-offset:3px}
-.pgp-plan .pgp-goal{margin-bottom:.5mm;line-height:1.45}
+.pgp-plan .pgp-goal{margin-bottom:calc(.5mm + var(--pgp-air,0mm) * 1.4);line-height:1.45}
 .pgp-plan .pgp-goal .pgp-rule{height:5.5mm}
 .pgp-plan .pgp-gt{padding-top:0}
 .pgp-plan .pgp-level>div:first-child{font-size:9pt}
-.pgp-plan .pgp-dur{margin-bottom:0}
+.pgp-plan .pgp-dur{margin-bottom:calc(var(--pgp-air,0mm) * .4)}
 .pgp-plan .pgp-goaltext{min-height:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.pgp-plan .pgp-level{margin-top:.5mm}
-.pgp-plan .pgp-scale{width:84%;margin:.5mm auto 0;padding:0 3mm;border:1.5px solid #000;border-radius:3mm/50%}
+.pgp-plan .pgp-level{margin-top:calc(.5mm + var(--pgp-air,0mm) * .7)}
+.pgp-plan .pgp-scale{width:84%;margin:calc(.5mm + var(--pgp-air,0mm) * .7) auto 0;padding:0 3mm;border:1.5px solid #000;border-radius:3mm/50%}
 .pgp-plan .pgp-n{width:6mm;height:6mm;border:1.8px solid transparent}
 .pgp-plan .pgp-n.on{background:none;color:#000;border-color:#1f4e8c}
-.pgp-plan .pgp-skills{line-height:1.36}
+.pgp-plan .pgp-skills{line-height:1.36;padding-top:var(--pgp-air,0mm)}
+.pgp-plan .pgp-skills>.pgp-gt{margin-bottom:calc(var(--pgp-air,0mm) * .6)}
+.pgp-plan .pgp-skills .pgp-list{margin-top:calc(var(--pgp-air,0mm) * .6)}
 .pgp-q{padding-top:1mm}.pgp-qt{break-after:avoid;padding-top:1mm}
 .pgp-list{padding-left:12mm}
 .pgp-sgt{font-weight:700;break-after:avoid}
