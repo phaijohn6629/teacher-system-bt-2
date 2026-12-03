@@ -19,6 +19,24 @@ var REFL=[
   ["interest","3d","៣.ឃ. តើក្នុងការងាររបស់អ្នកមានឧបសគ្គអ្វីខ្លះ? ដែលរារាំងអ្នកមិនឲ្យអ្នកធ្វើជាគ្រូ ឬអ្នកដឹកនាំល្អបាន។"]
 ];
 var STR_Q="៤. សូមជ្រើសរើសភាពខ្លាំងរបស់អ្នកពីតារាងខាងក្រោម។ (គូសគ្រីស ឬគូសរង្វង់លើពាក្យ)";
+/* អត្ថបទណែនាំនៃទម្រង់ផ្លូវការ (ពាក្យក្នុងទម្រង់ទទេ) · NOTE = កំណត់ចំណាំទ្រេតក្រោមសំណួរ · LEAD = ឃ្លាផ្ដើមចម្លើយ */
+var INTRO="ផែនការនេះសម្រាប់លោកគ្រូ ឬអ្នកគ្រូ។ ដើម្បីឲ្យលោកគ្រូ អ្នកគ្រូដឹងថា ចំពោះការងាររបស់អ្នក ដែលជាគ្រូបង្រៀន អ្នកពូកែចំណុចណាខ្លះ ចំណុចណាខ្លះដែលអ្នកចង់កែលម្អ ហើយសំខាន់ជាងនេះទៀតគឺ តើត្រូវកែលម្អដោយរបៀបណា។ ដើម្បីពិនិត្យឃើញវិធីដែលអ្នកអាចកែលម្អ និងកែលម្អបានកម្រិតណាក្នុងកំឡុងពេលណាមួយ យើងសូមឲ្យអ្នកកំណត់គោលដៅមួយចំនួនដែលអ្នកចង់សម្រេចឲ្យបាន។ បន្ទាប់មកយើងនឹងឲ្យអ្នកឆ្លុះបញ្ចាំងអំពីគោលដៅទាំងនេះជាទៀងទាត់នៅក្នុងកំណត់ត្រាប្រចាំថ្ងៃអំពីគន្លងអាជីពរបស់អ្នក។ ដើម្បីសម្រេចបាននូវគោលដៅដែលអ្នកបានកំណត់ អ្នកអាចជ្រើសរើសពីក្នុងបញ្ជីគន្លងអាជីពក៏បាន។ នៅក្នុងកំណត់ត្រាប្រចាំថ្ងៃគន្លងអាជីពរបស់អ្នក អ្នកអាចសរសេរអំពីអ្វីៗដែលអ្នកបានរៀន និងវិធីដែលអ្នកអាចប្រើចំណេះដឹងនេះដើម្បីសម្រេចគោលដៅទាំងនោះ។ អ្នកត្រូវបន្តធ្វើតាមគោលដៅរបស់អ្នក ដូចនេះប្រការសំខាន់គឺត្រូវជ្រើសរើសវាឲ្យបានត្រឹមត្រូវ។ បញ្ជីផ្ដល់ប្រាក់ឧបត្ថម្ភតាមភារកិច្ច និងបញ្ជីគន្លងអាជីពផ្ដល់ជម្រើសជាច្រើន។ យើងនឹងចាប់ផ្ដើមដោយប្រើសកម្មភាពដែលជួយអ្នកឲ្យជ្រើសរើសប្រកបដោយភាពវៃឆ្លាតពីជម្រើសទាំងអស់នោះ។";
+var NOTE={"1a":"(សម្រាប់គ្រូថ្មី សូមសរសេរពីចំណាប់អារម្មណ៍ដែលចាប់ពេញចិត្តបំផុតនៅក្នុងកម្មវិធី)","2a":"(សម្រាប់គ្រូថ្មី សូមសរសេរពីការងារកន្លងមកនៅសាលាធម្មតា ឬបើទើបតែចេញបង្រៀនមិនទាន់មានបទពិសោធន៍ អាចរំលងសំណួរនេះបាន)"};
+var LEAD={"1a":"អ្វី(ពេលវេលា)ដែលខ្ញុំពេញចិត្តបំផុតណាមួយពីកម្មវិធីកាលពីខែកន្លងទៅគឺ","1b":"កត្តាអ្វីខ្លះ ដែលធ្វើឲ្យខ្ញុំពេញចិត្តចំពោះពេលវេលាមួយនោះបំផុតគឺ","2a":"អ្វី(ពេលវេលា)ដែលខ្ញុំមិនពេញចិត្តបំផុតណាមួយកាលពីខែកន្លងទៅ ឬពីឆ្នាំមុនគឺ","3a":"អ្វីដែលធ្វើឲ្យខ្ញុំចាប់អារម្មណ៍ជាងគេ ចំពោះការងាររបស់ខ្ញុំជាគ្រូបង្រៀនគឺ","3b":"បំណិនដែលខ្ញុំមានរួចជាស្រេច ដែលចាំបាច់ ដើម្បីសម្រេចចំណាប់អារម្មណ៍នេះគឺ","3c":"ក្នុងការងាររបស់ខ្ញុំ អ្វីដែលសំខាន់សម្រាប់ខ្ញុំជាងគេបំផុតគឺ","3d":"ក្នុងការងាររបស់ខ្ញុំ ឧបសគ្គដែលរារាំងខ្ញុំមិនឲ្យខ្ញុំធ្វើជាគ្រូ ឬអ្នកដឹកនាំល្អបានគឺ"};
+var FEEL_H="ចំណាប់អារម្មណ៍ និងចំណុចខ្លាំង";
+var FEEL_P="អ្នកគ្រាន់តែគិតពីពេលដែលអ្នកពេញចិត្តក្នុងការងារ និងពេលដែលអ្នកធុញទ្រាន់នឹងការងារ។ ចំណុចនេះបានប្រាប់អ្នកនូវអ្វីមួយពីទិសដៅដែលអ្នកចង់សម្រេចក្នុងផែនការគន្លងអាជីព។ ឧទាហរណ៍ អ្នកពេញចិត្តបំផុតនៅពេលដែលសិស្សរៀនយល់ដឹងបានច្រើនក្នុងមេរៀនពិសោធន៍វិទ្យាសាស្ត្រ ដែលអ្នកបានរៀបចំសម្រាប់ពួកគេ អ្នកប្រហែលជាចង់រៀនអំពីបទពិសោធន៍ច្រើនទៀតសម្រាប់សកម្មភាពធ្វើនៅក្នុងថ្នាក់ឱ្យកាន់តែប្រសើរឡើង។ បើអ្នកមិនពេញចិត្តទាល់តែសោះ ដូចជាពេលដែលអ្នកបានឃើញសហការីម្នាក់ជួបការលំបាកក្នុងការបង្រៀនសិស្សឱ្យយល់ ប៉ុន្តែអ្នកក៏មិនដឹងវិធីជួយគាត់ដែរ នោះមានន័យថា អ្នកប្រហែលជាចង់រកវិធីជួយគាំទ្រសហការីនោះហើយ។";
+var FEEL_NOW="ឥឡូវនេះអ្នកត្រូវគិតអំពីអ្វីដែលអ្នកចង់បានពីការងារបង្រៀនសិស្ស និងគិតពីអ្វីដែលអ្នករំពឹងថានឹងទទួលបានពីគម្រោងសាលារៀនជំនាន់ថ្មី។";
+var STR_AFTER=["*ប្រឡោះទទេទុកសម្រាប់អ្នកបំពេញចំណុចខ្លាំង និងចំណាប់អារម្មណ៍ផ្សេងទៀតរបស់អ្នក ក្រៅពីចំណុចដែលមាននៅក្នុងតារាងនេះ។",
+  "ចំណាប់អារម្មណ៍ និងចំណុចខ្លាំងរបស់អ្នកនឹងប្រាប់អ្នកពីជម្រើស ដែលសមស្របដើម្បីធ្វើជាគោលដៅអាជីពរបស់អ្នក។ បើអ្នកយល់ថាការឲ្យសិស្សបានរៀនដោយប្រើសម្ភារៈឧបទេសផ្សេងៗគឺជាការចាំបាច់ (ដូចជាប្រើសៀវភៅពីបណ្ណាល័យ ឬបច្ចេកវិជ្ជាព័ត៌មាន......) ជម្រើសដ៏ល្អគឺការសិក្សាបន្ថែមទៀតអំពីការបញ្ជ្រាបចំណុចទាំងនេះ ទៅក្នុងការបង្រៀនរបស់អ្នក។",
+  "អ្នកអាចជ្រើសរើសវិធីរៀនរបស់អ្នកព្រមជាមួយចំណុចខ្លាំងរបស់អ្នកបាន។ អ្នកអាចពង្រឹងបន្ថែមលើចំណុចខ្លាំងរបស់អ្នក តាមរយៈការរៀនបន្ថែមអំពីចំណុចខ្លាំងទាំងអស់នោះ ឬអ្នកអាចជ្រើសរើសការសិក្សាអំពីការគ្រប់គ្រង (ឧទាហរណ៍) ពេលដែលវាមិនមែនជាចំណុចខ្លាំងរបស់អ្នក ពីព្រោះអ្នកចង់អភិវឌ្ឍបំណិននេះ។"];
+var GOAL_H="គោលដៅ និងគន្លងអាជីព";
+var GOAL_P=["ឥឡូវនេះសូមអ្នកនឹករកគោលដៅ៣ដែលអ្នកចង់សម្រេចឲ្យបានក្នុងឆ្នាំនេះ។ អ្នកត្រូវងាកមកគិតអំពីគោលដៅទាំងនេះជាប្រចាំក្នុងឆ្នាំនេះ។ ពេលអ្នកធ្វើអ្វីមួយដែលជួយឲ្យអ្នកសម្រេចគោលដៅនេះបាន អ្នកត្រូវកត់ត្រាវាទុកក្នុងបញ្ជីគន្លងអាជីព។ ដើម្បីសម្រេចបានគោលដៅរបស់អ្នក កម្មវិធីសាលារៀនជំនាន់ថ្មីបានរៀបចំឲ្យអ្នកនូវកម្មវិធីទស្សនកិច្ចសិក្សាចំនួន២ ទស្សនកិច្ចសិក្សាមួយគឺទៅក្រៅប្រទេស និងទស្សនកិច្ចមួយទៀតនៅតាមសាលាក្នុងស្រុក (តាមលទ្ធភាពរបស់គម្រោង) សម្រាប់តែឆ្នាំដំបូង។ គោលដៅរបស់អ្នកច្បាស់ជាជួយអ្នកឲ្យសង្កេត ពិនិត្យ ជាពិសេសក្នុងដំណើរទស្សនកិច្ចទាំងពីរនេះជាពុំខាន។",
+  "ការសរសេរគោលដៅ និងផែនការមិនមែនជាកិច្ចការងាយស្រួលធ្វើនោះទេ ដូចនេះអ្នកអាចពិនិត្យមើលសៀវភៅបញ្ជីគន្លងអាជីពជាមុនសិន មុននឹងសម្រេចចិត្តជ្រើសរើស។"];
+var LEVEL_NOTE="(០ មានន័យថា គ្មានការកែលម្អពីមុនមកទេ ១០ មានន័យថា គោលដៅនឹងត្រូវបានសម្រេច)។";
+var PLAN_H="ផែនការ",SKL_LIST="បញ្ជីសម្រាប់ជ្រើសរើស៖";
+var STRAT_P="សូមសរសេរកិច្ចការដែលអ្នកត្រូវធ្វើដើម្បីសម្រេចគោលដៅរបស់អ្នក មុនពេល ក្នុងកំឡុងពេល និងនៅក្រោយពេលទស្សនកិច្ចសិក្សា ឬផែនការយុទ្ធសាស្ត្រត្រូវអនុវត្ត។";
+var CLOSE=["គម្រោងសាលារៀនជំនាន់ថ្មីនឹងផ្ដល់លទ្ធភាពឲ្យអ្នកសម្រេចគោលដៅនានាក្នុងរយៈពេលពេញមួយឆ្នាំ។ អ្នកនឹងបានចូលរួមក្នុងវគ្គបំប៉ន កិច្ចប្រជុំ ព្រមទាំងក្នុងបញ្ជីកំណត់ត្រាគន្លងអាជីព ពេលដែលទាក់ទងនឹងគោលដៅរបស់អ្នក។",
+  "កំណត់ត្រាគន្លងអាជីពនេះជាតំណាងការរីកចម្រើន ឬវឌ្ឍនភាពផ្នែកវិជ្ជាជីវៈរបស់អ្នក។ ព្យាយាម និងធ្វើបច្ចុប្បន្នភាពកំណត់ត្រានេះរៀងរាល់សប្ដាហ៍ ឬរាល់ខែតាមកាលកំណត់របស់អ្នក។"];
 /* លេខសម្គាល់ s01…/k01… ជាអចិន្ត្រៃយ៍៖ ចម្លើយចាស់ភ្ជាប់តាមលេខនេះ · បន្ថែមពាក្យថ្មីត្រូវប្រើលេខថ្មី */
 var STR=["ការរៀបចំ","ការងារពិសោធន៍","ជួយគាំទ្រសហការី","ជួយគាំទ្រសិស្ស","ការឆ្លើយសំណួរ","ផលិតសម្ភារឧបទេស","ធ្វើការជាមួយក្រុមប្រឹក្សាកុមារ","បញ្ជ្រាបបច្ចេកវិជ្ជាព័ត៌មានក្នុងមេរៀន","ប្រើសម្ភារៈក្នុងបណ្ណាល័យក្នុងមេរៀន","បំណិនបង្រៀន (ឧ. ពន្យល់ច្បាស់ល្អ)","ឆ្លុះបញ្ចាំងវិជ្ជាជីវៈ","ការគ្រប់គ្រងថ្នាក់","ការចាត់ចែងការងារក្រុម","ការសួរសំណួរ","ផ្សារភ្ជាប់មេរៀនជាមួយបច្ចេកវិជ្ជាព័ត៌មាន/បំណិនជីវិត","ការចាត់ចែងក្លឹបមុខវិជ្ជា","ចំណេះដឹងមូលដ្ឋាន","ធ្វើឱ្យបរិយាកាសក្នុងថ្នាក់ល្អ","ធ្វើឲ្យការរៀនសូត្រសប្បាយរីករាយ","ការគ្រប់គ្រង (ក្លឹបមុខវិជ្ជា)","ទាញប្រយោជន៍ពីបន្ទប់មុខវិជ្ជា","ការរៀនសូត្របែបការសម្របតម្រូវ","ការប្រើពេលវេលាមានប្រសិទ្ធភាព","ធ្វើការដោយប្រើបច្ចេកវិជ្ជាព័ត៌មាន","ការជួយសិស្សដែលមានតម្រូវការពិសេស","ការផលិតកិច្ចការសិស្ស/កសាងធនាគារសំណួរ"];
 var SKL_Q="ដើម្បីសម្រេចបានគោលដៅទាំងនេះ ខ្ញុំត្រូវអភិវឌ្ឍបំណិនទាក់ទងនឹង (គូសវង់ជម្រើស៣នៅក្នុងបញ្ជីសម្រាប់ជ្រើសរើស)៖";
@@ -97,11 +115,12 @@ function val(v,dots){return v?"<span class=pgp-v>"+h(v)+"</span>":"<span class=p
 function box(v,cls){return"<div class='pgp-box "+(cls||"")+(v?"":" pgp-empty")+"'>"+h(v)+"</div>"}
 /* ឡូហ្គោក្រសួង = data URL ដែលផ្ទុកទុកមុន (prepLogo) → មិនពឹងបណ្ដាញពេលបោះពុម្ព */
 function logoImg(v){return v&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?"<img class=pgp-logo src='"+v+"' alt='ក្រសួងអប់រំ យុវជន និងកីឡា'>":""}
-function head(d,y,title,opt){
-  var i=d.info,sx=function(k,t){return"<span class='pgp-pick"+(i.gender===k?" on":"")+"'>"+t+"</span>"};
+function head(d,y,title,opt,plan){
+  var i=d.info,sx=function(k,t){return plan?"<span class='pgp-sex"+(i.gender===k?" on":"")+"'><span class=pgp-tick>"+(i.gender===k?"✓":"")+"</span>"+t+"</span>":"<span class='pgp-pick"+(i.gender===k?" on":"")+"'>"+t+"</span>"};
+  var name="<span>ឈ្មោះគ្រូ៖ "+val(i.name)+"</span>",sex="ភេទ៖ "+sx("M","ប្រុស")+(plan?" ":" / ")+sx("F","ស្រី"),age="អាយុ៖ "+val(i.age&&kh(i.age),"......")+" ឆ្នាំ";
   return"<div class=pgp-top>"+logoImg(opt&&opt.logo)+"<div class='pgp-title pgp-mu'>"+title+"</div><div class='pgp-year pgp-mu'>ឆ្នាំសិក្សា "+yearLabel(y)+"</div></div>"+
   "<div class=pgp-info>"+
-  "<div class=pgp-r3><span>ឈ្មោះគ្រូ៖ "+val(i.name)+"</span><span>ភេទ៖ "+sx("M","ប្រុស")+" / "+sx("F","ស្រី")+"</span><span>អាយុ៖ "+val(i.age&&kh(i.age),"......")+" ឆ្នាំ</span></div>"+
+  (plan?"<div class=pgp-r2>"+name+"<span>"+sex+" &nbsp; "+age+"</span></div>":"<div class=pgp-r3>"+name+"<span>"+sex+"</span><span>"+age+"</span></div>")+
   "<div class=pgp-r2><span>សាលា៖ "+val(i.school)+"</span><span>មុខវិជ្ជាបង្រៀន៖ "+val(i.subject)+"</span></div>"+
   "<div class=pgp-r2><span>ទូរស័ព្ទ៖ "+val(i.phone)+"</span><span>អ៊ីម៉ែល៖ "+val(i.email)+"</span></div></div>";
 }
@@ -124,33 +143,58 @@ function planSign(d,opt){
     sgBlock("pgp-center",line(L_AGREE)+line(s.agreeTitle,true),"",null)+"</div>";
 }
 function logSign(d,opt){return"<div class=pgp-sign><div class=pgp-two>"+sgBlock("pgp-left",line(L_SEEN,true)+line(d.sign.logTitle,true),"",d.sign.logName)+maker(d,d.sign.logDate,opt)+"</div></div>"}
-/* តារាងធីក ២ ជួរឈរ អានពីលើចុះក្រោម */
-function ckList(ids,names,on,labelOf){
-  return ids.map(function(k,i){var sel=on.indexOf(k)>=0;
-    return"<div class='pgp-ck"+(sel?" on":"")+"'><span class=pgp-tick>"+(sel?"✓":"")+"</span><span class=pgp-num>"+kh(i+1)+".</span><span><span class=pgp-word>"+labelOf(k,names[i])+"</span></span></div>"});
+/* ធាតុជ្រើសរើស៖ លេខមានរង្វង់ = បានជ្រើស (ដូចទម្រង់ផ្លូវការ) */
+function ckItem(i,label,on){return"<div class='pgp-ck"+(on?" on":"")+"'><span class=pgp-num>"+kh(i+1)+".</span><span>"+label+"</span></div>"}
+/* តារាងភាពខ្លាំង ៣ ជួរឈរ អានពីលើចុះក្រោម៖ ១–៩ · ១០–១៧ + ប្រឡោះ «*» · ១៨–២៦ */
+function strTable(d){
+  var c=STR.map(function(t,i){return ckItem(i,h(t),d.strengths.indexOf(STR_ID[i])>=0)});
+  c.splice(17,0,"<div class=pgp-blank>*"+(d.strengthOther?" <span class=pgp-v>"+h(d.strengthOther)+"</span>":"...")+"</div>");
+  var rows="";for(var r=0;r<9;r++)rows+="<tr><td>"+c[r]+"</td><td>"+c[r+9]+"</td><td>"+c[r+18]+"</td></tr>";
+  return"<table class=pgp-st3><tbody>"+rows+"</tbody></table>";
 }
-function twoCol(items){var half=Math.ceil(items.length/2);return"<div class=pgp-cols><div>"+items.slice(0,half).join("")+"</div><div>"+items.slice(half).join("")+"</div></div>"}
-function goalHead(g,i){return"<div class='pgp-gt pgp-mu'>គោលដៅទី"+kh(i+1)+"</div><div class=pgp-dur>"+(g.dur?"<span class=pgp-v>"+h(g.dur)+"</span>":"ក្នុងរយៈពេល ................ ចាប់ពី ................ ដល់ ................")+"</div>"+box(g.text,"pgp-goaltext")}
-/* ផែនការ៖ ប្លុកសម្រាប់ចែកសន្លឹក · intro = ទំព័រសំណួរ · body = ភាពខ្លាំង/គោលដៅ/បំណិន/យុទ្ធសាស្ត្រ (ចាប់ផ្ដើមសន្លឹកថ្មី) · tail = ហត្ថលេខា */
+function para(t,cls){return"<p class='pgp-p "+(cls||"")+"'>"+t+"</p>"}
+/* ចម្លើយ = បញ្ជីចំណុច (មួយបន្ទាត់ = មួយចំណុច) · ទទេ = បន្ទាត់សម្រាប់សរសេរដៃ */
+function bullets(v){return String(v||"").split(/\n+/).map(function(x){return x.replace(/^\s*[•●▪*–-]\s*/,"").trim()}).filter(Boolean)}
+function ruled(n){var s="";while(n--)s+="<div class=pgp-rule></div>";return s}
+function question(d,r){
+  var id=r[1],top="<div class=pgp-qt>"+r[2]+"</div>"+(NOTE[id]?"<div class=pgp-qn>"+NOTE[id]+"</div>":"")+(LEAD[id]?"<div>"+LEAD[id]+"</div>":"");
+  var li=bullets(d[r[0]][id]).map(function(x){return"<div class=pgp-li>"+h(x)+"</div>"});
+  if(!li.length)return["<div class=pgp-q>"+top+ruled(3)+"</div>"];
+  return["<div class=pgp-q>"+top+li[0]+"</div>"].concat(li.slice(1));   /* ចំណុចនីមួយៗជាប្លុក → ហូរបន្តទំព័របាន */
+}
+function goalHead(g,i){return"<div class='pgp-gt pgp-mu pgp-un'>គោលដៅទី"+kh(i+1)+"</div><div class=pgp-dur>"+(g.dur?"<span class='pgp-v pgp-red'>"+h(g.dur)+"</span>":"ក្នុងរយៈពេល ................ ចាប់ពី ................ ដល់ ................ ៖")+"</div>"}
+function stratLines(g,i){
+  return STRAT.map(function(s,n){
+    var li=bullets(g[s[0]]),t="<div class=pgp-st><b>❖ "+s[1]+"៖</b> "+(li.length?li.map(h).join("<br>"):"")+"</div>"+(li.length?"":ruled(1));
+    return"<div class=pgp-strat>"+(n?"":"<div class=pgp-sgt>➤ គោលដៅទី"+kh(i+1)+" ៖</div>")+t+"</div>";
+  });
+}
+/* ផែនការ៖ ប្លុកសម្រាប់ចែកសន្លឹក ២ ផ្នែក (យុទ្ធសាស្ត្រចាប់ផ្ដើមសន្លឹកថ្មី ដូចទម្រង់ផ្លូវការ)
+   ១. សេចក្ដីផ្ដើម · សំណួរ ១–៤ · គោលដៅ · ផែនការបំណិន   ២. យុទ្ធសាស្ត្រ · សេចក្ដីបញ្ចប់ · tail = ហត្ថលេខា */
 function planParts(d,y,opt){
   opt=opt||{};
-  var q=REFL.map(function(r){return"<div class=pgp-q><div class=pgp-qt>"+r[2]+"</div>"+box(d[r[0]][r[1]],"pgp-ans")+"</div>"});
-  var s=twoCol(ckList(STR_ID,STR,d.strengths,function(k,t){return h(t)}));
-  var goals=d.goals.map(function(g,i){return"<div class=pgp-goal>"+goalHead(g,i)+"<div class=pgp-level><b>"+L_LEVEL+"</b>"+scale(g.score)+"</div></div>"});
-  var sk=twoCol(ckList(SKL_ID,SKL,d.skills,function(k,t){return h(t)+(k===SKL_SUB?" <span class=pgp-sub>(មុខវិជ្ជា៖ "+val(d.skillSubject,"..........")+")</span>":"")}));
-  var strat=d.goals.map(function(g,i){return"<div class=pgp-strat><div class='pgp-gt pgp-mu'>ផែនការយុទ្ធសាស្ត្រ · គោលដៅទី"+kh(i+1)+"</div>"+STRAT.map(function(s){return"<div class=pgp-st><b>"+s[1]+"</b>"+box(g[s[0]],"pgp-ans")+"</div>"}).join("")+"</div>"});
-  return{
-    intro:[head(d,y,T_PLAN,opt)].concat(q),
-    body:["<div class=pgp-str><div class=pgp-h>"+STR_Q+"</div>"+s+"<div class=pgp-other>ភាពខ្លាំងផ្សេងទៀត៖ "+val(d.strengthOther,"................................................................")+"</div></div>"]
-      .concat(goals,"<div class=pgp-skills><div class=pgp-h>"+SKL_Q+"</div>"+sk+"</div>",strat),
-    tail:planSign(d,opt)
-  };
+  var a=[head(d,y,T_PLAN,opt,true),para(INTRO)];
+  REFL.forEach(function(r){
+    if(r[1]==="3a")a.push("<div><div class='pgp-sh pgp-mu'>"+FEEL_H+"</div>"+para(FEEL_P,"pgp-it")+"</div>",para(FEEL_NOW));
+    a=a.concat(question(d,r));
+  });
+  a.push("<div class=pgp-str><div class=pgp-qt>"+STR_Q+"</div>"+strTable(d)+"</div>");
+  a=a.concat(STR_AFTER.map(function(t){return para(t)}));
+  a.push("<div><div class='pgp-sh pgp-mu'>"+GOAL_H+"</div>"+para(GOAL_P[0])+"</div>",para(GOAL_P[1]));
+  var goals=d.goals.map(function(g,i){return"<div class=pgp-goal>"+goalHead(g,i)+(g.text?"<div class=pgp-goaltext>"+h(g.text)+"</div>":ruled(2))+"<div class=pgp-level><div>"+L_LEVEL+LEVEL_NOTE+"</div>"+scale(g.score)+"</div></div>"});
+  var sk=SKL.map(function(t,i){var k=SKL_ID[i];return ckItem(i,h(t)+(k===SKL_SUB?" <span class=pgp-sub>៖ មុខវិជ្ជា "+val(d.skillSubject,"..........")+"</span>":""),d.skills.indexOf(k)>=0)}).join("");
+  a=a.concat(goals);
+  a.push("<div class=pgp-skills><div class='pgp-gt pgp-mu pgp-un'>"+PLAN_H+"</div>"+para(SKL_Q)+"<div class=pgp-list><div>"+SKL_LIST+"</div>"+sk+"</div></div>");
+  var strat=[para(STRAT_P)];
+  d.goals.forEach(function(g,i){strat=strat.concat(stratLines(g,i))});
+  strat=strat.concat(CLOSE.map(function(t){return para(t)}));
+  return{groups:[a,strat],tail:planSign(d,opt)};
 }
 function sheets(list,pages,tail){return pages.map(function(ids,n){return"<div class=pgp-sheet>"+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
-/* L = {intro:[[index…]…],body:[[index…]…]} ពីការវាស់កម្ពស់ · គ្មាន L → ២ សន្លឹក (browser ចែកទំព័រខ្លួនឯង) */
+/* L = [[[index…]…] × ២ ផ្នែក] ពីការវាស់កម្ពស់ · គ្មាន L → ២ សន្លឹក (browser ចែកទំព័រខ្លួនឯង) */
 function planHtml(d,y,opt,L){
-  var P=planParts(d,y,opt),all=function(a){return[a.map(function(_,i){return i})]};
-  return"<div class='pgp-doc pgp-plan'>"+sheets(P.intro,L?L.intro:all(P.intro),"")+sheets(P.body,L?L.body:all(P.body),P.tail)+"</div>";
+  var P=planParts(d,y,opt);
+  return"<div class='pgp-doc pgp-plan'>"+P.groups.map(function(g,n){return sheets(g,L?L[n]:[g.map(function(_,i){return i})],n===1?P.tail:"")}).join("")+"</div>";
 }
 /* ---------- កំណត់ត្រា៖ ប្លុកសម្រាប់ចែកទំព័រ ---------- */
 function entryHtml(e,many,opt){
@@ -165,7 +209,7 @@ function logParts(d,y,i,opt){
   opt=opt||{};
   var g=d.goals[i],list=d.log[g.id],v=latest(list),p=pct(v);
   return{
-    head:head(d,y,T_LOG,opt)+"<div class=pgp-goal>"+goalHead(g,i)+"</div>",
+    head:head(d,y,T_LOG,opt)+"<div class=pgp-goal>"+goalHead(g,i)+box(g.text,"pgp-goaltext")+"</div>",
     cont:"<div class=pgp-top><div class='pgp-title pgp-mu'>"+T_LOG+" (ត)</div><div class='pgp-year pgp-mu'>ឆ្នាំសិក្សា "+yearLabel(y)+" · គោលដៅទី"+kh(i+1)+"</div></div>",
     entries:list.map(function(e){return entryHtml(e,list.length>1,opt)}),
     tail:"<div class=pgp-tail><div class=pgp-level><b>"+L_LEVEL+"</b>"+scale(v)+"<div class=pgp-pct><div class=pgp-bar><i style='width:"+(p||0)+"%'></i></div><span>សម្រេចបាន "+(p===null?"......":kh(p))+"%</span></div></div>"+logSign(d,opt)+"</div>"
@@ -195,7 +239,7 @@ function logGoalHtml(P,pages){
 var S={st:"idle",err:"",cloud:{},y:"",d:null,r:0,dirty:false,saving:false,tab:"plan",pages:null,t:null};
 /* ផ្ទៃវាស់សម្រាប់ចែកសន្លឹក (ទទឹង = .pgp-measure ក្នុង style.css) ៖ តូចជាងផ្ទៃពិតទាំង Chrome (175×264mm) និង Safari
    (មិនស្គាល់ @page pgp · ≈168×255mm) → រាល់សន្លឹកនៅសល់កន្លែង ចំនួនទំព័រមិនប្រែ (Safari ធ្លាប់បាត់ទំព័រហត្ថលេខា) */
-var PLAN_MM=246,LOG_MM=254;   /* កំណត់ត្រា ១ គោលដៅ ត្រូវល្ម ១ ទំព័រ → ទុកកន្លែងសល់តិចជាង */
+var PLAN_MM=236,LOG_MM=254;   /* កំណត់ត្រា ១ គោលដៅ ត្រូវល្ម ១ ទំព័រ → ទុកកន្លែងសល់តិចជាង */
 function el(){return document.getElementById("p23")}
 function adm(){return typeof isAdm==="function"&&isAdm()}
 function F(){return root.FB}
@@ -270,7 +314,7 @@ function infoE(){
 }
 function planE(){
   var d=S.d,s=d.sign;
-  return"<section class=pgp-card><h3>ឆ្លុះបញ្ចាំង និងចំណាប់អារម្មណ៍ (១–៣)</h3>"+REFL.map(function(r){return fld(r[2],area(r[0]+"."+r[1],d[r[0]][r[1]]))}).join("")+"</section>"+
+  return"<section class=pgp-card><h3>ឆ្លុះបញ្ចាំង និងចំណាប់អារម្មណ៍ (១–៣)</h3><p class=note>មួយបន្ទាត់ = មួយចំណុច (•) ពេលបោះពុម្ព · ឃ្លាផ្ដើមចម្លើយមានក្នុងទម្រង់ស្រាប់</p>"+REFL.map(function(r){return fld(r[2],area(r[0]+"."+r[1],d[r[0]][r[1]]))}).join("")+"</section>"+
     "<section class=pgp-card><h3>"+STR_Q+"</h3>"+ckE("data-str",STR_ID,STR,d.strengths)+fld("ភាពខ្លាំងផ្សេងទៀត",inp("strengthOther",d.strengthOther))+"</section>"+
     d.goals.map(function(g,i){var p="goals."+i+".";return"<section class=pgp-card><h3>គោលដៅទី"+kh(i+1)+"</h3>"+fld("រយៈពេល",inp(p+"dur",g.dur,"ក្នុងរយៈពេល ... ចាប់ពី... ដល់...",300))+fld("គោលដៅ",area(p+"text",g.text))+
       "<div class=pgp-f><span>"+L_LEVEL+"</span>"+scaleE(p+"score",g.score)+"</div>"+STRAT.map(function(x){return fld(x[1],area(p+x[0],g[x[0]]))}).join("")+"</section>"}).join("")+
@@ -346,11 +390,11 @@ function popt(){
   return{logo:logoData,sig:sig,qr:qrCache(),lunar:root.KhCal?function(y,m,d){return KhCal.fmt(y,m,d)}:null};
 }
 /* វាស់កម្ពស់ក្នុងប្រអប់ក្រៅអេក្រង់ (ទទឹងផ្ទៃសរសេរ A4) រួចចែកសន្លឹក */
-function measure(list,mm){
+function measure(list,mm,cls){
   var w=document.createElement("div");
-  w.className="pgp-measure";
+  w.className="pgp-measure"+(cls?" pgp-mplan":"");
   var seg=function(x){var s=typeof khSeg==="function"?khSeg(x):x;return"<div class=pgp-m>"+s+"</div>"};
-  w.innerHTML="<div class='pgp-doc'>"+list.map(seg).join("")+"<div class=pgp-mm style='height:"+mm+"mm'></div></div>";
+  w.innerHTML="<div class='pgp-doc "+(cls||"")+"'>"+list.map(seg).join("")+"<div class=pgp-mm style='height:"+mm+"mm'></div></div>";
   document.body.appendChild(w);
   var hs=[].map.call(w.querySelectorAll(".pgp-m"),function(x){return x.getBoundingClientRect().height});
   var H=w.querySelector(".pgp-mm").getBoundingClientRect().height;w.remove();
@@ -361,8 +405,11 @@ function layoutGoal(i,opt){
   return{parts:P,pages:paginate(M.H,M.hs[0],M.hs[1],M.hs.slice(3),M.hs[2]).pages};
 }
 function layoutPlan(opt){
-  var P=planParts(S.d,S.y,opt),A=measure(P.intro,PLAN_MM),B=measure(P.body.concat(P.tail),PLAN_MM);
-  return{intro:paginate(A.H,0,0,A.hs,0).pages,body:paginate(B.H,0,0,B.hs.slice(0,-1),B.hs[B.hs.length-1]).pages};
+  var P=planParts(S.d,S.y,opt);
+  return P.groups.map(function(g,n){
+    var tail=n===1,M=measure(tail?g.concat(P.tail):g,PLAN_MM,"pgp-plan");
+    return paginate(M.H,0,0,tail?M.hs.slice(0,-1):M.hs,tail?M.hs[M.hs.length-1]:0).pages;
+  });
 }
 function fitNotes(){
   if(!S.d)return;var opt=popt();

@@ -67,14 +67,18 @@ ok(pg([60],20)==="[[0],[]]","single tall entry → signature to next sheet");
 ok(pg([30,30,30],20)==="[[0,1],[2]]","overflow continues");
 ok(pg([30,30],20)==="[[0],[1]]","signature never alone when an entry can move");
 ok(pg([300],20)==="[[0]]","oversize entry flows, signature follows it");
-/* ផែនការចែកសន្លឹកច្បាស់លាស់៖ ហត្ថលេខាតែមួយ ក្នុងសន្លឹកចុងក្រោយ ជាមួយយុទ្ធសាស្ត្រចុងក្រោយ */
+/* ផែនការចែកសន្លឹកច្បាស់លាស់៖ ២ ផ្នែក · ហត្ថលេខាតែមួយ ក្នុងសន្លឹកចុងក្រោយ */
 var PP=planParts(blank({}),"2026",{});
-ok(PP.intro.length===9&&PP.body.length===8,"plan blocks");
+ok(PP.groups.map(function(g){return g.length}).join()==="22,12","plan blocks");
 var bp=paginate(100,0,0,[60,20,20,40,30,30,30,30],45).pages;
-ok(JSON.stringify(bp)==="[[0,1,2],[3,4,5],[6],[7]]","plan: signature moves together with last strategy");
-var lh2=planHtml(blank({}),"2026",{},{intro:[[0,1,2,3,4,5,6,7,8]],body:bp});
-ok(lh2.split("<div class=pgp-sheet>").length===6&&lh2.split("<div class=pgp-sign>").length===2,"one sheet per page, one signature");
-ok(lh2.slice(lh2.lastIndexOf("<div class=pgp-sheet>")).indexOf("<div class=pgp-strat>")>0&&lh2.slice(lh2.lastIndexOf("<div class=pgp-sheet>")).indexOf("<div class=pgp-sign>")>0,"last sheet = strategy + signature");
+ok(JSON.stringify(bp)==="[[0,1,2],[3,4,5],[6],[7]]","plan: signature moves together with last block");
+var lh2=planHtml(blank({}),"2026",{},[[[0,1],[2],[3]],[[0,1],[2]]]),last=lh2.slice(lh2.lastIndexOf("<div class=pgp-sheet>"));
+ok(lh2.split("<div class=pgp-sheet>").length===6&&lh2.split("<div class=pgp-sign>").length===2&&last.indexOf("<div class=pgp-sign>")>0,"one sheet per page, one signature on the last");
+var all=planHtml(blank({}),"2026",{});
+ok([INTRO,FEEL_H,FEEL_P,FEEL_NOW,GOAL_H,LEVEL_NOTE,STRAT_P,SKL_LIST,NOTE["1a"],NOTE["2a"],LEAD["3d"]].concat(STR_AFTER,GOAL_P,CLOSE).every(function(x){return all.indexOf(x)>0}),"official wording");
+ok((all.match(/<tr>/g)||[]).length===9&&(all.match(/<td>/g)||[]).length===27&&all.indexOf("<td><div class=pgp-blank>")>0,"strength table 9 x 3");
+var mb=blank({});mb.reflect["1a"]="• a\n\n- b\nc";var mp=planParts(mb,"2026",{}).groups[0];
+ok(mp.length===24&&mp[2].indexOf("<div class=pgp-li>a</div>")>0&&mp[3]==="<div class=pgp-li>b</div>","answer lines become bullets that can flow");
 /* ឡូហ្គោក្រសួងនៅក្បាលឯកសារ */
 var LG={logo:"data:image/jpeg;base64,AAAA"},lg=logParts(s,"2026",0,LG);
 ok(planHtml(s,"2026",LG).split("class=pgp-logo").length===2&&lg.head.indexOf("class=pgp-logo")<lg.head.indexOf(T_LOG)&&lg.head.indexOf("class=pgp-logo")>0,"logo in plan and log header");

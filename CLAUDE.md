@@ -63,6 +63,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 plan print aligned with the official form (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v221
+- Plan print now carries the full blank official wording (intro, italic notes, answer lead-ins, «ចំណាប់អារម្មណ៍ និងចំណុចខ្លាំង», text around the strength table, «គោលដៅ និងគន្លងអាជីព», level note, strategy intro, closing). Obvious typos of the paper form were corrected (រឺ→ឬ etc.); strengths stay numbered 1–26 (the paper repeats ២៣).
+- Layout: gender tick boxes, double blue page frame (`.pgp-plan .pgp-sheet`, 248 mm), strength table 3×9 with circled numbers, scroll-shaped 0–10 bar, one-column skills list, «➤/❖» strategy, one answer line = one bullet. Two page groups (`planParts().groups`): strategy starts a new sheet; `PLAN_MM=236`, measure width 154 mm. The Log layout is unchanged.
+- **Kept on purpose:** the 2026-12-03 signature layout (differs from the 2025-2026 paper form) and the max of 3 skills.
+- Headless Chrome (harness, fictitious data): blank plan = 5 pages; a long filled plan = 7. Not tested in Safari or on the live site.
+
 ### ✅ p23 Ministry logo in Plan and Log print headers (2026-12-03) — `pgp.js`, `style.css`, `logo-moeys.jpg`, `tests/pgp.js`, `sw.js` v220
 - `logo-moeys.jpg` (352×480) is the cropped, web-sized copy used by the app; `Meouy_Logo.jpg` is the original source.
 - It sits `position:absolute` at the top-left of the title block (13.9×19 mm), adding no height, so the title stays centred. A logo stacked above the title was tried and gave 6 pages for both the blank plan and log.
