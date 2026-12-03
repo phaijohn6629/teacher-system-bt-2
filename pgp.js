@@ -27,7 +27,7 @@ var SKL_SUB="k12",SKL_MAX=3,LOG_MAX=30,SIZE_MAX=180000;
 var STRAT=[["before","មុនពេល"],["during","កំឡុងពេល"],["after","ក្រោយពេល"]];
 var T_PLAN="ផែនការគន្លងអាជីពគ្រូបង្រៀន",T_LOG="កំណត់ត្រាគន្លងអាជីព",L_LEVEL="កម្រិតសមត្ថភាពបច្ចុប្បន្ន",
   L_ACT="សកម្មភាពនានាសម្រាប់ឈានទៅសម្រេចគោលដៅ",L_NOTE="កំណត់សម្គាល់អំពីសកម្មភាពខាងលើ",L_SEEN="បានឃើញ និងពិនិត្យ",L_AGREE="បានឃើញ និងឯកភាព",L_MAKER="អ្នកធ្វើផែនការគន្លងអាជីព",
-  D_HEAD="ប្រធានក្រុមបច្ចេកទេសគណិតវិទ្យា",D_MGMT="ជ.គណៈគ្រប់គ្រងសាលារៀនជំនាន់ថ្មី";
+  D_HEAD="ជ.ប្រធានក្រុមបច្ចេកទេសគណិតវិទ្យា",D_HEAD_OLD="ប្រធានក្រុមបច្ចេកទេសគណិតវិទ្យា",D_SUB="អនុប្រធាន",D_MGMT="ជ.គណៈគ្រប់គ្រងសាលារៀនជំនាន់ថ្មី";
 var MON=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
 
 function id2(p,i){return p+(i<9?"0":"")+(i+1)}
@@ -59,8 +59,10 @@ function clean(o){
     d.log[k]=(Array.isArray(L)?L:[]).slice(0,LOG_MAX).map(entry);
     if(!d.log[k].length)d.log[k].push(entry());
   }
+  /* ឯកសារចាស់ (គ្មាន leftSub)៖ តួនាទីលំនាំដើមចាស់ → ថ្មី · តួនាទីដែលអ្នកប្រើកែ មិនថែមតួនាទីបន្ថែមទេ */
+  var oldHead=s.leftSub===undefined&&(s.leftTitle===undefined||s.leftTitle===D_HEAD_OLD||s.leftTitle===D_HEAD);
   d.sign={date:okDate(s.date),logDate:okDate(s.logDate),place:str(s.place,100)||"រាជធានីភ្នំពេញ",
-    leftTitle:s.leftTitle===undefined?D_HEAD:str(s.leftTitle,200),leftName:str(s.leftName,200),
+    leftTitle:oldHead?D_HEAD:str(s.leftTitle,200),leftSub:s.leftSub===undefined?(oldHead?D_SUB:""):str(s.leftSub,200),leftName:str(s.leftName,200),
     agreeTitle:s.agreeTitle===undefined?D_MGMT:str(s.agreeTitle,200),
     logTitle:s.logTitle===undefined?D_MGMT:str(s.logTitle,200),logName:str(s.logName,200),showSig:s.showSig===true};
   return d;
@@ -107,16 +109,19 @@ function sigDate(d,iso,opt){
   return(lu?"<div class=pgp-lu>"+h(lu)+"</div>":"<div class=pgp-lu>ថ្ងៃ.............. ខែ.............. ឆ្នាំ.............. ព.ស. ..........</div>")+
     "<div>"+h(d.sign.place)+" "+(a?h(dateTxt(iso)):"ថ្ងៃទី......... ខែ............. ឆ្នាំ"+"..........")+"</div>";
 }
-function signer(cls,top,title,name){return"<div class='pgp-sg "+cls+"'><div class=pgp-mu>"+top+"</div>"+(title?"<div class=pgp-mu>"+h(title)+"</div>":"")+"<div class=pgp-space></div>"+(name?"<div class=pgp-mu>"+h(name)+"</div>":"")+"</div>"}
+/* ប្លុកហត្ថលេខា = ក្បាល (តួនាទី) · ចន្លោះចុះហត្ថលេខា · ឈ្មោះ  (name===null = គ្មានជួរឈ្មោះ) · ក្នុង .pgp-two ចន្លោះ និងឈ្មោះទាំងពីរជួរឈររាបស្មើគ្នា */
+function line(t,mu){return t?"<div"+(mu?" class=pgp-mu":"")+">"+h(t)+"</div>":""}
+function sgBlock(cls,head,img,name){return"<div class='pgp-sg "+cls+"'><div class=pgp-sghd>"+head+"</div><div class=pgp-space>"+img+"</div>"+(name===null?"":"<div class='pgp-nm pgp-mu'>"+(h(name)||"&nbsp;")+"</div>")+"</div>"}
 function maker(d,iso,opt){
   var sig=opt.sig&&d.sign.showSig?opt.sig:"";
-  return"<div class='pgp-sg pgp-right'>"+sigDate(d,iso,opt)+"<div class=pgp-mu>"+L_MAKER+"</div><div class=pgp-space>"+(sig?"<img src='"+h(sig)+"' alt=''>":"")+"</div>"+(d.info.name?"<div class=pgp-mu>"+h(d.info.name)+"</div>":"")+"</div>";
+  return sgBlock("pgp-right",sigDate(d,iso,opt)+line(L_MAKER,true),sig?"<img src='"+h(sig)+"' alt=''>":"",d.info.name);
 }
 function planSign(d,opt){
-  return"<div class=pgp-sign><div class=pgp-two>"+signer("pgp-left",L_SEEN,d.sign.leftTitle,d.sign.leftName)+maker(d,d.sign.date,opt)+"</div>"+
-    signer("pgp-center",L_AGREE,d.sign.agreeTitle,"")+"</div>";
+  var s=d.sign;
+  return"<div class=pgp-sign><div class=pgp-two>"+sgBlock("pgp-left",line(L_SEEN)+line(s.leftTitle,true)+line(s.leftSub,true),"",s.leftName)+maker(d,s.date,opt)+"</div>"+
+    sgBlock("pgp-center",line(L_AGREE)+line(s.agreeTitle,true),"",null)+"</div>";
 }
-function logSign(d,opt){return"<div class=pgp-sign><div class=pgp-two>"+signer("pgp-left",L_SEEN,d.sign.logTitle,d.sign.logName)+maker(d,d.sign.logDate,opt)+"</div></div>"}
+function logSign(d,opt){return"<div class=pgp-sign><div class=pgp-two>"+sgBlock("pgp-left",line(L_SEEN,true)+line(d.sign.logTitle,true),"",d.sign.logName)+maker(d,d.sign.logDate,opt)+"</div></div>"}
 /* តារាងធីក ២ ជួរឈរ អានពីលើចុះក្រោម */
 function ckList(ids,names,on,labelOf){
   return ids.map(function(k,i){var sel=on.indexOf(k)>=0;
@@ -257,7 +262,7 @@ function planE(){
     d.goals.map(function(g,i){var p="goals."+i+".";return"<section class=pgp-card><h3>គោលដៅទី"+kh(i+1)+"</h3>"+fld("រយៈពេល",inp(p+"dur",g.dur,"ក្នុងរយៈពេល ... ចាប់ពី... ដល់...",300))+fld("គោលដៅ",area(p+"text",g.text))+
       "<div class=pgp-f><span>"+L_LEVEL+"</span>"+scaleE(p+"score",g.score)+"</div>"+STRAT.map(function(x){return fld(x[1],area(p+x[0],g[x[0]]))}).join("")+"</section>"}).join("")+
     "<section class=pgp-card><h3>"+SKL_Q+"</h3><p class=note id=pgpSkN>បានជ្រើស "+kh(d.skills.length)+"/៣</p>"+ckE("data-skl",SKL_ID,SKL,d.skills)+fld("មុខវិជ្ជា (លេខ ១២)",inp("skillSubject",d.skillSubject,"គណិតវិទ្យា",100))+"</section>"+
-    "<section class=pgp-card><h3>ហត្ថលេខា (ផែនការ)</h3><div class=pgp-grid>"+fld(L_SEEN+" · តួនាទី",inp("sign.leftTitle",s.leftTitle))+fld("ឈ្មោះ",inp("sign.leftName",s.leftName))+fld(L_AGREE+" · តួនាទី",inp("sign.agreeTitle",s.agreeTitle))+
+    "<section class=pgp-card><h3>ហត្ថលេខា (ផែនការ)</h3><div class=pgp-grid>"+fld(L_SEEN+" · តួនាទី",inp("sign.leftTitle",s.leftTitle))+fld(L_SEEN+" · តួនាទីបន្ថែម (ទទេ = មិនបង្ហាញ)",inp("sign.leftSub",s.leftSub))+fld(L_SEEN+" · ឈ្មោះ",inp("sign.leftName",s.leftName))+fld(L_AGREE+" · តួនាទី",inp("sign.agreeTitle",s.agreeTitle))+
       fld("ទីកន្លែង",inp("sign.place",s.place,"",100))+dateF("កាលបរិច្ឆេទ (ទទេ = ចន្លោះសរសេរដៃ)","sign.date",s.date)+"</div>"+sigChk()+"</section>";
 }
 function sigChk(){return"<label class=pgp-chk><input type=checkbox data-sig"+(S.d.sign.showSig?" checked":"")+"> ដាក់រូបហត្ថលេខារបស់ខ្ញុំ (ពី ⚙️ ការកំណត់ · Timesheet)</label>"}

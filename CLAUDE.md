@@ -63,6 +63,10 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 plan signature layout (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v218
+- Plan: two columns (reviewer left: «បានឃើញ និងពិនិត្យ» + `sign.leftTitle` + new `sign.leftSub` «អនុប្រធាន» + `leftName`; maker right) and a centred «បានឃើញ និងឯកភាព» block with no name. `.pgp-two` stretches both columns (`.pgp-sghd` flex:1) so signature spaces and names align even when a name is blank. The Log sheet shares the structure.
+- Saved docs without `leftSub`: the old default title becomes the new «ជ.ប្រធាន…» + subtitle; a custom title is kept with an empty subtitle. Reviewer names stay blank in code.
+
 ### 🟡 Print cleanup + p23 plan print hardening (2026-12-03, **not yet confirmed on macOS Chrome**) — `script.js`, `curriculum.js`, `pgp.js`, `style.css`, `sw.js` v217
 - Report: macOS Chrome «Save as PDF» of the p23 plan lost pages after page 4 (Goal 3 strategy + signatures). **Not reproduced** in headless Chrome 158 (real `index.html`, `Page.printToPDF`): HEAD kept all content in 120 randomized plans.
 - `afterprint` / print media change / 120 s timers now call `prtLater()`: `#prt` and `body.pm` are cleaned on the next `pointerdown`/`keydown` in the page (or by the next `realPrint`, via `prtNow()`), never while a print dialog may still be rendering. Do not call `prtClean` from print events again.

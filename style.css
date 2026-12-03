@@ -1472,12 +1472,14 @@ body.mon #allMenu{display:none!important}
 .pgp-strat{margin-bottom:3mm;break-inside:avoid}.pgp-st{margin-bottom:1.5mm}.pgp-st b{display:block;break-after:avoid}
 .pgp-st .pgp-ans.pgp-empty{height:15mm}
 .pgp-sign{display:inline-block;width:100%;vertical-align:top;margin-top:4mm;break-inside:avoid;break-before:avoid}   /* inline-block = ប្លុកហត្ថលេខាទាំង ៣ មិនបែកទំព័រ (display:block ត្រូវបាន Chrome បែក) */
-.pgp-two{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm;align-items:end}
+.pgp-two{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm;align-items:stretch}
+.pgp-two>.pgp-sg{display:flex;flex-direction:column;min-width:0}.pgp-two .pgp-sghd{flex:1 0 auto}
 .pgp-sg{text-align:center;font-size:10.5pt;overflow-wrap:anywhere}
 .pgp-sg .pgp-mu{font-size:10pt}
 .pgp-center{width:60%;margin:3mm auto 0}
 .pgp-lu{font-size:9.5pt}
-.pgp-space{height:19mm;display:flex;align-items:center;justify-content:center}
+.pgp-nm{min-height:1.9em}
+.pgp-space{flex:none;height:20mm;display:flex;align-items:center;justify-content:center}
 .pgp-space img{max-height:18mm;max-width:55mm}
 .pgp-entry{margin-bottom:3mm;break-inside:avoid}
 .pgp-eh{display:flex;justify-content:space-between;gap:4mm;flex-wrap:wrap;break-after:avoid}
