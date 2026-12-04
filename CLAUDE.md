@@ -63,6 +63,13 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Google sign-in + «ភ្ជាប់គណនី Google» (2026-12-04) — `gauth.js` (new), `tests/gauth.js`, `script.js`, `index.html`, `style.css`, `sw.js` v225
+- Link: Dashboard banner `#gLink` (only while unlinked; shows the success text right after linking) and profile dialog `#pfGoogle` (own profile only; badge + Google email). Monitors see neither. No unlink button.
+- Login: `#btnGoogle` under ID + password. `GAUTH.busy()` makes `onAuthStateChanged` ignore the user until verified: new Google account → deleted + signed out; existing account without `users/{uid}` → signed out (deleted only if it has no password provider); read failure → signed out, not deleted. `goApp` without profile calls `GAUTH.reject`. Access is still enforced by `firestore.rules` (unchanged).
+- `initializeAuth` now passes `popupRedirectResolver` (required for popups). Call popups directly from the click (Safari).
+- **Console setup needed:** enable the Google provider; add the live domain to Authorized domains.
+- A teacher who forgot the password can enter with Google but still cannot change it («ប្ដូរលេខសម្ងាត់» asks for the old one). Guide book not updated. Verified with a stubbed Firebase only; not yet tried with a real Google account.
+
 ### ✅ p23 plan: more room on page 4 (2026-12-03) — `pgp.js`, `style.css`, `tests/pgp.js`, `sw.js` v224
 - `spread()` (after `fitLevel`) sets `--pgp-air` (0–`AIR_MAX` 3.2 mm, `airFor`) on the **last sheet of part 1** when it holds goals or «ផែនការ». CSS uses it only for goal, 0–10 scale and skills-block gaps. The amount comes from the measured free space, so pagination and type level never change; a nearly full page gets little extra. Signature sheet untouched.
 - Verified with fictitious data in headless Chrome (standalone harness: real CSS + `pgp.js`): 5 pages in 6 variants; air 1–3.2 mm (0.7–2.6 mm with a Safari user agent in Chrome; real Safari not tested).

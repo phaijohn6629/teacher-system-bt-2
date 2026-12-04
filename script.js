@@ -33,7 +33,8 @@
     var ru = 0; try { ru = +localStorage.getItem("remUntil") || 0; } catch (e) {}
     var rem = ru > Date.now();
     if (ru && !rem) { try { localStorage.removeItem("remUntil"); indexedDB.deleteDatabase("firebaseLocalStorageDb"); } catch (e) {} }
-    var auth = AU.initializeAuth(app, { persistence: rem ? [AU.indexedDBLocalPersistence, AU.browserLocalPersistence] : AU.browserSessionPersistence });
+    var auth = AU.initializeAuth(app, { persistence: rem ? [AU.indexedDBLocalPersistence, AU.browserLocalPersistence] : AU.browserSessionPersistence,
+      popupRedirectResolver: AU.browserPopupRedirectResolver });   /* ត្រូវការសម្រាប់ Popup Google (gauth.js) */
     /* App ទីពីរ ប្រើសម្រាប់ឱ្យ Admin បង្កើតគណនីគ្រូ ដោយមិនចាំបាច់ចាកចេញពីគណនីខ្លួន */
     var sauth = AU.getAuth(A.initializeApp(firebaseConfig, "secondary"));
     /* 📱 ចងចាំខ្ញុំ → រក្សាទិន្នន័យក្នុងឧបករណ៍ (IndexedDB) → បើកលើកក្រោយ បង្ហាញភ្លាមពី cache រួចធ្វើបច្ចុប្បន្នភាពពី Cloud
@@ -54,6 +55,8 @@
       createUserWithEmailAndPassword: AU.createUserWithEmailAndPassword,
       updatePassword: AU.updatePassword, deleteUser: AU.deleteUser, reauthenticateWithCredential: AU.reauthenticateWithCredential,
       EmailAuthProvider: AU.EmailAuthProvider,
+      GoogleAuthProvider: AU.GoogleAuthProvider, signInWithPopup: AU.signInWithPopup, linkWithPopup: AU.linkWithPopup,
+      getAdditionalUserInfo: AU.getAdditionalUserInfo, getDocFromServer: FS.getDocFromServer,
       setRemember: function (on) { return AU.setPersistence(auth, on ? AU.indexedDBLocalPersistence : AU.browserSessionPersistence); }
     };
     return AU.setPersistence(sauth, AU.inMemoryPersistence)
@@ -149,6 +152,7 @@ function updateUserInfo(){
   var set=function(id,t){var e=$(id);if(e)e.textContent=t};
   set("userInfo",role+" · "+(who.role==="monitor"&&prof?prof.id:who.id));
   set("dropUserName",nm);set("profileNameDisplay",nm);
+  if(window.GAUTH)GAUTH.paint();
   var av=$("profileAvatar");if(av)av.innerHTML=avInner(who.id,nm);
 }
 function showLogin(){
@@ -186,6 +190,7 @@ function enterApp(user){
 }
 function goApp(user,p){
   (function(){
+    if(!p&&window.GAUTH&&GAUTH.reject(user))return;   /* គណនី Google មិនទាន់ភ្ជាប់ → លុប/ចាកចេញ (gauth.js) */
     if(!p){alert("គណនីនេះមិនទាន់ត្រូវបានកំណត់សិទ្ធិក្នុងប្រព័ន្ធទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។");return doLogout()}
     if(p.enabled!==true){alert("គណនីរបស់អ្នកមិនទាន់បើកសិទ្ធិប្រើប្រាស់ទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។");return doLogout()}
     if(p.role==="monitor"){   /* គណនីប្រធានថ្នាក់៖ ចូលបានតែ វត្តមាន · ប្លង់តុ · សម្រង់អត្ថបទ នៃថ្នាក់ខ្លួន (monitor.js) */
@@ -268,6 +273,7 @@ function secFail(id){
 }
 $("btnLogin").onclick=function(){
   var id=$("loginId").value.trim().toUpperCase(),pass=$("loginPass").value,btn=$("btnLogin");
+  if(window.GAUTH&&GAUTH.busy())return;
   var lk=secLeft();
   if(lk>0){var m=Math.ceil(lk/6e4);alert("🔒 វាយលេខសម្ងាត់ខុសច្រើនដងពេក។ សូមរង់ចាំ "+m+" នាទីទៀត រួចសាកម្ដងទៀត។");return}
   if(!id||!pass){alert("សូមបញ្ចូលលេខសម្គាល់ និងលេខសម្ងាត់!");return}
@@ -287,7 +293,9 @@ $("btnLogout").onclick=doLogout;
 /* ⚡ បង្ហាញផ្ទាំង Login ភ្លាម (មិនរង់ចាំ Firebase ទាញរួច) បើ Tab នេះមិនទាន់បាន Login */
 try{if(!((+localStorage.getItem("remUntil")||0)>Date.now())&&!Object.keys(sessionStorage).some(function(k){return k.indexOf("firebase:authUser:")===0}))$("loginSection").hidden=false}catch(e){$("loginSection").hidden=false}
 window.FBREADY.then(function(){
-  window.FB.onAuthStateChanged(window.FB.auth,function(user){if(user)enterApp(user);else showLogin()});
+  window.FB.onAuthStateChanged(window.FB.auth,function(user){
+    if(user&&window.GAUTH&&GAUTH.busy())return;   /* ចូលដោយ Google៖ gauth.js ផ្ទៀងផ្ទាត់សិទ្ធិមុន ទើបបើកកម្មវិធី */
+    if(user)enterApp(user);else showLogin()});
 }).catch(function(e){
   console.error(e);$("loginSection").hidden=false;
   alert("មិនអាចផ្ទុក Firebase បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកគេហទំព័រតាម http(s) (មិនមែនបើកឯកសារដោយចុចពីរដងទេ)។");
@@ -2924,6 +2932,7 @@ function openProfile(id){
   $("pfPh").value=p.ph||t.ph||"";$("pfAd").value=p.ad||t.ad||"";$("pfBio").value=p.bio||"";
   $("pfSub").value=p.sub||t.sub||"";$("pfDeg").value=p.deg||t.deg||"";$("pfSd").value=p.sd||t.sd||"";
   pfPhoto=okPhoto(p.photo)?p.photo:"";paintPf();
+  if(window.GAUTH)GAUTH.paint();
   $("dlgProf").showModal();
 }
 function shrinkPhoto(file,cb){
@@ -3011,6 +3020,7 @@ document.addEventListener("click",function(e){
 });
 function renderDash(){
   if(!who||$("p0").hidden)return;
+  if(window.GAUTH)GAUTH.paint();
   var adm=isAdm(),me=who.id,hr=new Date().getHours(),g=hr<12?["Good Morning","☀️"]:hr<17?["Good Afternoon","🌤️"]:["Good Evening","🌙"],now=new Date();
   /* បដាស្វាគមន៍ */
   $("wbName").innerHTML=esc(g[0])+", <span class=mu>"+esc(who.name)+"</span>! "+g[1];

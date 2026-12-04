@@ -75,6 +75,10 @@
   "hash": "a4c395c493be622a6171895f0ebad001dff4b035",
   "v": 7
  },
+ "gauth.js": {
+  "hash": "19223e794b25233dc0638dd40bfd963e6252892b",
+  "v": 2
+ },
  "hub.js": {
   "hash": "738938ac3b0dd573ab251b4d5425a3a75e173234",
   "v": 25
@@ -232,8 +236,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "987a45b6fb04049801171a348081b0035e93a26b",
-  "v": 271
+  "hash": "ae4d444110421b8919a73c6a36336a63a2b162a2",
+  "v": 272
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -252,8 +256,8 @@
   "v": 4
  },
  "style.css": {
-  "hash": "9059d345e29fdf3bae111f633b474e7ac1438a28",
-  "v": 188
+  "hash": "44445174182e3feadfd7d0ee763e622cda24e277",
+  "v": 189
  },
  "teachmethods.js": {
   "hash": "2f29722978bd1c9e8e8bdb8b95df28291722ae81",

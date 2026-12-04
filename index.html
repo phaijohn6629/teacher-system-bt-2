@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=188">
+<link rel="stylesheet" href="style.css?v=189">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=3">
@@ -34,6 +34,9 @@
   <input id="loginPass" type="password" autocomplete="current-password">
   <label for="loginRem" style="display:flex;align-items:flex-start;gap:8px;margin:10px 0 2px;cursor:pointer;font-weight:600"><input type="checkbox" id="loginRem" style="width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#4f46e5"><span>ចងចាំខ្ញុំ<small style="display:block;font-weight:400;color:#6b7280;line-height:1.5">ធីកតែលើឧបករណ៍ផ្ទាល់ខ្លួនប៉ុណ្ណោះ · មិនបាច់ Login រាល់ពេលបើក (គ្រូ ៣០ ថ្ងៃ · អ្នកគ្រប់គ្រង ៧ ថ្ងៃ)</small></span></label>
   <button class="primary" id="btnLogin" style="width:150px;margin-top:6px">ចូលប្រព័ន្ធ</button>
+  <div class="g-or"><span>ឬ</span></div>
+  <button type="button" class="g-btn g-wide" id="btnGoogle"><svg class="g-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>ចូលដោយប្រើ Google</span></button>
+  <p class="g-err" id="gLoginMsg" role="alert" hidden></p>
   <p class="note" style="text-align:center;margin-top:12px">បើភ្លេចលេខសម្ងាត់ សូមទាក់ទងអ្នកគ្រប់គ្រងប្រព័ន្ធ។</p>
 </div>
 
@@ -137,6 +140,11 @@
     <button type="button" id="ntBell" class="nt-bell" aria-haspopup="true" aria-expanded="false" aria-controls="ntPanel" title="ការជូនដំណឹង" aria-label="ការជូនដំណឹង">🔔<span id="ntCount" class="nt-count" hidden></span></button>
   </div>
   <div id="ntPanel" class="nt-panel" role="menu" hidden></div>
+  </div>
+  <div class="g-card" id="gLink" hidden>
+    <button type="button" class="g-btn" data-glink><svg class="g-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>ភ្ជាប់គណនី Google (ការពារភ្លេចលេខសម្ងាត់)</span></button>
+    <p class="g-ok" role="status" hidden>✅ ភ្ជាប់គណនី Google បានជោគជ័យ! លើកក្រោយអ្នកអាចចូលប្រព័ន្ធដោយប្រើ Google បានភ្លាមៗ។</p>
+    <p class="g-err" role="alert" hidden></p>
   </div>
   <div class="bento-grid" id="dKpi"></div>
   <h3 class="dh">ចូលរហ័ស</h3>
@@ -624,6 +632,12 @@
         <span class="note" style="margin:0">រូបភាពត្រូវកាត់ជាការ៉េ ហើយបង្រួមដោយស្វ័យប្រវត្តិ</span>
       </div>
     </div>
+    <div class="full g-card" id="pfGoogle" hidden>
+      <p class="g-badge" hidden>✅ បានភ្ជាប់ Google រួចរាល់ <small></small></p>
+      <button type="button" class="g-btn" data-glink><svg class="g-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>ភ្ជាប់គណនី Google (ការពារភ្លេចលេខសម្ងាត់)</span></button>
+      <p class="g-ok" role="status" hidden>✅ ភ្ជាប់គណនី Google បានជោគជ័យ! លើកក្រោយអ្នកអាចចូលប្រព័ន្ធដោយប្រើ Google បានភ្លាមៗ។</p>
+      <p class="g-err" role="alert" hidden></p>
+    </div>
     <div><label for="pfId">លេខសម្គាល់គ្រូ</label><input id="pfId" readonly></div>
     <div><label for="pfRole">តួនាទី</label><input id="pfRole" readonly></div>
     <div class="full"><label for="pfName">ឈ្មោះ *</label><input id="pfName" maxlength="100" required></div>
@@ -696,7 +710,8 @@
 <script src="lessonplans.js?v=4"></script>
 <script src="khseg.js?v=3"></script>
 <script src="stid.js?v=3"></script>
-<script src="script.js?v=271"></script>
+<script src="script.js?v=272"></script>
+<script src="gauth.js?v=2"></script>
 <script src="colmap.js?v=2"></script>
 <script src="walker.js?v=9"></script>
 <script src="sched.js?v=32"></script>
