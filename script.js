@@ -2834,7 +2834,7 @@ function buildFnav(){
   var m=$("allMenu");if(!m){m=document.createElement("div");m.id="allMenu";m.hidden=true;m.setAttribute("role","dialog");m.setAttribute("aria-label","មុខងារទាំងអស់");document.body.appendChild(m);
     m.onclick=function(e){var b=e.target.closest("button[data-p]");if(b){m.hidden=true;show(b.dataset.p);return}if(e.target===m||e.target.closest(".am-x"))m.hidden=true};
     document.addEventListener("keydown",function(e){if(e.key==="Escape")m.hidden=true})}
-  m.innerHTML="<div class=am-box><div class=am-h><b>មុខងារទាំងអស់</b><button type=button class=am-x aria-label='បិទ'>✕</button></div><div class=am-g>"+FN.map(function(x){return"<button type=button data-p='"+x[0]+"'><span aria-hidden=true>"+x[1]+"</span><em>"+esc(full[x[0]]||x[2])+"</em></button>"}).join("")+"<a class=am-guide href=\"docs/guide/\" target=\"_blank\" rel=\"noopener\"><span aria-hidden=true>📖</span><em>សៀវភៅណែនាំ</em></a></div></div>";
+  m.innerHTML="<div class=am-box><div class=am-h><b>មុខងារទាំងអស់</b><button type=button class=am-x aria-label='បិទ'>✕</button></div><div class=am-g>"+FN.map(function(x){return"<button type=button data-p='"+x[0]+"'><span aria-hidden=true>"+x[1]+"</span><em>"+esc(full[x[0]]||x[2])+"</em></button>"}).join("")+"<a class=am-lab href=\"https://phaijohnaa-netizen.github.io/math-geometry-lab/\" target=\"_blank\" rel=\"noopener noreferrer\"><span aria-hidden=true>📐</span><em>Math Geometry Lab</em></a><a class=am-guide href=\"docs/guide/\" target=\"_blank\" rel=\"noopener\"><span aria-hidden=true>📖</span><em>សៀវភៅណែនាំ</em></a></div></div>";
 }
 document.addEventListener("click",function(e){var g=e.target.closest(".gseg button[data-go]");if(g)show(g.dataset.go)});
 $("fnav").onclick=function(e){
@@ -2848,7 +2848,7 @@ function admMount(){
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
   $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g><div class=sn-h>🛡️ Admin</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");
-  var g=document.querySelector("#allMenu .am-guide");if(g)g.insertAdjacentHTML("beforebegin","<button type=button data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button>");
+  var g=document.querySelector("#allMenu .am-lab");if(g)g.insertAdjacentHTML("beforebegin","<button type=button data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button>");
 }
 /* ម៉ឺនុយចំហៀងខាងឆ្វេង (អេក្រង់ធំ ≥1200px)៖ ស្លាយចេញ/ចូល · ចងចាំស្ថានភាពក្នុង localStorage */
 var SNG=[["ទូទៅ",["p0","p1"]],["ការងាររដ្ឋបាល",["p2","p9","p13","p19"]],["មេរៀន · កិច្ចតែងការ",["p20","p21","p22"]],["និទស្សន៍ · សង្កេត",["p4","p6"]],["លទ្ធផលសិក្សា",["p5","p7","p17","p18","p8"]],["គ្រប់គ្រងថ្នាក់រៀន",["p12","p14","p15","p16"]],["ឯកសារ",["p10","p11"]]];
@@ -2857,7 +2857,7 @@ function buildSnav(){
   [].forEach.call(document.querySelectorAll("#tabs button"),function(b){full[b.dataset.p]=b.textContent.replace(/^[០-៩]+\.\s*/,"")});
   $("snList").innerHTML=SNG.map(function(g){
     return"<div class=sn-g><div class=sn-h>"+esc(g[0])+"</div>"+g[1].map(function(p){return"<button type=button class=sn-i data-p='"+p+"'><span aria-hidden=true>"+ic[p]+"</span><em>"+esc(full[p]||"")+"</em></button>"}).join("")+"</div>"}).join("");
-  $("snList").insertAdjacentHTML("beforeend","<div class=sn-g><button type=button class=sn-i id=snSet><span aria-hidden=true>⚙️</span><em>ការកំណត់</em></button><a class=\"sn-i sn-guide\" href=\"docs/guide/\" target=\"_blank\" rel=\"noopener\"><span aria-hidden=true>📖</span><em>សៀវភៅណែនាំ</em></a></div>");
+  $("snList").insertAdjacentHTML("beforeend","<div class=sn-g><button type=button class=sn-i id=snSet><span aria-hidden=true>⚙️</span><em>ការកំណត់</em></button><a class=\"sn-i sn-lab\" href=\"https://phaijohnaa-netizen.github.io/math-geometry-lab/\" target=\"_blank\" rel=\"noopener noreferrer\"><span aria-hidden=true>📐</span><em>Math Geometry Lab</em></a><a class=\"sn-i sn-guide\" href=\"docs/guide/\" target=\"_blank\" rel=\"noopener\"><span aria-hidden=true>📖</span><em>សៀវភៅណែនាំ</em></a></div>");
 }
 function snTop(){var h=document.querySelector("#appSection header");$("snav").style.top=Math.max(0,h?h.getBoundingClientRect().bottom:0)+"px"}
 (function(){
@@ -3045,6 +3045,7 @@ function renderDash(){
   if(adm)qa.unshift(["p1","👥","ទិន្នន័យគ្រូ","គ្រប់គ្រងគណនី"]);
   $("dQa").innerHTML=qa.map(function(x){return"<button type=button class=qa data-go='"+x[0]+"'><span class=qi aria-hidden=true>"+x[1]+"</span><b>"+x[2]+"</b><span class=qs>"+x[3]+"</span></button>"}).join("");
   if(adm)$("dQa").insertAdjacentHTML("beforeend","<button type=button class=qa data-mts-slides><span class=qi aria-hidden=true>🎞️</span><b>ស្លាយបង្រៀន</b><span class=qs>Math Teaching Studio · ថ្នាក់ទី១០–១២</span></button>"); /* បង្ហាញតែ Admin សិន */
+  $("dQa").insertAdjacentHTML("beforeend","<a class=qa href='https://phaijohnaa-netizen.github.io/math-geometry-lab/' target=_blank rel='noopener noreferrer'><span class=qi aria-hidden=true>📐</span><b>Math Geometry Lab</b><span class=qs>មន្ទីរពិសោធន៍ធរណីមាត្រ ↗</span></a>");
   /* លទ្ធផលសិក្សា (និទ្ទេស) */
   var per=0,PN=["","ឆមាសទី១","ឆមាសទី២","ប្រចាំឆ្នាំ"];
   [3,2,1].forEach(function(p){if(!per&&cls.some(function(x){var o=cnt(x.c,p);return o.A+o.B+o.C+o.D+o.E+o.F>0}))per=p});
