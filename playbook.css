@@ -51,6 +51,8 @@ body.tm-lock{overflow:hidden}
 .tms-live .tms-a{transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .9s cubic-bezier(.4,0,.2,1)}
 .tms-live .tms-fade{animation:tmsIn .5s ease both}
 .tms-live .tms-pop{animation:tmsIn .45s ease both}
+.tms-live .tms-rise{animation:tmsRise .9s cubic-bezier(.2,.7,.3,1) both}
+.tms-live .tms-bar1{transform-box:fill-box;transform-origin:left center;animation:tmsBar 1.8s ease-out both}
 .tms-live .tms-speak{transform-box:fill-box;transform-origin:center;animation:tmsSpeak 3.6s ease-out infinite backwards}
 .tms-live .tms-flow{animation:tmsFlow 1s linear infinite}
 .tms-live .tms-spin{transform-box:fill-box;transform-origin:center;animation:tmsSpin 18s linear infinite}
@@ -58,6 +60,7 @@ body.tm-lock{overflow:hidden}
 .tms-live .tms-bob{animation:tmsBob 2s ease-in-out infinite}
 .tms-live .tms-bar{transform-box:fill-box;transform-origin:left center;animation:tmsBar 4.4s linear infinite}
 @keyframes tmsIn{from{opacity:0}to{opacity:1}}
+@keyframes tmsRise{from{opacity:0;transform:translateY(96px)}to{opacity:1;transform:none}}
 @keyframes tmsSpeak{0%{transform:scale(.8);opacity:1}25%{transform:scale(1.55);opacity:0}100%{transform:scale(1.55);opacity:0}}
 @keyframes tmsFlow{to{stroke-dashoffset:-24}}
 @keyframes tmsSpin{to{transform:rotate(360deg)}}
@@ -76,6 +79,14 @@ body.tm-lock{overflow:hidden}
 .tm-exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
 .tm-ex{display:flex;gap:10px;border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#f8fafc}
 .tm-ex p{font-size:.85rem;margin:2px 0 0}
+.tm-when{margin:0;padding-left:1.2em;font-size:.88rem;line-height:1.75}
+.tm-note{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:.86rem;line-height:1.75}
+.tm-cmpw{overflow-x:auto}
+.tm-cmp{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed;font-size:.84rem;line-height:1.7}
+.tm-modal .tm-cmp th,.tm-modal .tm-cmp td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;text-align:left;white-space:normal;overflow-wrap:break-word;color:#1e293b;background:#fff}
+.tm-modal .tm-cmp thead th{background:#eff6ff;color:#1e3a8a}
+.tm-cmp col:first-child{width:24%}
+.tm-modal sup,.tm-pr sup{font-size:.74em;line-height:0;vertical-align:super}
 .tm-g{flex:none;align-self:flex-start;background:#1e3a8a;color:#fff;border-radius:8px;padding:2px 8px;font-size:.74rem;white-space:nowrap}
 @media(max-width:720px){
   .tm-cols{grid-template-columns:minmax(0,1fr)}
@@ -94,6 +105,11 @@ body.tm-lock{overflow:hidden}
 .tm-pr h2{font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;font-size:12pt;margin:12px 0 4px;line-height:1.7;break-after:avoid}
 .tm-pr .tm-pb{margin:2px 0}
 .tm-pr li{break-inside:avoid;margin-bottom:3px}
+.tm-pr .tm-cmp{font-size:10pt}
+.tm-pr .tm-cmp th,.tm-pr .tm-cmp td{border:1px solid #000;padding:3px 6px;vertical-align:top;text-align:left;color:#000;white-space:normal}
+.tm-pr .tm-cmp tr{break-inside:avoid}
+.tm-pr .tm-when{padding-left:1.4em;font-size:inherit}
+.tm-pr .tm-note{background:none;color:#000;padding:0;margin:4px 0}
 .tm-pr .tm-pv{break-inside:avoid;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
 .tm-pr svg{display:block;width:100%;height:auto}
 .tm-pr .tm-ft{text-align:right;color:#64748b;font-size:9pt;margin-top:12px}

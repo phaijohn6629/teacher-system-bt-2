@@ -63,6 +63,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p22 Playbook Batch 1: 6 → 12 methods (2026-12-05) — `tmstage.js`, `teachmethods.js`, `playbook.css`, `tests/teachmethods.js`, `sw.js` v228
+- Added `pbl` (explore, 5 steps), `prbl` (group, 5), `discover` (explore, 4), `deduct` (modern, 4), `combo` (explore, 4), `direct` (modern, 4, I Do · We Do · You Do), each with its own stage scene.
+- Optional `when` field («ពេលណាគួរប្រើ», modal + print): `{list,note}` (deduct) or `{cols,rows,note}` with 3 columns (combo).
+- SVG math: `MT()` writes `a^{m+n}` as tspans; `π` is set in a serif font. HTML text turns Unicode superscripts into `<sup>` (`TMLIB.rich`). Actor ids starting with «c» are cards, not people.
+- Verified in headless Chrome (standalone harness, real CSS): all 52 frames of the 12 methods with 0 text/actor/badge overlaps (including teacher tour points), modals of the 6 new methods at desktop and 390 px, browser print and html2pdf (combo). Not tested in Safari or on a real phone. Guide book not updated.
+
 ### ✅ p22 Teaching Methods Playbook: animated classroom stage (2026-12-05) — `tmstage.js` (new), `teachmethods.js`, `playbook.css`, `khseg.js`, `tests/teachmethods.js`, `sw.js` v227
 - The 6 flow maps are one SVG stage (`viewBox 0 0 760 300`): persistent actors glide by CSS `transform`; per-step `under`/`over` layers; Khmer caption banner (HTML copy under the stage on phones). Controls: prev · play/pause (4.6 s per step) · next · numbered pills · print; step list and ←/→ keys stay in sync.
 - `tmstage.js` loads before `teachmethods.js` (`LAZY.tm`). A new method needs a scene with exactly as many steps as `phases`. No `<defs>`, ids or emoji in the SVG.

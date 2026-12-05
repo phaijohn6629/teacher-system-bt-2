@@ -4,7 +4,7 @@ var window=this,document={addEventListener:function(){},getElementById:function(
 var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")};
 eval(read("tmstage.js"));eval(read("teachmethods.js"));
 var S=window.TMSTAGE,L=window.TMLIB.list;
-ok(L.length===6&&S.keys.length===6,"6 methods, 6 scenes");
+ok(L.length===12&&S.keys.length===12,"12 methods, 12 scenes");
 L.forEach(function(m){
   var sc=S.scene(m.svg);
   ok(sc.steps.length===m.phases.length,m.id+" steps = phases");
@@ -26,8 +26,19 @@ L.forEach(function(m){
     ok(f.indexOf(st.cap[0])>=0,tag+" caption in banner");
   });
   var h=window.TMLIB.printHtml(m,1);
-  ok(h.indexOf("ជំហានទី 2")>=0&&h.indexOf("<svg")>=0&&h.indexOf(esc(m.phases[m.phases.length-1].d))>=0,m.id+" print: current step + full step list");
+  ok(h.indexOf("ជំហានទី 2")>=0&&h.indexOf("<svg")>=0&&h.indexOf(window.TMLIB.rich(m.phases[m.phases.length-1].d))>=0,m.id+" print: current step + full step list");
 });
+/* ប្រភេទ · ចំនួនជំហាន · «ពេលណាគួរប្រើ» */
+var WANT={pbl:["explore",5],prbl:["group",5],discover:["explore",4],deduct:["modern",4],combo:["explore",4],direct:["modern",4]};
+Object.keys(WANT).forEach(function(id){var m=L.filter(function(x){return x.id===id})[0];ok(m&&m.cat===WANT[id][0]&&m.phases.length===WANT[id][1]&&m.math.length===3&&m.caution.length>=3,id+" category / steps / examples")});
+ok(new Set(L.map(function(m){return m.id})).size===12,"unique method ids");
+L.forEach(function(m){if(!m.when)return;var h=window.TMLIB.printHtml(m,0);ok(h.indexOf("ពេលណាគួរប្រើ")>=0&&(!m.when.rows||(h.indexOf("<table")>=0&&m.when.rows.every(function(r){return r.length===m.when.cols.length}))),m.id+" when-to-use printed")});
+ok(L.filter(function(m){return m.when}).map(function(m){return m.id}).join()==="deduct,combo","when-to-use on deductive + combined");
+ok(window.TMLIB.rich("aᵐ⁺ⁿ <b>")==="a<sup>m+n</sup> &lt;b&gt;","rich: superscripts as <sup>, text escaped");
+/* លទ្ធផលគណិតក្នុងឧទាហរណ៍ */
+ok(4*8===Math.pow(2,5)&&9*81===Math.pow(3,6)&&5*125===Math.pow(5,4)&&Math.pow(2,4+3)===128&&Math.pow(3,1+3)===81&&8*9!==Math.pow(6,5),"combo exponent facts");
+function S2(x){return x*(40-2*x)}ok(S2(10)===200&&S2(5)===150&&S2(15)===150&&-900+60*30-500===400&&20*2000+20*1000===60000,"pbl facts");
+ok(Math.abs(20*Math.tan(35*Math.PI/180)+1.5-15.5)<0.05&&101*101===10201&&103*103===10609&&2*6+5===17&&3*5-4===11&&5*5+2===27&&4*4-7===9&&12/3+1===5,"prbl / deductive / direct facts");
 /* Jigsaw៖ ក្រុមដើមពណ៌ចម្រុះ · ក្រុមជំនាញពណ៌ដូចគ្នា · ត្រឡប់ទីដើម */
 var J=S.scene("jigsaw"),st=J.actors.filter(function(a){return a.kind==="student"});
 ok(st.length===16,"jigsaw 16 students");

@@ -1,7 +1,7 @@
 /* ===== 🎬 ផ្ទាំងថ្នាក់រៀនចលនា (Classroom Simulation Stage) · ឃ្លាំងវិធីសាស្ត្របង្រៀន p22 =====
    SVG viewBox 760×300 · គ្មានបណ្ណាល័យខាងក្រៅ · គ្មាន emoji/<defs>/id ក្នុង SVG (បោះពុម្ពមិនបាក់)
    Scene = TMSTAGE.scene(key) → {actors:[{id,art}], steps:[{pos:{id:[x,y,scale,opacity]}, under, over, cap:[បន្ទាត់…], tour}]}
-   - actors (សិស្ស · គ្រូ · កាត) នៅដដែលក្នុង DOM ហើយ «រអិល» តាម CSS transform រវាងជំហាន
+   - actors (សិស្ស · គ្រូ · កាត · id កាតផ្ដើមដោយ «c») នៅដដែលក្នុង DOM ហើយ «រអិល» តាម CSS transform រវាងជំហាន
    - under/over = ផ្ទៃខាងក្រោម/លើ actors ដែលប្ដូរតាមជំហាន
    TMSTAGE.frame(key,i) = រូបនឹង (សម្រាប់បោះពុម្ព) · TMSTAGE.mount(host,key,opts) = ផ្ទាំងចលនា */
 (function(){
@@ -11,9 +11,11 @@ var COL=["#2563eb","#16a34a","#d97706","#dc2626"];
 var NAVY="#1e3a8a",INK="#1e293b",MUTE="#64748b",GREEN="#16a34a",GOLD="#f59e0b";
 function es(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function n1(v){return Math.round(v*10)/10}
+/* π ក្នុងពុម្ពខ្មែរមើលដូច Π → ប្រើពុម្ព serif */
+function gk(s){return es(s).replace(/π/g,'<tspan font-family="Times New Roman,serif" font-size="115%">π</tspan>')}
 
 /* ---------- រូបមូលដ្ឋាន ---------- */
-function T(x,y,s,o){o=o||{};return '<text x="'+n1(x)+'" y="'+n1(y)+'" text-anchor="'+(o.a||"middle")+'" font-size="'+(o.f||11)+'"'+(o.b?' font-weight="700"':'')+' fill="'+(o.c||INK)+'">'+es(s)+'</text>'}
+function T(x,y,s,o){o=o||{};return '<text x="'+n1(x)+'" y="'+n1(y)+'" text-anchor="'+(o.a||"middle")+'" font-size="'+(o.f||11)+'"'+(o.b?' font-weight="700"':'')+' fill="'+(o.c||INK)+'">'+gk(s)+'</text>'}
 function R(x,y,w,h,fill,stroke,o){o=o||{};return '<rect x="'+n1(x)+'" y="'+n1(y)+'" width="'+n1(w)+'" height="'+n1(h)+'" rx="'+(o.r===undefined?8:o.r)+'" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+(o.sw||1.5)+'"':'')+(o.d?' stroke-dasharray="'+o.d+'"':'')+(o.cls?' class="'+o.cls+'"':'')+'/>'}
 function C(x,y,r,fill,stroke,o){o=o||{};return '<circle cx="'+n1(x)+'" cy="'+n1(y)+'" r="'+r+'" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+(o.sw||1.5)+'"':'')+(o.d?' stroke-dasharray="'+o.d+'"':'')+(o.cls?' class="'+o.cls+'"':'')+(o.dl?' style="animation-delay:'+o.dl+'s"':'')+'/>'}
 function E(x,y,rx,ry,fill,stroke){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.5"/>'}
@@ -211,7 +213,186 @@ function inquiry(){
   ]};
 }
 
-var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry},CACHE={};
+/* ---------- ជំនួយសម្រាប់ scene ៧–១២ ---------- */
+/* អត្ថបទគណិត៖ «a^{m+n}» → និទស្សន្តជា tspan (មិនពឹងលើតួអក្សរ superscript) */
+function MT(x,y,s,o){
+  o=o||{};var f=o.f||11,up=n1(f*.42),h="",back=false;
+  String(s).split(/\^\{([^}]*)\}/).forEach(function(t,i){
+    if(i%2){h+='<tspan dy="'+(back?0:-up)+'" font-size="'+n1(f*.72)+'">'+gk(t)+'</tspan>';back=true}
+    else if(t){h+=back?'<tspan dy="'+up+'">'+gk(t)+'</tspan>':gk(t);back=false}
+  });
+  return '<text x="'+n1(x)+'" y="'+n1(y)+'" text-anchor="'+(o.a||"middle")+'" font-size="'+f+'"'+(o.b?' font-weight="700"':'')+' fill="'+(o.c||INK)+'">'+h+'</text>';
+}
+/* លើកឡើងពីក្រោម (ច្បាប់ «ហោះ» ទៅក្ដារ) */
+function RISE(dl,inner){return '<g class="tms-rise" style="animation-delay:'+dl+'s">'+inner+'</g>'}
+function BOARD(x,y,w,h){return R(x,y,w,h,"#14532d","#a16207",{r:5,sw:4})}
+function PILL(x,y,w,t,fill,c){return R(x,y,w,22,fill,null,{r:11})+T(x+w/2,y+15,t,{f:10.5,b:1,c:c||"#fff"})}
+/* ប្រអប់មានចំណងជើង + បន្ទាត់ */
+function BOX(x,y,w,h,col,title,lines,o){
+  o=o||{};var s=R(x,y,w,h,o.fill||"#fff",col,{sw:o.sw||1.8}),cx=x+w/2,gap=o.gap||18;
+  if(title)s+=T(cx,y+17,title,{f:11,b:1,c:col});
+  lines.forEach(function(l,i){s+=MT(cx,y+(title?36:18)+i*gap,l,{f:o.f||11,b:o.b,c:o.c||INK})});
+  return s;
+}
+function TABLE(x,y,rx){return E(x,y,rx||26,17,"#fef3c7","#d6a756")}
+/* ក្រុម ៣ តុ · សិស្ស ៣ នាក់ក្នុងមួយក្រុម */
+var G3=[140,380,620];
+function nine(){var A=[],i;for(i=0;i<9;i++)A.push(stu("s"+i,COL[Math.floor(i/3)]));return A}
+function round(y){var o={},i,S=[[-44,0],[0,24],[44,0]];for(i=0;i<9;i++)o["s"+i]=[G3[Math.floor(i/3)]+S[i%3][0],y+S[i%3][1]];return o}
+function tables3(y,label){var s="",g;for(g=0;g<3;g++)s+=TABLE(G3[g],y+2)+(label===false?"":T(G3[g],y-21,"ក្រុម "+(g+1),{f:10,b:1,c:"#92400e"}));return s}
+function withT(o,x,y){o.T=[x,y];return o}
+
+/* ---------- ៧. Problem-Based Learning ---------- */
+function pbl(){
+  var A=nine();A.push(teacher());
+  var plan=P("M152 36h96","#fde68a",{sw:6})+R(160,40,80,38,"none","#fff",{r:1,sw:2})+T(200,30,"ជញ្ជាំង",{f:9,c:"#fde68a"})+MT(151,63,"x",{f:12,b:1,c:"#fde047"})+MT(250,63,"x",{f:12,b:1,c:"#fde047"})+MT(200,92,"y",{f:12,b:1,c:"#fde047"});
+  var b1=BOARD(130,8,500,96)+plan+T(445,34,"បញ្ហាជីវិតពិត",{f:12,b:1,c:"#fde047"})+T(445,58,"មានរបង 40 m ព័ទ្ធសួនចតុកោណកែងជាប់ជញ្ជាំង",{f:11,c:"#fff"})+T(445,76,"(ព័ទ្ធតែ 3 ជ្រុង)",{f:10.5,c:"#d1fae5"})+T(445,95,"តើវិមាត្រណាឱ្យផ្ទៃក្រឡាធំបំផុត?",{f:11.5,b:1,c:"#fff"});
+  var strip=BOARD(190,6,380,26)+T(380,24,"បញ្ហា៖ របង 40 m · រកផ្ទៃសួនធំបំផុត",{f:11,b:1,c:"#fff"});
+  var kn=BOX(140,40,235,92,GREEN,"ដឹងហើយ",["របងសរុប 40 m","ព័ទ្ធ 3 ជ្រុង (ជញ្ជាំង 1)","សួនរាងចតុកោណកែង"],{fill:"#f0fdf4"})+
+         BOX(385,40,235,92,"#d97706","ត្រូវរក",["ទំនាក់ទំនងរវាង x និង y","ផ្ទៃ S ជាអនុគមន៍នៃ x","តម្លៃ x ដែល S ធំបំផុត"],{fill:"#fffbeb"});
+  var work=BOX(50,40,180,84,COL[0],"តារាងសាកល្បង",["x = 5  →  S = 150","x = 10  →  S = 200","x = 15  →  S = 150"],{gap:16,f:10.5})+
+    BOX(290,40,180,84,COL[1],"សរសេរអនុគមន៍",["2x + y = 40","S = x(40 − 2x)","S = −2x^{2} + 40x"],{gap:16,f:10.5})+
+    BOX(530,40,180,84,COL[2],"គូរក្រាប",[],{})+P("M566 66v48h112","#475569")+P("M572 112Q620 36 668 112",COL[2],{sw:2.5})+C(620,74,3.5,"#dc2626")+T(654,72,"(10 ; 200)",{f:9.5,b:1});
+  var sol=BOARD(220,8,320,130)+T(380,30,"ដំណោះស្រាយរបស់ក្រុម",{f:12,b:1,c:"#fde047"})+MT(380,56,"S = x(40 − 2x) = −2(x − 10)^{2} + 200",{f:12.5,c:"#fff"})+MT(380,84,"x = 10 m  ,  y = 20 m",{f:13,b:1,c:"#fff"})+MT(380,114,"ផ្ទៃធំបំផុត  S = 200 m^{2}",{f:13.5,b:1,c:"#bbf7d0"});
+  var sum=R(180,8,400,130,"#fff",NAVY,{sw:2})+T(380,30,"ឆ្លុះបញ្ចាំង និងសង្ខេប",{f:12,b:1,c:NAVY}),ck="";
+  ["បកប្រែបញ្ហាពិតជាអនុគមន៍ដឺក្រេទី 2","រកតម្លៃអតិបរមាត្រង់កំពូលប៉ារ៉ាបូល","ផ្ទៀងផ្ទាត់ចម្លើយជាមួយស្ថានភាពពិត"].forEach(function(t,i){sum+=T(232,62+i*28,t,{a:"start",f:11.5});ck+=CHECK(206,58+i*28,n1(.6+i*.35),9)});
+  var s4=round(180);s4.s1=[186,70];s4.s4=[186,118];s4.s7=[574,118];
+  var done="",p5=round(180),k;for(k=0;k<9;k++)done+=CHECK(p5["s"+k][0]+12,p5["s"+k][1]-11,n1(1.4+k*.08),7);
+  return {actors:A,steps:[
+    {pos:withT(round(180),690,66),under:b1+tables3(180),over:QM(76,142,.8,9)+QM(262,142,1.1,9)+QM(502,142,1.4,9),cap:["គ្រូបង្ហាញបញ្ហាជីវិតពិតដែលគ្មានចម្លើយភ្លាមៗ","សិស្សអានបញ្ហា ហើយបកស្រាយជាពាក្យរបស់ខ្លួន"]},
+    {pos:withT(round(180),690,80),under:strip+tables3(180),over:POP(.5,kn)+POP(.9,ARC(104,152,92,104,134,92,GREEN)+ARC(656,152,668,104,626,92,"#d97706")),cap:["ក្រុមបែងចែក «ដឹងហើយ» និង «ត្រូវរក»","ចែកការងារ ហើយកំណត់សំណួរដែលត្រូវស្រាវជ្រាវ"]},
+    {pos:withT(round(184),260,150),under:work+tables3(184,false),over:"",tour:{id:"T",pts:[[260,150],[500,150],[716,150]]},cap:["ក្រុមស្រាវជ្រាវ និងគណនាតាមវិធីផ្សេងៗ","គ្រូដើរសួរសំណួរណែនាំ ដោយមិនប្រាប់ចម្លើយ"]},
+    {pos:withT(s4,690,66),under:tables3(180)+sol,over:POP(.8,RING(186,70,0))+BULB(574,70,1.2),cap:["តំណាងក្រុមស្នើដំណោះស្រាយលើក្ដារខៀន","ថ្នាក់ប្រៀបធៀបវិធី និងចោទសួរហេតុផល"]},
+    {pos:withT(p5,654,74),under:sum+tables3(180),over:ck+done,cap:["ឆ្លុះបញ្ចាំង៖ អ្វីដែលបានរៀន និងវិធីដែលបានប្រើ","គ្រូសង្ខេប ហើយភ្ជាប់ទៅបញ្ហាស្រដៀងគ្នា"]}
+  ]};
+}
+
+/* ---------- ៨. Project-Based Learning ---------- */
+function prbl(){
+  var A=nine();A.push(teacher());
+  var DX=[-52,0,52],ROLE=["ប្រធាន","គណនា","រចនា"];
+  function row(y){var o={},i;for(i=0;i<9;i++)o["s"+i]=[G3[Math.floor(i/3)]+DX[i%3],y];return o}
+  function desks(y){var s="",g;for(g=0;g<3;g++)s+=R(G3[g]-80,y-8,160,28,"#fef3c7","#d6a756",{r:14})+T(G3[g],y+46,"ក្រុម "+(g+1),{f:10,c:MUTE});return s}
+  function roles(y){var s="",i;for(i=0;i<9;i++){var x=G3[Math.floor(i/3)]+DX[i%3];s+=POP(n1(.5+i*.08),R(x-23,y+14,46,17,"#fff",NAVY,{r:8,sw:1})+T(x,y+26,ROLE[i%3],{f:9,b:1,c:NAVY}))}return s}
+  function school(x,y){var s=R(x,y,62,58,"#e0f2fe","#0369a1",{r:2})+P("M"+(x-5)+" "+y+"L"+(x+31)+" "+(y-17)+"L"+(x+67)+" "+y,"#0369a1",{fill:"#bae6fd"}),i,j;for(i=0;i<3;i++)for(j=0;j<2;j++)s+=R(x+8+i*18,y+9+j*20,10,12,"#fff","#0369a1",{r:1,sw:1});return s}
+  var q1=R(130,8,500,104,"#fff",NAVY,{sw:2})+school(156,40)+T(428,34,"សំណួរគន្លឹះនៃគម្រោង",{f:12,b:1,c:NAVY})+T(428,60,"តើអគារសាលាយើងខ្ពស់ប៉ុន្មានម៉ែត្រ",{f:12,b:1})+T(428,80,"ដោយមិនបាច់ឡើងដល់ដំបូល?",{f:12,b:1})+T(428,101,"ផលិតផល៖ ឧបករណ៍វាស់មុំ + ផ្ទាំងរបាយការណ៍",{f:10.5,c:MUTE});
+  var pl=T(380,26,"ផែនការគម្រោង (2 សប្ដាហ៍)",{f:12,b:1,c:NAVY}),arr="";
+  [["វាស់ទីវាល","ថ្ងៃទី 1–3"],["គណនា","ថ្ងៃទី 4–5"],["ផលិតស្នាដៃ","ថ្ងៃទី 6–9"],["បង្ហាញ","ថ្ងៃទី 10"]].forEach(function(t,i){var x=68+i*166;pl+=BOX(x,40,126,52,"#2563eb",t[0],[t[1]],{f:10.5});if(i<3)arr+=ARC(x+130,66,x+145,58,x+162,66,GOLD,{sw:2})});
+  var tri=R(56,6,648,100,"#fff","#cbd5e1")+school(250,38)+P("M80 96H312","#475569")+P("M92 92L250 22","#dc2626",{sw:2,d:"6 4"})+P("M92 92H250","#2563eb",{sw:2})+P("M130 92Q130 82 126 77","#dc2626")+T(150,86,"35°",{f:10,b:1,c:"#dc2626"})+T(180,104,"d = 20 m",{f:10,b:1,c:"#2563eb"})+C(92,92,4,NAVY)+T(520,36,"ត្រីកោណមាត្រក្នុងជីវិតពិត",{f:11.5,b:1,c:NAVY})+T(520,62,"h = d · tan 35° + កម្ពស់ភ្នែក",{f:11.5})+T(520,88,"h ≈ 20 × 0.70 + 1.5 = 15.5 m",{f:12,b:1,c:GREEN});
+  var bars="";[70,55,85].forEach(function(v,g){var x=G3[g]-70;bars+=T(G3[g],119,"វឌ្ឍនភាព "+v+"%",{f:10,b:1,c:COL[g]})+R(x,124,140,9,"#e2e8f0",null,{r:4})+R(x,124,v*1.4,9,COL[g],null,{r:4,cls:"tms-bar1"})});
+  function poster(g,y,h,title,line){var x=G3[g];return R(x-72,y,144,h,"#fff",COL[g],{sw:2})+T(x,y+18,title,{f:11,b:1,c:COL[g]})+P("M"+(x-48)+" "+(y+h-10)+"V"+(y+30)+"L"+(x-6)+" "+(y+h-10)+"Z","#64748b",{sw:1.5})+T(x+28,y+h-16,line,{f:10,b:1})}
+  var posters="",fb="",tk=["វាស់ 3 ដង រកមធ្យម","បន្ថែមកម្ពស់ភ្នែក","គូររូបឱ្យច្បាស់ជាងនេះ"],g;
+  for(g=0;g<3;g++){posters+=poster(g,66,66,"ព្រាងទី 2","h ≈ ?");fb+=POP(n1(.8+g*.3),R(G3[g]-80,10,160,30,"#fef9c3","#ca8a04",{r:15})+P("M"+(G3[g]-10)+" 40l8 14l12 -14","#ca8a04",{fill:"#fef9c3",sw:1.5})+T(G3[g],30,tk[g],{f:10.5,b:1,c:"#854d0e"}))}
+  var p4=row(196),i;for(i=0;i<3;i++)p4["s"+(i*3+2)]=[G3[(i+1)%3]+52,152];
+  var show=R(150,4,460,28,NAVY,null,{r:14})+T(380,23,"ថ្ងៃតាំងពិព័រណ៍គម្រោង · អញ្ជើញភ្ញៀវ",{f:11.5,b:1,c:"#fff"}),guests="",stars="";
+  ["h ≈ 15.5 m","h ≈ 15.3 m","h ≈ 15.6 m"].forEach(function(t,g){show+=poster(g,42,84,"ស្នាដៃក្រុម "+(g+1),t);stars+=POP(n1(1+g*.25),STAR(G3[g]+70,46,13,GOLD))});
+  var p5={};for(i=0;i<3;i++){p5["s"+(i*3)]=[G3[i]-98,100];p5["s"+(i*3+1)]=[G3[i]-36,164];p5["s"+(i*3+2)]=[G3[i]+36,164]}
+  [92,200,320,440,560,668].forEach(function(x){guests+='<g transform="translate('+x+' 216)">'+PERSON("#94a3b8")+'</g>'});
+  guests+=T(380,244,"ឪពុកម្ដាយ · គ្រូ · សិស្សថ្នាក់ផ្សេង",{f:10,c:MUTE});
+  return {actors:A,steps:[
+    {pos:withT(row(180),694,70),under:q1+desks(180),over:QM(78,150,.8,9)+QM(260,146,1.1,9)+QM(500,146,1.4,9),cap:["ចាប់ផ្ដើមពីសំណួរគន្លឹះដែលភ្ជាប់នឹងជីវិតពិត","គ្រូបញ្ជាក់ផលិតផល និងលក្ខណៈវិនិច្ឆ័យជាមុន"]},
+    {pos:withT(row(172),380,124),under:pl+arr+desks(172),over:roles(172),cap:["ក្រុមរៀបចំផែនការ កាលវិភាគ និងចែកតួនាទី","ប្រធាន · អ្នកគណនា · អ្នករចនា ទទួលខុសត្រូវរៀងខ្លួន"]},
+    {pos:withT(row(192),260,160),under:tri+bars+desks(192),over:"",tour:{id:"T",pts:[[260,160],[500,160],[724,160]]},cap:["វាស់មុំ និងចម្ងាយ គណនា ហើយផលិតស្នាដៃ","គ្រូធ្វើជាអ្នកប្រឹក្សា តាមដានវឌ្ឍនភាពក្រុមនីមួយៗ"]},
+    {pos:withT(p4,732,100),under:posters+desks(196),over:fb+POP(.5,ARC(222,150,260,128,298,150,NAVY)+ARC(462,150,500,128,538,150,NAVY)),cap:["មិត្តពីក្រុមផ្សេងមកផ្ដល់មតិយោបល់","ក្រុមកែលម្អស្នាដៃតាមមតិ មុនថ្ងៃបង្ហាញ"]},
+    {pos:withT(p5,732,196),under:show+guests,over:stars+POP(.6,RING(42,100,0)+RING(282,100,.9)+RING(522,100,1.8)),cap:["ក្រុមបង្ហាញផលិតផលជាសាធារណៈ ហើយឆ្លើយសំណួរ","វាយតម្លៃទាំងផលិតផល ដំណើរការ និងការសហការ"]}
+  ]};
+}
+
+/* ---------- ៩. Discovery Learning ---------- */
+function discover(){
+  var A=nine();A.push(teacher());
+  function lid(x,y,r){return C(x,y,r,"#fecaca","#b91c1c",{sw:2})+C(x,y,2,"#b91c1c")}
+  var things="",g;
+  for(g=0;g<3;g++){var x=G3[g],r=[11,15,19][g];things+=lid(x-24,132,r)+P("M"+(x+4)+" 126q10 -16 18 0t18 0","#7c3aed",{sw:2.5})+R(x+2,138,46,9,"#fde68a","#b45309",{r:2,sw:1})+P("M"+(x+10)+" 138v5M"+(x+20)+" 138v4M"+(x+30)+" 138v5M"+(x+40)+" 138v4","#b45309",{sw:1})}
+  var b1=BOARD(190,14,380,62)+T(380,40,"ពិសោធន៍៖ គម្របមូល · ខ្សែ · បន្ទាត់",{f:12,b:1,c:"#fff"})+T(380,63,"តើមានអ្វីគួរឱ្យចាប់អារម្មណ៍?",{f:11,c:"#d1fae5"});
+  var data="",mag="";
+  [["d = 7 cm","C ≈ 22 cm"],["d = 10 cm","C ≈ 31.4 cm"],["d = 14 cm","C ≈ 44 cm"]].forEach(function(t,g){var x=G3[g];data+=BOX(x-72,40,144,80,COL[g],"ក្រុម "+(g+1),[t[0],t[1]],{gap:17})+R(x-54,96,108,19,"#fef9c3","#facc15",{r:9,sw:1})+T(x,110,"C ÷ d ≈ 3.14",{f:10.5,b:1,c:"#92400e"});
+    mag+=POP(n1(.8+g*.25),'<g class="tms-bob">'+C(x+78,50,13,"none",NAVY,{sw:3})+P("M"+(x+87)+" 60l12 13",NAVY,{sw:5})+'</g>')});
+  var pat=POP(1.5,P("M196 105H324M436 105H564",GOLD,{sw:2.5,d:"6 5",cls:"tms-flow"}));
+  function law(dl){return RISE(dl,R(214,8,332,82,"none",GOLD,{r:12,sw:5,cls:"tms-glow"})+BOARD(220,14,320,70)+T(380,37,"ទ្រឹស្ដីដែលរកឃើញ",{f:11,b:1,c:"#fde047"})+T(380,68,"C = π · d    (π ≈ 3.14)",{f:17,b:1,c:"#fff"}))}
+  var up=POP(.3,ARC(140,150,130,80,208,58,GREEN)+ARC(380,148,372,124,380,96,GREEN)+ARC(620,150,630,80,552,58,GREEN));
+  var ver=BOX(170,104,420,50,NAVY,"ផ្ទៀងផ្ទាត់ និងអនុវត្ត",["កង់មាន d = 60 cm  ៖  C ≈ 3.14 × 60 = 188.4 cm"],{});
+  var p4=round(184),ck="",i;for(i=0;i<9;i++)ck+=CHECK(p4["s"+i][0]+12,p4["s"+i][1]-11,n1(1.2+i*.08),7);
+  return {actors:A,steps:[
+    {pos:withT(round(180),692,50),under:b1+tables3(180,false),over:POP(.5,things),cap:["គ្រូផ្ដល់សម្ភារៈពិសោធន៍ដល់តុនីមួយៗ","សិស្សប៉ះពាល់ សាកលេង ហើយស្មានជាមុន"]},
+    {pos:withT(round(180),692,148),under:data+tables3(180),over:mag+pat,cap:["សិស្សវាស់ សាកល្បង កត់ត្រា និងសង្កេតយ៉ាងល្អិត","ប្រៀបធៀបលទ្ធផលរវាងក្រុម ដើម្បីរកលំនាំ"]},
+    {pos:withT(round(184),692,50),under:tables3(184),over:up+law(.4)+BULB(180,30,1)+BULB(580,30,1.2)+BULB(204,150,1.4)+BULB(444,150,1.6),cap:["ភ្លឺស្វាង! សិស្សរកឃើញច្បាប់ដោយខ្លួនឯង","ច្បាប់ដែលរកឃើញ ត្រូវសរសេរឡើងលើក្ដារ"]},
+    {pos:withT(p4,692,50),under:law(0)+tables3(184)+ver,over:ck,cap:["សាកល្បងច្បាប់ជាមួយវត្ថុថ្មីដែលមិនទាន់វាស់","អនុវត្តរូបមន្ត ហើយផ្ទៀងផ្ទាត់លទ្ធផល"]}
+  ]};
+}
+
+/* ---------- ១០. Deductive Learning (ច្បាប់ → ឧទាហរណ៍) ---------- */
+function deduct(){
+  var A=[],i,DXs=[110,290,470,650];
+  for(i=0;i<8;i++)A.push(stu("s"+i,COL[Math.floor(i/2)]));
+  A.push(teacher());
+  function pairs(y,dx){var o={},i;for(i=0;i<8;i++)o["s"+i]=[DXs[Math.floor(i/2)]+(i%2?dx:-dx),y];return o}
+  function desks(y){var s="",k;for(k=0;k<4;k++)s+=R(DXs[k]-46,y+14,92,13,"#fef3c7","#d6a756",{r:4});return s}
+  function law(dl){return POP(dl,R(204,6,352,78,"none",GOLD,{r:12,sw:5,cls:"tms-glow"})+BOARD(210,12,340,66)+T(380,33,"ច្បាប់ / រូបមន្ត (ប្រាប់មុន)",{f:11,b:1,c:"#fde047"})+MT(380,63,"(a + b)^{2} = a^{2} + 2ab + b^{2}",{f:17,b:1,c:"#fff"}))}
+  var ex=POP(.5,ARC(250,82,180,82,185,108,NAVY)+ARC(510,82,580,82,575,108,NAVY))+
+    POP(.9,BOX(60,112,290,60,"#2563eb","ឧទាហរណ៍គំរូ 1",["(x + 3)^{2} = x^{2} + 6x + 9"],{f:12.5,b:1}))+
+    POP(1.2,BOX(410,112,290,60,"#9333ea","ឧទាហរណ៍គំរូ 2",["101^{2} = 10000 + 200 + 1 = 10201"],{f:12.5,b:1}));
+  var guide="",gx=["(x + 5)^{2} = ?","(2x + 1)^{2} = ?","(a + 4)^{2} = ?","52^{2} = ?"],k;
+  for(k=0;k<4;k++)guide+=POP(n1(.3+k*.15),ARC(290+k*60,82,380+(k-1.5)*150,96,DXs[k],124,GOLD))+POP(n1(.8+k*.15),R(DXs[k]-60,128,120,32,"#fff",NAVY)+MT(DXs[k],149,gx[k],{f:12,b:1}));
+  var solo="",ck="",sx=[["(3x + 2)^{2} =","9x^{2} + 12x + 4"],["(x + 7)^{2} =","x^{2} + 14x + 49"],["(2a + 5)^{2} =","4a^{2} + 20a + 25"],["103^{2} =","10609"]];
+  for(k=0;k<4;k++){solo+=R(DXs[k]-66,104,132,58,"#fff","#cbd5e1")+MT(DXs[k],127,sx[k][0],{f:12})+MT(DXs[k],149,sx[k][1],{f:12,b:1,c:"#14532d"});ck+=CHECK(DXs[k]+62,106,n1(1+k*.25),10)}
+  return {actors:A,steps:[
+    {pos:withT(pairs(198,24),160,50),under:desks(198),over:law(.2),cap:["គ្រូបង្ហាញច្បាប់ ឬរូបមន្តជាមុននៅលើក្ដារ","ពន្យល់អត្ថន័យនិមិត្តសញ្ញា និងលក្ខខណ្ឌប្រើ"]},
+    {pos:withT(pairs(206,24),702,50),under:desks(206),over:law(0)+ex,cap:["ច្បាប់បំបែកចុះក្រោមជាឧទាហរណ៍គំរូពីរ","គ្រូបង្ហាញការជំនួសតម្លៃចូលរូបមន្តម្ដងមួយជំហាន"]},
+    {pos:withT(pairs(194,24),200,194),under:desks(194),over:law(0)+guide,tour:{id:"T",pts:[[200,194],[380,194],[560,194]]},cap:["អនុវត្តដឹកនាំ៖ សិស្សធ្វើជាគូនៅតុ","គ្រូដើរពិនិត្យ និងកែកំហុសភ្លាមៗ"]},
+    {pos:withT(pairs(194,34),702,50),under:desks(194)+solo,over:law(0)+ck,cap:["សិស្សអនុវត្តលំហាត់ដោយឯករាជ្យ","ពិនិត្យចម្លើយ ហើយសង្ខេបកំហុសញឹកញាប់"]}
+  ]};
+}
+
+/* ---------- ១១. Combined Inductive–Deductive ---------- */
+function combo(){
+  var CS=["2^{2} · 2^{3} = 32 = 2^{5}","3^{2} · 3^{4} = 729 = 3^{6}","5^{1} · 5^{3} = 625 = 5^{4}"],A=[],k,i;
+  for(k=0;k<3;k++)A.push({id:"c"+k,kind:"card",art:R(-90,-19,180,38,"#eff6ff","#60a5fa")+MT(0,6,CS[k],{f:13,b:1})});
+  A=A.concat(nine());A.push(teacher());
+  function pos(y,tx,ty,cards){var o=round(y),k;for(k=0;k<3;k++)o["c"+k]=cards?[G3[k],cards,1,1]:[380,50,.25,0];return withT(o,tx,ty)}
+  function phase(n){return PILL(8,10,150,n===1?"① អនុមានរួម":n===2?"↔ ស្ពានភ្ជាប់":"② អនុមានញែក",n===1?"#2563eb":n===2?"#9333ea":GREEN)}
+  var ghost=R(220,10,320,70,"#f8fafc","#cbd5e1",{d:"6 5"})+T(380,50,"ច្បាប់រួម = ?",{f:14,c:"#94a3b8"});
+  function law(dl){return POP(dl,R(214,4,332,82,"none",GOLD,{r:12,sw:5,cls:"tms-glow"})+R(220,10,320,70,"#dcfce7",GREEN,{r:9,sw:2})+T(380,33,"ច្បាប់រួមដែលសិស្សរកឃើញ",{f:11,c:"#166534"})+MT(380,64,"a^{m} · a^{n} = a^{m+n}",{f:19,b:1,c:"#14532d"}))}
+  var up=POP(.2,ARC(140,156,120,60,212,46,GREEN)+ARC(380,154,372,120,380,92,GREEN)+ARC(620,156,640,60,548,46,GREEN));
+  var form=BOARD(200,8,360,92)+T(380,29,"រូបមន្តផ្លូវការ",{f:11,b:1,c:"#fde047"})+MT(380,58,"a^{m} · a^{n} = a^{m+n}",{f:18,b:1,c:"#fff"})+T(380,86,"លក្ខខណ្ឌ៖ គោលដូចគ្នា · m, n ជាចំនួនគត់វិជ្ជមាន",{f:10.5,c:"#d1fae5"});
+  var ext=BOX(42,110,320,48,"#9333ea","ពង្រីក",["បើ a ≠ 0 ពិតចំពោះ m, n ជាចំនួនគត់"],{})+BOX(398,110,320,48,"#dc2626","ប្រយ័ត្ន! គោលខុសគ្នា",["2^{3} · 3^{2} = 72 ≠ 6^{5}"],{});
+  var pr=[["2^{x} · 2^{3} = 128","x = 4"],["x^{5} · x^{−2} = x^{3}","(x ≠ 0)"],["3^{x} · 3^{x+2} = 81","x = 1"]],br="",ck="";
+  for(k=0;k<3;k++){br+=POP(n1(.3+k*.2),ARC(300+k*80,88,380+(k-1)*200,92,G3[k],108,GREEN))+POP(n1(.8+k*.2),R(G3[k]-84,112,168,48,"#fff",NAVY)+MT(G3[k],132,pr[k][0],{f:12,b:1})+MT(G3[k],152,pr[k][1],{f:11.5,b:1,c:GREEN}));ck+=CHECK(G3[k]+82,114,n1(1.6+k*.25),10)}
+  var p4=pos(188,694,46);
+  for(i=0;i<9;i+=3)ck+=CHECK(p4["s"+(i+1)][0]+14,p4["s"+(i+1)][1]-4,n1(2.2+i*.05),8);
+  return {actors:A,steps:[
+    {pos:pos(188,694,46,140),under:ghost+phase(1)+tables3(188,false),over:QM(190,45,1,10)+QM(570,45,1.3,10),cap:["សង្កេតឧទាហរណ៍ជាក់ស្ដែង ៣ ករណីនៅតុ","សិស្សគណនា ហើយប្រៀបធៀបនិទស្សន្ត"]},
+    {pos:pos(188,694,46),under:phase(1)+tables3(188),over:up+law(.9)+BULB(190,30,1.5)+BULB(570,30,1.7),cap:["ករណីទាំងបីរួមចូលគ្នាជាច្បាប់រួមតែមួយ","សិស្សនិយាយច្បាប់ជាពាក្យរបស់ខ្លួនសិន"]},
+    {pos:pos(196,612,54),under:form+phase(2)+tables3(196),over:POP(.6,ext)+POP(.9,RING(612,54,0)),cap:["គ្រូបញ្ជាក់រូបមន្ត លក្ខខណ្ឌ និងពង្រីកច្បាប់","បង្ហាញករណីដែលមិនអាចប្រើច្បាប់បាន"]},
+    {pos:p4,under:phase(3)+tables3(188,false),over:law(0)+br+ck,cap:["ច្បាប់បែកសាខាចុះទៅតុ ដើម្បីដោះស្រាយលំហាត់ថ្មី","អនុវត្តលំហាត់កម្រិតខ្ពស់ និងកម្រិតប្រឡង"]}
+  ]};
+}
+
+/* ---------- ១២. Direct Instruction (I Do · We Do · You Do) ---------- */
+function direct(){
+  var A=[],i,CXd=[150,303,457,610];
+  for(i=0;i<8;i++)A.push(stu("s"+i,COL[i%4]));
+  A.push(teacher());
+  function rows(y1,y2,tx,ty){var o={},i;for(i=0;i<8;i++)o["s"+i]=[CXd[i%4],i<4?y1:y2];return withT(o,tx,ty)}
+  function desks(y1,y2){var s="",i;for(i=0;i<8;i++)s+=R(CXd[i%4]-30,(i<4?y1:y2)+13,60,10,"#fef3c7","#d6a756",{r:3});return s}
+  function bar(k){var s="";["I Do","We Do","You Do"].forEach(function(t,j){s+=PILL(8,10+j*28,86,t,j===k?NAVY:"#e2e8f0",j===k?"#fff":MUTE)});return s}
+  var b1=BOARD(200,8,360,112)+T(380,32,"គោលបំណងថ្ងៃនេះ",{f:12,b:1,c:"#fde047"})+T(380,54,"ដោះស្រាយសមីការរាង ax + b = c",{f:12,c:"#fff"})+P("M230 68h300","#4ade80",{sw:1,d:"4 4"})+T(380,87,"រំលឹកមេរៀនចាស់",{f:11,b:1,c:"#fde047"})+T(380,108,"x + 4 = 9   →   x = 5",{f:12,c:"#fff"});
+  var b2=BOARD(200,8,360,112)+T(380,30,"គ្រូធ្វើគំរូ (និយាយគំនិតឱ្យឮ)",{f:11,b:1,c:"#fde047"})+T(380,54,"2x + 5 = 17",{f:13.5,b:1,c:"#fff"})+T(380,76,"2x = 17 − 5 = 12      (ដក 5 ទាំងសងខាង)",{f:11.5,c:"#fff"})+T(380,98,"x = 12 ÷ 2 = 6",{f:13,b:1,c:"#bbf7d0"})+T(380,115,"ផ្ទៀងផ្ទាត់៖ 2(6) + 5 = 17",{f:9.5,c:"#d1fae5"});
+  var b3=BOARD(200,8,360,92)+T(380,30,"ធ្វើរួមគ្នា",{f:11,b:1,c:"#fde047"})+T(380,55,"3x − 4 = 11",{f:14,b:1,c:"#fff"})+T(380,80,"ជំហានបន្ទាប់ត្រូវធ្វើអ្វី?",{f:11,c:"#d1fae5"});
+  var talk=POP(.4,ARC(230,102,150,106,150,138,NAVY)+ARC(530,102,610,106,610,138,NAVY))+POP(1,ARC(303,148,296,128,314,104,GREEN)+ARC(457,148,464,128,446,104,GREEN))+
+    POP(1.3,R(180,114,100,22,"#fff",GREEN,{r:11})+T(230,129,"3x = 15",{f:11,b:1,c:"#14532d"})+R(480,114,100,22,"#fff",GREEN,{r:11})+T(530,129,"x = 5",{f:11,b:1,c:"#14532d"}));
+  var b4=BOARD(150,8,460,70)+T(380,32,"លំហាត់ឯករាជ្យ",{f:11,b:1,c:"#fde047"})+T(380,60,"① 5x + 2 = 27     ② 4x − 7 = 9     ③ x/3 + 1 = 5",{f:12.5,b:1,c:"#fff"});
+  var p4=rows(124,198,226,160),ck="",sh="";
+  for(i=0;i<8;i++){var x=p4["s"+i][0],y=p4["s"+i][1];sh+=R(x+17,y-7,15,19,"#fff",MUTE,{r:2,sw:1})+P("M"+(x+20)+" "+(y-2)+"h9M"+(x+20)+" "+(y+3)+"h9M"+(x+20)+" "+(y+8)+"h6",NAVY,{sw:1.2});ck+=CHECK(x+31,y+13,n1(1.2+i*.15),7)}
+  return {actors:A,steps:[
+    {pos:rows(158,210,146,66),under:b1+desks(158,210),over:"",cap:["គ្រូប្រាប់គោលបំណង ហើយរំលឹកមេរៀនចាស់","ពិនិត្យថាសិស្សមានមូលដ្ឋានគ្រប់គ្រាន់"]},
+    {pos:rows(158,210,602,66),under:b2+bar(0)+desks(158,210),over:POP(.9,RING(602,66,0)),cap:["I Do៖ គ្រូពន្យល់ និងដោះស្រាយគំរូ","និយាយពីហេតុផលនៃជំហាននីមួយៗឱ្យសិស្សឮ"]},
+    {pos:rows(158,210,602,66),under:b3+bar(1)+desks(158,210),over:talk,cap:["We Do៖ គ្រូ និងសិស្សដោះស្រាយរួមគ្នា","សួរទៅតុ សិស្សឆ្លើយត្រឡប់មកក្ដារវិញ"]},
+    {pos:p4,under:b4+bar(2)+desks(124,198),over:sh+ck,tour:{id:"T",pts:[[226,160],[380,160],[534,160]]},cap:["You Do៖ សិស្សអនុវត្តដោយឯករាជ្យ","គ្រូដើរតាមដាន និងជួយអ្នកដែលនៅជាប់"]}
+  ]};
+}
+
+var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry,pbl:pbl,prbl:prbl,discover:discover,deduct:deduct,combo:combo,direct:direct},CACHE={};
 function scene(k){return CACHE[k]||(CACHE[k]=MAKE[k]())}
 
 /* ---------- ការផ្គុំ SVG ---------- */

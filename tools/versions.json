@@ -168,8 +168,8 @@
   "v": 3
  },
  "playbook.css": {
-  "hash": "b645bde38099fb5ab3a5ab22eae515bb32a39b24",
-  "v": 5
+  "hash": "6c1340acba6cf41302e080d27010ff5cd91e7ee1",
+  "v": 7
  },
  "practice.js": {
   "hash": "2489c9b7654376c299561db0529089678383b120",
@@ -236,8 +236,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "6bd5168f5a2856efb35c49a81573d1113aa77011",
-  "v": 276
+  "hash": "de6ea04cb4081d7584eb7e75f9535639492817c3",
+  "v": 278
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -260,16 +260,16 @@
   "v": 190
  },
  "teachmethods.js": {
-  "hash": "ee535a6b998f59f1bfe3fa3ac27eecf65b134a75",
-  "v": 5
+  "hash": "0a3892db70240bfd662990c7fb2a4c186fb75c0a",
+  "v": 7
  },
  "timer.js": {
   "hash": "94ff44a2adff4fd242f5fb9155336d7d8ec64731",
   "v": 1
  },
  "tmstage.js": {
-  "hash": "78638daac2899c5cc6bbdbabd27ac0a69a3b9f28",
-  "v": 3
+  "hash": "14ea3cc56d52c39be5a00081daf597364e94e7d1",
+  "v": 4
  },
  "walker.js": {
   "hash": "74b57d3fcdadd2eb05b5f7b1a992179dee26f7ec",
