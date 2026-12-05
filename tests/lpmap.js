@@ -33,7 +33,7 @@ var g="[5E · ជំហាន ២] ខ្លួនឯង",r=lpFlow({tc:[g],st:[g
 ok(r.tc.filter(function(x){return/^\[5E · ជំហាន ២\]/.test(x)}).length===1&&r.tc.some(function(x){return/^\[5E · ជំហាន ៣\]/.test(x)}),"lpFlow skips a stage the plan already tags, keeps the other");
 var r3=lpFlow({tc:["own"],st:["own"]},3);
 ok(r3.tc.length===6&&/^\[5E · ជំហាន ៤\]/.test(r3.tc[0])&&/^\[TPS /.test(r3.tc[1])&&r3.tc[5]==="own","method lines, then tactic lines, then the plan's own");
-ok(/NEED=\{p21:\["cur","tm"\]/.test(S),"p21 loads the playbook data");
+ok(/NEED=\{p21:\["cur","tm",/.test(S),"p21 loads the playbook data");
 ok(/function lpUseMethod\(id\)\{lpWant=id;show\("p21"\)\}/.test(S)&&/id="tmUse"/.test(read("teachmethods.js")),"p22 button opens p21");
 /* ✏️ កែសម្រួលកិច្ចតែងការ ៖ lpApplyEdit + dialog + lpFlow bypass */
 var lpe=blk(/var lpEKey=/,/\nfunction lpEdOpen/);

@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=195">
+<link rel="stylesheet" href="style.css?v=196">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=8">
@@ -346,6 +346,7 @@
       <label for="lpM">វិធីសាស្ត្របង្រៀន <small>(ក្របខ័ណ្ឌទាំងមេរៀន)</small></label><select id="lpM"></select>
       <label for="lpT">យុទ្ធវិធីបង្រៀន <small>(បច្ចេកទេសអនុវត្តក្នុងសកម្មភាព)</small></label><select id="lpT"></select>
       <p class="note" id="lpMW" style="margin:4px 0 0;font-size:.8rem;line-height:1.5"></p>
+      <label for="lpK">ថ្នាក់ <small>(ស្រេចចិត្ត)</small></label><input id="lpK" list="lpKs" maxlength="30" autocomplete="off" placeholder="ឧ. 12A"><datalist id="lpKs"></datalist>
       <label for="lpDu">រយៈពេលបង្រៀន</label><select id="lpDu"><option value="45">៤៥ នាទី (១ ម៉ោង)</option><option value="90">៩០ នាទី (២ ម៉ោង)</option></select>
       <label for="lpD">កាលបរិច្ឆេទបង្រៀន</label><input type="date" id="lpD">
       <label for="lpW">សប្តាហ៍ទី</label><select id="lpW"></select>
@@ -354,6 +355,8 @@
       <button type="button" id="lpGen" class="primary">✨ បង្កើតកិច្ចតែងការ</button>
       <button type="button" id="lpEdit">✏️ កែសម្រួលខ្លឹមសារ</button>
       <button type="button" id="lpPr" onclick="lpPrint()">🖨️ បោះពុម្ព / PDF</button>
+      <div class="lp-save"><button type="button" id="lpSv">💾 រក្សាទុក</button><button type="button" id="lpHi">📚 ប្រវត្តិ</button></div>
+      <p class="note" id="lpDocSt" aria-live="polite"></p>
       <p class="note" id="lpSt">ជ្រើសរើសជម្រើស ហើយចុចប៊ូតុងខាងលើ។</p>
     </aside>
     <div class="lp-view" aria-label="មើលជាមុន A4">
@@ -705,14 +708,14 @@
 <script>/* រូបឡូហ្គោ៖ ទាញជាឯកសារ (cache បាន) រួចបម្លែងជា data URI សម្រាប់ផ្ទាំងបោះពុម្ព */
 [].forEach.call(document.querySelectorAll("img[data-inl]"),function(im){try{fetch(im.getAttribute("src")).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onload=function(){im.src=f.result;if(im.id==="ngsLogo"&&"LOGO" in window)window.LOGO=f.result};f.readAsDataURL(b)}).catch(function(){})}catch(e){}});</script>
 <script src="lsguard.js?v=2"></script>
-<script src="storeadm.js?v=5"></script>
+<script src="storeadm.js?v=6"></script>
 <script src="khcal.js?v=1"></script>
 <script src="asc_pdf.js?v=2"></script>
 <script src="lessonplans.js?v=6"></script>
 <script src="khseg.js?v=4"></script>
 <script src="stid.js?v=3"></script>
 <script src="curtree.js?v=2"></script>
-<script src="script.js?v=290"></script>
+<script src="script.js?v=291"></script>
 <script src="gauth.js?v=2"></script>
 <script src="colmap.js?v=2"></script>
 <script src="walker.js?v=9"></script>

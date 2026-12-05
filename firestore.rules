@@ -638,6 +638,34 @@ service cloud.firestore {
         && request.resource.data.r == resource.data.r + 1;
       allow delete: if isAdmin() || (pgpLead() && resource.data.o == myId());
     }
+    // ===================== lpsaved/{id} — កិច្ចតែងការដែលបានរក្សាទុក (p21) =====================
+    // ឯកជន៖ ម្ចាស់អាន/កែ · Admin អាន (Backup) និងលុប · doc ID = "<ID គ្រូ>_…"
+    function lpRec() {
+      return request.resource.data.keys().hasOnly(['o','n','g','l','k','du','cl','d','j','r','u','cr'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 200
+        && request.resource.data.g is string && request.resource.data.g.size() <= 2
+        && request.resource.data.l is string && request.resource.data.l.size() <= 4
+        && request.resource.data.k is string && request.resource.data.k.size() <= 200
+        && request.resource.data.du in [45, 90]
+        && request.resource.data.cl is string && request.resource.data.cl.size() <= 30
+        && request.resource.data.d is string && request.resource.data.d.size() <= 10
+        && request.resource.data.j is string && request.resource.data.j.size() <= 480000
+        && request.resource.data.u is string && request.resource.data.u.size() < 40
+        && request.resource.data.cr is string && request.resource.data.cr.size() < 40;
+    }
+    match /lpsaved/{id} {
+      allow get: if active() && (resource == null || resource.data.o == myId() || isAdmin());
+      allow list: if active() && (resource.data.o == myId() || isAdmin());
+      allow create: if active() && lpRec()
+        && request.resource.data.o == myId()
+        && id.matches(myId() + '_.+')
+        && request.resource.data.r == 1;
+      allow update: if active() && lpRec()
+        && resource.data.o == myId()
+        && changedOnly(['n','g','l','k','du','cl','d','j','r','u'])
+        && request.resource.data.r == resource.data.r + 1;
+      allow delete: if active() && (resource.data.o == myId() || isAdmin());
+    }
     match /{document=**} {
       allow read, write: if false;
     }

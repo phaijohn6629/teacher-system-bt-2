@@ -63,6 +63,14 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 lesson plans, Batch 3: Firestore save / load / history (2026-12-05) — `lpstore.js` (new), `script.js`, `index.html`, `style.css`, `storeadm.js`, `firestore.rules` (**must be published**), `tests/lpsave.js` (new), `sw.js` v237
+- `lpsaved/{teacherId}_…` = `{o,n,g,l,k,du,cl,d,j,r,u,cr}`; `j` = `{v:1,ctx,ctl,P}` with `P` the full on-screen content (edits and auto exercises included), so loading never regenerates. Private: owner read/write; Admin read + delete only. Transaction with `r` check, `tx.update`.
+- Lazy group `lps` (`NEED.p21=["cur","tm","lps"]`). New optional class field `#lpK` (suggestions from `rs.c`), shown in the A4 «បង្រៀនថ្នាក់» line.
+- «✨ បង្កើត» always starts a new unsaved plan. While a saved plan is open, ✏️ edits go into that document (`lpOverlay`) and save at once, not into `lpEdit`.
+- `lpEdit` import is manual (button in «📚 ប្រវត្តិ», confirm, because devices are shared). Doc id from content hash (no duplicates); `lpEdit` itself is never changed and still applies on generate. Marker `lpEditMig`. Auto-plan bases drop figures.
+- Backup: `BKC` + `storeadm.js`; non-Admin backup has `lessonPlans` (own). **No restore of saved plans from a backup file.** QR settings are not stored per plan.
+- Verified: tests `bad 0`; headless Chrome static p21 harness with an in-memory fake Firebase (38 checks; history dialog desktop and 390 px). Not tested: real rules, the real app tab switch, teacher backup download, Safari, phones. Guide ch. 6 not updated.
+
 ### ✅ p21 lesson plans, Batch 2: 20 methods from the p22 data (2026-12-05) — `teachmethods.js`, `script.js`, `playbook.css`, `tests/lpmap.js`, `tools/lp_check/mkh.py`, `sw.js` v236
 - Single source = `TMLIB.list`. p21-only data sits in `PLAN` in `teachmethods.js` (`m.lp={k,old,tag,out,ph}`): `ph[i]` = `[lesson step 1–4, teacher, student]` for `phases[i]` (test enforces equal length and order). `LPMAP`/`LPD`/`LPFM`/`LPFT` are gone. **A new p22 method needs a `PLAN` row.**
 - 10 methods (`k:"m"`) + 10 tactics (`k:"s"`). Select values = p22 ids; labels = `n — kh`. `old` resolves plan `sug` names and `mt` in saved edits (`lpTm`). «— តាមកិច្ចតែងការដើម —» = `""`.
