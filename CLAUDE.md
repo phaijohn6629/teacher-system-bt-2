@@ -63,6 +63,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Batch 4.1 hotfix: Khmer syllables split in «📄 ទាញយក PDF» in Safari (2026-12-05) — `script.js` `pdfLineFix`, `style.css`, `tests/lpmap.js`, `sw.js` v239
+- Cause: `pdfLineFix` measured one code unit at a time and took the first rect. WebKit gives the first character of a new line an extra rect on the previous line, so the forced `<br>` landed late (`ម|េរៀន`, `ឧ|ទាហរណ៍`). Chrome did not show it.
+- Now it measures whole syllables (`PDFSYL`) and takes the last rect with width. Shared with `savePdf`, so other PDF downloads get the same fix. CSS: no `break-word` on `.lp-*`.
+- **PDF line-break bugs must be checked in WebKit** (WKWebView), not only headless Chrome. Mimic Safari by hiding the locally installed `Khmer OS …` fonts, otherwise the test render shows false word gaps.
+- Verified on the 90-min grade 12 plan (points 1 + 2), real `index.html`, Firebase blocked: WebKit forced Khmer breaks inside a word 50/50 before → 0/49 after; Chrome 0/60. Not yet confirmed in the user's Safari.
+
 ### 🚧 p21 lesson plans, Batch 4: fields, editor, PDF, print fixes (2026-12-05, **not committed**) — `script.js`, `lpstore.js`, `index.html`, `style.css`, `tests/lpmap.js`, `tests/lpsave.js`, `sw.js` v238
 - New `#lpXd` panel: period, attendance (total/female/absent/absent female), evaluation criteria, 3 reflection fields. Sections ៦ and ៧ before the signature; empty = dotted lines. Saved in the snapshot `ctl.x` (no rules change). Cleared only when generating away from an open saved plan; typed values of an unsaved plan stay.
 - Editor: step name + minutes (stored as 45-min base), separate class-exercise and homework lists. Worksheet has its own homework section (no points, no answer boxes). An edited title replaces the lesson name in section ២ and on the worksheet.

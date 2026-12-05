@@ -1219,16 +1219,23 @@ function savePdf(html){
 window.outChoose=outChoose;
 /* PDF៖ html2canvas កាត់បន្ទាត់អក្សរខ្មែរខុសពី browser (គ្មានដកឃ្លារវាងពាក្យ → ពាក្យជាន់គ្នាត្រង់ចុងបន្ទាត់)
    ដំណោះស្រាយ៖ វាស់តួអក្សរដែល browser ចាប់ផ្ដើមបន្ទាត់ថ្មី រួចដាក់ <br> ត្រង់នោះ (ប្លង់ដដែល · html2canvas លែងកាត់បន្ទាត់ខ្លួនឯង) */
+/* ព្យាង្គ = ព្យញ្ជនៈ/ស្រៈឯករាជ្យ + ជើង + ស្រៈ/សញ្ញា · អក្សរផ្សេង = ១ តួ (+ សញ្ញាផ្សំ) */
+var PDFSYL=/[\u1780-\u17B3](?:\u17D2[\u1780-\u17B3]|[\u17B4-\u17D1\u17D3\u17DD])*|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S][\u0300-\u036F\u200C\u200D]*/g;
 function pdfLineFix(w){
   var tw=document.createTreeWalker(w,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return/\S/.test(n.nodeValue)&&n.nodeValue.length>1?1:2}}),L=[],n,rg=document.createRange();
   while((n=tw.nextNode()))L.push(n);
   L.forEach(function(t){
     var s=t.nodeValue,br=[],cy=null,cs=getComputedStyle(t.parentNode),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5;
-    /* បន្ទាត់ថ្មី = កណ្ដាលបញ្ឈរនៃតួអក្សរចុះក្រោមលើសពាក់កណ្ដាល line-height (អក្សរឡាតាំង/ខ្មែរ ពុម្ពផ្សេងគ្នា ស្ថិតលើបន្ទាត់ដដែល) */
-    for(var i=0;i<s.length;i++){
-      rg.setStart(t,i);rg.setEnd(t,i+1);var r=rg.getClientRects()[0];if(!r||!r.width)continue;
+    /* បន្ទាត់ថ្មី = កណ្ដាលបញ្ឈរនៃព្យាង្គចុះក្រោមលើសពាក់កណ្ដាល line-height (អក្សរឡាតាំង/ខ្មែរ ពុម្ពផ្សេងគ្នា ស្ថិតលើបន្ទាត់ដដែល)
+       វាស់ម្ដងមួយព្យាង្គ (មិនមែនម្ដងមួយតួ) ៖ ស្រៈ េ ើ ោ គូរខាងឆ្វេងព្យញ្ជនៈ → ព្យញ្ជនៈអាចគ្មានទទឹង ហើយ <br> ធ្លាក់ចន្លោះព្យញ្ជនៈ និងស្រៈ
+       យកប្រអប់ចុងក្រោយដែលមានទទឹង ៖ WebKit (Safari) ឱ្យប្រអប់បន្ថែមនៅចុងបន្ទាត់មុន សម្រាប់អក្សរដើមបន្ទាត់ → <br> ធ្លាក់យឺតមួយតួ (កណ្ដាលពាក្យ) */
+    var m;PDFSYL.lastIndex=0;
+    while((m=PDFSYL.exec(s))){
+      rg.setStart(t,m.index);rg.setEnd(t,PDFSYL.lastIndex);var R=rg.getClientRects(),r=null;
+      for(var k=R.length-1;k>=0;k--)if(R[k].width>.5){r=R[k];break}
+      if(!r)continue;
       var c=(r.top+r.bottom)/2;
-      if(cy!==null&&c>cy+lh*.5){br.push(i);cy=c}else if(cy===null)cy=c;
+      if(cy!==null&&c>cy+lh*.5){br.push(m.index);cy=c}else if(cy===null)cy=c;
     }
     for(var j=br.length-1;j>=0;j--){var rest=t.splitText(br[j]);rest.parentNode.insertBefore(document.createElement("br"),rest)}
   });

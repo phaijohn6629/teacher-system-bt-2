@@ -1196,7 +1196,7 @@ body.pm #prt .lp-print2 .lp-pb{-webkit-print-color-adjust:exact;print-color-adju
 
 /* ===== ជួរឈរតារាងថេរ · រូបមន្តមិនធ្លាយ · Worksheet បង្រួម ===== */
 .lp-tb{table-layout:fixed;width:100%;min-width:0!important}
-.lp-tb td,.lp-tb th{overflow-wrap:break-word;word-wrap:break-word;min-width:0;overflow:hidden}
+.lp-tb td,.lp-tb th{overflow-wrap:anywhere;word-break:normal;min-width:0;overflow:hidden}
 .lp-tb .katex{font-size:.92em}.lp-tb .katex-display{max-width:100%;overflow-x:auto;margin:.3em 0}.lp-tb .lp-mp{max-width:100%}
 .lp-wtx{font-size:10.5pt;line-height:1.5}.lp-wq{margin:0 0 2mm}.lp-wsec{margin-top:2mm}.lp-wsh{margin:2mm 0 1.5mm}.lp-wk{line-height:1.5;padding:1mm 3mm}
 .lp-wrf{break-inside:avoid;page-break-inside:avoid}
@@ -1657,12 +1657,12 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .lp-whw .lp-wtx{padding-top:.5mm}
 /* 🔤 ក្រដាសកិច្ចតែងការ ៖ ខ្មែរមិនបំបែកតួ · ពណ៌ខ្មៅជានិច្ច (ស្បែកងងឹតមិនប៉ះក្បាលតារាង) */
 .lp-a4{overflow-wrap:anywhere;letter-spacing:0;font-feature-settings:normal;text-transform:none}
-.lp-a4 .lp-tb td,.lp-a4 .lp-tb th{overflow-wrap:anywhere;word-wrap:normal;letter-spacing:0}
+.lp-a4 .lp-tb td,.lp-a4 .lp-tb th{overflow-wrap:anywhere;word-break:normal;letter-spacing:0;font-feature-settings:normal}
 .lp-a4 :is(th,td){color:#000;position:static;letter-spacing:0;text-transform:none}
 .lp-a4 .lp-wsc th{background:#eee;white-space:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lp-a4 .lp-wsc td{background:#fff}
 /* 📄 ច្បាប់ចម្លងសម្រាប់ «ទាញយក PDF» (html2canvas) · នៅក្រៅ #p21 */
 .lp-a4.lp-sheet.lp-pdfs{margin:0;border:0;border-radius:0;box-shadow:none;width:210mm;height:296mm;min-height:0;overflow:hidden;background:#fff;color:#000;box-sizing:border-box}
-.lp-pdfs,.lp-pdfs *{letter-spacing:0!important;font-feature-settings:normal;font-kerning:none;box-shadow:none!important;text-shadow:none!important}
+.lp-pdfs,.lp-pdfs *{letter-spacing:0!important;word-break:normal!important;font-feature-settings:normal;font-kerning:none;box-shadow:none!important;text-shadow:none!important}
 .lp-pdfs .lp-tw{overflow:visible}
 .lp-pdfs .lp-mg .v,.lp-pdfs .lp-mg .v *{font-family:"Khmer OS Muol Light","Moul","Khmer OS Siemreap",serif!important;font-weight:400!important;font-size:9.5pt!important}
 .lp-pdfs .lp-wa{position:relative;background:#fff}.lp-pdfs .lp-rl{position:absolute;left:0;right:0;height:0;border-top:1px solid #e2e8f0}

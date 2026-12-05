@@ -104,4 +104,10 @@ ok(!lpOverlay(PB,{title:"A"}).titleEd&&lpOverlay(PB,lpSanE({ws:["c"]})).ex.hw.le
 window={};eval(read("lessonplans.js"));var L=window.LPX;
 ok(L["12_22#4.ក"]===L["12_22#4"]&&L["12_22#4.ខ"]===L["12_22#_indet"]&&L["12_22#4.គ"]===L["12_22#_indet"]&&L["12_22#5.ក"]===L["12_22#5"],"grade 12 nested keys");
 ok(/id="lpTree"/.test(read("index.html"))&&!/id="lpS2"/.test(read("index.html"))&&/curtree\.js\?v=/.test(read("index.html")),"tree selector in index.html");
+/* 📄 PDF ៖ pdfLineFix វាស់ម្ដងមួយព្យាង្គ → <br> មិនអាចធ្លាក់ចន្លោះព្យញ្ជនៈ និងស្រៈ/ជើង (ម|េរៀន) */
+eval(blk(/var PDFSYL=/,/\nfunction pdfLineFix\(/));
+var sy="មេរៀន ជ្រើស ឡើង ដោយ ហើយ ស្ត្រី Café".match(PDFSYL);
+ok(sy.join("|")==="មេ|រៀ|ន| |ជ្រើ|ស| |ឡើ|ង| |ដោ|យ| |ហើ|យ| |ស្ត្រី| |C|a|f|é","PDF line fix measures whole Khmer syllables: "+sy.join("|"));
+ok(/R\.length-1;k>=0;k--/.test(blk(/function pdfLineFix\(/,/\n\/\* PDF៖ រុញ/)),"PDF line fix takes the last rect with width (Safari)");
+ok(!/\.lp-[^{}\n]*\{[^}\n]*(break-word|break-all)/.test(read("style.css")),"no break-word/break-all on lesson-plan rules");
 print("lpmap: checks "+n+" bad "+bad);
