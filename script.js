@@ -2055,7 +2055,7 @@ $("lbG").onclick=function(e){
 
 /* មុខងារប្ដូរផ្ទាំង (Tabs) */
 /* ទាញយក JavaScript តែពេលបើកផ្ទាំងដែលត្រូវការ (Lazy Loading) · បន្ទាប់ពីទំព័រទំនេរ ទាញទុកជាមុនដើម្បីប្ដូរផ្ទាំងបានលឿន */
-var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=8", "curriculum11.js?v=2", "curriculum12.js?v=1", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=10"],lps:["lpstore.js?v=4"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
+var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=8", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=10"],lps:["lpstore.js?v=4"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
 var NEED={p21:["cur","tm","lps"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
 function lazy(g){
   if(lzP[g])return lzP[g];
@@ -2114,7 +2114,7 @@ var LPS=["រដ្ឋបាលថ្នាក់រៀន","រំលឹកម�
    obj = វត្ថុបំណង ៣ វិស័យ (ប្រភេទ: បញ្ជីអក្សរ) · mat = សម្ភារៈ · dur = រយៈពេលសរុប (នាទី) · steps[5] = {n: ឈ្មោះជំហាន, t: នាទី, tc: សកម្មភាពគ្រូ[], ct: ខ្លឹមសារមេរៀន[], st: សកម្មភាពសិស្ស[]} */
 var lessonPlanDB={};   /* ទិន្នន័យថ្នាក់ទី១២ នៅក្នុង lp12.js (window.LP_DB) · lessonplans.js (LPX) */
 /* 📦 ផ្ទុកឯកសារទិន្នន័យតាមថ្នាក់ (lp{g}.js → window.LP_DB) ពេលគ្រូជ្រើសថ្នាក់ · បន្ថែមថ្នាក់ថ្មី = បន្ថែមឈ្មោះឯកសារ (មានលេខ ?v=) ក្នុង LPF + sw.js + tools/bump.py ស្វ័យប្រវត្តិ */
-var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=2"},LPP={};
+var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=3"},LPP={};
 function lpMerge(){
   if(window.LP_DB)Object.keys(LP_DB).forEach(function(k){lessonPlanDB[k]=LP_DB[k]});
   if(window.LPX)Object.keys(LPX).forEach(function(k){lessonPlanDB[k]=LPX[k]});   /* កិច្ចតែងការពី lessonplans.js មានអាទិភាពខ្ពស់ជាង */
@@ -2328,20 +2328,36 @@ function lpFlow(S,i){   /* S = ជំហាន · ត្រឡប់ {tc,st} (�
 }
 /* 📐 តម្រឹម ៣ ជួរឈរ ៖ ខ្លឹមសារជំហាន (បញ្ជីបន្ទាត់រាបស្មើ) → ជួរដេករងតាមប្លុក ៖ ដំណាក់កាលវិធី «[… · ជំហាន N]» (១ ជួរ/ដំណាក់កាល) → ខ្លឹមសារទូទៅ → ចំណុចរង «▸ ផ្នែកទី N» (១ ជួរ/ផ្នែក)
    សញ្ញាសម្គាល់ស្ថិតក្នុងអត្ថបទផ្ទាល់ → ការកែដោយដៃ និងកិច្ចតែងការដែលបានរក្សាទុក មិនត្រូវប្ដូរទម្រង់ទិន្នន័យ · រូប ៖ pfg[k] = រូបរបស់ផ្នែកទី k+1 */
-var LPPH=/^\s*\[([^\]]*ជំហាន\s*[0-9០-៩]+)\]/,LPPT=/^\s*▸\s*ផ្នែកទី\s*([0-9០-៩]+)/;
+var LPPH=/^\s*\[([^\]]*ជំហាន\s*[0-9០-៩]+)\]/,LPPT=/^\s*▸\s*ផ្នែកទី\s*([0-9០-៩]+)/,LPBK=/^\s*\[#\s*([0-9០-៩]+)\]\s*/;
+/* 🧱 ប្លុកនិយមន័យ/ឧទាហរណ៍ ៖ «[#N] » នៅដើមបន្ទាត់ទី១ នៃប្លុក N ក្នុងជួរឈរទាំង ៣ → ជួរដេកផ្ទាល់ (បន្ទាត់បន្ទាប់ជារបស់ប្លុកដដែល) · សញ្ញាមិនបង្ហាញក្នុងតារាង
+   លេខប្លុកចាប់ពី ១ ឡើងវិញក្នុង «▸ ផ្នែកទី N» នីមួយៗ · រូបរបស់ប្លុក ៖ ធាតុ fg ផ្ដើមដោយ «#N» + បន្ទាត់ថ្មី */
 function lpRows(tc,ct,st,fg,pfg){
-  var ph={},pt={},PH=[],PT=[],gen={type:"gen",tc:[],ct:[],st:[],fg:[]};
-  var block=function(map,list,k,type){if(!map[k])list.push(map[k]={type:type,key:k,tc:[],ct:[],st:[],fg:[]});return map[k]};
-  [["tc",tc],["st",st],["ct",ct]].forEach(function(c){var cur=null;(c[1]||[]).forEach(function(x){
-    var m=LPPT.exec(x);if(m){cur=block(pt,PT,m[1].replace(/[០-៩]/g,function(d){return"០១២៣៤៥៦៧៨៩".indexOf(d)}),"part");cur[c[0]].push(x);return}
+  var num=function(v){return+String(v).replace(/[០-៩]/g,function(d){return"០១២៣៤៥៦៧៨៩".indexOf(d)})};
+  var mk=function(type,key){return{type:type,key:key,tc:[],ct:[],st:[],fg:[],map:{},sub:[]}};
+  var block=function(map,list,k,type){if(!map[k])list.push(map[k]=mk(type,k));return map[k]};
+  var ph={},pt={},PH=[],PT=[],gen=mk("gen","");
+  [["tc",tc],["st",st],["ct",ct]].forEach(function(c){var cur=null,bk=null;(c[1]||[]).forEach(function(x){
+    var m=LPPT.exec(x);if(m){cur=block(pt,PT,num(m[1]),"part");bk=null;cur[c[0]].push(x);return}
+    m=LPBK.exec(x);if(m){var h=cur||gen;bk=block(h.map,h.sub,num(m[1]),"blk");var r=String(x).slice(m[0].length);if(r)bk[c[0]].push(r);return}
+    if(bk){bk[c[0]].push(x);return}
     if(cur){cur[c[0]].push(x);return}
     m=LPPH.exec(x);if(m)block(ph,PH,m[1],"ph")[c[0]].push(x);else gen[c[0]].push(x)})});
   PT.sort(function(a,b){return a.key-b.key});
-  var left=[].concat(fg||[]);
-  if(PT.length&&pfg){left=[];pfg.forEach(function(f,k){var b=pt[k+1]||PT[PT.length-1];b.fg=b.fg.concat(f||[])})}
-  else if(PT.length){PT[PT.length-1].fg=left;left=[]}
+  var put=function(host,list){var rest=[];[].concat(list||[]).forEach(function(f){var m=/^#(\d+)\n/.exec(f),t=m&&host&&host.map[+m[1]];if(m)f=f.slice(m[0].length);if(t)t.fg.push(f);else rest.push(f)});return rest};
+  var left=[];
+  if(PT.length&&pfg)pfg.forEach(function(f,k){var b=pt[k+1]||PT[PT.length-1],r=put(b,f);b.fg=b.fg.concat(r)});
+  else if(PT.length)PT[PT.length-1].fg=put(PT[PT.length-1],fg);
+  else left=put(gen,fg);
   gen.fg=left;
-  var out=PH.concat(gen.tc.length+gen.ct.length+gen.st.length+gen.fg.length?[gen]:[],PT);
+  var has=function(b){return b.tc.length+b.ct.length+b.st.length+b.fg.length>0};
+  var flat=function(h){   /* ផ្នែកមានប្លុក ៖ ក្បាល «▸» ចូលជួរដេកប្លុកទី១ (ចាប់ផ្ដើមលើបន្ទាត់តែមួយ) */
+    var B=h.sub.sort(function(a,b){return a.key-b.key});
+    if(!B.length)return h.type==="gen"&&!has(h)?[]:[h];
+    if(!has(h))return B;
+    if(h.type==="part"&&["tc","ct","st"].every(function(c){return h[c].every(function(x){return LPPT.test(x)})})){
+      var f=B[0];["tc","ct","st","fg"].forEach(function(c){f[c]=h[c].concat(f[c])});return B}
+    return[h].concat(B)};
+  var out=PH.concat(flat(gen));PT.forEach(function(p){out=out.concat(flat(p))});
   return out.length?out:[gen];
 }
 function lpPhT(tag){   /* ចំណងជើងដំណាក់កាល (បង្ហាញក្នុងជួរឈរខ្លឹមសារ ពេលជួរនោះគ្មានខ្លឹមសារផ្ទាល់) */
@@ -2352,7 +2368,7 @@ function lpPhT(tag){   /* ចំណងជើងដំណាក់កាល (ប�
 function lpStepRows(S,i){
   var F=lpFlow(S,i),R=lpRows(F.tc,S.ct,F.st,S.fg,S.pfg);
   return R.map(function(b,j){
-    var cls="lp-sb lp-fill"+(b.type==="ph"?" lp-rp":b.type==="part"?" lp-rt":"")+(j?" lp-cont":"")+(j<R.length-1?" lp-more":"");
+    var cls="lp-sb lp-fill"+(b.type==="ph"?" lp-rp":b.type==="part"?" lp-rt":b.type==="blk"?" lp-rk":"")+(j?" lp-cont":"")+(j<R.length-1?" lp-more":"");
     return"<tr class='"+cls+"'><td>"+lpLi(b.tc)+"</td><td>"+(b.type==="ph"&&!b.ct.length?lpPhT(b.key):lpLi(b.ct,b.fg))+"</td><td>"+lpLi(b.st)+"</td></tr>"}).join("");
 }
 function lpRender(P){   /* P = ធាតុក្នុង lessonPlanDB · null → ត្រឡប់ទៅ Placeholder */
@@ -2482,7 +2498,7 @@ function lpPaginate(){
     var a=put(u);if(!over())return;
     undo(a);
     var sb=u.rows&&u.rows[u.rows.length-1];
-    if(sb&&sb.querySelector("ul li")&&(!sb.classList.contains("lp-rp")||!body.children.length)){   /* ជួរដំណាក់កាលវិធី មិនបំបែក (គ្រូ ↔ សិស្ស នៅទល់គ្នា) */
+    if(sb&&sb.querySelector("ul li")&&(!sb.matches(".lp-rp,.lp-rk")||!body.children.length)){   /* ជួរដំណាក់កាលវិធី និងប្លុកនិយមន័យ/ឧទាហរណ៍ មិនបំបែក (ជួរឈរទាំង ៣ នៅទល់គ្នា) */
       var F=[.9,.8,.7,.6,.5,.4,.3,.22,.15,.1,.06,.03],fresh=body.children.length<=1;   /* ជួរខ្ពស់ជាងទំព័រ → បំបែកជាច្រើនជាន់ (ជួរដែលសល់ត្រូវបំបែកម្ដងទៀតនៅទំព័របន្ទាប់) */
       for(var q=0;q<F.length;q++){
         var sp=split(sb,F[q],!body.children.length&&q>=F.length-3);if(!sp.rest||sp.kept<(fresh?1:2))continue;
@@ -2492,7 +2508,7 @@ function lpPaginate(){
     /* ហត្ថលេខាមិនត្រូវនៅតែឯងលើសន្លឹកថ្មី ៖ ដកជួរតារាងចុងក្រោយពីសន្លឹកមុនមកជាមួយ */
     if(u.els&&u.els[0]&&u.els[0].classList.contains("lp-sg")&&!(u.pre&&u.pre.length)&&lastTH&&guard<400){
       var lt=body.lastElementChild,trs=lt&&lt.classList.contains("lp-tw")?lt.querySelectorAll("tbody tr"):[];
-      if(trs.length>0&&trs[trs.length-1].querySelector("ul li")&&!trs[trs.length-1].classList.contains("lp-rp")){   /* បំបែកជួរចុងក្រោយ ៖ ផ្នែកលើនៅសន្លឹកនេះ · ផ្នែកក្រោមទៅសន្លឹកថ្មីជាមួយហត្ថលេខា (កុំទុកចន្លោះទទេធំ) */
+      if(trs.length>0&&trs[trs.length-1].querySelector("ul li")&&!trs[trs.length-1].matches(".lp-rp,.lp-rk")){   /* បំបែកជួរចុងក្រោយ ៖ ផ្នែកលើនៅសន្លឹកនេះ · ផ្នែកក្រោមទៅសន្លឹកថ្មីជាមួយហត្ថលេខា (កុំទុកចន្លោះទទេធំ) */
         var lastTr=trs[trs.length-1],FS=[.7,.55,.4,.25];
         for(var fi=0;fi<FS.length;fi++){
           var sp2=split(lastTr,FS[fi]);
@@ -2517,7 +2533,13 @@ function lpFitMath(root){
     var td=m.closest("td"),w=td?td.clientWidth-20:0,h=m.querySelector(".katex-html"),sw=Math.max(m.scrollWidth,h?h.getBoundingClientRect().width:0);
     if(w>40&&sw>w){m.style.fontSize=Math.max(.34,w/sw).toFixed(3)+"em"}});   /* font-size (មិនប្រើ zoom ៖ html2canvas មិនស្គាល់) */
 }
-function lpPages(){clearTimeout(lpPT);lpPT=setTimeout(function(){if(lpPaginate())lpPR=0;else if(lpPR++<8)lpPages()},90)}
+function lpPages(){clearTimeout(lpPT);lpPT=setTimeout(function(){if(lpPaginate()){lpPR=0;lpSettle(0)}else if(lpPR++<8)lpPages()},90)}
+/* 🔤 ពុម្ពអក្សរ (KaTeX · ខ្មែរ) ផ្ទុកតាមក្រោយ → ជួរខ្ពស់ឡើងក្រោយបែងចែកទំព័រ (WebKit មិនបាញ់ព្រឹត្តិការណ៍ពុម្ពអក្សរ) ៖ ពិនិត្យម្ដងទៀត ៤ ដង បើមានសន្លឹកលើស → បែងចែកថ្មី */
+var lpST=0;
+function lpSettle(n){clearTimeout(lpST);if(n>3)return;lpST=setTimeout(function(){
+  var S=$("lpSheets");if(!S||LPPDF||document.body.classList.contains("lpp"))return;
+  if([].some.call(S.querySelectorAll(".lp-shb"),function(b){return b.clientHeight&&b.scrollHeight>b.clientHeight+1})){lpPSrc="";lpPaginate()}
+  lpSettle(n+1)},[200,600,1500,3000][n])}
 /* 🗓️ កាលបរិច្ឆេទ + សប្តាហ៍ → បន្ទាត់ «កាលបរិច្ឆេទ» នៃក្បាល A4 · លេខខ្មែរ · ហ្វុង Muol Light · មិនជ្រើស → ចំណុចចុចៗទទេ */
 var LPWD=["អាទិត្យ","ច័ន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"];   /* getUTCDay() ៖ ០ = អាទិត្យ */
 function lpDateTxt(){
@@ -2770,7 +2792,7 @@ function lpEdOpen(){
   var d=$("lpEd");if(!d){d=document.createElement("dialog");d.id="lpEd";d.className="wide";document.body.appendChild(d)}
   var ta=function(id,v,rows){return"<textarea id='"+id+"' rows='"+(rows||3)+"' spellcheck='false' style='width:100%;font:inherit'>"+esc((v||[]).join("\n"))+"</textarea>"},O=P.obj||{},M=P.mat&&!Array.isArray(P.mat)?P.mat:{st:[],tc:Array.isArray(P.mat)?P.mat:[]};
   var wsl=lpWsAll(P,lpWsClass),hwl=lpWsAll(P,lpWsHw).filter(function(x){return wsl.indexOf(x)<0}),du=lpDu(),mins=function(t){return Math.round((t||0)*du/45)};
-  var h="<div class=dlgb style='max-height:78vh;overflow:auto'><h3 style='margin-top:0'>✏️ កែសម្រួលកិច្ចតែងការ</h3><p class=note>១ បន្ទាត់ = ១ ចំណុច · បន្ទាត់ផ្ដើមដោយ «[… · ជំហាន N]» ឬ «▸ ផ្នែកទី N» បង្កើតជួរដេកថ្មី (រក្សាសញ្ញានេះដើម្បីឱ្យជួរឈរទាំង ៣ ទល់គ្នា) · រូបមន្តសរសេរក្នុង $…$ (LaTeX) · រូប ⟦img:…⟧ កុំលុប · កែរួចចុច «រក្សាទុក» ហើយសន្លឹកនឹងត្រូវបង្កើតឡើងវិញ</p>"+
+  var h="<div class=dlgb style='max-height:78vh;overflow:auto'><h3 style='margin-top:0'>✏️ កែសម្រួលកិច្ចតែងការ</h3><p class=note>១ បន្ទាត់ = ១ ចំណុច · បន្ទាត់ផ្ដើមដោយ «[… · ជំហាន N]» · «▸ ផ្នែកទី N» ឬ «[#N]» (និយមន័យ/ឧទាហរណ៍ទី N) បង្កើតជួរដេកថ្មី (រក្សាសញ្ញានេះដើម្បីឱ្យជួរឈរទាំង ៣ ទល់គ្នា) · រូបមន្តសរសេរក្នុង $…$ (LaTeX) · រូប ⟦img:…⟧ កុំលុប · កែរួចចុច «រក្សាទុក» ហើយសន្លឹកនឹងត្រូវបង្កើតឡើងវិញ</p>"+
     "<label>ចំណងជើង</label><input id='lpEdT' value='"+esc(P.title||"")+"' style='width:100%'>"+
     "<label>វិជ្ជាសម្បទា</label>"+ta("lpEd0",O.knowledge)+"<label>បំណិនសម្បទា</label>"+ta("lpEd1",O.skills)+"<label>ចរិយាសម្បទា</label>"+ta("lpEd2",O.attitude,2)+
     "<label>សម្ភារៈ សម្រាប់សិស្ស</label>"+ta("lpEdMs",M.st,2)+"<label>សម្ភារៈ សម្រាប់គ្រូ</label>"+ta("lpEdMt",M.tc,2);
@@ -2910,7 +2932,7 @@ function lpCombine(g,l,sel){
       if(i>=2){   /* មេរៀនប្រចាំថ្ងៃ · ពង្រឹង · កិច្ចការផ្ទះ ៖ ចំណុចរងនីមួយៗមានក្បាល «▸» ក្នុងជួរឈរទាំង ៣ (lpRows បំបែកជាជួរដេក) · ស្ទួនដកតែក្នុងផ្នែកដដែល */
         var hd=function(P,k,col){var h="ផ្នែកទី "+kn(k+1)+(parts[k].labs.length?" · ចំណុច "+parts[k].labs.join(", "):"")+(i===2&&ps.length===2&&lpDu()===90?" (ម៉ោងទី "+kn(k+1)+")":"");return col==="ct"?"▸ "+h+" ៖ "+String(P.title||"").split(" · ").slice(-1)[0]:"▸ "+h};
         var has=ps.map(function(P){var S=P.steps&&P.steps[i];return!!S&&["tc","ct","st","fg"].some(function(c){return S[c]&&S[c].length})});
-        ["tc","ct","st"].forEach(function(col){var o=[];ps.forEach(function(P,k){if(!has[k])return;var seen=[];o.push(hd(P,k,col));((P.steps[i]||{})[col]||[]).forEach(function(x){if(seen.indexOf(x)<0){seen.push(x);o.push(x)}})});R[col]=o});
+        ["tc","ct","st"].forEach(function(col){var o=[];ps.forEach(function(P,k){if(!has[k])return;var seen=[];o.push(hd(P,k,col));((P.steps[i]||{})[col]||[]).forEach(function(x){if(/^\s*\[#/.test(x))seen=[];if(seen.indexOf(x)<0){seen.push(x);o.push(x)}})});R[col]=o});   /* ស្ទួនដកតែក្នុងប្លុកដដែល */
         R.pfg=ps.map(function(P){var S=P.steps&&P.steps[i];return S&&S.fg||[]});
       }
       return R}),

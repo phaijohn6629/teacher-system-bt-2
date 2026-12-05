@@ -68,8 +68,16 @@
   3. Each selected sub-point (`▸ ផ្នែកទី ១`, `▸ ផ្នែកទី ២`, etc.) starts in its own `<tr>` so all 3 columns begin on the exact same horizontal line across screen, Print, and PDF.
   4. Apply this rule consistently across all grades (7–12) and verify with automated tests (`tests/lpmap.js`).
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
+- **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
+
+### ✅ p21 Batch 5: grade 12 content, Batch 1 (2026-12-05, approved by the user) — `lp12.js`, `script.js`, `curriculum12.js`, `tests/lpmap.js`, `tools/lp_check/mkh.py`, `sw.js` v241
+- 12 new 45-min plans at the end of `lp12.js` (`rows()`/`Q()`/`mkR()`, guarded by `window.LPB`): `12_11#1`, `#3.ខ`, `#3.គ`, `#3.ឃ`, `#4`, `12_22#2`, `#4.ឃ`, `#5.ខ`, `#5.គ`, `12_23#1`, `12_31#2`, `12_32#3`. Each has 6 class items + 3 homework. Newly written (the Word sources' equations are unreadable). `lp12.js` must load **after** `lessonplans.js`.
+- New `[#N] ` block marker (see the permanent p21 rule above). `32#3` is «វិសមភាពកំណើនមានកំណត់»; the marginal plan stays unattached. Only the curriculum objective of `23#5` changed (intermediate value theorem); curriculum rows and numbering unchanged.
+- Pagination fix (WebKit): on a first load a sheet could stay 96 px too tall because late fonts grew the rows after measuring. `lpPages` → `lpSettle` re-checks up to 4 times and repaginates only on overflow (never during PDF/print).
+- Verified, 19 cases (12 single + 7 combined), real `index.html`, Firebase blocked: headless Chrome and WKWebView (locally installed Khmer fonts hidden) → 0 cut sheets, 0 KaTeX errors, 0 misaligned block rows; print and «📄 ទាញយក PDF» page counts = sheets, 0 empty pages (WebKit print via `printOperation`, zero margins). Not tested: Safari app, phones, live site. Guide ch. 6 not updated.
+- Pending: Batch 9 (older plans, e.g. `23#2`, `32#2`, have no blocks and old worksheets).
 
 ### ✅ p21 Batch 4.2: aligned sub-rows in the 3-column table (2026-12-05) — `script.js` (`lpRows`/`lpStepRows`/`lpPaginate`/`lpCombine`), `style.css`, `lpstore.js`, `tests/lpmap.js`, `sw.js` v240
 - Follows the permanent p21 rule above. Row order in a step: method/tactic phase rows → general content → one row per sub-point. A phase row with no content of its own shows the phase title (`.lp-phl`). Dashed light divider between sub-rows.

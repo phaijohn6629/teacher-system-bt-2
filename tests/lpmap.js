@@ -139,6 +139,43 @@ ok(lpRows([],[],[],[]).length===1,"empty step still renders one row");
 var old=lpRows(["▸ ផ្នែកទី ១","x","▸ ផ្នែកទី ២","y"],["▸ ផ្នែកទី ១ ៖ A","▸ ផ្នែកទី ២ ៖ B"],["▸ ផ្នែកទី ១","▸ ផ្នែកទី ២"],["g"]);
 ok(old.length===2&&old[1].fg.join()==="g"&&old[1].tc.join()==="▸ ផ្នែកទី ២,y","plan saved before sub-rows splits by its headings");
 ok(lpHwItems({steps:[0,0,0,0,{ct:["▸ ផ្នែកទី ១ ៖ A","១. កំណត់","▸ ផ្នែកទី ២ ៖ B","២. គណនា"]}]}).join("|")==="កំណត់|គណនា","sub-point headings are not homework");
-ok(/lp-rp"\)\|\|!body\.children\.length/.test(S)&&/Math\.max\(k,Math\.min\(2,n\)\)/.test(S),"pagination keeps phase rows whole and sub-point headings aligned");
+ok(/matches\("\.lp-rp,\.lp-rk"\)\|\|!body\.children\.length/.test(S)&&/Math\.max\(k,Math\.min\(2,n\)\)/.test(S),"pagination keeps phase rows whole and sub-point headings aligned");
 ok(/Lesson Plan \(p21\) 3-Column Horizontal Alignment Standard/.test(read("CLAUDE.md")),"alignment rule recorded in CLAUDE.md");
+/* 🧱 Batch 5 ៖ ប្លុកនិយមន័យ/ឧទាហរណ៍ «[#N]» = <tr> ផ្ទាល់ · សញ្ញាមិនបង្ហាញ · មិនជាន់ «▸ ផ្នែកទី N» */
+var bk=lpRows(["[#1] t1","t1b","[#2] t2"],["[#1] c1","[#2] c2","c2b"],["[#1] s1","[#2] s2"],["#2\nF2","G"]);
+ok(bk.length===3&&bk[0].type==="gen"&&bk[0].fg.join()==="G"&&bk[1].tc.join()==="t1,t1b"&&bk[1].ct.join()==="c1"&&bk[2].ct.join()==="c2,c2b"&&bk[2].st.join()==="s2"&&bk[2].fg.join()==="F2","blocks become rows, markers stripped, figure follows its block");
+ok(lpRows(["[#1] a"],["[#1] b"],["[#1] c"],["#9\nF"]).map(function(b){return b.fg.join()}).join("")==="F","figure of a removed block is kept, without its prefix");
+ok(lpRows(["[#១] a"],["[#1] b"],["[#១]c"]).length===1,"Khmer digits are the same block");
+function mkB(t){var f=function(c){return["[#1] "+t+"-"+c+"1","same","[#2] "+t+"-"+c+"2","same"]};return{title:"G · "+t,obj:{},steps:[0,1,2,3,4].map(function(i){return i===2||i===3?{n:"s"+i,tc:f("t"),ct:f("c"),st:f("s"),fg:["#2\n"+t+"-f"]}:{n:"s"+i,tc:["a"],ct:["b"],st:["c"]}})}}
+lessonPlanDB={"2_1#1":mkB("P"),"2_1#2":mkB("Q")};
+var CB=lpCombine("2","1",[S1("1"),S1("2")]).P;
+[2,3].forEach(function(i){
+  P2={lpM:"induct",lpT:"cafe"};
+  var F=lpFlow(CB.steps[i],i),R=lpRows(F.tc,CB.steps[i].ct,F.st,CB.steps[i].fg,CB.steps[i].pfg),B=R.filter(function(b){return b.type==="blk"});
+  ok(B.length===4&&["P-c1","P-c2","Q-c1","Q-c2"].every(function(w,k){var b=B[k],t=w.charAt(0),m=w.slice(-1);return b.ct.join().indexOf(w)>=0&&b.tc.join().indexOf(t+"-t"+m)>=0&&b.st.join().indexOf(t+"-s"+m)>=0&&b.tc.indexOf("same")>0&&b.ct.indexOf("same")>0}),"combined step "+(i+1)+": blocks restart in each sub-point and stay matched; a line shared by two blocks stays in both");
+  ok(["tc","ct","st"].every(function(c){return B[0][c][0]==="▸ ផ្នែកទី ១"+B[0][c][0].slice(11)&&B[2][c][0].indexOf("▸ ផ្នែកទី ២")===0}),"combined step "+(i+1)+": the sub-point heading starts its first block row in all 3 columns");
+  ok(B[1].fg.join()==="P-f"&&B[3].fg.join()==="Q-f","combined step "+(i+1)+": figures stay in their own block");
+  var H=lpStepRows(CB.steps[i],i);ok((H.match(/lp-rk/g)||[]).length===4&&!/\[#/.test(H),"combined step "+(i+1)+": 4 block rows, no visible marker");
+  var J=JSON.parse(JSON.stringify(lpOverlay(CB,lpSanE({steps:CB.steps.map(function(S,j){var G=lpFlow(S,j);return{tc:G.tc,ct:S.ct,st:G.st}})})))),G=lpFlow(J.steps[i],i);
+  ok(JSON.stringify(lpRows(G.tc,J.steps[i].ct,G.st,J.steps[i].fg,J.steps[i].pfg))===JSON.stringify(R),"step "+(i+1)+": edited + saved block plan keeps the same rows");
+});
+P2={lpM:"",lpT:""};
+/* 📘 ថ្នាក់ទី១២ Batch 1 */
+window={};eval(read("lessonplans.js"));var LPB=window.LPB,LPX1=window.LPX;eval(read("lp12.js"));var D=window.LP_DB;
+var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3".split(" ");
+B1.forEach(function(k){
+  var key="12_"+k,P=D[key];ok(P&&!LPX1[key]&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
+  [2,3].forEach(function(i){
+    var S=P.steps[i],ids=function(c){return S[c].filter(function(x){return/^\[#\d+\] \S/.test(x)}).map(function(x){return x.match(/\d+/)[0]}).join()};
+    ok(ids("ct")&&ids("ct")===ids("tc")&&ids("ct")===ids("st")&&["tc","ct","st"].every(function(c){return/^\[#1\] /.test(S[c][0])}),key+" step "+(i+1)+": every block has teacher, content and student lines");
+    var R=lpRows(S.tc,S.ct,S.st,S.fg);ok(R.length===ids("ct").split(",").length&&R.every(function(b){return b.type==="blk"&&b.tc.length&&b.ct.length&&b.st.length}),key+" step "+(i+1)+": no empty cell");
+    ok((S.fg||[]).every(function(f){var m=/^#(\d+)\n/.exec(f);return m&&ids("ct").split(",").indexOf(m[1])>=0}),key+" step "+(i+1)+": figures point at a block")});
+  var c=lpWsClass(P),h=lpWsHw(P);ok(c.length>=5&&c.length<=6&&h.length===3&&P.ex.key.length>=2,key+" worksheet ≥5 class (all 3 levels print, none cut) + 3 homework: "+c.length+"+"+h.length);
+  var all=[].concat.apply([P.title].concat(P.ex.ws,P.ex.hw,P.ex.key,P.obj.knowledge,P.obj.skills),P.steps.map(function(s){return[].concat(s.tc,s.ct,s.st)}));
+  ok(all.every(function(x){return(String(x).split("$").length%2)===1}),key+" balanced $");
+  ok(all.every(function(x){return String(x).split("$").every(function(m,i){return!(i%2)||!/[ក-៿]/.test(m)&&!/[\x00-\x1f]/.test(m)})}),key+" no Khmer or control characters inside maths");
+});
+ok(/អនុវត្តទ្រឹស្តីបទតម្លៃកណ្ដាល ដើម្បីបង្ហាញអត្ថិភាពឫសនៃសមីការលើចន្លោះបិទ \[a,b\]/.test(read("curriculum12.js")),"23#5 objective is about the intermediate value theorem");
+ok(/\[#N\]/.test(read("CLAUDE.md")),"block marker recorded in CLAUDE.md");
+ok(/if\(lpPaginate\(\)\)\{lpPR=0;lpSettle\(0\)\}/.test(read("script.js"))&&/function lpSettle\(n\)\{clearTimeout\(lpST\);if\(n>3\)return/.test(read("script.js")),"A4 sheets are re-checked (bounded) after late font loads");
 print("lpmap: checks "+n+" bad "+bad);
