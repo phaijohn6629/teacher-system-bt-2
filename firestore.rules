@@ -606,6 +606,38 @@ service cloud.firestore {
         && request.resource.data.r == resource.data.r + 1;
       allow delete: if isAdmin() && resource.data.o == myId();
     }
+    // ===================== 📥💬 គន្លងអាជីព៖ ការដាក់/ពិនិត្យ + ការប្រឹក្សា (pgplead.js) =====================
+    // ចែករំលែករវាង Admin · ប្រធាន · អនុប្រធាន (cfg/klead) · គ្រូផ្សេង និងប្រធានថ្នាក់ អាន/សរសេរមិនបាន
+    function pgpLead() { return isAdmin() || isObsLead(); }
+    function pgpRec() {
+      return request.resource.data.y is string && request.resource.data.y.matches('20[0-9]{2}')
+        && request.resource.data.t is string && request.resource.data.t.size() <= 40
+        && request.resource.data.r is int
+        && request.resource.data.j is string && request.resource.data.j.size() < 20000
+        && request.resource.data.u is string && request.resource.data.u.size() < 40
+        && request.resource.data.ub == myId();
+    }
+    match /pgpsub/{id} {   // doc ID = "<ឆ្នាំ>_<ID គ្រូ>"
+      allow read, delete: if pgpLead();
+      allow create: if pgpLead() && pgpRec()
+        && request.resource.data.keys().hasOnly(['y','t','j','r','u','ub'])
+        && id == request.resource.data.y + '_' + request.resource.data.t
+        && request.resource.data.r == 1;
+      allow update: if pgpLead() && pgpRec()
+        && changedOnly(['j','r','u','ub'])
+        && request.resource.data.r == resource.data.r + 1;
+    }
+    match /pgpcon/{id} {   // កំណត់ត្រាប្រឹក្សា · o = អ្នកបង្កើត (មិនប្ដូរ)
+      allow read: if pgpLead();
+      allow create: if pgpLead() && pgpRec()
+        && request.resource.data.keys().hasOnly(['y','t','j','r','u','ub','o'])
+        && request.resource.data.o == myId()
+        && request.resource.data.r == 1;
+      allow update: if pgpLead() && pgpRec()
+        && changedOnly(['y','j','r','u','ub'])
+        && request.resource.data.r == resource.data.r + 1;
+      allow delete: if isAdmin() || (pgpLead() && resource.data.o == myId());
+    }
     match /{document=**} {
       allow read, write: if false;
     }

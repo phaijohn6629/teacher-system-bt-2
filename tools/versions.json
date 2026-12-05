@@ -160,8 +160,12 @@
   "v": 6
  },
  "pgp.js": {
-  "hash": "84d90c18cdc4f3c6510d61a760d9bd63e20b2099",
-  "v": 13
+  "hash": "e9098af5341329093cf099f21848801668dbe064",
+  "v": 14
+ },
+ "pgplead.js": {
+  "hash": "bc708253f5cebd927499b8a2c34c26c31384a435",
+  "v": 2
  },
  "pisa12.js": {
   "hash": "6bb48c733ac5f9532b191bf3dd337074c4cb8bc0",
@@ -236,8 +240,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "a0dbc6930bbb0b9bf97d6a8536c4f58a518a52ac",
-  "v": 281
+  "hash": "7e574bf30eff5309852eaf7183fba3b3446753fe",
+  "v": 282
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -252,12 +256,12 @@
   "v": 3
  },
  "storeadm.js": {
-  "hash": "2e0c4fabf9d81c8c9ac8ea83f2bfe10fcd0f64a5",
-  "v": 4
+  "hash": "8ef26f98afa8ed5d5ebe8871f17102622b37e156",
+  "v": 5
  },
  "style.css": {
-  "hash": "2007af109b8d687a67e85708862f4e8936a49e68",
-  "v": 190
+  "hash": "80c373ec9d8d1e612c567037298514c29ea12ebb",
+  "v": 191
  },
  "teachmethods.js": {
   "hash": "96bf73e08a83385c9ee5100cfe427e1e6a697d74",

@@ -213,7 +213,7 @@ function goApp(user,p){
     $("mkAll").style.display=isAdm()?"inline-block":"none";
     $("tRec").style.display=$("tRecL").style.display=isAdm()?"inline-block":"none";
     updateUserInfo();
-    admMount();
+    pgpMount();
     show("p0");
     if(isAdm()){loadUsers().then(function(){render()});migrateLegacy().then(startSync,startSync)}
     else startSync();
@@ -2058,7 +2058,7 @@ function lazy(g){
 }
 setTimeout(function(){var go=function(){Object.keys(LAZY).forEach(function(g){lazy(g).catch(function(){})})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});else go()},2500);
 function show(p){
-  if(p==="p23"&&!isAdm())p="p0";   /* 🛡️ ផ្ទាំង Admin */
+  if(p==="p23"&&!canK())p="p0";   /* 🧭 Admin · ប្រធាន · អនុប្រធាន */
   if(p!=="p0"&&sy.started&&!sy.ph2)phase2();   /* ⚡ បើកផ្ទាំងផ្សេង → ទាញទិន្នន័យដំណាក់កាលទី២ ភ្លាម */
   if(sy.started)ensureSub(TAB_SUB[p]);   /* ⚡ Lazy Subscribe៖ ទាញ collection តែពេលបើកផ្ទាំងនោះ */
   var need=(NEED[p]||[]).filter(function(g){return!lzD[g]});
@@ -2840,15 +2840,21 @@ document.addEventListener("click",function(e){var g=e.target.closest(".gseg butt
 $("fnav").onclick=function(e){
   if(e.target.closest("#fnMore")){$("allMenu").hidden=false;return}
   var b=e.target.closest("button[data-p]");if(b)show(b.dataset.p)};
-/* 🛡️ ផ្ទាំងសម្រាប់តែ Admin (p23 · pgp.js)៖ ម៉ឺនុយ និងការផ្ទុកកូដ បង្កើតតែពេល Admin ចូល → គ្រូ/ប្រធានថ្នាក់ មិនឃើញ និងមិនទាញឯកសារ
-   ការការពារពិតប្រាកដនៅក្នុង firestore.rules (match /pgp) */
-function admMount(){
-  if(!isAdm()||LAZY.pgp)return;
-  LAZY.pgp=["pgp.js?v=13"];NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
+/* 🧭 ផ្ទាំង p23៖ Admin (ផែនការផ្ទាល់ខ្លួន pgp.js + ផ្ទាំងក្រុម) · ប្រធាន/អនុប្រធាន (តែផ្ទាំងក្រុម pgplead.js)
+   ម៉ឺនុយ និងការផ្ទុកកូដ បង្កើតតែពេលមានសិទ្ធិ → គ្រូធម្មតា/ប្រធានថ្នាក់ មិនឃើញ និងមិនទាញឯកសារ · ការការពារពិតប្រាកដនៅក្នុង firestore.rules */
+function pgpMount(){
+  var old=document.querySelectorAll("[data-pgpm]");
+  if(!canK()){   /* តួនាទីត្រូវបានដក */
+    if(old.length){[].forEach.call(old,function(x){x.remove()});if(!$("p23").hidden)show("p0")}
+    return;
+  }
+  if(old.length)return;
+  if(!LAZY.pgp)LAZY.pgp=isAdm()?["pgplead.js?v=2","pgp.js?v=14"]:["pgplead.js?v=2"];
+  NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
-  tb.dataset.p="p23";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
-  $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g><div class=sn-h>🛡️ Admin</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");
-  var g=document.querySelector("#allMenu .am-lab");if(g)g.insertAdjacentHTML("beforebegin","<button type=button data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button>");
+  tb.dataset.p="p23";tb.dataset.pgpm="";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
+  $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g data-pgpm><div class=sn-h>"+(isAdm()?"🛡️ Admin":"👥 ក្រុមបច្ចេកទេស")+"</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");
+  var g=document.querySelector("#allMenu .am-lab");if(g)g.insertAdjacentHTML("beforebegin","<button type=button data-p=p23 data-pgpm><span aria-hidden=true>🧭</span><em>"+t+"</em></button>");
 }
 /* ម៉ឺនុយចំហៀងខាងឆ្វេង (អេក្រង់ធំ ≥1200px)៖ ស្លាយចេញ/ចូល · ចងចាំស្ថានភាពក្នុង localStorage */
 var SNG=[["ទូទៅ",["p0","p1"]],["ការងាររដ្ឋបាល",["p2","p9","p13","p19"]],["មេរៀន · កិច្ចតែងការ",["p20","p21","p22"]],["និទស្សន៍ · សង្កេត",["p4","p6"]],["លទ្ធផលសិក្សា",["p5","p7","p17","p18","p8"]],["គ្រប់គ្រងថ្នាក់រៀន",["p12","p14","p15","p16"]],["ឯកសារ",["p10","p11"]]];
@@ -3132,7 +3138,7 @@ function validBackup(o){
   return objs.every(function(k){return o[k]==null||typeof o[k]==="object"});
 }
 /* Backup៖ ទិន្នន័យក្នុង memory (ទម្រង់ចាស់ · Restore បាន) + Admin៖ គ្រប់ collection ពី Cloud (cloud.{collection}.{id}) */
-var BKC=["app","cfg","users","tasks","rs","wr","ah","sched","ts","cx","mc","mclog","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","qbq","qimg","pcls","xcls","prt","mt","plc","tests","tkeys","subs","timg","mcp","hub","att","exams"];
+var BKC=["app","cfg","users","tasks","rs","wr","ah","sched","ts","cx","mc","mclog","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","qbq","qimg","pcls","xcls","prt","mt","plc","tests","tkeys","subs","timg","mcp","hub","att","exams","pgpsub","pgpcon"];
 function bkCloud(){
   var F=window.FB,out={},err=[];if(!F||!window.db||!F.getDocs)return Promise.resolve({cloud:null,err:["offline"]});
   var one=function(c,q){return F.getDocs(q||F.collection(window.db,c)).then(function(sn){var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()})}).catch(function(e){err.push(c+": "+(e.code||e.message))})};
@@ -3712,6 +3718,7 @@ function afterTeachers(){
   if(dirty&&isAdm())push("teachers");
   sy.teachersReady=true;syncKLead();
   updateUserInfo();render();
+  pgpMount();   /* តួនាទីប្រធាន/អនុប្រធាន ទើបដឹងពីបញ្ជីគ្រូ */
   if(sy.first.obs)trySeed("obs");
   ["obs","exrpt"].forEach(function(k){   /* តួនាទីទើបដឹង (ប្រធាន/អនុប្រធាន) → subscribe ឡើងវិញ ដើម្បីអានគ្រប់ជួរ */
     if(sy.subd&&sy.subd[k]&&sy.mode&&sy.mode[k]&&sy.mode[k]!==(obsLead()?"all":"own")){

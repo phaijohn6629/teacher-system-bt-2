@@ -326,10 +326,14 @@ function load(){
 /* ហៅពី show()/refreshView() រាល់ snapshot → មិនគូរឡើងវិញ បើផ្ទាំងបានបង្ហាញរួច */
 function render(){
   var b=el();if(!b)return;
-  if(!adm()){b.innerHTML="";return}
+  if(!adm()){if(root.PGPL&&typeof canK==="function"&&canK())return;b.innerHTML="";return}
   if(S.st==="idle")return load();
-  if(!b.firstChild)paint();
+  if(!b.firstChild)paint();else if(isLeadTab())PGPL.sync();
 }
+/* ផ្ទាំងក្រុមបច្ចេកទេស (ការដាក់ និងពិនិត្យ · ការប្រឹក្សា) គ្រប់គ្រងដោយ pgplead.js */
+function leadTabs(){return root.PGPL?PGPL.tabs:[]}
+function isLeadTab(){return leadTabs().some(function(x){return x[0]===S.tab})}
+function tabBar(){return"<div class=pgp-tabs role=tablist>"+[["plan","ផែនការ"],["log","កំណត់ត្រា"]].concat(leadTabs()).map(function(x){return"<button type=button role=tab data-tab="+x[0]+" aria-selected="+(S.tab===x[0])+">"+x[1]+"</button>"}).join("")+"</div>"}
 
 /* ---------- HTML ផ្ទាំងកែ ---------- */
 function inp(k,v,ph,max,type){return"<input data-k='"+k+"' value='"+h(v)+"'"+(ph?" placeholder='"+h(ph)+"'":"")+" maxlength="+(max||200)+(type?" type="+type:"")+">"}
@@ -372,15 +376,16 @@ function paintStatus(){var e=document.getElementById("pgpSt");if(e){e.textConten
 function paint(){
   var b=el();if(!b||!adm())return;
   if(S.st!=="ready"){b.innerHTML="<div class=pgp-ui><p class=note>⏳ កំពុងផ្ទុក…</p></div>";return}
-  var y=window.scrollY;
-  b.innerHTML="<div class=pgp-ui><h2>🧭 ផែនការ និងកំណត់ត្រាគន្លងអាជីពគ្រូបង្រៀន</h2><p class=note>🛡️ ឯកជនសម្រាប់ Admin · រក្សាទុកក្នុង Cloud របស់អ្នកតែប៉ុណ្ណោះ</p>"+
+  var y=window.scrollY,title="<div class=pgp-ui><h2>🧭 ផែនការ និងកំណត់ត្រាគន្លងអាជីពគ្រូបង្រៀន</h2>";
+  if(isLeadTab()){b.innerHTML=title+tabBar()+"<div></div></div>";PGPL.mount(b.firstChild.lastChild,S.tab);window.scrollTo(0,y);return}
+  b.innerHTML=title+"<p class=note>🛡️ ឯកជនសម្រាប់ Admin · រក្សាទុកក្នុង Cloud របស់អ្នកតែប៉ុណ្ណោះ</p>"+
     (S.err?"<div class=pgp-err role=alert>⚠️ "+h(S.err)+"</div>":"")+
     "<div class=pgp-tools><label>ឆ្នាំសិក្សា <select data-year>"+years().map(function(v){return"<option value="+v+(v===S.y?" selected":"")+">"+yearLabel(v)+(S.cloud[v]?" ✓":"")+"</option>"}).join("")+"</select></label>"+
     "<button type=button class=primary id=pgpSave data-a=save>💾 រក្សាទុក</button><button type=button data-a=dup>📄 ចម្លងសម្រាប់ឆ្នាំថ្មី</button>"+
     "<button type=button data-a=prPlan>🖨️ ផែនការ</button><button type=button data-a=prLog>🖨️ កំណត់ត្រា</button>"+
     "<span id=pgpSt></span></div>"+
     "<div class=pgp-tools><button type=button data-a=reload>↻ ទាញពី Cloud</button><button type=button data-a=exp>⬇️ Export</button><button type=button data-a=imp>⬆️ Import</button><button type=button class=danger data-a=del>🗑️ លុបឆ្នាំនេះ</button><input type=file accept='.json,application/json' data-file hidden></div>"+
-    "<div class=pgp-tabs role=tablist><button type=button role=tab data-tab=plan aria-selected="+(S.tab==="plan")+">ផែនការ</button><button type=button role=tab data-tab=log aria-selected="+(S.tab==="log")+">កំណត់ត្រា</button></div>"+
+    tabBar()+
     infoE()+(S.tab==="plan"?planE():logE())+"</div>";
   window.scrollTo(0,y);
   paintStatus();

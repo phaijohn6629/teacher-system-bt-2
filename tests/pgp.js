@@ -106,12 +106,42 @@ ok(lg.cont.indexOf("pgp-logo")<0&&planHtml(s,"2026",{}).indexOf("pgp-logo")<0&&p
 ok(P.indexOf('LOGO_URL="logo-moeys.jpg"')>0&&/var w=\[prepLogo\(\)/.test(P),"print waits for logo");
 /* ការតភ្ជាប់ · សិទ្ធិ · ឯកជនភាព */
 ok(H.indexOf('<section id="p23" hidden></section>')>0&&H.indexOf('data-p="p23"')<0&&H.indexOf("pgp.js")<0,"index: empty section, no static menu or script");
-ok(/function admMount\(\)\{\s*if\(!isAdm\(\)\|\|LAZY\.pgp\)return;/.test(S),"mount is Admin only");
+ok(/function pgpMount\(\)\{[\s\S]{0,120}if\(!canK\(\)\)\{/.test(S)&&S.indexOf('LAZY.pgp=isAdm()?["pgplead.js?v=')>0&&/:\["pgplead\.js\?v=\d+"\];/.test(S),"mount: leads only get pgplead.js, own plan Admin only");
 ok(!/var LAZY=\{[^\n]*pgp/.test(S)&&!/var SNG=[^\n]*p23/.test(S)&&!/var FN=[^\n]*p23/.test(S),"not in static lists");
-ok(S.indexOf('if(p==="p23"&&!isAdm())p="p0"')>0,"show() guard");
+ok(S.indexOf('if(p==="p23"&&!canK())p="p0"')>0,"show() guard");
 ok(!/var BKC=\[[^\]]*"pgp"/.test(S)&&S.indexOf('F.collection(window.db,"pgp"),F.where("o","==",who.id)')>0,"backup uses owner query");
-var rb=R.slice(R.indexOf("match /pgp/{id}"),R.indexOf("match /{document=**}",R.indexOf("match /pgp/{id}")));
+var rb=R.slice(R.indexOf("match /pgp/{id}"),R.indexOf("function pgpLead()"));
 var al=rb.match(/allow [^;]+;/g)||[];
 ok(al.length===5&&al.every(function(a){return a.indexOf("isAdmin()")>0&&a.indexOf("myId()")>0}),"every pgp rule: Admin + own");
 ok(G.indexOf("rean-pgp-*.json")>=0,"export files ignored by git");
+/* ===== 📥💬 ផ្ទាំងក្រុមបច្ចេកទេស (pgplead.js) ===== */
+var Q=read("pgplead.js");
+(function(){
+eval(Q.slice(Q.indexOf("/*@CORE*/"),Q.indexOf("/*@END*/")));
+ok(ST1.map(function(x){return x[1]}).join()==="មិនទាន់ដាក់,ពិនិត្យរួច-ស្នើកែសម្រួល,សម្រេចឯកភាព"&&ST2.map(function(x){return x[1]}).join()==="មិនទាន់កែ,កែសម្រួលរួច-ឯកភាព","status wording");
+ok(CHIPS.map(function(c){return c[2].length}).join()==="2,4,2","8 quick phrases in 3 groups");
+var cr=cleanRow({s1:"zz",s2:"rev",d1:"2026-13-01",d2:"2026-12-05",note:new Array(999).join("a"),x:1});
+ok(cr.s1===""&&cr.s2===""&&cr.d1===""&&cr.d2==="2026-12-05"&&cr.note.length===MAX.note&&!("x" in cr),"row cleaned");
+var rw=listRows([{id:"T1",name:"ក"},{id:"T2",name:"ខ"}],{T2:{s1:"ok"},x_abcd:{nm:"គ",s1:"rev"}});
+ok(rw.map(function(x){return x.nm}).join()==="ក,ខ,គ"&&rw[2].man&&!rw[0].man,"teacher list first, added names after");
+var sm=summary(rw);ok(sm.all===3&&sm.ok===1&&sm.rev===1&&sm.none===1,"summary");
+ok(state(cleanRow({s1:"rev",s2:"ok"}))==="ok"&&match(rw[2],"គ","rev")&&!match(rw[2],"ក",""),"state and filter");
+ok(addPhrase("","A",9).v==="A"&&addPhrase("x \n\n","A",9).v==="x\nA"&&addPhrase("A","A",9).s==="dup"&&addPhrase("12345678","AB",9).s==="full","phrase append");
+var cc=cleanCon({rd:2,goals:[{fb:"f"}],date:"x"});ok(cc.goals.length===3&&cc.rd==="1"&&cc.date===""&&!conEmpty(cc)&&conEmpty(cleanCon({})),"consultation cleaned");
+var sh=subHtml(listRows([{id:"T1",name:"<img src=x>"}],{T1:{s1:"ok",note:"<script>"}}),"2026",{school:"<b>",foot:"<div class=cxf></div>"});
+ok(sh.indexOf("<img")<0&&sh.indexOf("<script")<0&&sh.indexOf("<b>")<0&&sh.indexOf("ព្រះរាជាណាចក្រកម្ពុជា")>0&&sh.indexOf("<div class=cxf>")>0,"summary report escaped, official header and footer");
+ok(sh.indexOf(ST2[0][1])<0,"round 2 is a dash when agreed in round 1");
+var ch=conHtml({tnm:"<i>",goals:[{title:"<u>",fb:"</div><script>"}],concl:"c",date:"2026-12-05",rd:"2"},"2026",{school:"s",headName:"<s>",fs:9});
+ok(conHtml({concl:"a\n\nb"},"2026",{school:"s",compact:true}).indexOf(">a b</div>")>0,"compact joins lines");
+ok(ch.indexOf("<i></i><i></i>")>0&&ch.indexOf("<u>")<0&&ch.indexOf("<script")<0&&ch.indexOf("<s>")<0&&ch.indexOf("<b><i>")<0,"consultation escaped, empty goals ruled");
+var a=ch.indexOf(L_MGMT),b2=ch.indexOf(L_TEACHER),c2=ch.indexOf("<div class='rb moul'>"+L_HEAD);
+ok(a>0&&a<b2&&b2<c2&&(ch.match(/class='rc rc/g)||[]).length===3&&ch.indexOf("--pgl-fs:9pt")>0&&ch.indexOf("លើកទី ២")>0,"3 signature blocks, round, font size");
+})();
+["pgpsub","pgpcon"].forEach(function(k){
+  var i=R.indexOf("match /"+k+"/{id}"),blk=R.slice(i,R.indexOf("\n    }",i)),al=blk.match(/allow [^;]+;/g)||[];
+  ok(i>0&&al.length>=3&&al.every(function(x){return x.indexOf("pgpLead()")>0}),k+" rules: leads only");
+  ok(S.indexOf('"'+k+'"')>0&&read("storeadm.js").indexOf('"'+k+'"')>0,k+" in backup and storage panel");
+});
+ok(R.indexOf("function pgpLead() { return isAdmin() || isObsLead(); }")>0,"lead = Admin or klead");
+ok(H.indexOf("pgplead.js")<0&&Q.indexOf('collection(root.db,"pgp")')<0&&Q.indexOf('"pgp",')<0,"lead file never reads the private plan");
 print("pgp: checks "+n+" bad "+bad);

@@ -63,6 +63,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 group tabs: «📥 ការដាក់ និងពិនិត្យ» + «💬 ការប្រឹក្សា ៣ គោលដៅ» (2026-12-05) — `pgplead.js` (new), `pgp.js`, `script.js`, `style.css`, `storeadm.js`, `firestore.rules` (**must be published**), `tests/pgp.js`, `sw.js` v231
+- Access = `canK()` (Admin · ប្រធាន · អនុប្រធាន). `pgpMount()` replaces `admMount()`; it runs in `goApp` and `afterTeachers` and removes the menu if the role is lost. Leads load only `pgplead.js`; the personal plan/log (`pgp.js`, collection `pgp`) stays Admin-only.
+- `pgpsub/{year}_{teacherId}` = `{y,t,j,r,u,ub}` (added names use `t=x_…`, name inside `j`). `pgpcon/{id}` = same + `o`. Transaction with `r` check, `tx.update`. Rules: `pgpLead()` = Admin or `cfg/klead`; consultation delete = Admin or creator. Both are in `BKC` and `storeadm.js` `COLS`.
+- Print: standard `.pg` header; log uses `wpFoot`; consultation uses `.rsg` 3 blocks (management left · teacher · head right). Signature image only when the printer's role is ប្រធាន. `_fit` shrinks type, then joins phrase lines, to keep 1 A4 page (limits fb 900, concl 600).
+- Verified in headless Chrome (real `index.html`, in-memory fake Firebase; Admin, head, member; desktop and 390 px; PDFs). Not tested against real rules, in Safari or on a phone. Guide book not updated.
+
 ### ✅ p22 Playbook Batch 3 (final): 16 → 20 methods (2026-12-05) — `tmstage.js`, `teachmethods.js`, `tests/teachmethods.js`, `sw.js` v230
 - Added `carousel` (group), `recip` (group), `qa` (modern), `polya` (explore), 4 steps and 3 math examples each. Role badges (`cr…`) and Pólya strategy cards (`c…`) are card actors.
 - The user's request was cut off inside Pólya step 3; steps 3–4 and the rectangle problem (P = 36 cm) follow the standard Pólya model.
