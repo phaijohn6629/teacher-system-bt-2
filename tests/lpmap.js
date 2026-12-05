@@ -96,6 +96,11 @@ ok(lpHwItems(HW).join("|")==="កំណត់ ចំនួន|គណនា $1.5+
 ok(lpWsItems(HW).length===3,"short worksheet is topped up from the same point's homework");
 ok(lpWsItems({worksheet:["a","b","c"],steps:HW.steps}).join("")==="abc","full worksheet is left as it is");
 ok(lpWsItems({ex:{drill:["d"],ws:[],hw:[]},steps:HW.steps}).join("")==="d","structured plans keep their own items");
+ok(lpWsClass(HW).length===1&&lpWsHw(HW).length===2,"homework is listed apart from the class exercises");
+var SX={ex:{drill:["d"],ws:["w","d"],hw:["h","w"]}};ok(lpWsClass(SX).join("")==="dw"&&lpWsHw(SX).join("")==="h","no exercise appears in both lists");
+var PB={title:"A",steps:[{n:"s",t:3,tc:[],ct:[],st:[]}]},OV=lpOverlay(PB,lpSanE({title:"B",steps:[{tc:["x"],ct:[],st:[],n:"ថ្មី",t:7.5}],ws:["c"],hw:["h"]}));
+ok(OV.titleEd&&OV.title==="B"&&OV.steps[0].n==="ថ្មី"&&OV.steps[0].t===7.5&&OV.ex.hw.join()==="h"&&OV.wsEdited&&PB.title==="A"&&PB.steps[0].t===3,"edited title, step name, minutes and homework · original untouched");
+ok(!lpOverlay(PB,{title:"A"}).titleEd&&lpOverlay(PB,lpSanE({ws:["c"]})).ex.hw.length===0,"unchanged title not flagged · old edits keep one list");
 window={};eval(read("lessonplans.js"));var L=window.LPX;
 ok(L["12_22#4.ក"]===L["12_22#4"]&&L["12_22#4.ខ"]===L["12_22#_indet"]&&L["12_22#4.គ"]===L["12_22#_indet"]&&L["12_22#5.ក"]===L["12_22#5"],"grade 12 nested keys");
 ok(/id="lpTree"/.test(read("index.html"))&&!/id="lpS2"/.test(read("index.html"))&&/curtree\.js\?v=/.test(read("index.html")),"tree selector in index.html");

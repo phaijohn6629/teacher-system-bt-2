@@ -63,6 +63,13 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### 🚧 p21 lesson plans, Batch 4: fields, editor, PDF, print fixes (2026-12-05, **not committed**) — `script.js`, `lpstore.js`, `index.html`, `style.css`, `tests/lpmap.js`, `tests/lpsave.js`, `sw.js` v238
+- New `#lpXd` panel: period, attendance (total/female/absent/absent female), evaluation criteria, 3 reflection fields. Sections ៦ and ៧ before the signature; empty = dotted lines. Saved in the snapshot `ctl.x` (no rules change). Cleared only when generating away from an open saved plan; typed values of an unsaved plan stay.
+- Editor: step name + minutes (stored as 45-min base), separate class-exercise and homework lists. Worksheet has its own homework section (no points, no answer boxes). An edited title replaces the lesson name in section ២ and on the worksheet.
+- «📄 ទាញយក PDF» = `lpPdf()`: one `.lp-sheet` per page via html2pdf; `pdfLineFix` → `<lp-w>` wrappers in flex/grid → `khSeg` boxes; all SVG (figures **and KaTeX radicals**) rasterized; ruled lines are real elements. Formula fitting uses `font-size`, never `zoom`.
+- Print faults fixed: sheet 283 mm = 11 + 264 body + 8; `.lp-shb{display:flow-root}`; repagination when images finish loading; narrow-screen rules no longer reflow the A4 sheets; `.lp-a4 th/td` black in any theme.
+- Verified in headless Chrome (real `index.html`, Firebase blocked, fake data): all 351 plan keys × 45/90 → 0 cut sheets, 0 KaTeX errors, 0 print-layout overlaps; PDF layout 1 first-load hit (`8_7#1@45`, not reproducible once assets settled). Not tested: Safari, phone, live site. Guide ch. 6 not updated.
+
 ### ✅ p21 lesson plans, Batch 3: Firestore save / load / history (2026-12-05) — `lpstore.js` (new), `script.js`, `index.html`, `style.css`, `storeadm.js`, `firestore.rules` (**must be published**), `tests/lpsave.js` (new), `sw.js` v237
 - `lpsaved/{teacherId}_…` = `{o,n,g,l,k,du,cl,d,j,r,u,cr}`; `j` = `{v:1,ctx,ctl,P}` with `P` the full on-screen content (edits and auto exercises included), so loading never regenerates. Private: owner read/write; Admin read + delete only. Transaction with `r` check, `tx.update`.
 - Lazy group `lps` (`NEED.p21=["cur","tm","lps"]`). New optional class field `#lpK` (suggestions from `rs.c`), shown in the A4 «បង្រៀនថ្នាក់» line.

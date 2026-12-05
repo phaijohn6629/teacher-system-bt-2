@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=196">
+<link rel="stylesheet" href="style.css?v=197">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=8">
@@ -351,10 +351,25 @@
       <label for="lpD">កាលបរិច្ឆេទបង្រៀន</label><input type="date" id="lpD">
       <label for="lpW">សប្តាហ៍ទី</label><select id="lpW"></select>
       <label for="lpTh">ប្រធានក្រុមបច្ចេកទេស</label><select id="lpTh"></select>
+      <details class="lp-qc" id="lpXd"><summary>🧾 ម៉ោង · វត្តមាន · ការវាយតម្លៃ</summary>
+        <label for="lpPd">ម៉ោងសិក្សា</label><input id="lpPd" maxlength="30" autocomplete="off" placeholder="ឧ. ម៉ោងទី ១–២">
+        <div class="lp-xn">
+          <label>សិស្សសរុប<input id="lpN1" type="number" min="0" max="999" inputmode="numeric"></label>
+          <label>ស្រី<input id="lpN2" type="number" min="0" max="999" inputmode="numeric"></label>
+          <label>អវត្តមាន<input id="lpN3" type="number" min="0" max="999" inputmode="numeric"></label>
+          <label>អវត្តមានស្រី<input id="lpN4" type="number" min="0" max="999" inputmode="numeric"></label>
+        </div>
+        <label for="lpEv">លក្ខណៈវិនិច្ឆ័យវាយតម្លៃ <small>(១ បន្ទាត់ = ១ ចំណុច)</small></label><textarea id="lpEv" rows="3" maxlength="1500"></textarea>
+        <label for="lpR1">ឆ្លុះបញ្ចាំង ៖ ចំណុចដែលសម្រេចបាន</label><textarea id="lpR1" rows="2" maxlength="1500"></textarea>
+        <label for="lpR2">ចំណុចដែលត្រូវកែលម្អ</label><textarea id="lpR2" rows="2" maxlength="1500"></textarea>
+        <label for="lpR3">ផែនការសម្រាប់ម៉ោងបន្ទាប់</label><textarea id="lpR3" rows="2" maxlength="1500"></textarea>
+        <p class="note">ទុកទទេ = បោះពុម្ពជាបន្ទាត់ចុចៗ សម្រាប់សរសេរដោយដៃ · រក្សាទុកជាមួយកិច្ចតែងការ (💾)</p>
+      </details>
       <details class="lp-qc"><summary>🔗 គ្រប់គ្រង QR Code (១–៤)</summary><div id="lpQ4"></div><p class="note">បញ្ចូលតំណ (https) ឬ Upload រូប QR ផ្ទាល់ខ្លួន + ចំណងជើងរង · ទទេ = QR ស្វ័យប្រវត្តិទៅទំព័រហ្វឹកហាត់</p></details>
       <button type="button" id="lpGen" class="primary">✨ បង្កើតកិច្ចតែងការ</button>
       <button type="button" id="lpEdit">✏️ កែសម្រួលខ្លឹមសារ</button>
-      <button type="button" id="lpPr" onclick="lpPrint()">🖨️ បោះពុម្ព / PDF</button>
+      <button type="button" id="lpDl" onclick="lpPdf()">📄 ទាញយក PDF</button>
+      <button type="button" id="lpPr" onclick="lpPrint()">🖨️ បោះពុម្ព</button>
       <div class="lp-save"><button type="button" id="lpSv">💾 រក្សាទុក</button><button type="button" id="lpHi">📚 ប្រវត្តិ</button></div>
       <p class="note" id="lpDocSt" aria-live="polite"></p>
       <p class="note" id="lpSt">ជ្រើសរើសជម្រើស ហើយចុចប៊ូតុងខាងលើ។</p>
@@ -370,6 +385,8 @@
           <span class="k" id="lpKL">មេរៀនទី</span><b>៖</b><span class="v" id="lpHL"><i></i></span>
           <span class="k">រយៈពេល</span><b>៖</b><span class="v"><span class="lp-mu" id="lpHU">៤៥ នាទី</span></span>
           <span class="k">បង្រៀនថ្នាក់</span><b>៖</b><span class="v" id="lpHG"><i></i></span>
+          <span class="k">ម៉ោងសិក្សា</span><b>៖</b><span class="v" id="lpHP"><i></i></span>
+          <span class="k">វត្តមានសិស្ស</span><b>៖</b><span class="v" id="lpHA"><i></i></span>
           <span class="k">បង្រៀនដោយ</span><b>៖</b><span class="v"><span class="lp-mu" id="lpHT">…</span></span>
         </div>
         <h3 class="lp-h"><span class="lp-bd">១</span>វត្ថុបំណង ៖ <small>បន្ទាប់ពីសិក្សាមេរៀននេះចប់សិស្សនឹង</small></h3>
@@ -398,6 +415,10 @@
           <thead><tr><th>សកម្មភាពគ្រូ</th><th>ខ្លឹមសារមេរៀន</th><th>សកម្មភាពសិស្ស</th></tr></thead>
           <tbody id="lpSteps"></tbody>
         </table></div>
+        <h3 class="lp-h"><span class="lp-bd">៦</span>ការវាយតម្លៃ ៖ <small>លក្ខណៈវិនិច្ឆ័យ</small></h3>
+        <div class="lp-xs" id="lpEvB"></div>
+        <h3 class="lp-h"><span class="lp-bd">៧</span>ការឆ្លុះបញ្ចាំងក្រោយបង្រៀន</h3>
+        <div class="lp-xs" id="lpRfB"></div>
         <div class="lp-sg" id="lpSG">
           <div class="lp-sc">
             <div class="lp-sx"><div class="lp-tt"><span>បានឃើញ និងឯកភាព</span><span class="lp-mu">ជ.គណៈគ្រប់គ្រងសាលារៀនជំនាន់ថ្មី</span></div><i class="lp-sp"></i><span class="lp-mu lp-nm" id="lpSM">…</span></div>
@@ -715,7 +736,7 @@
 <script src="khseg.js?v=4"></script>
 <script src="stid.js?v=3"></script>
 <script src="curtree.js?v=2"></script>
-<script src="script.js?v=291"></script>
+<script src="script.js?v=292"></script>
 <script src="gauth.js?v=2"></script>
 <script src="colmap.js?v=2"></script>
 <script src="walker.js?v=9"></script>

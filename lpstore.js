@@ -26,6 +26,9 @@ function skeleton(names){return{title:"",obj:{knowledge:[],skills:[],attitude:[]
 function noFigs(P){return Object.assign({},P,{steps:P.steps.map(function(S){var o=Object.assign({},S);delete o.fg;return o})})}
 function cleanSel(a){return(Array.isArray(a)?a:[]).slice(0,12).map(function(x){x=x||{};return{n:str(x.n,40),lab:str(x.lab,60),t:str(x.t,600),up:(Array.isArray(x.up)?x.up:[]).map(function(u){return str(u,600)}),fb:str(x.fb,40)}}).filter(function(x){return x.n})}
 function strs(a){return(Array.isArray(a)?a:[]).map(function(x){return String(x==null?"":x)})}
+/* ម៉ោងសិក្សា · វត្តមាន · ការវាយតម្លៃ · ការឆ្លុះបញ្ចាំង (ឯកសារចាស់គ្មាន → ទទេ) */
+function cleanX(x){x=x||{};var n=Array.isArray(x.n)?x.n:[],r=Array.isArray(x.rf)?x.rf:[];
+  return{pd:str(x.pd,30),n:[0,1,2,3].map(function(i){return/^\d{1,3}$/.test(n[i]||"")?String(n[i]):""}),ev:str(x.ev,1500),rf:[0,1,2].map(function(i){return str(r[i],1500)})}}
 /* ផ្ទៀងផ្ទាត់ j មុនបង្ហាញ · ទិន្នន័យខូច → null */
 function parseSnap(j){
   var o;try{o=JSON.parse(j)}catch(e){return null}
@@ -33,9 +36,9 @@ function parseSnap(j){
   var g=String(o.ctx.g),l=String(o.ctx.l);if(!/^(7|8|9|10|11|12)$/.test(g)||!/^\d{0,4}$/.test(l))return null;
   var c=o.ctl||{};
   o.P.title=String(o.P.title||"");
-  o.P.steps=o.P.steps.map(function(S){if(!S)return S;S.tc=strs(S.tc);S.ct=strs(S.ct);S.st=strs(S.st);return S});
+  o.P.steps=o.P.steps.map(function(S){if(!S)return S;S.tc=strs(S.tc);S.ct=strs(S.ct);S.st=strs(S.st);if(S.n!=null)S.n=String(S.n);if(S.t!=null)S.t=+S.t||0;return S});
   return{v:1,ctx:{g:g,l:l,sel:cleanSel(o.ctx.sel),miss:strs(o.ctx.miss),nows:strs(o.ctx.nows)},
-    ctl:{m:str(c.m,40),t:str(c.t,40),du:+c.du===90?90:45,d:/^\d{4}-\d{2}-\d{2}$/.test(c.d||"")?c.d:"",w:/^([1-9]|1\d|20)$/.test(c.w||"")?c.w:"",th:str(c.th,40),cl:str(c.cl,30)},P:o.P};
+    ctl:{m:str(c.m,40),t:str(c.t,40),du:+c.du===90?90:45,d:/^\d{4}-\d{2}-\d{2}$/.test(c.d||"")?c.d:"",w:/^([1-9]|1\d|20)$/.test(c.w||"")?c.w:"",th:str(c.th,40),cl:str(c.cl,30),x:cleanX(c.x)},P:o.P};
 }
 function fields(name,s){return{n:str(name,200),g:s.ctx.g,l:s.ctx.l,k:s.ctx.sel.map(function(x){return x.n}).join("+").slice(0,200),du:s.ctl.du,cl:s.ctl.cl,d:s.ctl.d,j:JSON.stringify(s)}}
 function newDoc(uid,f,now){return Object.assign({o:uid},f,{r:1,u:now,cr:now})}
@@ -70,7 +73,7 @@ function cls(){var e=$("lpK");return e?e.value.trim().slice(0,30):""}
 function build(){
   var X=lpDone;
   return{v:1,ctx:{g:String(X.g),l:String(X.l),sel:cleanSel(X.sel),miss:strs(X.miss),nows:strs(X.nows)},
-    ctl:{m:lpPick("lpM"),t:lpPick("lpT"),du:lpDu(),d:$("lpD").value,w:$("lpW").value,th:$("lpTh").value,cl:cls()},P:lpLast};
+    ctl:{m:lpPick("lpM"),t:lpPick("lpT"),du:lpDu(),d:$("lpD").value,w:$("lpW").value,th:$("lpTh").value,cl:cls(),x:lpXG()},P:lpLast};
 }
 function ready(){return!!lpDone&&!lpBlock()}
 function dirty(){if(!S.cur)return false;if(S.lost)return true;return!lpDone||JSON.stringify(build())!==S.cur.sig}
@@ -84,7 +87,8 @@ function fillClasses(){
   var v=((typeof rs!=="undefined"&&rs&&rs.c&&who&&rs.c[who.id])||[]).filter(function(c){return c&&parseInt(c.n,10)===g}).map(function(c){return"<option value='"+h(c.n)+"'>"}).join("");
   if(d.dataset.v!==v){d.dataset.v=v;d.innerHTML=v}
 }
-function keep(){return!S.lost||confirm("មានអត្ថបទកែដែលមិនទាន់ចូល Cloud · បោះបង់ហើយបន្ត?")}
+function xsig(){return JSON.stringify(lpXG())}
+function keep(){return!(S.lost||S.cur&&S.cur.x!==xsig())||confirm("មានអត្ថបទកែដែលមិនទាន់ចូល Cloud · បោះបង់ហើយបន្ត?")}
 /* «✨ បង្កើត» = កិច្ចតែងការថ្មី (ការរក្សាទុកលើកក្រោយ មិនសរសេរជាន់ឯកសារដែលធ្លាប់បើក) */
 function reset(){S.cur=null;S.lost=false;paint()}
 /* សរសេរ ៖ cur → update (ពិនិត្យ r) · គ្មាន cur → ឯកសារថ្មី */
@@ -110,7 +114,7 @@ function save(){
   S.busy=true;paint();
   return put(id,f,cur?cur.r:null).then(function(res){
     S.busy=false;if(res.exists)throw{lpConflict:true};
-    S.cur={id:id,r:res.r,n:f.n,sig:sig};S.lost=false;paint();say("✅ បានរក្សាទុក «"+f.n+"»");return true;
+    S.cur={id:id,r:res.r,n:f.n,sig:sig,x:JSON.stringify(s.ctl.x)};S.lost=false;paint();say("✅ បានរក្សាទុក «"+f.n+"»");return true;
   }).catch(function(e){
     S.busy=false;paint();
     if(e&&e.lpConflict){
@@ -130,7 +134,7 @@ function show(snap){
     var keys=X.sel.map(function(x){return x.n}),all=lpTreeSet(keys);
     [["lpM",c.m],["lpT",c.t],["lpDu",String(c.du)],["lpD",c.d],["lpW",c.w]].forEach(function(p){$(p[0]).value=p[1]});
     if($("lpK"))$("lpK").value=c.cl;
-    lpPeople();if([].some.call($("lpTh").options,function(op){return op.value===c.th}))$("lpTh").value=c.th;
+    lpXS(c.x);lpPeople();if([].some.call($("lpTh").options,function(op){return op.value===c.th}))$("lpTh").value=c.th;
     lpEKey=lpEKeyFor(X.g,X.l,keys);lpDone={g:X.g,l:X.l,sel:X.sel,miss:X.miss,nows:X.nows};
     lpDur();lpRender(snap.P);lpHeader();lpFooter();lpMeta();lpState("");lpBadges();fillClasses();
     return all;
@@ -141,7 +145,7 @@ function open(id){
   var snap=parseSnap(x.j);if(!snap){alert("ឯកសារនេះខូចទ្រង់ទ្រាយ មិនអាចបើកបានទេ");return}
   close();S.cur=null;S.lost=false;
   show(snap).then(function(all){
-    S.cur={id:x.id,r:x.r,n:x.n,sig:JSON.stringify(build())};paint();
+    S.cur={id:x.id,r:x.r,n:x.n,sig:JSON.stringify(build()),x:xsig()};paint();
     $("lpSt").textContent=all?"📂 បានបើក «"+x.n+"»":"⚠️ បានបើក «"+x.n+"» ប៉ុន្តែចំណុចរងខ្លះមិនមានក្នុងកម្មវិធីសិក្សាបច្ចុប្បន្ន";
     $("lpA4").scrollIntoView({block:"start"});
   }).catch(function(e){console.error("lpsaved open:",e);alert("មិនអាចបើកបានទេ\n\n"+(e&&e.message||e))});
@@ -232,6 +236,7 @@ function mount(){
   $("lpSv").onclick=function(){save()};$("lpHi").onclick=history;
   $("lpK").oninput=function(){lpHeader();lpPages();paint()};
   var c=$("p21").querySelector(".lp-ctl");
+  c.addEventListener("input",function(e){if(e.target.closest("#lpXd"))paint()});
   c.addEventListener("change",function(e){if(e.target.id==="lpG"){$("lpK").value="";lpHeader();fillClasses()}paint()});
   paint();
 }
