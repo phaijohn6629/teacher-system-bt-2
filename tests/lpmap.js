@@ -110,4 +110,35 @@ var sy="មេរៀន ជ្រើស ឡើង ដោយ ហើយ ស្ត�
 ok(sy.join("|")==="មេ|រៀ|ន| |ជ្រើ|ស| |ឡើ|ង| |ដោ|យ| |ហើ|យ| |ស្ត្រី| |C|a|f|é","PDF line fix measures whole Khmer syllables: "+sy.join("|"));
 ok(/R\.length-1;k>=0;k--/.test(blk(/function pdfLineFix\(/,/\n\/\* PDF៖ រុញ/)),"PDF line fix takes the last rect with width (Safari)");
 ok(!/\.lp-[^{}\n]*\{[^}\n]*(break-word|break-all)/.test(read("style.css")),"no break-word/break-all on lesson-plan rules");
+/* 📐 Batch 4.2 ៖ តម្រឹម ៣ ជួរឈរ (ច្បាប់អចិន្ត្រៃយ៍ក្នុង CLAUDE.md) ៖ ដំណាក់កាលវិធី និងចំណុចរងនីមួយៗ = <tr> ផ្ទាល់ */
+eval(blk(/var LPPH=/,/\nfunction lpRender\(/));
+function lpLi(a){return"<ul>"+(a||[]).map(function(x){return"<li>"+x+"</li>"}).join("")+"</ul>"}
+function mkS(t){return{title:"G · "+t,obj:{},steps:[0,1,2,3,4].map(function(i){return{n:"s"+i,tc:[t+"-t"+i,"same"],ct:[t+"-c"+i],st:[t+"-s"+i,"same"],fg:i>=2?[t+"-f"+i]:[]}})}}
+lessonPlanDB={"2_1#1":mkS("P"),"2_1#2":mkS("Q")};
+window.TMLIB=TMLIB;function esc(s){return String(s)}
+var CP=lpCombine("2","1",[S1("1"),S1("2")]).P;
+[2,3,4].forEach(function(i){
+  P2={lpM:"induct",lpT:"cafe"};
+  var F=lpFlow(CP.steps[i],i),R=lpRows(F.tc,CP.steps[i].ct,F.st,CP.steps[i].fg,CP.steps[i].pfg);
+  var ph=R.filter(function(b){return b.type==="ph"}),pt=R.filter(function(b){return b.type==="part"});
+  var want=0;["induct","cafe"].forEach(function(id){lpTm(id).lp.ph.forEach(function(a){if(a[0]===i)want++})});
+  ok(ph.length===want&&ph.every(function(b){return b.tc.length===1&&b.st.length===1&&b.tc[0].split("]")[0]===b.st[0].split("]")[0]}),"step "+(i+1)+": one row per method phase, teacher and student matched ("+ph.length+"/"+want+")");
+  ok(pt.length===2&&["P","Q"].every(function(t,k){var b=pt[k],h="ផ្នែកទី "+kn(k+1);return["tc","ct","st"].every(function(c){return b[c][0].indexOf("▸ "+h)===0&&b[c].join().indexOf(t+"-"+c.charAt(0)+i)>=0&&b[c].join().indexOf((k?"P":"Q")+"-")<0})&&b.fg.join()===t+"-f"+i}),"step "+(i+1)+": each sub-point has its own row in all 3 columns, with its own figures");
+  ok(pt.every(function(b){return b.tc.indexOf("same")>0&&b.st.indexOf("same")>0}),"step "+(i+1)+": a line shared by two sub-points stays in both rows");
+  ok(R.every(function(b){return b.tc.concat(b.st,b.ct).filter(function(x){return/^▸/.test(x)}).length<=3&&!(b.type==="ph"&&b.tc.join().indexOf("▸")>=0)}),"step "+(i+1)+": no row mixes phases and sub-points");
+  var H=lpStepRows(CP.steps[i],i);
+  ok(H.split("<tr ").length-1===R.length&&(H.match(/lp-rp/g)||[]).length===want&&(H.match(/lp-rt/g)||[]).length===2&&(H.match(/lp-cont/g)||[]).length===R.length-1,"step "+(i+1)+": rendered as separate <tr> sub-rows with dividers");
+  /* ✏️ កែដោយដៃ / បើកពីកិច្ចតែងការដែលបានរក្សាទុក ៖ បញ្ជីរាបស្មើដដែល → ជួរដេកដដែល */
+  var E=lpOverlay(CP,lpSanE({steps:CP.steps.map(function(S,j){var G=lpFlow(S,j);return{tc:G.tc,ct:S.ct,st:G.st}})}));
+  var J=JSON.parse(JSON.stringify(E)),G=lpFlow(J.steps[i],i);
+  ok(JSON.stringify(lpRows(G.tc,J.steps[i].ct,G.st,J.steps[i].fg,J.steps[i].pfg))===JSON.stringify(R),"step "+(i+1)+": edited + saved plan keeps the same rows");
+});
+P2={lpM:"",lpT:""};
+var one=lpRows(["a","b"],["c"],["d"],["f"]);ok(one.length===1&&one[0].type==="gen"&&one[0].fg.join()==="f","single plan without a method stays one row");
+ok(lpRows([],[],[],[]).length===1,"empty step still renders one row");
+var old=lpRows(["▸ ផ្នែកទី ១","x","▸ ផ្នែកទី ២","y"],["▸ ផ្នែកទី ១ ៖ A","▸ ផ្នែកទី ២ ៖ B"],["▸ ផ្នែកទី ១","▸ ផ្នែកទី ២"],["g"]);
+ok(old.length===2&&old[1].fg.join()==="g"&&old[1].tc.join()==="▸ ផ្នែកទី ២,y","plan saved before sub-rows splits by its headings");
+ok(lpHwItems({steps:[0,0,0,0,{ct:["▸ ផ្នែកទី ១ ៖ A","១. កំណត់","▸ ផ្នែកទី ២ ៖ B","២. គណនា"]}]}).join("|")==="កំណត់|គណនា","sub-point headings are not homework");
+ok(/lp-rp"\)\|\|!body\.children\.length/.test(S)&&/Math\.max\(k,Math\.min\(2,n\)\)/.test(S),"pagination keeps phase rows whole and sub-point headings aligned");
+ok(/Lesson Plan \(p21\) 3-Column Horizontal Alignment Standard/.test(read("CLAUDE.md")),"alignment rule recorded in CLAUDE.md");
 print("lpmap: checks "+n+" bad "+bad);

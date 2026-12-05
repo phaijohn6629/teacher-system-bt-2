@@ -23,7 +23,7 @@ function parseKey(k){var m=/^(\d{1,2})_(\d{1,4})#(.*)$/.exec(k);if(!m||+m[1]<7||
 function pendingMig(edits,done){return Object.keys(edits||{}).sort().filter(function(k){return parseKey(k)&&(done||{})[k]!==hash(JSON.stringify(edits[k]))})}
 function skeleton(names){return{title:"",obj:{knowledge:[],skills:[],attitude:[]},mat:{st:[],tc:[]},steps:[3,5,23,9,5].map(function(t,i){return{n:names[i],t:t,tc:[],ct:[],st:[]}})}}
 /* ខ្លឹមសារមូលដ្ឋានស្វ័យប្រវត្តិបង្កើតលំហាត់ចៃដន្យ → រូបគូរអាចមិនត្រូវនឹងអត្ថបទដែលបានកែ → ដកចេញ */
-function noFigs(P){return Object.assign({},P,{steps:P.steps.map(function(S){var o=Object.assign({},S);delete o.fg;return o})})}
+function noFigs(P){return Object.assign({},P,{steps:P.steps.map(function(S){var o=Object.assign({},S);delete o.fg;delete o.pfg;return o})})}
 function cleanSel(a){return(Array.isArray(a)?a:[]).slice(0,12).map(function(x){x=x||{};return{n:str(x.n,40),lab:str(x.lab,60),t:str(x.t,600),up:(Array.isArray(x.up)?x.up:[]).map(function(u){return str(u,600)}),fb:str(x.fb,40)}}).filter(function(x){return x.n})}
 function strs(a){return(Array.isArray(a)?a:[]).map(function(x){return String(x==null?"":x)})}
 /* ម៉ោងសិក្សា · វត្តមាន · ការវាយតម្លៃ · ការឆ្លុះបញ្ចាំង (ឯកសារចាស់គ្មាន → ទទេ) */

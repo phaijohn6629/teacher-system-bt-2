@@ -61,7 +61,22 @@
 - `firestore.rules` is **not** deployed by git push: after changing it, an Admin must paste it into Firebase Console → Firestore → Rules → Publish.
 - Student pages (`test.html`, `exam.html`) use Firestore **Lite**, which has no timeout of its own: wrap every call with `to(promise, ms)` / `retry()`.
 
+## Lesson Plan (p21) — permanent rules (all batches, grades 7–12)
+- **Lesson Plan (p21) 3-Column Horizontal Alignment Standard:** Inside any teaching step (`ជំហានទី ១–៥`), Teacher Activity (`សកម្មភាពគ្រូ`), Lesson Content (`ខ្លឹមសារមេរៀន`), and Student Activity (`សកម្មភាពសិស្ស`) MUST be horizontally aligned row-by-row (`<tr>`) for every logical block:
+  1. Never dump method/tactic phases and multiple sub-points (`▸ ផ្នែកទី ១`, `▸ ផ្នែកទី ២`, etc.) into a single `<tr>`.
+  2. Each method/tactic phase block gets its own aligned `<tr>` sub-row(s).
+  3. Each selected sub-point (`▸ ផ្នែកទី ១`, `▸ ផ្នែកទី ២`, etc.) starts in its own `<tr>` so all 3 columns begin on the exact same horizontal line across screen, Print, and PDF.
+  4. Apply this rule consistently across all grades (7–12) and verify with automated tests (`tests/lpmap.js`).
+- How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
+
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
+
+### ✅ p21 Batch 4.2: aligned sub-rows in the 3-column table (2026-12-05) — `script.js` (`lpRows`/`lpStepRows`/`lpPaginate`/`lpCombine`), `style.css`, `lpstore.js`, `tests/lpmap.js`, `sw.js` v240
+- Follows the permanent p21 rule above. Row order in a step: method/tactic phase rows → general content → one row per sub-point. A phase row with no content of its own shows the phase title (`.lp-phl`). Dashed light divider between sub-rows.
+- `lpCombine` now adds `▸ ផ្នែកទី N` headings to steps 3, 4 and 5 (de-duplicated within a part only; figures per part in `S.pfg`). Step 2 (review) still takes the first plan only, so it splits by method phases only. Combined plans saved earlier have headings in step 3 only, so their steps 4–5 stay one block until generated again.
+- Pagination: phase rows are never split; a sub-point row keeps its heading + 1 item in every column when cut across pages.
+- Verified (Firebase blocked): 90-min grade 12 `ចំនួនកុំផ្លិច` 1 + 2, Inductive + World Café, in WKWebView and headless Chrome (screen, PDF clone, 8 pages); Chrome print; edit and JSON round trip keep the rows. Audit with the same method pair: 698 single-point and 206 two-point renders → 0 cut sheets, 0 KaTeX errors, 0 misaligned rows. Not tested in the Safari app, on a phone or on the live site. Guide ch. 6 not updated.
+- `tools/lp_check` still has an old hard-coded project path (`R` in `mkh.py`); change it in a scratch copy before use.
 
 ### ✅ p21 Batch 4.1 hotfix: Khmer syllables split in «📄 ទាញយក PDF» in Safari (2026-12-05) — `script.js` `pdfLineFix`, `style.css`, `tests/lpmap.js`, `sw.js` v239
 - Cause: `pdfLineFix` measured one code unit at a time and took the first rect. WebKit gives the first character of a new line an extra rect on the previous line, so the forced `<br>` landed late (`ម|េរៀន`, `ឧ|ទាហរណ៍`). Chrome did not show it.

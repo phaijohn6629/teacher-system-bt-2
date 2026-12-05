@@ -140,8 +140,8 @@
   "v": 5
  },
  "lpstore.js": {
-  "hash": "25c6926d6123bd00ebb99b716202a18df2f27bd0",
-  "v": 3
+  "hash": "7220e164bf5c478931ec3a6fc0251b827ff9accc",
+  "v": 4
  },
  "lsguard.js": {
   "hash": "35c285186489024c5ec07bcaaf90c9561b03cc51",
@@ -248,8 +248,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "ad4c9a01694a1dd21771c0d7d965d39b8b5c5372",
-  "v": 293
+  "hash": "044ddfbba6579f633585b10ec7f9a8ca8d737370",
+  "v": 295
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -268,8 +268,8 @@
   "v": 6
  },
  "style.css": {
-  "hash": "c0367ab66764f1e924aa24565488cdc5cea87c77",
-  "v": 198
+  "hash": "dd28d2769c10eda41625526358716017d720f603",
+  "v": 199
  },
  "teachmethods.js": {
   "hash": "f4b9fdc594ea48176273627c4d13f81d6d1da1b7",
