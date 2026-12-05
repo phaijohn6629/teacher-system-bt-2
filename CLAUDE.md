@@ -63,6 +63,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p22 Playbook Batch 2: 12 → 16 methods (2026-12-05) — `tmstage.js`, `teachmethods.js`, `tests/teachmethods.js`, `sw.js` v229
+- Added `tps` (group), `kwl` (explore), `coop` (group), `gallery` (group), 4 steps and 3 math examples each.
+- New optional step field `from` (positions of **all** actors): on entering the step, actors are placed there and glide to `pos` (KWL step 1 note cards, Cooperative step 1 students). Skipped with reduced motion; print frames ignore it.
+- Verified in headless Chrome (standalone harness, real CSS): all 68 frames of the 16 methods with 0 overlap issues, glide-in measured in real time, modals at desktop and 390 px, browser print (4 new) and html2pdf (Gallery Walk). Not tested in Safari or on a real phone. Guide book not updated.
+
 ### ✅ p22 Playbook Batch 1: 6 → 12 methods (2026-12-05) — `tmstage.js`, `teachmethods.js`, `playbook.css`, `tests/teachmethods.js`, `sw.js` v228
 - Added `pbl` (explore, 5 steps), `prbl` (group, 5), `discover` (explore, 4), `deduct` (modern, 4), `combo` (explore, 4), `direct` (modern, 4, I Do · We Do · You Do), each with its own stage scene.
 - Optional `when` field («ពេលណាគួរប្រើ», modal + print): `{list,note}` (deduct) or `{cols,rows,note}` with 3 columns (combo).

@@ -4,7 +4,7 @@ var window=this,document={addEventListener:function(){},getElementById:function(
 var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")};
 eval(read("tmstage.js"));eval(read("teachmethods.js"));
 var S=window.TMSTAGE,L=window.TMLIB.list;
-ok(L.length===12&&S.keys.length===12,"12 methods, 12 scenes");
+ok(L.length===16&&S.keys.length===16,"16 methods, 16 scenes");
 L.forEach(function(m){
   var sc=S.scene(m.svg);
   ok(sc.steps.length===m.phases.length,m.id+" steps = phases");
@@ -29,9 +29,9 @@ L.forEach(function(m){
   ok(h.indexOf("ជំហានទី 2")>=0&&h.indexOf("<svg")>=0&&h.indexOf(window.TMLIB.rich(m.phases[m.phases.length-1].d))>=0,m.id+" print: current step + full step list");
 });
 /* ប្រភេទ · ចំនួនជំហាន · «ពេលណាគួរប្រើ» */
-var WANT={pbl:["explore",5],prbl:["group",5],discover:["explore",4],deduct:["modern",4],combo:["explore",4],direct:["modern",4]};
+var WANT={pbl:["explore",5],prbl:["group",5],discover:["explore",4],deduct:["modern",4],combo:["explore",4],direct:["modern",4],tps:["group",4],kwl:["explore",4],coop:["group",4],gallery:["group",4]};
 Object.keys(WANT).forEach(function(id){var m=L.filter(function(x){return x.id===id})[0];ok(m&&m.cat===WANT[id][0]&&m.phases.length===WANT[id][1]&&m.math.length===3&&m.caution.length>=3,id+" category / steps / examples")});
-ok(new Set(L.map(function(m){return m.id})).size===12,"unique method ids");
+ok(new Set(L.map(function(m){return m.id})).size===16,"unique method ids");
 L.forEach(function(m){if(!m.when)return;var h=window.TMLIB.printHtml(m,0);ok(h.indexOf("ពេលណាគួរប្រើ")>=0&&(!m.when.rows||(h.indexOf("<table")>=0&&m.when.rows.every(function(r){return r.length===m.when.cols.length}))),m.id+" when-to-use printed")});
 ok(L.filter(function(m){return m.when}).map(function(m){return m.id}).join()==="deduct,combo","when-to-use on deductive + combined");
 ok(window.TMLIB.rich("aᵐ⁺ⁿ <b>")==="a<sup>m+n</sup> &lt;b&gt;","rich: superscripts as <sup>, text escaped");
@@ -39,6 +39,28 @@ ok(window.TMLIB.rich("aᵐ⁺ⁿ <b>")==="a<sup>m+n</sup> &lt;b&gt;","rich: supe
 ok(4*8===Math.pow(2,5)&&9*81===Math.pow(3,6)&&5*125===Math.pow(5,4)&&Math.pow(2,4+3)===128&&Math.pow(3,1+3)===81&&8*9!==Math.pow(6,5),"combo exponent facts");
 function S2(x){return x*(40-2*x)}ok(S2(10)===200&&S2(5)===150&&S2(15)===150&&-900+60*30-500===400&&20*2000+20*1000===60000,"pbl facts");
 ok(Math.abs(20*Math.tan(35*Math.PI/180)+1.5-15.5)<0.05&&101*101===10201&&103*103===10609&&2*6+5===17&&3*5-4===11&&5*5+2===27&&4*4-7===9&&12/3+1===5,"prbl / deductive / direct facts");
+/* Think-Pair-Share៖ គូរំកិលចូលជិតគ្នា · គូដែលជ្រើសឡើងចែករំលែក */
+var TP=S.scene("tps");
+function gap(i,k){return Math.abs(TP.steps[i].pos["s"+(2*k)][0]-TP.steps[i].pos["s"+(2*k+1)][0])}
+for(var q=0;q<4;q++)ok(gap(2,q)<gap(1,q),"tps pair "+q+" glides closer");
+ok(TP.steps[3].pos.s2[1]<160&&TP.steps[3].pos.s6[1]<160&&TP.steps[3].pos.s0[1]>180,"tps selected pairs share");
+ok(2-2===0&&Math.pow(2-2,2)+1===1&&8-2*3===2,"tps facts");
+/* KWL៖ កាតរអិលចូលជួរ K → W → L */
+var KW=S.scene("kwl"),CD=KW.actors.filter(function(a){return a.kind==="card"});
+function shown(i){return CD.filter(function(a){return KW.steps[i].pos[a.id][3]===1}).map(function(a){return a.id}).join()}
+ok(CD.length===6&&shown(0)==="ck0,ck1"&&shown(1)==="ck0,ck1,cw0,cw1"&&shown(2)===shown(1)&&shown(3)==="ck0,ck1,cw0,cw1,cl0,cl1","kwl cards fill K, W, L");
+ok(CD.every(function(a){return KW.steps[0].from[a.id][3]===0&&KW.steps[0].from[a.id][1]>180}),"kwl cards start at desks");
+/* ក្រុមសហការ៖ ៣ ក្រុម × តួនាទី ៤ · អ្នករាយការណ៍ឡើងមុខ */
+var CO=S.scene("coop"),cs=CO.actors.filter(function(a){return a.kind==="student"});
+ok(cs.length===12&&["ប្រធាន","កត់ត្រា","គណនា","រាយការណ៍"].every(function(r){var x=cs.filter(function(a){return a.role===r});return x.length===3&&new Set(x.map(function(a){return a.color})).size===1}),"coop 4 coloured roles x 3");
+cs.forEach(function(a){var m=CO.steps[3].pos[a.id],b=CO.steps[2].pos[a.id];ok(a.role==="រាយការណ៍"?m[1]<b[1]-60:String(m)===String(b),"coop "+a.id+" report move")});
+ok(CO.steps[1].tour&&CO.steps[0].from&&2+3===5&&2*3===6&&7+3===10&&7-3===4,"coop tour, glide-in, facts");
+/* Gallery Walk៖ ផ្លាស់តាមទ្រនិចនាឡិកា ហើយត្រឡប់ទីដើម */
+var GW=S.scene("gallery");
+function station(p){return p[1]<126?(p[0]<380?0:1):(p[0]<380?3:2)}
+for(var gg=0;gg<4;gg++)for(var gk=0;gk<3;gk++)ok([0,1,2,3].map(function(i){return station(GW.steps[i].pos["s"+gg+gk])}).join()===[gg,(gg+1)%4,(gg+2)%4,gg].join(),"gallery s"+gg+gk+" rotation");
+/* from ត្រូវមានគ្រប់ actor */
+S.keys.forEach(function(k){var sc=S.scene(k);sc.steps.forEach(function(st,i){if(st.from)ok(sc.actors.every(function(a){return st.from[a.id]}),k+" from step "+(i+1)+" complete")})});
 /* Jigsaw៖ ក្រុមដើមពណ៌ចម្រុះ · ក្រុមជំនាញពណ៌ដូចគ្នា · ត្រឡប់ទីដើម */
 var J=S.scene("jigsaw"),st=J.actors.filter(function(a){return a.kind==="student"});
 ok(st.length===16,"jigsaw 16 students");

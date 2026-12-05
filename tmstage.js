@@ -1,6 +1,7 @@
 /* ===== 🎬 ផ្ទាំងថ្នាក់រៀនចលនា (Classroom Simulation Stage) · ឃ្លាំងវិធីសាស្ត្របង្រៀន p22 =====
    SVG viewBox 760×300 · គ្មានបណ្ណាល័យខាងក្រៅ · គ្មាន emoji/<defs>/id ក្នុង SVG (បោះពុម្ពមិនបាក់)
-   Scene = TMSTAGE.scene(key) → {actors:[{id,art}], steps:[{pos:{id:[x,y,scale,opacity]}, under, over, cap:[បន្ទាត់…], tour}]}
+   Scene = TMSTAGE.scene(key) → {actors:[{id,art}], steps:[{pos:{id:[x,y,scale,opacity]}, from, under, over, cap:[បន្ទាត់…], tour}]}
+   - from (ស្រេចចិត្ត) = ទីតាំងចាប់ផ្ដើម ដែល actors រអិលចេញពីទីនោះពេលចូលជំហាន (បោះពុម្ពមិនប្រើ)
    - actors (សិស្ស · គ្រូ · កាត · id កាតផ្ដើមដោយ «c») នៅដដែលក្នុង DOM ហើយ «រអិល» តាម CSS transform រវាងជំហាន
    - under/over = ផ្ទៃខាងក្រោម/លើ actors ដែលប្ដូរតាមជំហាន
    TMSTAGE.frame(key,i) = រូបនឹង (សម្រាប់បោះពុម្ព) · TMSTAGE.mount(host,key,opts) = ផ្ទាំងចលនា */
@@ -392,7 +393,112 @@ function direct(){
   ]};
 }
 
-var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry,pbl:pbl,prbl:prbl,discover:discover,deduct:deduct,combo:combo,direct:direct},CACHE={};
+/* ---------- ១៣. Think-Pair-Share ---------- */
+function tps(){
+  var A=[],i,PX=[110,290,470,650];
+  for(i=0;i<8;i++)A.push(stu("s"+i,COL[Math.floor(i/2)]));
+  A.push(teacher());
+  function seats(y,dx){var o={},i;for(i=0;i<8;i++)o["s"+i]=[PX[Math.floor(i/2)]+(i%2?dx:-dx),y];return o}
+  function desks(y,dx){var s="",i;for(i=0;i<8;i++)s+=R(PX[Math.floor(i/2)]+(i%2?dx:-dx)-22,y+14,44,11,"#fef3c7","#d6a756",{r:3});return s}
+  var q=BOARD(170,8,420,104)+T(380,31,"សំណួរគិត",{f:12,b:1,c:"#fde047"})+MT(380,57,"y = x^{2}  និង  y = (x − 2)^{2} + 1",{f:14,b:1,c:"#fff"})+T(380,82,"ក្រាបទាំងពីរដូចគ្នា និងខុសគ្នាត្រង់ណា?",{f:11.5,c:"#fff"})+T(380,103,"រកកំពូល ហើយពន្យល់ការរំកិល",{f:10.5,c:"#d1fae5"});
+  var small=BOARD(200,8,360,42)+MT(380,35,"y = x^{2}  និង  y = (x − 2)^{2} + 1",{f:13,b:1,c:"#fff"});
+  var think="",talk="",k;
+  for(k=0;k<8;k++){var x=PX[Math.floor(k/2)]+(k%2?44:-44);think+=POP(n1(.5+k*.12),C(x+7,168,2.5,"#fff",MUTE,{sw:1})+C(x+12,157,3.5,"#fff",MUTE,{sw:1})+'<g class="tms-bob">'+R(x-8,128,40,22,"#fff",MUTE,{r:11,sw:1})+C(x+2,139,2.5,MUTE)+C(x+12,139,2.5,MUTE)+C(x+22,139,2.5,MUTE)+'</g>')}
+  for(k=0;k<4;k++){var c=PX[k];talk+=POP(n1(.8+k*.15),ARC(c-24,170,c,148,c+24,170,NAVY,{sw:2})+ARC(c+24,214,c,234,c-24,214,GREEN,{sw:2})+R(c-34,112,68,24,"#fff",COL[k],{r:12})+T(c,128,"ពិភាក្សា",{f:10.5,b:1,c:COL[k]}))}
+  var ans=BOARD(150,8,460,104)+T(380,30,"គំនិតសំខាន់ពីគូសិស្ស",{f:12,b:1,c:"#fde047"}),ck="";
+  [["រាងប៉ារ៉ាបូលដូចគ្នា (a = 1)",""],["កំពូល (0 ; 0) ទៅ (2 ; 1)",""],["រំកិលស្ដាំ 2 ឯកតា · ឡើងលើ 1 ឯកតា",""]].forEach(function(t,j){ans+=T(206,55+j*22,t[0],{a:"start",f:12,c:"#fff"});ck+=CHECK(184,51+j*22,n1(1+j*.35),8)});
+  var p4=seats(202,44);p4.s2=[104,106];p4.s3=[104,150];p4.s6=[656,106];p4.s7=[656,150];
+  var share=POP(.7,RING(104,106,0)+RING(104,150,.45)+RING(656,106,.9)+RING(656,150,1.35)+ARC(122,100,134,76,146,66,GOLD)+ARC(638,100,626,76,614,66,GOLD));
+  return {actors:A,steps:[
+    {pos:withT(seats(204,44),664,56),under:q+desks(204,44),over:QM(122,70,.9,11),cap:["គ្រូដាក់សំណួរដែលត្រូវការគិត នៅលើក្ដារ","ប្រាប់ពេលវេលា និងអ្វីដែលសិស្សត្រូវឆ្លើយ"]},
+    {pos:withT(seats(204,44),664,56),under:small+desks(204,44),over:think,cap:["គិត (Think)៖ សិស្សម្នាក់ៗគិតដោយស្ងៀមស្ងាត់","សរសេរចម្លើយ ឬគំនូសព្រាងរបស់ខ្លួនមុន"]},
+    {pos:withT(seats(186,24),700,66),under:small+desks(186,24),over:talk,cap:["ផ្គូផ្គង (Pair)៖ សិស្សរំកិលចូលជាគូ","ប្ដូរគំនិត ប្រៀបធៀបចម្លើយ ហើយកែលម្អរួមគ្នា"]},
+    {pos:withT(p4,706,52),under:ans+desks(202,44),over:share+ck,cap:["ចែករំលែក (Share)៖ គូដែលបានជ្រើសបង្ហាញចម្លើយ","គ្រូកត់គំនិតសំខាន់លើក្ដារ និងបញ្ជាក់ចំណុចត្រឹមត្រូវ"]}
+  ]};
+}
+
+/* ---------- ១៤. KWL ---------- */
+function kwl(){
+  var A=[],i,SX=[],KX=[137,380,623],KC=[COL[0],"#9333ea",GREEN];
+  for(i=0;i<6;i++){SX.push(105+i*110);A.push(stu("s"+i,COL[i%4]))}
+  function note(id,t,col,fill){A.push({id:id,kind:"card",art:R(-101,-13,202,26,fill,col,{r:6})+MT(0,4,t,{f:10.5,b:1})})}
+  note("ck0","ផលបូកមុំក្នុង = 180°",COL[0],"#eff6ff");note("ck1","ពីតាហ្គរ៖ a^{2} + b^{2} = c^{2}",COL[0],"#eff6ff");
+  note("cw0","? បើមិនកែង រកជ្រុងយ៉ាងណា",KC[1],"#faf5ff");note("cw1","? ពីតាហ្គរប្រើបានទេ",KC[1],"#faf5ff");
+  note("cl0","ទ្រឹស្ដីបទកូស៊ីនុស រកជ្រុងបាន",GREEN,"#f0fdf4");note("cl1","ពីតាហ្គរ ប្រើតែត្រីកោណកែង",GREEN,"#f0fdf4");
+  A.push(teacher());
+  /* កាត៖ show = ជួរដែលបានដាក់ក្នុងតារាង · from = សិស្សម្ចាស់កាត */
+  var OWN={ck0:0,ck1:1,cw0:2,cw1:3,cl0:4,cl1:5},COLN={ck:0,cw:1,cl:2};
+  function cards(o,n){Object.keys(OWN).forEach(function(id){var k=COLN[id.slice(0,2)],j=+id.charAt(2);o[id]=k<n?[KX[k],70+j*34,1,1]:[SX[OWN[id]],196,.2,0]});return o}
+  function pos(n,y,tx,ty){var o={},i;for(i=0;i<6;i++)o["s"+i]=[SX[i],y];return withT(cards(o,n),tx,ty)}
+  function board(on){var s="";[["K · ដឹងហើយ"],["W · ចង់ដឹង"],["L · បានរៀន"]].forEach(function(t,k){var x=KX[k]-117,h=k===on;s+=R(x,6,234,132,"#fff",h?KC[k]:"#cbd5e1",{sw:h?3:1.5})+R(x+4,10,226,30,h?KC[k]:"#f1f5f9",null,{r:6})+T(KX[k],30,t[0],{f:12.5,b:1,c:h?"#fff":KC[k]})});return s}
+  function desks(y){var s="",i;for(i=0;i<6;i++)s+=R(SX[i]-28,y+14,56,11,"#fef3c7","#d6a756",{r:3});return s}
+  function fly(k){var s="",j;for(j=0;j<2;j++){var x=SX[k*2+j];s+=ARC(x,186,x,162,KX[k]+(j?40:-40),143,KC[k],{sw:2})}return POP(.7,s)}
+  var work="",p3=pos(2,214,SX[0],164),k;
+  for(k=0;k<6;k++)work+=POP(n1(.3+k*.12),R(SX[k]+17,205,16,20,"#fff",MUTE,{r:2,sw:1})+P("M"+(SX[k]+20)+" 211h10M"+(SX[k]+20)+" 216h10M"+(SX[k]+20)+" 221h6",NAVY,{sw:1.2}));
+  var lesson=BOARD(150,144,460,36)+MT(380,167,"c^{2} = a^{2} + b^{2} − 2ab cos C",{f:13.5,b:1,c:"#fff"});
+  var link="",ck="";
+  for(k=0;k<2;k++){link+=POP(n1(1+k*.3),ARC(521,70+k*34,502,58+k*34,483,70+k*34,GREEN,{sw:2.2}));ck+=CHECK(KX[2]+108,70+k*34,n1(1.3+k*.3),9)+CHECK(KX[1]-108,70+k*34,n1(1.7+k*.3),9)}
+  return {actors:A,steps:[
+    {pos:pos(1,202,712,166),from:pos(0,202,712,166),under:board(0)+desks(202),over:fly(0),cap:["K៖ សិស្សប្រាប់អ្វីដែលដឹងហើយអំពីត្រីកោណ","គ្រូកត់គ្រប់គំនិតក្នុងជួរ K ដោយមិនទាន់កែ"]},
+    {pos:pos(2,202,712,166),under:board(1)+desks(202),over:fly(1)+QM(40,168,1.2,10),cap:["W៖ សិស្សសរសេរសំណួរដែលចង់ដឹង","ឧ. តើរកជ្រុងដែលបាត់ ក្នុងត្រីកោណមិនកែង ដោយរបៀបណា?"]},
+    {pos:pos(2,214,60,162),under:board(-1)+lesson+desks(214),over:work,tour:{id:"T",pts:[[60,162],[105,166],[655,166],[710,162]]},cap:["រៀន និងស្រាវជ្រាវ ដើម្បីឆ្លើយសំណួរក្នុងជួរ W","គ្រូបង្រៀន ណែនាំសកម្មភាព ហើយតាមដានសិស្សនៅតុ"]},
+    {pos:pos(3,202,712,166),under:board(2)+desks(202),over:link+ck,cap:["L៖ សិស្សសរសេរអ្វីដែលបានរៀន ដាក់ក្នុងជួរ L","ភ្ជាប់ត្រឡប់ទៅសំណួរក្នុង W ថាឆ្លើយបានឬនៅ"]}
+  ]};
+}
+
+/* ---------- ១៥. Cooperative Learning (តួនាទី ៤ ក្នុងក្រុម) ---------- */
+function coop(){
+  var ROLE=["ប្រធាន","កត់ត្រា","គណនា","រាយការណ៍"],SEAT=[[-62,-30],[62,-30],[-62,30],[62,30]],TY=158,A=[],g,r;
+  for(g=0;g<3;g++)for(r=0;r<4;r++){var a=stu("s"+g+r,COL[r]);a.role=ROLE[r];a.art+=R(-24,12,48,15,"#fff",COL[r],{r:7,sw:1.5})+T(0,23,ROLE[r],{f:9,b:1,c:COL[r]});A.push(a)}
+  A.push(teacher());
+  function seats(tx,ty){var o={},g,r;for(g=0;g<3;g++)for(r=0;r<4;r++)o["s"+g+r]=[G3[g]+SEAT[r][0],TY+SEAT[r][1]];return withT(o,tx,ty)}
+  function scatter(){var o={},k;for(k=0;k<12;k++)o["s"+Math.floor(k/4)+k%4]=[50+(k*5%12)*60,k%2?222:100];return withT(o,712,44)}
+  function tables(){var s="",g;for(g=0;g<3;g++)s+=E(G3[g],TY+2,48,40,"#fef3c7","#d6a756")+T(G3[g],236,"ក្រុម "+(g+1),{f:10,b:1,c:"#92400e"});return s}
+  function sheet(a,b){var s="",g;for(g=0;g<3;g++){var x=G3[g];s+=R(x-34,TY-20,68,44,"#fff",MUTE,{r:3,sw:1});if(a)s+=MT(x,TY-3,a,{f:9.5,b:1})+MT(x,TY+15,b,{f:9.5,b:1,c:GREEN});else s+=P("M"+(x-24)+" "+(TY-8)+"h48M"+(x-24)+" "+(TY+2)+"h48M"+(x-24)+" "+(TY+12)+"h30","#cbd5e1",{sw:1.5})}return s}
+  var task=BOARD(160,8,440,70)+T(380,32,"ភារកិច្ចរួមរបស់ក្រុម",{f:12,b:1,c:"#fde047"})+MT(380,61,"ដោះស្រាយ  x^{2} − 5x + 6 = 0",{f:14,b:1,c:"#fff"});
+  var s1=seats(712,44),lit="",ring="",ck="",g2,r2;
+  for(g2=0;g2<3;g2++)for(r2=0;r2<4;r2++){var p=s1["s"+g2+r2],d=n1(1+g2*.2+r2*.1);lit+=POP(d,R(p[0]-27,p[1]+9,54,21,"none",GOLD,{r:10,sw:2.5,cls:"tms-glow"}));ring+=POP(n1(.4+r2*.2),RING(p[0],p[1],r2*.6));ck+=CHECK(p[0]+15,p[1]-11,n1(1+g2*.25+r2*.15),8)}
+  var think="",g3;for(g3=0;g3<3;g3++)think+=BULB(G3[g3],112,n1(.8+g3*.3));
+  var p4=seats(736,160),show="",stars="";
+  for(g=0;g<3;g++){
+    var x=G3[g];p4["s"+g+"3"]=[x-46,58];
+    show+=BOX(x-14,42,96,48,NAVY,"ក្រុម "+(g+1),["x = 2 ; x = 3"],{f:10.5,b:1});
+    stars+=POP(n1(1+g*.3),STAR(x+14,22,11,GOLD)+STAR(x+40,18,13,GOLD)+STAR(x+66,22,11,GOLD))+CHECK(x+82,44,n1(1.5+g*.3),9)+POP(.9,RING(x-46,58,g*.9));
+  }
+  return {actors:A,steps:[
+    {pos:s1,from:scatter(),under:task+tables()+sheet(),over:lit,cap:["បែងចែកជាក្រុម 4 នាក់ ហើយកំណត់តួនាទី","ប្រធាន · កត់ត្រា · គណនា (ពិនិត្យ) · រាយការណ៍"]},
+    {pos:seats(260,150),under:task+tables()+sheet("(x−2)(x−3)=0","x = 2 ; 3"),over:think,tour:{id:"T",pts:[[260,150],[500,150],[736,150]]},cap:["សមាជិកទាំង ៤ ដោះស្រាយរួមគ្នាលើសន្លឹកកិច្ចការ","គ្រូដើរសង្កេតតាមតុ និងស្ដាប់ការពិភាក្សា"]},
+    {pos:seats(712,44),under:task+tables()+sheet("2+3 = 5","2 × 3 = 6"),over:ring+ck,cap:["ពិនិត្យគ្នា៖ គ្រប់សមាជិកត្រូវពន្យល់ចម្លើយបាន","គ្រូហៅសិស្សណាម្នាក់ក៏បាន (ទទួលខុសត្រូវបុគ្គល)"]},
+    {pos:p4,under:show+tables()+sheet("(x−2)(x−3)=0","x = 2 ; 3"),over:stars,cap:["អ្នករាយការណ៍ឡើងមុខ បង្ហាញលទ្ធផលក្រុម","វាយតម្លៃក្រុម ផ្ដល់ផ្កាយ និងមតិយោបល់"]}
+  ]};
+}
+
+/* ---------- ១៦. Gallery Walk (ផ្ទាំង ៤ · ផ្លាស់តាមទ្រនិចនាឡិកា) ---------- */
+function gallery(){
+  /* ស្ថានី ០–៣ តាមទ្រនិចនាឡិកា៖ លើឆ្វេង → លើស្ដាំ → ក្រោមស្ដាំ → ក្រោមឆ្វេង */
+  var PS=[[14,8],[556,8],[556,142],[14,142]],GC=[[244,56],[516,56],[516,192],[244,192]],W3=[[-14,-22],[14,0],[-14,22]],A=[],g,k;
+  for(g=0;g<4;g++)for(k=0;k<3;k++)A.push(stu("s"+g+k,COL[g]));
+  A.push(teacher());
+  var TXT=[["x^{2} − 5x + 6 = 0","x = 2 ; x = 3"],["x + y = 7 , x − y = 1","x = 4 ; y = 3"],["ផ្ទៃរង្វង់ r = 3","S = πr^{2} = 9π"],["ត្រីកោណកែង 3 , 4","c = 5"]];
+  function walk(rot,tx,ty){var o={},g,k;for(g=0;g<4;g++){var c=GC[(g+rot)%4];for(k=0;k<3;k++)o["s"+g+k]=[c[0]+W3[k][0],c[1]+W3[k][1]]}return withT(o,tx,ty)}
+  function posters(fresh){var s="",i;for(i=0;i<4;i++){var x=PS[i][0],y=PS[i][1],body=MT(x+95,y+40,TXT[i][0],{f:11.5})+MT(x+95,y+60,TXT[i][1],{f:12,b:1,c:"#14532d"});
+    s+=R(x,y,190,96,"#fff",COL[i],{sw:2.5})+R(x+4,y+4,182,19,COL[i],null,{r:5})+T(x+95,y+18,"ផ្ទាំងទី "+["១","២","៣","៤"][i],{f:11,b:1,c:"#fff"})+(fresh?POP(n1(.5+i*.2),body):body)}return s}
+  /* ក្រដាសមតិ៖ ជួរទី j · ពណ៌គែម = ក្រុមអ្នកសរសេរ (ក្រុមដែលមកដល់ជុំនោះ) */
+  function note(i,j,dl){var x=PS[i][0]+50+j*34,y=PS[i][1]+68,from=(i-j-1+4)%4,q=(i+j)%2===1;
+    var h=R(x,y,22,22,q?"#f3e8ff":"#fef9c3",COL[from],{r:3,sw:2})+T(x+11,y+16,q?"?":"+",{f:14,b:1,c:q?"#6d28d9":"#15803d"});return dl===0?h:POP(dl,h)}
+  function notes(old,add){var s="",i,j;for(i=0;i<4;i++){for(j=0;j<old;j++)s+=note(i,j,0);if(add)s+=note(i,old,n1(1+i*.15))}return s}
+  function arrows(){return POP(.4,ARC(310,30,380,6,450,30,NAVY)+ARC(516,98,540,124,516,150,NAVY)+ARC(450,222,380,246,310,222,NAVY)+ARC(244,150,220,124,244,98,NAVY))}
+  function mid(a,b){return PILL(300,62,160,a,NAVY)+T(380,196,b,{f:10.5,c:MUTE})}
+  var done="",i;for(i=0;i<4;i++)done+=CHECK(PS[i][0]+172,PS[i][1]+79,n1(1.2+i*.2),11);
+  return {actors:A,steps:[
+    {pos:walk(0,380,130),under:posters(true)+mid("ផលិតផ្ទាំងស្នាដៃ","ក្រុមនីមួយៗនៅផ្ទាំងរបស់ខ្លួន"),over:BULB(298,56,1)+BULB(462,56,1.2)+BULB(462,192,1.4)+BULB(298,192,1.6),cap:["ក្រុមទាំង ៤ ផលិតផ្ទាំងដំណោះស្រាយរបស់ខ្លួន","សរសេរវិធី ជំហាន និងចម្លើយឱ្យមើលច្បាស់"]},
+    {pos:walk(1,380,130),under:posters()+mid("ដើរទស្សនាជុំទី ១","+ ចំណុចល្អ   ·   ? សំណួរ"),over:arrows()+notes(0,true),cap:["គ្រប់ក្រុមផ្លាស់ទៅផ្ទាំងបន្ទាប់ តាមទ្រនិចនាឡិកា","អាន ហើយបិទក្រដាសមតិ (+ ចំណុចល្អ · ? សំណួរ)"]},
+    {pos:walk(2,380,130),under:posters()+mid("ដើរទស្សនាជុំទី ២","បន្ថែមមតិថ្មី មិនសរសេរស្ទួន"),over:arrows()+notes(1,true),cap:["ផ្លាស់តាមទ្រនិចនាឡិកាម្ដងទៀត ទៅផ្ទាំងថ្មី","អានមតិមុន រួចបន្ថែមក្រដាសមតិរបស់ក្រុម"]},
+    {pos:walk(0,380,130),under:posters()+mid("ត្រឡប់ពិនិត្យ · សង្ខេប","កែលម្អតាមមតិមិត្ត"),over:notes(2,false)+done,cap:["ក្រុមត្រឡប់មកផ្ទាំងដើម អានមតិរបស់មិត្ត","ឆ្លើយសំណួរ កែលម្អដំណោះស្រាយ រួចគ្រូសង្ខេប"]}
+  ]};
+}
+
+var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry,pbl:pbl,prbl:prbl,discover:discover,deduct:deduct,combo:combo,direct:direct,tps:tps,kwl:kwl,coop:coop,gallery:gallery},CACHE={};
 function scene(k){return CACHE[k]||(CACHE[k]=MAKE[k]())}
 
 /* ---------- ការផ្គុំ SVG ---------- */
@@ -438,6 +544,11 @@ function mount(host,k,o){
     q(".tms-under").innerHTML='<g class="tms-fade">'+st.under+'</g>';
     q(".tms-over").innerHTML=st.over;
     q(".tms-ban").innerHTML=banner(st,i,n);
+    if(st.from&&!still){
+      sc.actors.forEach(function(a){els[a.id].style.transition="none";move(a.id,st.from[a.id])});
+      void host.offsetWidth;
+      sc.actors.forEach(function(a){els[a.id].style.transition=""});
+    }
     sc.actors.forEach(function(a){move(a.id,st.pos[a.id])});
     q(".tms-cap").textContent=(i+1)+". "+st.cap.join(" · ");
     [].forEach.call(host.querySelectorAll(".tms-pills button"),function(b,x){if(x===i)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
