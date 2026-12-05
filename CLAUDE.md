@@ -63,6 +63,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p22 Playbook Batch 3 (final): 16 → 20 methods (2026-12-05) — `tmstage.js`, `teachmethods.js`, `tests/teachmethods.js`, `sw.js` v230
+- Added `carousel` (group), `recip` (group), `qa` (modern), `polya` (explore), 4 steps and 3 math examples each. Role badges (`cr…`) and Pólya strategy cards (`c…`) are card actors.
+- The user's request was cut off inside Pólya step 3; steps 3–4 and the rectangle problem (P = 36 cm) follow the standard Pólya model.
+- Verified in headless Chrome (standalone harness, real CSS): text/actor overlap check on the 16 new frames, modals at desktop and 390 px, glide-in and play, browser print, and PDF download through the app's `savePdf` functions. Not tested in Safari, on a real phone or on the live site. Guide book not updated.
+
 ### ✅ p22 Playbook Batch 2: 12 → 16 methods (2026-12-05) — `tmstage.js`, `teachmethods.js`, `tests/teachmethods.js`, `sw.js` v229
 - Added `tps` (group), `kwl` (explore), `coop` (group), `gallery` (group), 4 steps and 3 math examples each.
 - New optional step field `from` (positions of **all** actors): on entering the step, actors are placed there and glide to `pos` (KWL step 1 note cards, Cooperative step 1 students). Skipped with reduced motion; print frames ignore it.

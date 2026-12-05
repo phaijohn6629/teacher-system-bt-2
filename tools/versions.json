@@ -236,8 +236,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "16539ce050d819689f1c170521dcd435028950fa",
-  "v": 279
+  "hash": "a0dbc6930bbb0b9bf97d6a8536c4f58a518a52ac",
+  "v": 281
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -260,16 +260,16 @@
   "v": 190
  },
  "teachmethods.js": {
-  "hash": "d629a013654160d4e83c3de49f42435031af9fd9",
-  "v": 8
+  "hash": "96bf73e08a83385c9ee5100cfe427e1e6a697d74",
+  "v": 9
  },
  "timer.js": {
   "hash": "94ff44a2adff4fd242f5fb9155336d7d8ec64731",
   "v": 1
  },
  "tmstage.js": {
-  "hash": "5955d0810be3c5f7c6d980f4fefbc543cfb0137a",
-  "v": 5
+  "hash": "72a89b924898b22c9a518eaaf7c27dc9b1f4f138",
+  "v": 7
  },
  "walker.js": {
   "hash": "74b57d3fcdadd2eb05b5f7b1a992179dee26f7ec",

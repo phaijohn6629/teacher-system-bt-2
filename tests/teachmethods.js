@@ -4,7 +4,7 @@ var window=this,document={addEventListener:function(){},getElementById:function(
 var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")};
 eval(read("tmstage.js"));eval(read("teachmethods.js"));
 var S=window.TMSTAGE,L=window.TMLIB.list;
-ok(L.length===16&&S.keys.length===16,"16 methods, 16 scenes");
+ok(L.length===20&&S.keys.length===20,"20 methods, 20 scenes");
 L.forEach(function(m){
   var sc=S.scene(m.svg);
   ok(sc.steps.length===m.phases.length,m.id+" steps = phases");
@@ -29,9 +29,9 @@ L.forEach(function(m){
   ok(h.indexOf("ជំហានទី 2")>=0&&h.indexOf("<svg")>=0&&h.indexOf(window.TMLIB.rich(m.phases[m.phases.length-1].d))>=0,m.id+" print: current step + full step list");
 });
 /* ប្រភេទ · ចំនួនជំហាន · «ពេលណាគួរប្រើ» */
-var WANT={pbl:["explore",5],prbl:["group",5],discover:["explore",4],deduct:["modern",4],combo:["explore",4],direct:["modern",4],tps:["group",4],kwl:["explore",4],coop:["group",4],gallery:["group",4]};
+var WANT={pbl:["explore",5],prbl:["group",5],discover:["explore",4],deduct:["modern",4],combo:["explore",4],direct:["modern",4],tps:["group",4],kwl:["explore",4],coop:["group",4],gallery:["group",4],carousel:["group",4],recip:["group",4],qa:["modern",4],polya:["explore",4]};
 Object.keys(WANT).forEach(function(id){var m=L.filter(function(x){return x.id===id})[0];ok(m&&m.cat===WANT[id][0]&&m.phases.length===WANT[id][1]&&m.math.length===3&&m.caution.length>=3,id+" category / steps / examples")});
-ok(new Set(L.map(function(m){return m.id})).size===16,"unique method ids");
+ok(new Set(L.map(function(m){return m.id})).size===20,"unique method ids");
 L.forEach(function(m){if(!m.when)return;var h=window.TMLIB.printHtml(m,0);ok(h.indexOf("ពេលណាគួរប្រើ")>=0&&(!m.when.rows||(h.indexOf("<table")>=0&&m.when.rows.every(function(r){return r.length===m.when.cols.length}))),m.id+" when-to-use printed")});
 ok(L.filter(function(m){return m.when}).map(function(m){return m.id}).join()==="deduct,combo","when-to-use on deductive + combined");
 ok(window.TMLIB.rich("aᵐ⁺ⁿ <b>")==="a<sup>m+n</sup> &lt;b&gt;","rich: superscripts as <sup>, text escaped");
@@ -80,6 +80,25 @@ for(var t=0;t<3;t++){
 var F=S.scene("flip");
 F.actors.filter(function(a){return a.kind==="student"}).forEach(function(a){ok(F.steps[0].pos[a.id][0]<216&&F.steps[1].pos[a.id][0]<216&&F.steps[2].pos[a.id][0]>226&&F.steps[3].pos[a.id][0]>226,"flip "+a.id+" home then class")});
 ok(F.steps[2].tour&&F.steps[2].tour.pts.length===3,"flip teacher tours 3 tables");
+/* Carousel៖ ផ្លាស់តាមទ្រនិចនាឡិកា ២ ជុំ ហើយត្រឡប់ស្ថានីយដើម */
+var CR=S.scene("carousel");
+function at(p){return p[1]<126?(p[0]<380?0:1):(p[0]<380?3:2)}
+for(var cg=0;cg<4;cg++)for(var ci=0;ci<3;ci++)ok([0,1,2,3].map(function(i){return at(CR.steps[i].pos["s"+cg+ci])}).join()===[cg,(cg+1)%4,(cg+2)%4,cg].join(),"carousel s"+cg+ci+" rotation");
+ok(CR.steps[0].from&&4-8+3===-1&&(1-1)*(1-3)===0&&9-12+3===0&&16-16+3===3,"carousel glide-in + quadratic facts");
+/* Reciprocal៖ ស្លាកតួនាទីផ្លាស់ទៅសិស្សបន្ទាប់តាមទ្រនិចនាឡិកា · សិស្សនៅកន្លែងដដែល */
+var RT=S.scene("recip");
+for(var rt=0;rt<2;rt++)for(var rk=0;rk<4;rk++){
+  var a=RT.steps[1].pos["cr"+rt+rk],b=RT.steps[2].pos["cr"+rt+rk],nx=RT.steps[1].pos["cr"+rt+((rk+1)%4)];
+  ok(String(a)===String(RT.steps[0].pos["cr"+rt+rk])&&String(b)===String(nx)&&String(RT.steps[3].pos["cr"+rt+rk])===String(b),"recip badge "+rt+rk+" rotates once");
+  ok(String(RT.steps[0].pos["s"+rt+rk])===String(RT.steps[3].pos["s"+rt+rk])&&a[0]===RT.steps[0].pos["s"+rt+rk][0],"recip student "+rt+rk+" seated with badge");
+}
+ok(RT.steps[3].pos.T[1]<90&&40*3+30*3===210&&12+8===20&&2000*12+3000*8===48000&&5000+9*2000===23000,"recip teacher to board + facts");
+/* Pólya៖ សិស្សរំកិលតាមតំបន់ ១→៤ · កាតយុទ្ធវិធីរអិលចូលកណ្ដាល */
+var PY=S.scene("polya");
+ok([1,2,3].every(function(i){return PY.steps[i].pos.s0[0]>PY.steps[i-1].pos.s0[0]}),"polya students advance");
+ok(PY.steps[1].pos.cv[0]===380&&PY.steps[1].pos.cv[3]===1&&PY.steps[1].from.cv[1]>PY.steps[1].pos.cv[1]&&[0,2,3].every(function(i){return PY.steps[i].pos.cv[3]===0}),"polya strategy card glides to centre");
+ok(2*(7+11)===36&&11-7===4&&7*11===77&&4*8+2*12===56&&2*Math.pow(12-4,2)===128&&1-4===-3,"polya / Q&A facts");
+ok(S.scene("qa").steps.every(function(s){return String(s.pos.s4)===String(S.scene("qa").steps[0].pos.s4)}),"qa students stay seated");
 ok(/tm:\["tmstage\.js\?v=\d+","teachmethods\.js\?v=\d+"\]/.test(read("script.js")),"tmstage.js lazy-loaded before teachmethods.js");
 ok(/namespaceURI==="http:\/\/www\.w3\.org\/2000\/svg"\)return/.test(read("khseg.js")),"khseg skips SVG text (PDF download keeps labels)");
 print("teachmethods: checks "+n+" bad "+bad);

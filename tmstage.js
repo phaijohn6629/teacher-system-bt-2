@@ -498,7 +498,128 @@ function gallery(){
   ]};
 }
 
-var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry,pbl:pbl,prbl:prbl,discover:discover,deduct:deduct,combo:combo,direct:direct,tps:tps,kwl:kwl,coop:coop,gallery:gallery},CACHE={};
+/* ---------- ១៧. Carousel (ស្ថានីយ ៤ · សន្លឹកសរសេរបន្តគ្នា) ---------- */
+function carousel(){
+  /* ស្ថានី ០–៣ តាមទ្រនិចនាឡិកា៖ លើឆ្វេង → លើស្ដាំ → ក្រោមស្ដាំ → ក្រោមឆ្វេង · ក្រុម g ចាប់ផ្ដើមនៅស្ថានី g */
+  var PS=[[8,8],[530,8],[530,140],[8,140]],GC=[[258,58],[502,58],[502,192],[258,192]],W3=[[-14,-22],[14,0],[-14,22]],A=[],g,k;
+  for(g=0;g<4;g++)for(k=0;k<3;k++)A.push(stu("s"+g+k,COL[g]));
+  A.push(teacher());
+  var NM=["ស្ថានីយ ១ · កំពូល","ស្ថានីយ ២ · ប្រសព្វអ័ក្ស","ស្ថានីយ ៣ · អ័ក្សឆ្លុះ","ស្ថានីយ ៤ · ក្រាប"];
+  var LN=[["x = −b ÷ 2a = 2","y = f(2) = −1","កំពូល V(2 ; −1)"],
+    ["x = 0  →  y = 3","(x − 1)(x − 3) = 0","(1 ; 0) , (3 ; 0) , (0 ; 3)"],
+    ["f(0) = f(4) = 3","(0 + 4) ÷ 2 = 2","អ័ក្សឆ្លុះ  x = 2"],
+    ["x : 0 , 1 , 2 , 3 , 4","y : 3 , 0 , −1 , 0 , 3","a > 0 ប៉ារ៉ាបូលបែរឡើង"]];
+  function walk(rot,tx,ty){var o={},g,k;for(g=0;g<4;g++){var c=GC[(g+rot)%4];for(k=0;k<3;k++)o["s"+g+k]=[c[0]+W3[k][0],c[1]+W3[k][1]]}return withT(o,tx,ty)}
+  function start(){var o={},k;for(k=0;k<12;k++)o["s"+Math.floor(k/3)+k%3]=[300+(k%4)*53,96+Math.floor(k/4)*34];return withT(o,380,216)}
+  function clock(x,y,r){return C(x,y,r,"#fff",NAVY,{sw:1.5})+P("M"+x+" "+(y-r*.65)+"V"+y+"l"+n1(r*.45)+" "+n1(r*.3),NAVY,{sw:1.5})}
+  /* n = ចំនួនជួរដែលបានសរសេរ · fresh = ជួរថ្មី (-1 គ្មាន) · ពណ៌ជួរ = ក្រុមអ្នកសរសេរ */
+  function sheets(n,fresh){var s="",i,j;for(i=0;i<4;i++){var x=PS[i][0],y=PS[i][1];
+    s+=R(x,y,222,104,"#fff",COL[i],{sw:2.5})+R(x+4,y+4,214,20,COL[i],null,{r:5})+T(x+94,y+18,NM[i],{f:10.5,b:1,c:"#fff"})+clock(x+205,y+14,8);
+    for(j=0;j<n;j++){var from=(i-j+4)%4,ly=y+44+j*23,h=R(x+10,ly-11,6,15,COL[from],null,{r:2})+MT(x+116,ly,LN[i][j],{f:11,b:1,c:COL[from]});s+=j===fresh?POP(n1(.9+i*.18),h):h}}
+    return s}
+  function arrows(){return POP(.4,ARC(292,30,380,8,468,30,NAVY)+ARC(502,100,524,125,502,150,NAVY)+ARC(468,222,380,244,292,222,NAVY)+ARC(258,150,236,125,258,100,NAVY))}
+  function mid(a){return PILL(300,50,160,a,NAVY)}
+  function ring(){return POP(.2,'<g class="tms-bob">'+C(380,114,17,"#fffbeb",GOLD,{sw:3})+clock(380,114,11)+P("M357 100l-7 -6M403 100l7 -6M354 114h-8M406 114h8",GOLD,{sw:2.5})+'</g>')+T(380,148,"ដល់ម៉ោង! ផ្លាស់ស្ថានីយ",{f:10,b:1,c:"#92400e"})}
+  var done="",i;for(i=0;i<4;i++)done+=CHECK(PS[i][0]+208,PS[i][1]+90,n1(1.1+i*.25),11)+POP(n1(.6+i*.2),R(PS[i][0]+6,PS[i][1]+76,190,22,"none",GREEN,{r:6,sw:2}));
+  return {actors:A,steps:[
+    {pos:walk(0,380,170),from:start(),under:sheets(1,0)+mid("y = x² − 4x + 3")+T(380,112,"៤ ស្ថានីយ · ៤ ចំណុចសិក្សា",{f:10.5,c:MUTE}),over:"",cap:["ក្រុមទាំង ៤ ទៅស្ថានីយដំបូងរបស់ខ្លួន","សរសេរជំហានដំបូងនៃដំណោះស្រាយ ដោយប៊ិចពណ៌ក្រុម"]},
+    {pos:walk(1,380,184),under:sheets(2,1)+mid("រង្វិលជុំទី ១"),over:arrows()+ring(),cap:["កណ្ដឹងរោទ៍! គ្រប់ក្រុមផ្លាស់តាមទ្រនិចនាឡិកា","អានការងារក្រុមមុន ពិនិត្យ ហើយបន្ថែមជំហានបន្ទាប់"]},
+    {pos:walk(2,380,184),under:sheets(3,2)+mid("រង្វិលជុំទី ២"),over:arrows()+ring(),cap:["ផ្លាស់តាមទ្រនិចនាឡិកាម្ដងទៀត","បន្តលើដំណោះស្រាយចម្រុះពណ៌ រហូតបានចម្លើយ"]},
+    {pos:walk(0,380,160),under:sheets(3,-1)+mid("ត្រឡប់ស្ថានីយដើម")+T(380,112,"ផ្ទៀងផ្ទាត់ និងបង្ហាញ",{f:10.5,c:MUTE}),over:done,cap:["ក្រុមត្រឡប់ទៅស្ថានីយដើម ពិនិត្យអ្វីដែលមិត្តបន្ថែម","បង្ហាញលទ្ធផលចុងក្រោយដែលបានផ្ទៀងផ្ទាត់"]}
+  ]};
+}
+
+/* ---------- ១៨. Reciprocal Teaching (តួនាទី ៤ បង្វិលជុំ) ---------- */
+function recip(){
+  /* កៅអីតាមទ្រនិចនាឡិកា៖ លើ → ស្ដាំ → ក្រោម → ឆ្វេង · ស្លាកតួនាទី (id «c…») រអិលបន្ទាប់ពីជំហានទី ៣ */
+  var TX=[170,590],TY=168,SEAT=[[0,-50],[78,0],[0,42],[-78,0]],ROLE=["ទស្សន៍ទាយ","សួរសំណួរ","បកស្រាយ","សង្ខេប"],RC=["#2563eb","#16a34a","#d97706","#9333ea"],A=[],t,k;
+  for(t=0;t<2;t++)for(k=0;k<4;k++)A.push(stu("s"+t+k,"#475569"));
+  for(t=0;t<2;t++)for(k=0;k<4;k++){var a={id:"cr"+t+k,kind:"card",art:R(-29,-8.5,58,17,RC[k],"#fff",{r:8,sw:1.5})+T(0,3.5,ROLE[k],{f:9,b:1,c:"#fff"})};a.role=ROLE[k];A.push(a)}
+  A.push(teacher());
+  function pos(rot,show,tx,ty){var o={},t,k;for(t=0;t<2;t++)for(k=0;k<4;k++){var p=SEAT[k],q=SEAT[(k+rot)%4];o["s"+t+k]=[TX[t]+p[0],TY+p[1]];o["cr"+t+k]=show?[TX[t]+q[0],TY+q[1]+19,1,1]:[380,96,.4,0]}return withT(o,tx,ty)}
+  function tables(){var s="",t;for(t=0;t<2;t++)s+=E(TX[t],TY,44,21,"#fef3c7","#d6a756")+R(TX[t]-17,TY-12,34,24,"#fff",MUTE,{r:2,sw:1})+P("M"+(TX[t]-11)+" "+(TY-5)+"h22M"+(TX[t]-11)+" "+(TY+1)+"h22M"+(TX[t]-11)+" "+(TY+7)+"h14","#94a3b8",{sw:1.3})+T(t?716:44,112,"ក្រុម "+(t+1),{f:10,b:1,c:"#92400e"});return s}
+  function board(title,l1,l2){return BOARD(150,8,460,78)+T(380,29,title,{f:11.5,b:1,c:"#fde047"})+MT(380,53,l1,{f:12,b:1,c:"#fff"})+MT(380,75,l2,{f:12,b:1,c:"#fff"})}
+  function legend(on){var s="",k;for(k=0;k<4;k++){var y=96+k*21,h=R(326,y,108,17,on?RC[k]:"#fff",RC[k],{r:8,sw:1.2})+T(380,y+12.5,(k+1)+". "+ROLE[k],{f:9.5,b:1,c:on?"#fff":RC[k]});s+=on?POP(n1(.3+k*.9),h):h}return s}
+  var turn="",t2,k2;
+  for(t2=0;t2<2;t2++)for(k2=0;k2<4;k2++){var x=TX[t2]+SEAT[k2][0],y=TY+SEAT[k2][1];turn+=POP(n1(.3+k2*.9),RING(x,y,k2*.9)+C(x,y,15,"none",RC[k2],{sw:2.5})+C(x+17,y-10,7.5,RC[k2],"#fff")+T(x+17,y-6.5,String(k2+1),{f:9.5,b:1,c:"#fff"}))}
+  var spin="",t3;
+  for(t3=0;t3<2;t3++){var c=TX[t3];spin+=POP(.5,ARC(c+20,TY-56,c+66,TY-52,c+76,TY-20,GOLD)+ARC(c+78,TY+30,c+66,TY+54,c+34,TY+56,GOLD)+ARC(c-34,TY+56,c-66,TY+54,c-78,TY+30,GOLD)+ARC(c-76,TY-20,c-66,TY-52,c-20,TY-56,GOLD))}
+  var P1=["ឡានពីរចម្ងាយ 210 km បើកទល់មុខគ្នា","ល្បឿន 40 និង 30 km/h · ជួបគ្នាក្រោយប៉ុន្មានម៉ោង?"];
+  var sol=BOARD(150,6,430,92)+T(365,27,"ចម្លើយរួម · គ្រូផ្ទៀងផ្ទាត់",{f:11.5,b:1,c:"#fde047"})+MT(350,50,"x + y = 20 ,  2000x + 3000y = 48000",{f:11.5,c:"#fff"})+MT(350,70,"x = 12 ,  y = 8",{f:13,b:1,c:"#bbf7d0"})+MT(350,90,"12 + 8 = 20  ·  24000 + 24000 = 48000",{f:10.5,c:"#d1fae5"});
+  var ck=CHECK(558,47,1,9)+CHECK(558,67,1.3,9)+CHECK(558,87,1.6,9);
+  return {actors:A,steps:[
+    {pos:pos(0,true,380,208),from:pos(0,false,380,208),under:board("បញ្ហារួមរបស់ក្រុម",P1[0],P1[1])+legend(false)+tables(),over:"",cap:["សិស្ស ៤ នាក់អង្គុយជុំវិញតុ ជាមួយបញ្ហាពាក្យមួយ","ម្នាក់ៗទទួលស្លាកតួនាទីមួយក្នុងចំណោម ៤"]},
+    {pos:pos(0,true,380,208),under:board("និយាយតាមលំដាប់តួនាទី","① ប្រហែល 3 ម៉ោង   ② ចម្ងាយសរុបបានពីណា?","③ 40t + 30t = 210   ④ t = 210 ÷ 70 = 3 ម៉ោង")+legend(true)+tables(),over:turn,cap:["ដឹកនាំម្ដងម្នាក់៖ ទស្សន៍ទាយ → សួរសំណួរ","→ បកស្រាយ → សង្ខេប (សមាជិកផ្សេងស្ដាប់ និងបន្ថែម)"]},
+    {pos:pos(1,true,380,208),from:pos(0,true,380,208),under:board("បញ្ហាថ្មី · តួនាទីថ្មី","លក់សំបុត្រ 20 សន្លឹក បាន 48000 រៀល","តម្លៃ 2000 និង 3000 រៀល · មួយប្រភេទប៉ុន្មានសន្លឹក?")+legend(false)+tables(),over:spin,cap:["ស្លាកតួនាទីផ្លាស់តាមទ្រនិចនាឡិកាទៅសិស្សបន្ទាប់","ដោះស្រាយបញ្ហាថ្មី ដើម្បីឱ្យគ្រប់គ្នាបានសាកគ្រប់តួនាទី"]},
+    {pos:pos(1,true,646,50),under:sol+tables(),over:ck,cap:["គ្រូឡើងមកក្ដារ សង្ខេប និងផ្ទៀងផ្ទាត់ចម្លើយរួម","ក្រុមប្រៀបធៀបចម្លើយ និងកែចំណុចខ្វះ"]}
+  ]};
+}
+
+/* ---------- ១៩. សំណួរ-ចម្លើយ និងពិភាក្សា (សិស្សអង្គុយពាក់កណ្ដាលរង្វង់) ---------- */
+function qa(){
+  var PT=[[62,126],[100,170],[170,204],[272,220],[380,224],[488,220],[590,204],[660,170],[698,126]],A=[],i;
+  for(i=0;i<9;i++)A.push(stu("s"+i,COL[i%4]));
+  A.push(teacher());
+  function arc(tx,ty){var o={},i;for(i=0;i<9;i++)o["s"+i]=PT[i].slice();return withT(o,tx,ty)}
+  function board(h){return BOARD(150,8,440,h)+T(370,30,"សំណួរគន្លឹះ",{f:11.5,b:1,c:"#fde047"})+T(370,53,"តើសមីការដឺក្រេទី 2 អាចគ្មានឫសពិតនៅពេលណា?",{f:12,b:1,c:"#fff"})}
+  var eq=MT(370,74,"ax^{2} + bx + c = 0   (a ≠ 0)",{f:12,c:"#d1fae5"});
+  var think="",k;
+  for(k=0;k<9;k++){var x=PT[k][0],y=PT[k][1]-24,d="";[0,1,2].forEach(function(j){d+='<g class="tms-bob" style="animation-delay:'+n1(j*.25)+'s">'+C(x-8+j*8,y,2.8,"#7c3aed")+'</g>'});think+=POP(n1(.2+k*.05),R(x-16,y-8,32,16,"#fff","#c4b5fd",{r:8,sw:1})+d)}
+  var wait=T(380,114,"ពេលគិត (Wait Time) 5–10 វិនាទី",{f:12,b:1,c:"#6d28d9"})+R(280,124,200,9,"#ede9fe",null,{r:4})+R(280,124,200,9,"#7c3aed",null,{r:4,cls:"tms-bar1"});
+  ["5","4","3","2","1"].forEach(function(t,j){wait+=POP(n1(.3+j*.7),C(312+j*34,156,12,"#fff","#7c3aed")+T(312+j*34,160.5,t,{f:12,b:1,c:"#6d28d9"}))});
+  function say(x,y,w,who,t,col){return R(x,y,w,38,"#fff",col,{r:10,sw:2})+T(x+w/2,y+15,who,{f:9.5,b:1,c:col})+MT(x+w/2,y+31,t,{f:10.5,b:1})}
+  var talk=POP(.3,say(130,108,172,"សិស្ស A","ពេល Δ < 0",COL[2])+ARC(168,190,150,172,168,149,COL[2])+ARC(240,106,248,92,282,84,COL[2]))+
+    POP(1.4,say(450,108,188,"សិស្ស B · បន្ថែម","ក្រាបមិនកាត់អ័ក្ស x",COL[1])+ARC(458,84,500,90,520,106,COL[1])+ARC(592,190,606,172,590,149,COL[1]))+
+    POP(2.5,say(276,160,208,"សិស្ស C · ជំទាស់","បើ a < 0 ក៏កើតបានដែរ?",COL[3])+ARC(470,148,462,152,448,158,COL[3])+ARC(286,158,262,154,238,148,COL[3])+RING(380,224,0));
+  var sum=BOARD(150,8,440,126)+T(370,30,"សំយោគចម្លើយរួមរបស់ថ្នាក់",{f:11.5,b:1,c:"#fde047"}),ck="";
+  ["Δ = b^{2} − 4ac < 0","ក្រាបមិនប្រសព្វអ័ក្ស x","ពិតទាំងពេល a > 0 និង a < 0","ឧ. x^{2} + x + 1 = 0  មាន Δ = −3"].forEach(function(t,j){sum+=POP(n1(.5+j*.35),MT(214,55+j*22,t,{a:"start",f:12,b:j===0,c:"#fff"}));ck+=CHECK(190,51+j*22,n1(.9+j*.35),8)});
+  var join=POP(.2,ARC(104,152,96,116,146,100,GREEN)+ARC(180,188,176,154,212,138,GREEN)+ARC(380,208,372,176,370,141,GREEN)+ARC(580,188,584,154,528,138,GREEN)+ARC(656,152,664,116,594,100,GREEN));
+  return {actors:A,steps:[
+    {pos:arc(642,52),under:board(80)+eq,over:QM(380,132,.7,22),cap:["គ្រូដាក់សំណួរគន្លឹះបែបបើកចំហនៅលើក្ដារ","សិស្សអង្គុយជាពាក់កណ្ដាលរង្វង់ ហើយមើលឃើញគ្នា"]},
+    {pos:arc(642,52),under:board(80)+eq+wait,over:think,cap:["ពេលគិត៖ គ្មាននរណាឆ្លើយភ្លាមៗទេ","សិស្សគ្រប់រូបរៀបចំគំនិតរបស់ខ្លួន 5–10 វិនាទី"]},
+    {pos:arc(642,52),under:board(74),over:talk,cap:["សិស្ស A ឆ្លើយ · B បន្ថែម · C ចោទសួរត្រឡប់","គ្រូភ្ជាប់គំនិតពីសិស្សម្នាក់ទៅម្នាក់ មិនមែនតែគ្រូ–សិស្ស"]},
+    {pos:arc(642,70),under:sum,over:join+ck,cap:["គំនិតសំខាន់ៗរួមចូលគ្នានៅលើក្ដារ","គ្រូសំយោគចម្លើយ ហើយបញ្ជាក់ចំណុចត្រឹមត្រូវ"]}
+  ]};
+}
+
+/* ---------- ២០. ដោះស្រាយបញ្ហា (Pólya ៤ ជំហាន) ---------- */
+function polya(){
+  var ZX=[98,286,474,662],ZC=["#2563eb","#9333ea","#d97706",GREEN],ZN=["១. យល់បញ្ហា","២. រៀបផែនការ","៣. អនុវត្ត","៤. ផ្ទៀងផ្ទាត់"],ZS=["ដឹង P = 36 · រកផ្ទៃ","តាងអញ្ញាត x","ទទួល x = 7","ចម្លើយត្រឹមត្រូវ"],A=[],i;
+  /* កាតយុទ្ធវិធី */
+  [["cd","គូសរូប"],["cv","តាងអញ្ញាត x"],["cp","រកលំនាំ"]].forEach(function(c){A.push({id:c[0],kind:"card",art:R(-62,-18,124,36,"#faf5ff","#9333ea",{r:8,sw:2})+T(0,5,c[1],{f:12,b:1,c:"#6b21a8"})})});
+  for(i=0;i<4;i++)A.push(stu("s"+i,COL[i]));
+  A.push(teacher());
+  function pos(z,cards,tx,ty){var o={},i;for(i=0;i<4;i++)o["s"+i]=[ZX[z]-54+i*36,222];
+    if(cards===1){o.cd=[190,112,.9,.45];o.cv=[380,112,1.3,1];o.cp=[570,112,.9,.45]}
+    else{o.cd=[286,44,.3,0];o.cv=[286,44,.3,0];o.cp=[286,44,.3,0]}
+    return withT(o,tx,ty)}
+  var row={};(function(){var p=pos(1,1,716,128),k;for(k in p)row[k]=p[k];row.cd=[190,178,.9,1];row.cv=[380,178,.9,1];row.cp=[570,178,.9,1]})();
+  function zones(cur,end){var s="",i;for(i=0;i<4;i++){var x=ZX[i]-90,on=i===cur,seen=i<cur||(end&&on);
+    if(on)s+=R(x-2,4,184,62,"none",GOLD,{r:11,sw:4,cls:"tms-glow"});
+    s+=R(x,6,180,58,on?"#fffbeb":"#fff",on?GOLD:seen?ZC[i]:"#cbd5e1",{sw:on?2.5:1.5})+R(x+4,10,172,24,on||seen?ZC[i]:"#f1f5f9",null,{r:6})+T(ZX[i],27,ZN[i],{f:11.5,b:1,c:on||seen?"#fff":MUTE})+T(ZX[i],53,seen?ZS[i]:on?"កំពុងធ្វើ…":"—",{f:10,c:seen?INK:MUTE});
+    if(i<3)s+=P("M"+(x+181)+" 35l6 0M"+(x+183.5)+" 31l4 4l-4 4",seen?ZC[i]:"#94a3b8",{sw:1.8})}
+    return s}
+  /* ទិន្នន័យសំខាន់ជា tspan ពណ៌ (មិនពឹងលើទទឹងពុម្ពអក្សរ) */
+  function hl(y,a,key,b){return '<text x="380" y="'+y+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+INK+'">'+es(a)+'<tspan fill="#dc2626" text-decoration="underline">'+es(key)+'</tspan>'+es(b)+'</text>'}
+  var card=R(120,74,520,116,"#fff",NAVY,{sw:2})+
+    hl(97,"ចតុកោណកែងមួយមានបរិមាត្រស្មើ ","36 cm","")+hl(119,"ប្រវែងវែងជាងទទឹង ","4 cm"," · រកផ្ទៃក្រឡា")+
+    P("M140 132h480","#cbd5e1",{sw:1,d:"4 4"})+T(380,153,"ទិន្នន័យ៖ បរិមាត្រ 36 cm · ប្រវែង = ទទឹង + 4",{f:11.5,c:"#1d4ed8"})+T(380,176,"អញ្ញាត៖ ទទឹង ប្រវែង និងផ្ទៃក្រឡា",{f:11.5,c:"#b45309"});
+  var lens=POP(.6,'<g class="tms-bob">'+C(590,92,15,"none",NAVY,{sw:3.5})+P("M601 103l13 14",NAVY,{sw:5.5})+'</g>');
+  function rect(x,y){return R(x,y,128,64,"#fef9c3","#b45309",{r:2,sw:2})+MT(x+64,y+80,"x + 4",{f:12,b:1,c:"#92400e"})+MT(x-14,y+37,"x",{f:13,b:1,c:"#92400e"})}
+  var plan=T(380,84,"ជ្រើសយុទ្ធវិធី",{f:11,b:1,c:"#6b21a8"})+POP(1,T(380,166,"តាង x = ទទឹង  ដូច្នេះ  ប្រវែង = x + 4",{f:12,b:1})+T(380,184,"បរិមាត្រ = 2 × (ទទឹង + ប្រវែង)",{f:11,c:MUTE}));
+  var work=rect(92,88)+BOARD(270,74,340,118),w="";
+  ["2(x + x + 4) = 36","4x + 8 = 36","4x = 28   ,   x = 7","ប្រវែង 11 cm · ផ្ទៃ 7 × 11 = 77 cm^{2}"].forEach(function(t,j){w+=POP(n1(.4+j*.6),MT(440,99+j*26,t,{f:12.5,b:j===3,c:j===3?"#bbf7d0":"#fff"}))});
+  var ver=R(110,74,540,116,"#f0fdf4",GREEN,{sw:2}),ck="";
+  ["បរិមាត្រ៖ 2 × (7 + 11) = 36 cm","ផលដក៖ 11 − 7 = 4 cm","ចម្លើយ៖ ផ្ទៃក្រឡា 77 cm^{2}","ឆ្លុះបញ្ចាំង៖ តើមានវិធីផ្សេងទៀតទេ?"].forEach(function(t,j){ver+=MT(172,98+j*26,t,{a:"start",f:12,b:j===2});if(j<3)ck+=CHECK(146,94+j*26,n1(.5+j*.45),9);else ck+=QM(146,94+j*26,n1(.5+j*.45),9)});
+  return {actors:A,steps:[
+    {pos:pos(0,0,712,128),under:zones(0)+card,over:lens,cap:["យល់បញ្ហា៖ សិស្សអាន ហើយគូសចំណាំទិន្នន័យ","កំណត់ថាអ្វីដែលដឹង និងអ្វីជាអញ្ញាតត្រូវរក"]},
+    {pos:pos(1,1,716,128),from:row,under:zones(1)+plan,over:BULB(472,94,1),cap:["រៀបផែនការ៖ ពិចារណាយុទ្ធវិធី គូសរូប · រកលំនាំ","ក្រុមជ្រើស «តាងអញ្ញាត» ហើយរៀបជំហាន"]},
+    {pos:pos(2,0,712,128),under:zones(2)+work,over:w,cap:["អនុវត្តផែនការ៖ សរសេរសមីការ ហើយដោះស្រាយម្ដងមួយជំហាន","ពិនិត្យជំហាននីមួយៗ មុនបន្តទៅជំហានបន្ទាប់"]},
+    {pos:pos(3,0,712,128),under:zones(3,true)+ver,over:ck+CHECK(740,52,2,9),cap:["ផ្ទៀងផ្ទាត់៖ ជំនួសចម្លើយត្រឡប់ទៅលក្ខខណ្ឌដើម","ឆ្លុះបញ្ចាំងលើវិធី និងរកវិធីផ្សេងទៀត"]}
+  ]};
+}
+
+var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry,pbl:pbl,prbl:prbl,discover:discover,deduct:deduct,combo:combo,direct:direct,tps:tps,kwl:kwl,coop:coop,gallery:gallery,carousel:carousel,recip:recip,qa:qa,polya:polya},CACHE={};
 function scene(k){return CACHE[k]||(CACHE[k]=MAKE[k]())}
 
 /* ---------- ការផ្គុំ SVG ---------- */
