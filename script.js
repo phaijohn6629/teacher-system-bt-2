@@ -2114,7 +2114,7 @@ var LPS=["រដ្ឋបាលថ្នាក់រៀន","រំលឹកម�
    obj = វត្ថុបំណង ៣ វិស័យ (ប្រភេទ: បញ្ជីអក្សរ) · mat = សម្ភារៈ · dur = រយៈពេលសរុប (នាទី) · steps[5] = {n: ឈ្មោះជំហាន, t: នាទី, tc: សកម្មភាពគ្រូ[], ct: ខ្លឹមសារមេរៀន[], st: សកម្មភាពសិស្ស[]} */
 var lessonPlanDB={};   /* ទិន្នន័យថ្នាក់ទី១២ នៅក្នុង lp12.js (window.LP_DB) · lessonplans.js (LPX) */
 /* 📦 ផ្ទុកឯកសារទិន្នន័យតាមថ្នាក់ (lp{g}.js → window.LP_DB) ពេលគ្រូជ្រើសថ្នាក់ · បន្ថែមថ្នាក់ថ្មី = បន្ថែមឈ្មោះឯកសារ (មានលេខ ?v=) ក្នុង LPF + sw.js + tools/bump.py ស្វ័យប្រវត្តិ */
-var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=3"},LPP={};
+var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=4"},LPP={};
 function lpMerge(){
   if(window.LP_DB)Object.keys(LP_DB).forEach(function(k){lessonPlanDB[k]=LP_DB[k]});
   if(window.LPX)Object.keys(LPX).forEach(function(k){lessonPlanDB[k]=LPX[k]});   /* កិច្ចតែងការពី lessonplans.js មានអាទិភាពខ្ពស់ជាង */
@@ -2667,7 +2667,10 @@ function lpSvgPng(svg){
       c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width",r.width);c.setAttribute("height",r.height);c.style.cssText="width:"+r.width+"px;height:"+r.height+"px";
       var im=new Image();
       im.onload=function(){try{var k=document.createElement("canvas");k.width=Math.ceil(r.width*3);k.height=Math.ceil(r.height*3);k.getContext("2d").drawImage(im,0,0,k.width,k.height);
-        var o=new Image();o.onload=o.onerror=function(){ok()};o.src=k.toDataURL("image/png");o.style.cssText=(svg.closest(".katex")?"display:block;position:absolute;left:0;top:0;max-width:none;max-height:none;margin:0;":"display:inline-block;vertical-align:middle;")+"width:"+r.width+"px;height:"+r.height+"px";svg.replaceWith(o)}catch(e){console.warn("lpSvgPng:",e);ok()}};
+        var o=new Image();o.onload=o.onerror=function(){ok()};o.src=k.toDataURL("image/png");o.style.cssText=(svg.closest(".katex")?"display:block;position:absolute;left:0;top:0;max-width:none;max-height:none;margin:0;":"display:inline-block;vertical-align:middle;")+"width:"+r.width+"px;height:"+r.height+"px";
+        var at=svg.getBoundingClientRect();svg.replaceWith(o);
+        /* SVG ក្នុង KaTeX (សញ្ញា | ខ្ពស់ · ដេទែរមីណង់) មិនមែនសុទ្ធតែនៅជ្រុងប្រអប់មេ → ដាក់រូបត្រង់ទីតាំងដើម */
+        if(o.style.position==="absolute"){var now=o.getBoundingClientRect();o.style.left=(at.left-now.left)+"px";o.style.top=(at.top-now.top)+"px"}}catch(e){console.warn("lpSvgPng:",e);ok()}};
       im.onerror=function(){ok()};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(c));
     }catch(e){console.warn("lpSvgPng:",e);ok()}
   });

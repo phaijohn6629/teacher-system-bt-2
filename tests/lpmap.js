@@ -160,9 +160,9 @@ var CB=lpCombine("2","1",[S1("1"),S1("2")]).P;
   ok(JSON.stringify(lpRows(G.tc,J.steps[i].ct,G.st,J.steps[i].fg,J.steps[i].pfg))===JSON.stringify(R),"step "+(i+1)+": edited + saved block plan keeps the same rows");
 });
 P2={lpM:"",lpT:""};
-/* 📘 ថ្នាក់ទី១២ Batch 1 */
+/* 📘 ថ្នាក់ទី១២ Batch 1–2 */
 window={};eval(read("lessonplans.js"));var LPB=window.LPB,LPX1=window.LPX;eval(read("lp12.js"));var D=window.LP_DB;
-var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3".split(" ");
+var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3 101#1 101#2 101#2.ក 101#2.ខ 101#3 101#3.ក 101#3.ខ".split(" ");
 B1.forEach(function(k){
   var key="12_"+k,P=D[key];ok(P&&!LPX1[key]&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
   [2,3].forEach(function(i){
@@ -178,4 +178,6 @@ B1.forEach(function(k){
 ok(/អនុវត្តទ្រឹស្តីបទតម្លៃកណ្ដាល ដើម្បីបង្ហាញអត្ថិភាពឫសនៃសមីការលើចន្លោះបិទ \[a,b\]/.test(read("curriculum12.js")),"23#5 objective is about the intermediate value theorem");
 ok(/\[#N\]/.test(read("CLAUDE.md")),"block marker recorded in CLAUDE.md");
 ok(/if\(lpPaginate\(\)\)\{lpPR=0;lpSettle\(0\)\}/.test(read("script.js"))&&/function lpSettle\(n\)\{clearTimeout\(lpST\);if\(n>3\)return/.test(read("script.js")),"A4 sheets are re-checked (bounded) after late font loads");
+ok(/r\.indexOf\("\\u200B"\)<0\|\|!\/\[\\u1780-\\u17FF\]\/\.test\(r\)\)return/.test(read("khseg.js")),"PDF word boxes never delete a lone ZWSP (KaTeX fraction/limit baseline)");
+ok(/o\.style\.left=\(at\.left-now\.left\)\+"px"/.test(read("script.js")),"rasterized KaTeX SVG keeps its measured position (tall bars, determinants)");
 print("lpmap: checks "+n+" bad "+bad);

@@ -72,6 +72,10 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Batch 5.2: grade 12 content, Batch 2 vector products (2026-12-05, approved by the user) — `lp12.js`, `khseg.js`, `script.js` `lpSvgPng`, `tests/lpmap.js`, `sw.js` v242
+- 7 new 45-min plans: `12_101#1`, `#2`, `#2.ក`, `#2.ខ`, `#3`, `#3.ក`, `#3.ខ` (6 class + 3 homework each, 4 schematic figures). Numeric answers recomputed independently (0 wrong). The local RAG returned nothing on vectors; its real path is `~/Documents/02 Projects/Python_Project` (the path in the QA rules is outdated).
+- Two faults in «📄 ទាញយក PDF», also present in the committed Batch 1 (e.g. `12_22#2`): `khSeg(…,true)` deleted KaTeX's lone U+200B (Safari: fraction bars missing, rows grow, page clipped); `lpSvgPng` forced KaTeX SVGs to `left:0;top:0` (tall `|` and determinant bars displaced). Also: the PDF-only padding of the worksheet point tag `.lp-wpt` added 5 px per tagged question (multi-point sheets spilled into the bottom margin); a matching negative margin cancels it. **Checking PDF clipping must measure the off-screen `lpPdfPage` clones, not only `#lpSheets`, and the pages must be looked at.**
+
 ### ✅ p21 Batch 5: grade 12 content, Batch 1 (2026-12-05, approved by the user) — `lp12.js`, `script.js`, `curriculum12.js`, `tests/lpmap.js`, `tools/lp_check/mkh.py`, `sw.js` v241
 - 12 new 45-min plans at the end of `lp12.js` (`rows()`/`Q()`/`mkR()`, guarded by `window.LPB`): `12_11#1`, `#3.ខ`, `#3.គ`, `#3.ឃ`, `#4`, `12_22#2`, `#4.ឃ`, `#5.ខ`, `#5.គ`, `12_23#1`, `12_31#2`, `12_32#3`. Each has 6 class items + 3 homework. Newly written (the Word sources' equations are unreadable). `lp12.js` must load **after** `lessonplans.js`.
 - New `[#N] ` block marker (see the permanent p21 rule above). `32#3` is «វិសមភាពកំណើនមានកំណត់»; the marginal plan stays unattached. Only the curriculum objective of `23#5` changed (intermediate value theorem); curriculum rows and numbering unchanged.

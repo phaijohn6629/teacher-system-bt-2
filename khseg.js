@@ -62,7 +62,7 @@
       if(p&&p.namespaceURI==="http://www.w3.org/2000/svg")return;   /* <span> ក្នុង <text> ធ្វើឱ្យអក្សរធ្លាក់ចេញពីរូប */
       var v=x.nodeValue,r=text(v);
       if(!boxes){if(r!==v)x.nodeValue=r;return}
-      if(r.indexOf("\u200B")<0)return;
+      if(r.indexOf("\u200B")<0||!/[\u1780-\u17FF]/.test(r))return;   /* ZWSP តែឯង (KaTeX .vlist-s កំណត់បន្ទាត់គោលប្រភាគ/លីមីត) មិនត្រូវលុប — Safari រុញរូបមន្តខុសកន្លែង */
       var f=document.createDocumentFragment(),last=0,re=/[\u1780-\u17FF\u200B]+/g,m;
       function put(tx){if(tx)f.appendChild(document.createTextNode(tx))}
       while((m=re.exec(r))){

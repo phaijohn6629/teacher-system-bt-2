@@ -1671,5 +1671,5 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .lp-pdfs .lp-mg .v,.lp-pdfs .lp-mg .v *{font-family:"Khmer OS Muol Light","Moul","Khmer OS Siemreap",serif!important;font-weight:400!important;font-size:9.5pt!important}
 .lp-pdfs .lp-wa{position:relative;background:#fff}.lp-pdfs .lp-rl{position:absolute;left:0;right:0;height:0;border-top:1px solid #e2e8f0}
 /* html2canvas គូរអក្សរទាបជាង browser បន្តិច → លើកអក្សរក្នុងស្លាក/រង្វង់ */
-.lp-pdfs .lp-wp{padding-bottom:1.5mm}.lp-pdfs .lp-wpt{padding-bottom:1.3mm}
+.lp-pdfs .lp-wp{padding-bottom:1.5mm}.lp-pdfs .lp-wpt{padding-bottom:1.3mm;margin-bottom:-1.3mm}
 .lp-pdfs :is(.lp-bd,.lp-wno,.lp-sl i,.lp-pb){padding-bottom:2mm}.lp-pdfs .lp-wsh b{padding-bottom:2mm}.lp-pdfs .lp-pb{padding-bottom:1.2mm}
