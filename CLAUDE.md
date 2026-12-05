@@ -63,6 +63,15 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 lesson plans, Batch 1 tree selector + synced worksheet (2026-12-05) — `curtree.js` (new), `script.js`, `index.html`, `style.css`, `lessonplans.js`, `tests/curtree.js` (new), `tests/lpmap.js`, `tools/lp_check/`, `sw.js` v235
+- `curtree.js` (loads before `script.js`) is the one parser of `CUR[g].W`: 3 levels `1.` → `1.1` → `ក.`, keys `4` · `1.2` · `4.ក` · `1.2.ក` (collision `~2`). Level-1 keys are unchanged. 875 points, 391 nested. `-`/`+` lines are notes; unnumbered lines are not selectable. `quiz.js` `ptsOf` does not use it yet.
+- p21: chapter filter (grades 10–12; strand for 7–9) and a checkbox tree, max 6; ticking a parent unticks its children and the reverse. `lpS/lpS2/lpS3` are gone.
+- `lpRes`: own stored plan → nearest ancestor's stored plan (labelled «ប្រើខ្លឹមសារកិច្ចតែងការនៃចំណុចមេ», also in print) → own automatic plan. A parent's teacher edit is not carried to the fallback.
+- Worksheet: items shared fairly between the selected plans and tagged with the point. Plans without `ex` use `worksheet`, topped up from numbered homework lines when < 3. A fallback point gets the parent's exercises, so an item can be about another case than the sub-point. 13 grade 7 points have no exercises (warning).
+- `lessonplans.js` aliases: `12_22#4.ក`, `#4.ខ`, `#4.គ` (the last two → the ∞/∞ plan), `#5.ក`.
+- Verified in headless Chrome (fake data, Firebase blocked): all 875 points generated (376 own, 317 parent, 182 automatic), two-point plan = 9 sheets / 9 PDF pages, 390 px. Not tested in Safari, on a phone or on the live site. Guide ch. 6 not updated.
+- Deferred to Batch 4: the two print faults listed under Batch 0. Next: Batch 2 (20 methods from the p22 data).
+
 ### ✅ p21 lesson plans, Batch 0 safety fixes (2026-12-05) — `script.js`, `index.html`, `style.css`, `lessonplans.js`, `tests/lpmap.js`, `sw.js` v234
 - Preview follows the **generated** selection (`lpDone`/`lpCtx`). Changing grade/lesson/sub-point afterwards marks it stale (`#lpWarn`, `.lp-nop`); print is blocked (button and ⌘P) until regenerated. Also blocked: no plan, or a selected sub-point without content. Date/week update live.
 - Method and tactic default to «— តាមកិច្ចតែងការដើម —» (value `""`): nothing is added to the table; section 4 shows the plan's own `sug` names, else a blank. `P.sug` no longer switches the selects. Auto plans no longer embed method lines (`lpFlow` adds them once).

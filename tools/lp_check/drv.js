@@ -8,11 +8,11 @@ window.addEventListener("load",function(){
  var out=[],ji=0,durs=[45,90];
  var PX=SHB+0;
  function one(k,d){
-  var m=/^(\d+)_(\d+)#(\d+)$/.exec(k);if(!m)return null;
+  var m=/^(\d+)_(\d+)#([^_+]+)$/.exec(k);if(!m)return null;
   $("lpG").value=m[1];lpLessons();$("lpL").value=m[2];lpSubs();
-  var ok=false;for(var i=0;i<$("lpS").options.length;i++)if($("lpS").options[i].value===m[3]){$("lpS").value=m[3];ok=true}
+  var ok=lpTreeSet([m[3]]);
   if(!ok)return{k:k,d:d,err:"nosub"};
-  $("lpS2").value="";$("lpS3").value="";$("lpDu").value=String(d);lpDur();
+  $("lpDu").value=String(d);lpDur();
   lpGenDo();lpPaginate();
   var sh=[].slice.call(document.querySelectorAll(".lp-sheet")),r={k:k,d:d,sheets:sh.length,td:0,mp:0,cut:0,kerr:0,sq:0,fill:[]};
   var lim=(296-18)*96/25.4+2;

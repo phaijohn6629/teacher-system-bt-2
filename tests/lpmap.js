@@ -71,4 +71,33 @@ ok(/LPACR=\{[^}]*\bTPS:1/.test(S),"[TPS] is not italic maths");
 ok(!/id="lpMg"/.test(read("index.html"))&&!/lpMg/.test(S)&&/id="lpWarn"/.test(read("index.html")),"management dropdown removed · warning bar present");
 var R0=String.raw,LPXsrc=read("lessonplans.js");window={};eval(LPXsrc);
 ok(!window.LPX["12_22#2"]&&!window.LPX["12_32#3"]&&window.LPX["12_22#_indet"]&&window.LPX["12_32#_marginal"],"wrong grade 12 mappings detached, text kept");
+/* 🌳 Batch 1 ៖ ធ្លាក់ទៅចំណុចមេ · រួមចំណុច · សន្លឹកកិច្ចការតាមចំណុច */
+load("curtree.js");var CURTREE=window.CURTREE||this.CURTREE;
+var lessonPlanDB={};function lpDu(){return 45}
+eval(blk(/var LPMX=/,/\nfunction lpSubs\(/)+"\n"+blk(/function lpEven\(a,q\)/,/\nfunction lpWsRender\(/)+"\n"+blk(/function lpCombine\(g,l,sel\)\{/,/\nfunction lpFill\(/));
+function mkP(t,w){return{title:t,obj:{knowledge:[t],skills:[],attitude:[]},mat:[],steps:[0,1,2,3,4].map(function(i){return{n:"s"+i,tc:[t+i],ct:[t],st:[t]}}),ex:{pre:[],drill:[w[0]],ws:w,hw:[],key:[t]},worksheet:w}}
+var A=mkP("A",["a1","a2","a3","a4","a5","a6","a7","a8","a9"]),B=mkP("B",["b1","b2"]),AU=mkP("U",["u1"]);AU.auto=true;
+lessonPlanDB={"1_1#1":A,"1_1#2":B,"1_1#1.ក":AU};
+function S1(k){return{n:k,lab:k,t:k,up:[]}}
+ok(lpRes("1","1","1").from==="1"&&lpRes("1","1","1").P===A,"own plan");
+ok(lpRes("1","1","1.ក").P===A&&lpRes("1","1","1.ក").from==="1","nested point without a plan → parent (not its stale auto plan)");
+ok(lpRes("1","1","1.2.ក").from==="1","three levels fall back to the nearest ancestor");
+ok(lpRes("1","1","3.ក").P===null,"no ancestor plan → needs an automatic plan");
+ok(lpRes("1","1","").P===null,"whole lesson never borrows a sub-point plan");
+lessonPlanDB["1_1#1.2"]=B;ok(lpRes("1","1","1.2.ក").from==="1.2","nearest ancestor wins");delete lessonPlanDB["1_1#1.2"];
+var c=lpCombine("1","1",[S1("1.ក"),S1("1.ខ")]);ok(c.P===A&&c.parts.length===1&&c.fall["1.ក"]==="1"&&c.fall["1.ខ"]==="1","two siblings share the parent plan once, labelled");
+c=lpCombine("1","1",[S1("1"),S1("2")]);ok(c.P.parts.length===2&&c.P.obj.knowledge.join()==="A,B"&&!Object.keys(c.fall).length,"two points are merged");
+var mx=lpWsMix(c.parts),na=mx.filter(function(x){return x.lab==="1"}).length,nb=mx.filter(function(x){return x.lab==="2"}).length;
+ok(mx.length===8&&nb===2&&na===6,"worksheet holds both points (capped): "+na+"+"+nb);
+var D=mkP("D",["d1","d2","d3","d4","d5","d6","d7","d8"]);lessonPlanDB["1_1#4"]=D;
+mx=lpWsMix(lpCombine("1","1",[S1("1"),S1("4")]).parts);ok(mx.filter(function(x){return x.lab==="4"}).length===4&&mx.length===8,"equal shares when both have enough");
+ok(lpCombine("1","1",[S1("1"),S1("9")]).miss.join()==="9","missing point is reported");
+var HW={steps:[0,0,0,0,{ct:["Evaluate","១. កំណត់","ចំនួន","២.គណនា","$1.5+2$"]}],worksheet:["w"]};
+ok(lpHwItems(HW).join("|")==="កំណត់ ចំនួន|គណនា $1.5+2$","homework lines group into exercises");
+ok(lpWsItems(HW).length===3,"short worksheet is topped up from the same point's homework");
+ok(lpWsItems({worksheet:["a","b","c"],steps:HW.steps}).join("")==="abc","full worksheet is left as it is");
+ok(lpWsItems({ex:{drill:["d"],ws:[],hw:[]},steps:HW.steps}).join("")==="d","structured plans keep their own items");
+window={};eval(read("lessonplans.js"));var L=window.LPX;
+ok(L["12_22#4.ក"]===L["12_22#4"]&&L["12_22#4.ខ"]===L["12_22#_indet"]&&L["12_22#4.គ"]===L["12_22#_indet"]&&L["12_22#5.ក"]===L["12_22#5"],"grade 12 nested keys");
+ok(/id="lpTree"/.test(read("index.html"))&&!/id="lpS2"/.test(read("index.html"))&&/curtree\.js\?v=/.test(read("index.html")),"tree selector in index.html");
 print("lpmap: checks "+n+" bad "+bad);

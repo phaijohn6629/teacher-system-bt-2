@@ -1125,6 +1125,17 @@ div.lp-ph{text-align:center;padding:10px;border:1px dashed #9ca3af}
 /* ⚠️ preview ហួសសម័យ/ទទេ ៖ ផ្ទាំងព្រមាន + ហាមព្រីន (ទាំង ⌘P) */
 .lp-warn{margin:0 0 8px;padding:8px 12px;border:1px solid #f59e0b;border-radius:8px;background:#fef3c7;color:#78350f;line-height:1.7}
 .lp-warn[hidden]{display:none}
+/* 🌳 ប្រអប់ធីកចំណុចរង ៣ កម្រិត */
+.lp-tl{font-weight:700;font-size:.88rem;margin-top:4px}
+.lp-tree{max-height:340px;overflow-y:auto;overscroll-behavior:contain;border:1px solid rgba(128,128,128,.45);border-radius:8px;padding:2px 4px}
+.lp-ctl .lp-tree label.lp-tr{display:flex;gap:8px;align-items:flex-start;margin:0;padding:5px 2px;font-weight:400;line-height:1.6;cursor:pointer}
+.lp-ctl .lp-tree .lp-tr input{flex:0 0 18px;width:18px;height:18px;min-height:0;margin:4px 0 0;padding:0}
+.lp-tr span{min-width:0;overflow-wrap:anywhere}.lp-tr em{display:block;font-style:normal;font-size:.72rem;opacity:.75}
+.lp-ctl .lp-tree .lp-tr.d2{padding-left:22px}.lp-ctl .lp-tree .lp-tr.d3{padding-left:42px}
+.lp-tn{font-size:.78rem;opacity:.7;padding-left:30px;line-height:1.6}.lp-tn.d2{padding-left:50px}.lp-tn.d3{padding-left:70px}
+.lp-sl i.lp-k{width:auto;min-width:4.8mm;padding:0 1.4mm;border-radius:2.4mm;white-space:nowrap}
+.lp-up,.lp-fb{font-size:.84em;color:#475569}
+.lp-wpt{display:inline-block;padding:0 1.6mm;margin-right:1mm;border:1px solid #94a3b8;border-radius:2mm;font-size:8pt;line-height:1.6;color:#334155;white-space:nowrap}
 @media screen{.lp-sheets.lp-nop .lp-sheet{opacity:.55}}
 @media print{body.lpp #lpSheets.lp-nop .lp-sheet{display:none!important}
   body.lpp #lpSheets.lp-nop::after{content:"មិនអាចបោះពុម្ពបានទេ ៖ សូមបង្កើតកិច្ចតែងការម្ដងទៀតក្នុងកម្មវិធី";display:block;padding:20mm;font-size:14pt;line-height:2}}
