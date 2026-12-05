@@ -35,6 +35,10 @@ body.tm-lock{overflow:hidden}
 .tm-sec h4{margin:12px 0 6px;font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;font-size:.95rem;color:#1e3a8a;line-height:1.7}
 .tm-sec h4:first-child{margin-top:0}
 .tm-sec p{margin:0 0 6px;font-size:.92rem;line-height:1.75}
+.tm-usebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}
+.tm-usebar button{margin:0;padding:9px 16px;border-radius:10px;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff;cursor:pointer;font-family:inherit;font-size:.92rem}
+.tm-usebar button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.tm-usebar span{font-size:.82rem;color:#475569;line-height:1.7}
 /* ផ្ទាំងថ្នាក់រៀនចលនា (tmstage.js) */
 .tms-stage{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#f8fafc}
 .tms-svg{display:block;width:100%;height:auto}

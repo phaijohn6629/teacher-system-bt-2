@@ -63,6 +63,13 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 lesson plans, Batch 2: 20 methods from the p22 data (2026-12-05) — `teachmethods.js`, `script.js`, `playbook.css`, `tests/lpmap.js`, `tools/lp_check/mkh.py`, `sw.js` v236
+- Single source = `TMLIB.list`. p21-only data sits in `PLAN` in `teachmethods.js` (`m.lp={k,old,tag,out,ph}`): `ph[i]` = `[lesson step 1–4, teacher, student]` for `phases[i]` (test enforces equal length and order). `LPMAP`/`LPD`/`LPFM`/`LPFT` are gone. **A new p22 method needs a `PLAN` row.**
+- 10 methods (`k:"m"`) + 10 tactics (`k:"s"`). Select values = p22 ids; labels = `n — kh`. `old` resolves plan `sug` names and `mt` in saved edits (`lpTm`). «— តាមកិច្ចតែងការដើម —» = `""`.
+- Table tag = `[tag · ជំហាន N]` (N = phase number as listed in section 4; titles stay there). In tags/activities avoid a lone Latin letter (prints as italic maths). Section 4 goal = p22 `goal`.
+- `NEED.p21=["cur","tm"]`. p22 modal button «🧩 ប្រើក្នុងកិច្ចតែងការ» → `lpUseMethod(id)` sets only the matching select.
+- Verified: tests `bad 0`; static p21 harness (20 methods, 45/90 min: 0 cut sheets, 0 KaTeX errors, no new maths from method text), PDF 6 pages = 6 sheets; p22 button on a static page (desktop, 390 px). The full p22 → p21 switch in the real app was **not** run in a browser. The 84 teacher/student rows are new Khmer text for the user to review. Guide ch. 6 not updated.
+
 ### ✅ p21 lesson plans, Batch 1 tree selector + synced worksheet (2026-12-05) — `curtree.js` (new), `script.js`, `index.html`, `style.css`, `lessonplans.js`, `tests/curtree.js` (new), `tests/lpmap.js`, `tools/lp_check/`, `sw.js` v235
 - `curtree.js` (loads before `script.js`) is the one parser of `CUR[g].W`: 3 levels `1.` → `1.1` → `ក.`, keys `4` · `1.2` · `4.ក` · `1.2.ក` (collision `~2`). Level-1 keys are unchanged. 875 points, 391 nested. `-`/`+` lines are notes; unnumbered lines are not selectable. `quiz.js` `ptsOf` does not use it yet.
 - p21: chapter filter (grades 10–12; strand for 7–9) and a checkbox tree, max 6; ticking a parent unticks its children and the reverse. `lpS/lpS2/lpS3` are gone.
