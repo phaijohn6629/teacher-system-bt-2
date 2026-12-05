@@ -1583,6 +1583,11 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .pgl-tbl select[data-s=ok]{border-color:var(--brand);color:var(--brand);font-weight:700}
 .pgl-tbl select[data-s=rev]{border-color:var(--accent);color:var(--accent);font-weight:700}
 .pgl-nm{font-weight:700}
+.pgp-ui button.pgl-x{float:right;min-width:30px;min-height:30px;padding:0 8px;margin:0 0 2px 4px;line-height:1;font-size:1.15rem;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--mute);box-shadow:none}
+.pgp-ui button.pgl-x:hover,.pgp-ui button.pgl-x:focus-visible{color:#c62828;border-color:#c62828}
+.pgl-hidden{margin:8px 0;color:var(--mute);font-size:.9rem}.pgl-hidden summary{cursor:pointer}
+.pgl-hidden ul{list-style:none;margin:6px 0 0;padding:0;max-width:460px}
+.pgl-hidden li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
 .pgl-chips{margin:0 0 8px;border:1px dashed var(--line);border-radius:8px;padding:6px 8px}
 .pgl-chips summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:2px 0}
 .pgl-cat{margin-top:6px}.pgl-cat>b{display:block;font-size:.8rem;color:var(--mute)}

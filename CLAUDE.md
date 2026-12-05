@@ -63,6 +63,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 group tabs: exclude / restore teachers (2026-12-05) — `pgplead.js`, `style.css`, `tests/pgp.js`, `sw.js` v233
+- «×» on each row of «📥 ការដាក់ និងពិនិត្យ» (confirm first) removes the person from the log, the printed report, its totals and the consultation teacher selector. «👁 បានដកចេញពីបញ្ជី» under the table restores. The teacher roster and saved records are never deleted.
+- One list for all years, shared by Admin and leads: `pgpsub/2000_hidden` (`y="2000"`, `t="hidden"`, `j={ids}`), written in a transaction. It fits the existing `pgpsub` rules (no rules change). No doc yet → `DEF_HIDE=["T009","T011"]`; both can be restored.
+- Verified in headless Chrome (standalone harness, fake Firebase, fictitious names). Not tried on the live site. Guide book not updated.
+
 ### ✅ p23 group reports: broken Khmer in «📄 ទាញយក PDF» tables (2026-12-05) — `style.css`, `tests/pgp.js`, `sw.js` v232
 - Cause: `overflow-wrap:break-word` on `.pgl-t` cells. html2canvas then draws Khmer one character at a time (detached vowels/subscripts). Now `overflow-wrap:anywhere` (long URLs still wrap; html2canvas treats it as normal). **Never use `break-word`/`break-all` in a `.pg` document that can go through `savePdf`.**
 - Verified in headless Chrome (standalone harness: real CSS, `khseg.js`, `savePdf` canvas, report builders, fictitious data): both reports, PDF canvas and `printToPDF`. Consultation record had no fault. Not tested in Safari or on the live site.

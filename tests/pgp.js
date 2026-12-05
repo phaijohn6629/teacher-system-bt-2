@@ -127,6 +127,11 @@ ok(rw.map(function(x){return x.nm}).join()==="ក,ខ,គ"&&rw[2].man&&!rw[0].ma
 var sm=summary(rw);ok(sm.all===3&&sm.ok===1&&sm.rev===1&&sm.none===1,"summary");
 ok(state(cleanRow({s1:"rev",s2:"ok"}))==="ok"&&match(rw[2],"គ","rev")&&!match(rw[2],"ក",""),"state and filter");
 ok(addPhrase("","A",9).v==="A"&&addPhrase("x \n\n","A",9).v==="x\nA"&&addPhrase("A","A",9).s==="dup"&&addPhrase("12345678","AB",9).s==="full","phrase append");
+ok(cleanHide(null).join()==="T009,T011"&&cleanHide({ids:[]}).length===0&&cleanHide({ids:["T1","T1",5,""]}).join()==="T1","hidden list: default, restorable, cleaned");
+ok(setHide(["T009"],"T2",true).join()==="T009,T2"&&setHide(["T009","T2"],"T009",false).join()==="T2","hide and restore");
+var al2=active(listRows([{id:"T009",name:"ក"},{id:"T1",name:"ខ"},{id:"T011",name:"គ"},{id:"T2",name:"ឃ"}],{T009:{s1:"ok"}}),cleanHide(null)),ah=subHtml(al2,"2026",{school:"s"});
+ok(al2.map(function(x){return x.t}).join()==="T1,T2"&&summary(al2).all===2&&summary(al2).ok===0&&ah.indexOf("<tr><td>១</td><td class=pgl-l>ខ")>0&&ah.indexOf("<tr><td>២</td><td class=pgl-l>ឃ")>0&&ah.indexOf("<tr><td>៣</td>")<0&&ah.indexOf("សរុប ២ នាក់")>0,"report numbers and totals active rows only");
+ok(HID===HY+"_"+HT&&/^20\d\d$/.test(HY),"hidden list doc id fits pgpsub rules");
 var cc=cleanCon({rd:2,goals:[{fb:"f"}],date:"x"});ok(cc.goals.length===3&&cc.rd==="1"&&cc.date===""&&!conEmpty(cc)&&conEmpty(cleanCon({})),"consultation cleaned");
 var sh=subHtml(listRows([{id:"T1",name:"<img src=x>"}],{T1:{s1:"ok",note:"<script>"}}),"2026",{school:"<b>",foot:"<div class=cxf></div>"});
 ok(sh.indexOf("<img")<0&&sh.indexOf("<script")<0&&sh.indexOf("<b>")<0&&sh.indexOf("ព្រះរាជាណាចក្រកម្ពុជា")>0&&sh.indexOf("<div class=cxf>")>0,"summary report escaped, official header and footer");

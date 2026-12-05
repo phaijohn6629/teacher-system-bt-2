@@ -2849,7 +2849,7 @@ function pgpMount(){
     return;
   }
   if(old.length)return;
-  if(!LAZY.pgp)LAZY.pgp=isAdm()?["pgplead.js?v=2","pgp.js?v=14"]:["pgplead.js?v=2"];
+  if(!LAZY.pgp)LAZY.pgp=isAdm()?["pgplead.js?v=3","pgp.js?v=14"]:["pgplead.js?v=3"];
   NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.dataset.pgpm="";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
