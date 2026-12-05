@@ -63,6 +63,15 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 lesson plans, Batch 0 safety fixes (2026-12-05) — `script.js`, `index.html`, `style.css`, `lessonplans.js`, `tests/lpmap.js`, `sw.js` v234
+- Preview follows the **generated** selection (`lpDone`/`lpCtx`). Changing grade/lesson/sub-point afterwards marks it stale (`#lpWarn`, `.lp-nop`); print is blocked (button and ⌘P) until regenerated. Also blocked: no plan, or a selected sub-point without content. Date/week update live.
+- Method and tactic default to «— តាមកិច្ចតែងការដើម —» (value `""`): nothing is added to the table; section 4 shows the plan's own `sug` names, else a blank. `P.sug` no longer switches the selects. Auto plans no longer embed method lines (`lpFlow` adds them once).
+- Edited plans keep the teacher's text; the saved edit stores `mt` and a warning shows when the selection differs.
+- «គណៈគ្រប់គ្រង» dropdown removed (signature names stay blank). `[TPS]`/`PBL`/`IBL` no longer italic.
+- Wrong mappings detached, text kept: `12_22#_indet`, `12_32#_marginal` (sub-points `12_22#2`, `12_32#3` now get auto plans).
+- Known, not fixed (also on the previous commit): print sheet is 283 mm but pagination assumes a 264 mm body, so a full page can be clipped/overlap the page badge; the worksheet score-table headings print almost invisible (seen with a dark theme).
+- Next: Batch 1 tree selector `១ → ក / 1.1` (not started). Source of truth = `curriculum7–12.js`; no renumbering without the user's confirmation. Guide ch. 6 not updated.
+
 ### ✅ p23 group tabs: exclude / restore teachers (2026-12-05) — `pgplead.js`, `style.css`, `tests/pgp.js`, `sw.js` v233
 - «×» on each row of «📥 ការដាក់ និងពិនិត្យ» (confirm first) removes the person from the log, the printed report, its totals and the consultation teacher selector. «👁 បានដកចេញពីបញ្ជី» under the table restores. The teacher roster and saved records are never deleted.
 - One list for all years, shared by Admin and leads: `pgpsub/2000_hidden` (`y="2000"`, `t="hidden"`, `j={ids}`), written in a transaction. It fits the existing `pgpsub` rules (no rules change). No doc yet → `DEF_HIDE=["T009","T011"]`; both can be restored.

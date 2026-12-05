@@ -104,8 +104,8 @@
   "v": 5
  },
  "lessonplans.js": {
-  "hash": "e80bee15a13b592979fd000f63095443e97aa3b6",
-  "v": 4
+  "hash": "be3a39548f4a7638375a980516abf5c87f46e0e7",
+  "v": 5
  },
  "lessons.js": {
   "hash": "b14081cbdf87169a40f7a9a862a7368b0df12b84",
@@ -240,8 +240,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "61209eb7a9114bf9e6aa737e2c7fd5b6c2d1ccdc",
-  "v": 283
+  "hash": "614de250a9e920c034c6295f81842aaa57423446",
+  "v": 285
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -260,8 +260,8 @@
   "v": 5
  },
  "style.css": {
-  "hash": "989570015d99fdc2e958d215547ac625de8d22c0",
-  "v": 193
+  "hash": "f3b9592fb23774e0f70a0232e59b7e3c45a89250",
+  "v": 194
  },
  "teachmethods.js": {
   "hash": "96bf73e08a83385c9ee5100cfe427e1e6a697d74",

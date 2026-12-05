@@ -50,4 +50,25 @@ ok(q.ex&&q.ex.ws[0]==="w1","edited worksheet items");
 window.__k={lpM:"5Es",lpT:"Think-Pair-Share"};var fe=lpFlow({edited:true,tc:["only"],st:["me"]},2);
 ok(fe.tc.length===1&&fe.tc[0]==="only"&&fe.st[0]==="me","lpFlow does not re-add method lines to edited steps");
 ok(/id="lpEdit"/.test(read("index.html")),"edit button in control panel");
+/* 🔒 Batch 0 ៖ «តាមកិច្ចតែងការដើម» · preview ហួសសម័យ → ហាមព្រីន · អត្ថបទកែដោយដៃ ≠ វិធីដែលជ្រើស · mapping ថ្នាក់ទី១២ */
+window.__k={lpM:"",lpT:""};var r0=lpFlow({tc:["a"],st:["b"]},2);ok(r0.tc.join()==="a"&&r0.st.join()==="b","no method selected → plan activities only");
+var V={lpG:"12",lpL:"22"},sel=[{n:"1",t:"x"}],P2={lpM:"",lpT:""},lpLast=null;
+$=function(id){return{value:V[id]}};function lpSel(){return sel}
+eval(blk(/var lpDone=null/,/\nfunction lpState\(/).replace(/function lpPick\(id\)\{[^\n]*\n/,"function lpPick(id){return P2[id]}\n"));
+ok(lpBlock()!=="","nothing generated → print blocked");
+lpLast={steps:[{}]};lpDone={g:"12",l:"22",sel:[{n:"1",t:"x"}],miss:[]};
+ok(!lpStale()&&lpBlock()==="","generated + same selection → printable");
+sel=[{n:"3",t:"y"}];ok(lpStale()&&lpBlock()!=="","sub-point changed → blocked");
+ok(lpCtx().sel[0].n==="1","preview context stays on the generated selection");
+sel=[{n:"1",t:"x"}];V.lpL="23";ok(lpStale(),"lesson changed → stale");V.lpL="22";ok(!lpStale(),"back to the generated selection → fresh");
+lpDone.miss=["z"];ok(lpBlock()!=="","a selected sub-point without content → blocked");lpDone.miss=[];
+lpLast={steps:[{edited:true}],editMt:["5Es",""]};P2={lpM:"5Es",lpT:""};ok(!lpEditClash(),"edited under the same method → no warning");
+P2={lpM:"PBL",lpT:""};ok(lpEditClash(),"method changed on an edited plan → warning");
+lpLast={steps:[{edited:true}],editMt:null};ok(lpEditClash(),"old edit with unknown method → warning");
+lpLast={steps:[{}]};ok(!lpEditClash(),"unedited plan → no warning");
+ok(lpSanE({mt:["5Es",""],steps:[]}).mt.join("|")==="5Es|"&&lpSanE({mt:"x"}).mt===undefined,"saved method round-trips");
+ok(/LPACR=\{[^}]*\bTPS:1/.test(S),"[TPS] is not italic maths");
+ok(!/id="lpMg"/.test(read("index.html"))&&!/lpMg/.test(S)&&/id="lpWarn"/.test(read("index.html")),"management dropdown removed · warning bar present");
+var R0=String.raw,LPXsrc=read("lessonplans.js");window={};eval(LPXsrc);
+ok(!window.LPX["12_22#2"]&&!window.LPX["12_32#3"]&&window.LPX["12_22#_indet"]&&window.LPX["12_32#_marginal"],"wrong grade 12 mappings detached, text kept");
 print("lpmap: checks "+n+" bad "+bad);
