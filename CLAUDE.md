@@ -63,6 +63,10 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 group reports: broken Khmer in «📄 ទាញយក PDF» tables (2026-12-05) — `style.css`, `tests/pgp.js`, `sw.js` v232
+- Cause: `overflow-wrap:break-word` on `.pgl-t` cells. html2canvas then draws Khmer one character at a time (detached vowels/subscripts). Now `overflow-wrap:anywhere` (long URLs still wrap; html2canvas treats it as normal). **Never use `break-word`/`break-all` in a `.pg` document that can go through `savePdf`.**
+- Verified in headless Chrome (standalone harness: real CSS, `khseg.js`, `savePdf` canvas, report builders, fictitious data): both reports, PDF canvas and `printToPDF`. Consultation record had no fault. Not tested in Safari or on the live site.
+
 ### ✅ p23 group tabs: «📥 ការដាក់ និងពិនិត្យ» + «💬 ការប្រឹក្សា ៣ គោលដៅ» (2026-12-05) — `pgplead.js` (new), `pgp.js`, `script.js`, `style.css`, `storeadm.js`, `firestore.rules` (**must be published**), `tests/pgp.js`, `sw.js` v231
 - Access = `canK()` (Admin · ប្រធាន · អនុប្រធាន). `pgpMount()` replaces `admMount()`; it runs in `goApp` and `afterTeachers` and removes the menu if the role is lost. Leads load only `pgplead.js`; the personal plan/log (`pgp.js`, collection `pgp`) stays Admin-only.
 - `pgpsub/{year}_{teacherId}` = `{y,t,j,r,u,ub}` (added names use `t=x_…`, name inside `j`). `pgpcon/{id}` = same + `o`. Transaction with `r` check, `tx.update`. Rules: `pgpLead()` = Admin or `cfg/klead`; consultation delete = Admin or creator. Both are in `BKC` and `storeadm.js` `COLS`.

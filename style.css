@@ -1610,7 +1610,9 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .pg.pgl h2.moul{text-align:center;font-size:12.5pt;margin:4px 0 0}
 .pgl-sub{text-align:center;margin-bottom:6px}
 .pg.pgl table.ct.pgl-t{table-layout:fixed;width:99.4%}
-.pg.pgl table.ct.pgl-t :is(th,td),:where(#prt,#cardBody) .pg.pgl:not(.land) table.ct.pgl-t :is(th,td){font-family:"Khmer OS Battambang","Battambang",serif;font-size:9.5pt;line-height:1.55;padding:2px 4px;overflow-wrap:break-word;white-space:normal}
+.pg.pgl table.ct.pgl-t :is(th,td),:where(#prt,#cardBody) .pg.pgl:not(.land) table.ct.pgl-t :is(th,td){font-family:"Khmer OS Battambang","Battambang",serif;font-size:9.5pt;line-height:1.55;padding:2px 4px;white-space:normal;
+  /* ❗ ហាម overflow-wrap:break-word ៖ html2canvas (PDF) គូរអក្សរខ្មែរម្ដងមួយតួ (ស្រៈ/ជើងដាច់) · «anywhere» បំបែកតែពាក្យវែងពេក ហើយ html2canvas ចាត់ទុកជា normal */
+  overflow-wrap:anywhere;word-break:normal;letter-spacing:0;word-spacing:normal;font-feature-settings:normal;font-variant:normal;text-rendering:auto}
 .pg.pgl table.ct.pgl-t .pgl-l{text-align:left}
 .pgl-b{font-weight:700}.pgl-sum{font-size:9.5pt;margin:2mm 0 0}
 .pg.pgls .cxf .sb{min-height:20mm}.pg.pgls .cxr .sn{font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;font-size:10.5pt;line-height:1.9}

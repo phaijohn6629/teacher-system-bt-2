@@ -142,6 +142,8 @@ ok(a>0&&a<b2&&b2<c2&&(ch.match(/class='rc rc/g)||[]).length===3&&ch.indexOf("--p
   ok(i>0&&al.length>=3&&al.every(function(x){return x.indexOf("pgpLead()")>0}),k+" rules: leads only");
   ok(S.indexOf('"'+k+'"')>0&&read("storeadm.js").indexOf('"'+k+'"')>0,k+" in backup and storage panel");
 });
+var tc=(read("style.css").match(/\.pg\.pgl table\.ct\.pgl-t :is\(th,td\),[^{]*\{[^}]*\}/)||[""])[0].replace(/\/\*[\s\S]*?\*\//g,"");
+ok(tc.indexOf("overflow-wrap:anywhere")>0&&tc.indexOf("break-word")<0&&tc.indexOf("break-all")<0&&tc.indexOf("letter-spacing:0")>0,"report cells keep Khmer clusters in PDF download (no break-word)");
 ok(R.indexOf("function pgpLead() { return isAdmin() || isObsLead(); }")>0,"lead = Admin or klead");
 ok(H.indexOf("pgplead.js")<0&&Q.indexOf('collection(root.db,"pgp")')<0&&Q.indexOf('"pgp",')<0,"lead file never reads the private plan");
 print("pgp: checks "+n+" bad "+bad);
