@@ -59,6 +59,7 @@
     a.forEach(function(x){
       var p=x.parentNode,tg=p&&p.nodeName;
       if(tg==="SCRIPT"||tg==="STYLE"||tg==="TEXTAREA")return;
+      if(p&&p.namespaceURI==="http://www.w3.org/2000/svg")return;   /* <span> ក្នុង <text> ធ្វើឱ្យអក្សរធ្លាក់ចេញពីរូប */
       var v=x.nodeValue,r=text(v);
       if(!boxes){if(r!==v)x.nodeValue=r;return}
       if(r.indexOf("\u200B")<0)return;

@@ -35,16 +35,35 @@ body.tm-lock{overflow:hidden}
 .tm-sec h4{margin:12px 0 6px;font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;font-size:.95rem;color:#1e3a8a;line-height:1.7}
 .tm-sec h4:first-child{margin-top:0}
 .tm-sec p{margin:0 0 6px;font-size:.92rem;line-height:1.75}
-.tm-svgw{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#f8fafc}
-.tm-svg{display:block;width:100%;height:auto}
-.tm-svg .ph{transition:opacity .35s}
-.tm-svg.hl .ph{opacity:.22}
-.tm-svg.hl .ph.on{opacity:1}
-.tm-svg .ph.on .pf{stroke:#f59e0b;stroke-width:3.5}
-.tm-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.tm-ctl button{padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;cursor:pointer;font-size:.9rem}
-.tm-ctl button.primary{background:#1e3a8a;border-color:#1e3a8a;color:#fff}
-.tm-ctl small{color:#64748b;font-size:.78rem}
+/* ផ្ទាំងថ្នាក់រៀនចលនា (tmstage.js) */
+.tms-stage{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#f8fafc}
+.tms-svg{display:block;width:100%;height:auto}
+.tms-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.tms-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tms-ctl button{margin:0;padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;cursor:pointer;font-family:inherit;font-size:.9rem}
+.tms-ctl button.primary{background:#1e3a8a;border-color:#1e3a8a;color:#fff;min-width:11.5em}
+.tms-ctl button:disabled{opacity:.4;cursor:default}
+.tms-ctl button:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.tms-pills{display:inline-flex;gap:5px}
+.tms-ctl .tms-pills button{width:34px;height:34px;padding:0;border-radius:50%;font-weight:700}
+.tms-ctl .tms-pills button[aria-current=step]{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.tms-ctl #tmPrint{margin-left:auto}
+.tms-live .tms-a{transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .9s cubic-bezier(.4,0,.2,1)}
+.tms-live .tms-fade{animation:tmsIn .5s ease both}
+.tms-live .tms-pop{animation:tmsIn .45s ease both}
+.tms-live .tms-speak{transform-box:fill-box;transform-origin:center;animation:tmsSpeak 3.6s ease-out infinite backwards}
+.tms-live .tms-flow{animation:tmsFlow 1s linear infinite}
+.tms-live .tms-spin{transform-box:fill-box;transform-origin:center;animation:tmsSpin 18s linear infinite}
+.tms-live .tms-glow{animation:tmsGlow 1.8s ease-in-out infinite}
+.tms-live .tms-bob{animation:tmsBob 2s ease-in-out infinite}
+.tms-live .tms-bar{transform-box:fill-box;transform-origin:left center;animation:tmsBar 4.4s linear infinite}
+@keyframes tmsIn{from{opacity:0}to{opacity:1}}
+@keyframes tmsSpeak{0%{transform:scale(.8);opacity:1}25%{transform:scale(1.55);opacity:0}100%{transform:scale(1.55);opacity:0}}
+@keyframes tmsFlow{to{stroke-dashoffset:-24}}
+@keyframes tmsSpin{to{transform:rotate(360deg)}}
+@keyframes tmsGlow{50%{opacity:.25}}
+@keyframes tmsBob{50%{transform:translateY(-3px)}}
+@keyframes tmsBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .tm-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
 .tm-steps{margin:0;padding:0;list-style:none;counter-reset:s}
 .tm-steps li{counter-increment:s;position:relative;padding:8px 10px 8px 42px;margin-bottom:6px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;transition:background .2s,border-color .2s}
@@ -62,10 +81,12 @@ body.tm-lock{overflow:hidden}
   .tm-cols{grid-template-columns:minmax(0,1fr)}
   .tm-modal{padding:0;align-items:stretch}.tm-box{max-height:100vh;border-radius:0;height:100%}
   .tm-mb{padding:10px 12px 20px}.tm-bar{flex-wrap:wrap}
-  .tm-ctl button{flex:1 1 100%}
-  .tm-svgw{overflow-x:auto;-webkit-overflow-scrolling:touch}.tm-svgw .tm-svg{min-width:520px}
+  .tms-ctl button{flex:1 1 40%;padding:8px 6px}.tms-ctl .primary{order:-1;flex-basis:100%;min-width:0}
+  .tms-pills{flex:1 1 100%;justify-content:center}.tms-ctl .tms-pills button{flex:none}
+  .tms-ctl #tmPrint{flex:1 1 100%;margin:0}
+  .tms-cap{position:static;width:auto;height:auto;clip-path:none;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:.86rem;line-height:1.7}
 }
-@media(prefers-reduced-motion:reduce){.tm-svg .ph,.tm-card{transition:none}}
+@media(prefers-reduced-motion:reduce){.tm-card,.tms-live .tms-a{transition:none}.tms-live *{animation:none!important}}
 /* បោះពុម្ព / PDF */
 .tm-pr{color:#000;line-height:1.7;font-size:11pt}
 .tm-pr h1{font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;font-size:17pt;text-align:center;margin:0 0 2px;line-height:1.7}

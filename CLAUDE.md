@@ -63,6 +63,15 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p22 Teaching Methods Playbook: animated classroom stage (2026-12-05) — `tmstage.js` (new), `teachmethods.js`, `playbook.css`, `khseg.js`, `tests/teachmethods.js`, `sw.js` v227
+- The 6 flow maps are one SVG stage (`viewBox 0 0 760 300`): persistent actors glide by CSS `transform`; per-step `under`/`over` layers; Khmer caption banner (HTML copy under the stage on phones). Controls: prev · play/pause (4.6 s per step) · next · numbered pills · print; step list and ←/→ keys stay in sync.
+- `tmstage.js` loads before `teachmethods.js` (`LAZY.tm`). A new method needs a scene with exactly as many steps as `phases`. No `<defs>`, ids or emoji in the SVG.
+- Print/PDF = static frame of the **current step** (`TMSTAGE.frame`, attributes only) + the full step list.
+- `KHSEG.html` now skips SVG text nodes (its `<span>` boxes pushed every SVG label out of the drawing in «📄 ទាញយក PDF»).
+- Flipped Classroom `phases` rewritten to match the scenes (video → notes/questions → in-class groups → wrap-up).
+- The playbook's old `.tm-ctl` CSS (a class `timer.js` also uses) is gone; the stage uses `tms-` classes.
+- Verified in headless Chrome with a standalone harness (real CSS + both files): all 27 step frames, glide/play/pause, 390 px, `window.print` and html2pdf outputs (Flipped). Not tested in Safari or on the live site. Guide book not updated.
+
 ### ✅ Google sign-in + «ភ្ជាប់គណនី Google» (2026-12-04) — `gauth.js` (new), `tests/gauth.js`, `script.js`, `index.html`, `style.css`, `sw.js` v225
 - Link: Dashboard banner `#gLink` (only while unlinked; shows the success text right after linking) and profile dialog `#pfGoogle` (own profile only; badge + Google email). Monitors see neither. No unlink button.
 - Login: `#btnGoogle` under ID + password. `GAUTH.busy()` makes `onAuthStateChanged` ignore the user until verified: new Google account → deleted + signed out; existing account without `users/{uid}` → signed out (deleted only if it has no password provider); read failure → signed out, not deleted. `goApp` without profile calls `GAUTH.reject`. Access is still enforced by `firestore.rules` (unchanged).
