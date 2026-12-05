@@ -69,6 +69,9 @@ function sub(t){   /* z1 → z₁ (tspan) */
   var m=/^([A-Za-zα-ω'′]+)_?(\d+)?('*)$/.exec(t);if(!m)return E(t);
   return"<tspan font-style=italic>"+E(m[1])+"</tspan>"+(m[2]?"<tspan baseline-shift=sub font-size=75%>"+m[2]+"</tspan>":"")+E(m[3]||"");
 }
+/* ➤ ក្បាលព្រួញជារូបពហុកោណពិត (មិនប្រើ <marker id> ដែលបាត់ពេលមានច្បាប់ចម្លងលាក់ក្នុងទំព័រ ឬក្នុង PDF) */
+function arrow(x1,y1,x2,y2,c){var a=Math.atan2(y2-y1,x2-x1),co=Math.cos(a),si=Math.sin(a),f=function(d,w){return(x2-d*co-w*si).toFixed(1)+","+(y2-d*si+w*co).toFixed(1)};
+  return Math.hypot(x2-x1,y2-y1)<1?"":"<polygon class=fig-ah points='"+f(0,0)+" "+f(9,4.5)+" "+f(9,-4.5)+"' fill='"+c+"'/>"}
 function svg(spec){
   var lines=String(spec||"").split(/\n|;/).map(function(l){return l.trim()}).filter(Boolean);
   if(!lines.length)return"";
@@ -142,12 +145,12 @@ function svg(spec){
   var W=380,H=Math.max(200,Math.min(460,W*(Y1-Y0)/(X1-X0))),pad=14;
   function sx(x){return pad+(x-X0)/(X1-X0)*(W-2*pad)}
   function sy(y){return H-pad-(y-Y0)/(Y1-Y0)*(H-2*pad)}
-  var g="<svg viewBox='0 0 "+W+" "+H+"' class=fig-svg role=img xmlns='http://www.w3.org/2000/svg' font-family='system-ui,sans-serif' font-size=11><defs><marker id=figA markerUnits=userSpaceOnUse markerWidth=9 markerHeight=9 refX=8 refY=4.5 orient=auto><path d='M0,0 L9,4.5 L0,9z' fill='context-stroke'/></marker></defs><rect width=100% height=100% fill=#fff />";
+  var g="<svg viewBox='0 0 "+W+" "+H+"' class=fig-svg role=img xmlns='http://www.w3.org/2000/svg' font-family='system-ui,sans-serif' font-size=11><rect width=100% height=100% fill=#fff />";
   var sxs=niceStep(X1-X0),sys=niceStep(Y1-Y0);
   if(grid){for(var a=Math.ceil(X0/sxs)*sxs;a<=X1;a+=sxs)g+="<line x1="+sx(a)+" y1="+pad+" x2="+sx(a)+" y2="+(H-pad)+" stroke=#e6e9ef />";for(var b=Math.ceil(Y0/sys)*sys;b<=Y1;b+=sys)g+="<line x1="+pad+" y1="+sy(b)+" x2="+(W-pad)+" y2="+sy(b)+" stroke=#e6e9ef />"}
   if(axes){
     var ax=Math.min(Math.max(0,Y0),Y1),ay=Math.min(Math.max(0,X0),X1);
-    g+="<line x1="+pad+" y1="+sy(ax)+" x2="+(W-4)+" y2="+sy(ax)+" stroke=#333 stroke-width=1.2 marker-end='url(#figA)'/><line x1="+sx(ay)+" y1="+(H-pad)+" x2="+sx(ay)+" y2=4 stroke=#333 stroke-width=1.2 marker-end='url(#figA)'/>";
+    g+="<line x1="+pad+" y1="+sy(ax)+" x2="+(W-4)+" y2="+sy(ax)+" stroke=#333 stroke-width=1.2 /><line x1="+sx(ay)+" y1="+(H-pad)+" x2="+sx(ay)+" y2=4 stroke=#333 stroke-width=1.2 />"+arrow(pad,sy(ax),W-4,sy(ax),"#333")+arrow(sx(ay),H-pad,sx(ay),4,"#333");
     g+="<text x="+(W-6)+" y="+(sy(ax)-6)+" text-anchor=end font-style=italic>"+(cx?"Re":"x")+"</text><text x="+(sx(ay)+6)+" y=13 font-style=italic>"+(cx?"Im":"y")+"</text>";
     for(var u=Math.ceil(X0/sxs)*sxs;u<=X1-sxs/2;u+=sxs){var uu=+u.toFixed(6);if(Math.abs(uu)<1e-9)continue;g+="<line x1="+sx(uu)+" y1="+(sy(ax)-3)+" x2="+sx(uu)+" y2="+(sy(ax)+3)+" stroke=#333 /><text x="+sx(uu)+" y="+(sy(ax)+14)+" text-anchor=middle fill=#555>"+uu+"</text>"}
     for(var v=Math.ceil(Y0/sys)*sys;v<=Y1-sys/2;v+=sys){var vv=+v.toFixed(6);if(Math.abs(vv)<1e-9)continue;g+="<line x1="+(sx(ay)-3)+" y1="+sy(vv)+" x2="+(sx(ay)+3)+" y2="+sy(vv)+" stroke=#333 /><text x="+(sx(ay)-5)+" y="+(sy(vv)+4)+" text-anchor=end fill=#555>"+vv+"</text>"}
@@ -189,10 +192,10 @@ function svg(spec){
       g+="<path d='"+o2+"' fill=none stroke='"+it.c+"' stroke-width=2.2 stroke-linecap=round />";
     }
     else if(it.k==="circle"){var c0=it.o||pt(it.on),r=it.r!=null?it.r:Math.hypot(pt(it.thru)[0]-c0[0],pt(it.thru)[1]-c0[1]);g+="<ellipse cx="+sx(c0[0])+" cy="+sy(c0[1])+" rx="+(r/(X1-X0)*(W-2*pad))+" ry="+(r/(Y1-Y0)*(H-2*pad))+" fill=none stroke='"+it.c+"' stroke-width=2 />"}
-    else if(it.k==="seg"||it.k==="vec"){var A=pt(it.ns[0]),B=pt(it.ns[1]);g+="<line x1="+sx(A[0])+" y1="+sy(A[1])+" x2="+sx(B[0])+" y2="+sy(B[1])+" stroke='"+it.c+"' stroke-width=2.2"+(it.k==="vec"?" marker-end='url(#figA)'":"")+" />"}
+    else if(it.k==="seg"||it.k==="vec"){var A=pt(it.ns[0]),B=pt(it.ns[1]);g+="<line x1="+sx(A[0])+" y1="+sy(A[1])+" x2="+sx(B[0])+" y2="+sy(B[1])+" stroke='"+it.c+"' stroke-width=2.2 />"+(it.k==="vec"?arrow(sx(A[0]),sy(A[1]),sx(B[0]),sy(B[1]),it.c):"")}
     else if(it.k==="line"){var A2=pt(it.ns[0]),B2=pt(it.ns[1]),dx=B2[0]-A2[0],dy=B2[1]-A2[1],T=(X1-X0+Y1-Y0)*2;g+="<line x1="+sx(A2[0]-dx*T)+" y1="+sy(A2[1]-dy*T)+" x2="+sx(A2[0]+dx*T)+" y2="+sy(A2[1]+dy*T)+" stroke='"+it.c+"' stroke-width=2 />"}
     else if(it.k==="poly"){g+="<polygon points='"+it.ns.map(function(n){var p=pt(n);return sx(p[0])+","+sy(p[1])}).join(" ")+"' fill='"+it.c+"' fill-opacity=.08 stroke='"+it.c+"' stroke-width=2 />"}
-    else if(it.k==="cpt"){g+="<line x1="+sx(0)+" y1="+sy(0)+" x2="+sx(it.p[0])+" y2="+sy(it.p[1])+" stroke='"+it.c+"' stroke-width=2.2 marker-end='url(#figA)'/><line x1="+sx(it.p[0])+" y1="+sy(it.p[1])+" x2="+sx(it.p[0])+" y2="+sy(0)+" stroke='"+it.c+"' stroke-dasharray='3 3'/><line x1="+sx(it.p[0])+" y1="+sy(it.p[1])+" x2="+sx(0)+" y2="+sy(it.p[1])+" stroke='"+it.c+"' stroke-dasharray='3 3'/>";label(it.p,it.n,it.c)}
+    else if(it.k==="cpt"){g+="<line x1="+sx(0)+" y1="+sy(0)+" x2="+sx(it.p[0])+" y2="+sy(it.p[1])+" stroke='"+it.c+"' stroke-width=2.2 />"+arrow(sx(0),sy(0),sx(it.p[0]),sy(it.p[1]),it.c)+"<line x1="+sx(it.p[0])+" y1="+sy(it.p[1])+" x2="+sx(it.p[0])+" y2="+sy(0)+" stroke='"+it.c+"' stroke-dasharray='3 3'/><line x1="+sx(it.p[0])+" y1="+sy(it.p[1])+" x2="+sx(0)+" y2="+sy(it.p[1])+" stroke='"+it.c+"' stroke-dasharray='3 3'/>";label(it.p,it.n,it.c)}
     else if(it.k==="pie"){var tot=it.v.reduce(function(x,y){return x+y},0),a0=Math.PI/2,R=3;it.v.forEach(function(v,i){var a1=a0-v/tot*2*Math.PI,cl=PAL[i%PAL.length],big=v/tot>.5?1:0,am=(a0+a1)/2;
         g+=(v>=tot?"<circle cx="+sx(0)+" cy="+sy(0)+" r="+(sx(R)-sx(0))+" fill='"+cl+"' fill-opacity=.7 stroke='#fff'/>":"<path d='M"+sx(0)+","+sy(0)+" L"+sx(R*Math.cos(a0))+","+sy(R*Math.sin(a0))+" A"+(sx(R)-sx(0))+","+(sx(R)-sx(0))+" 0 "+big+" 1 "+sx(R*Math.cos(a1))+","+sy(R*Math.sin(a1))+"Z' fill='"+cl+"' fill-opacity=.7 stroke='#fff' stroke-width='2'/>");
         if(it.lb[i])lab+="<text x="+sx(1.85*Math.cos(am))+" y="+(sy(1.85*Math.sin(am))+4)+" text-anchor=middle font-size=12 font-weight=600 fill='#111'>"+E(it.lb[i])+"</text>";a0=a1})}

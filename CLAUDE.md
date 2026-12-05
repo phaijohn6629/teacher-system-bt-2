@@ -72,6 +72,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Batch 5.3: grade 12 content, Batch 3 lines · planes · spheres (2026-12-05, approved by the user) — `lp12.js`, `fig.js`, `tests/lpmap.js`, `sw.js` v243
+- 9 new 45-min plans: `12_102#1`, `#1.ក`, `#1.ខ`, `#1.គ`, `#2`, `#2.ក`, `#3`, `#3.ក`, `#3.ខ` (6 class + 3 homework each, 10 schematic figures). 122 independent answer checks, 0 wrong. The local RAG returned nothing relevant.
+- `fig.js`: vector arrowheads (and axis / complex-plane arrows) are now real `<polygon class=fig-ah>` shapes. The shared `<marker id=figA>` arrowheads were missing on lesson-plan sheets in Chrome and WebKit, print and PDF (Batch 2 figures too). Corner points that need no label are written as literal coordinates in `poly`/`seg`.
+- Verified, 15 cases (9 single + 6 combined), real `index.html`, Firebase blocked, headless Chrome and WKWebView (local Khmer fonts hidden): 0 cut sheets (screen and PDF clone), print and download page counts = sheets, 0 KaTeX errors, 0 split Khmer syllables, 0 misaligned block rows. Not tested: Safari app, phones, live site. Guide ch. 6 not updated.
+
 ### ✅ p21 Batch 5.2: grade 12 content, Batch 2 vector products (2026-12-05, approved by the user) — `lp12.js`, `khseg.js`, `script.js` `lpSvgPng`, `tests/lpmap.js`, `sw.js` v242
 - 7 new 45-min plans: `12_101#1`, `#2`, `#2.ក`, `#2.ខ`, `#3`, `#3.ក`, `#3.ខ` (6 class + 3 homework each, 4 schematic figures). Numeric answers recomputed independently (0 wrong). The local RAG returned nothing on vectors; its real path is `~/Documents/02 Projects/Python_Project` (the path in the QA rules is outdated).
 - Two faults in «📄 ទាញយក PDF», also present in the committed Batch 1 (e.g. `12_22#2`): `khSeg(…,true)` deleted KaTeX's lone U+200B (Safari: fraction bars missing, rows grow, page clipped); `lpSvgPng` forced KaTeX SVGs to `left:0;top:0` (tall `|` and determinant bars displaced). Also: the PDF-only padding of the worksheet point tag `.lp-wpt` added 5 px per tagged question (multi-point sheets spilled into the bottom margin); a matching negative margin cancels it. **Checking PDF clipping must measure the off-screen `lpPdfPage` clones, not only `#lpSheets`, and the pages must be looked at.**
