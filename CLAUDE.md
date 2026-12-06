@@ -72,6 +72,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Batch 5.6: grade 12 content, Batch 6 differential equations (2026-12-06, approved by the user) — `lp12.js`, `tests/lpmap.js`, `sw.js` v246
+- 7 new 45-min plans: `12_61#1`, `#2`, `#2.ក`, `#2.ខ`, `12_62#1`, `#1.ក`, `#1.ខ` (6 class + 3 homework each, 7 figures, no engine change). Direction fields are plain `seg` lines built by `DIR()` in `lp12.js`. Convention: `y'+ay=0 ⇔ y=Ce^{-ax}` (also written `y'=ky ⇔ y=Ce^{kx}`, as in the hub). 281 sympy checks, 0 wrong. The local RAG returned only Manim limit source, nothing usable.
+- Verified, 13 cases (7 single + 6 combined), real `index.html`, Firebase blocked, headless Chrome and WKWebView (local `Khmer OS` fonts hidden): 0 cut sheets (screen and PDF clone), 52 print/download PDFs with pages = sheets and none empty, 0 KaTeX/figure errors, 0 split Khmer words, 0 misaligned or empty block cells. Not tested: Safari app, phones, live site. Guide ch. 6 not updated.
+- RAG real path: `~/Documents/Documents - Phaijohn’s MacBook Air/02 Projects/Python_Project`. PyMuPDF for PDF checks: `/usr/bin/python3` (user site, so not with `-I`).
+
 ### ✅ p21 Batch 5.5: grade 12 content, Batch 5 integrals (2026-12-06, approved by the user) — `lp12.js`, `tests/lpmap.js`, `sw.js` v245
 - 13 new 45-min plans: `12_51#1`, `#2`, `#2.ក`–`#2.ឆ`, `#3`, `#3.ក`–`#3.គ` (6 class + 3 homework each, 9 area / solid-of-revolution figures, no engine change). 206 sympy / numeric checks, 0 wrong. The local RAG returned only Manim source, nothing usable.
 - Verified, 20 cases (13 single + 7 combined), real `index.html`, Firebase blocked, headless Chrome and WKWebView (local `Khmer OS` fonts hidden): 0 cut sheets (screen and PDF clone), 80 print/download PDFs with pages = sheets and none empty, 0 KaTeX/figure errors, 0 split Khmer words, 0 misaligned or empty block cells. Not tested: Safari app, phones, live site. Guide ch. 6 not updated.

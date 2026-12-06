@@ -160,9 +160,9 @@ var CB=lpCombine("2","1",[S1("1"),S1("2")]).P;
   ok(JSON.stringify(lpRows(G.tc,J.steps[i].ct,G.st,J.steps[i].fg,J.steps[i].pfg))===JSON.stringify(R),"step "+(i+1)+": edited + saved block plan keeps the same rows");
 });
 P2={lpM:"",lpT:""};
-/* 📘 ថ្នាក់ទី១២ Batch 1–5 */
+/* 📘 ថ្នាក់ទី១២ Batch 1–6 */
 window={};eval(read("lessonplans.js"));var LPB=window.LPB,LPX1=window.LPX;eval(read("lp12.js"));var D=window.LP_DB;
-var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3 101#1 101#2 101#2.ក 101#2.ខ 101#3 101#3.ក 101#3.ខ 102#1 102#1.ក 102#1.ខ 102#1.គ 102#2 102#2.ក 102#3 102#3.ក 102#3.ខ 41#1 41#1.ក 41#1.ខ 41#2 41#2.ក 41#2.ខ 42#1 42#2 42#3 43#1 43#2 51#1 51#2 51#2.ក 51#2.ខ 51#2.គ 51#2.ឃ 51#2.ង 51#2.ច 51#2.ឆ 51#3 51#3.ក 51#3.ខ 51#3.គ".split(" ");
+var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3 101#1 101#2 101#2.ក 101#2.ខ 101#3 101#3.ក 101#3.ខ 102#1 102#1.ក 102#1.ខ 102#1.គ 102#2 102#2.ក 102#3 102#3.ក 102#3.ខ 41#1 41#1.ក 41#1.ខ 41#2 41#2.ក 41#2.ខ 42#1 42#2 42#3 43#1 43#2 51#1 51#2 51#2.ក 51#2.ខ 51#2.គ 51#2.ឃ 51#2.ង 51#2.ច 51#2.ឆ 51#3 51#3.ក 51#3.ខ 51#3.គ 61#1 61#2 61#2.ក 61#2.ខ 62#1 62#1.ក 62#1.ខ".split(" ");
 B1.forEach(function(k){
   var key="12_"+k,P=D[key];ok(P&&!LPX1[key]&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
   [2,3].forEach(function(i){
@@ -184,8 +184,8 @@ window={};eval(read("fig.js"));var VF=window.FIG.svg("noaxes\nvec (0,0) (3,2) re
 ok((VF.match(/class=fig-ah/g)||[]).length===2&&!/marker/.test(VF),"vector arrowheads are real shapes, not shared <marker> ids");
 var RT=window.FIG.svg("y=x\nwindow x=0..4 y=0..40\nratio 0.65");
 ok(/viewBox='0 0 380 247'/.test(RT)&&!/fig-err/.test(RT),"FIG ratio sets the drawing height");
-ok(B1.every(function(k){var P=D["12_"+k];return P.title.indexOf("$")<0}),"Batch 1–5 plan titles are plain text");
+ok(B1.every(function(k){var P=D["12_"+k];return P.title.indexOf("$")<0}),"Batch 1–6 plan titles are plain text");
 var SV=window.FIG.svg("area y=sqrt(x) [0,4]\ny=-sqrt(x) [0,4]\n(x-4)^2/0.12+y^2/4=1 blue\nwindow x=-0.8..5.4 y=-2.8..2.8\nratio 0.65");
 ok(/<ellipse|<path/.test(SV)&&!/fig-err|NaN/.test(SV),"solid-of-revolution figure draws without errors");
-ok(B1.every(function(k){var P=D["12_"+k];return P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})})}),"every Batch 1–5 figure renders");
+ok(B1.every(function(k){var P=D["12_"+k];return P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})})}),"every Batch 1–6 figure renders");
 print("lpmap: checks "+n+" bad "+bad);
