@@ -1,8 +1,8 @@
 window.addEventListener("load",function(){
- var CASES=window.LPCASES||[["12_11#3"]];
+ var CJ=window.LPCASES,CASES=Array.isArray(CJ)?CJ:(CJ&&CJ.cases)||[["12_11#3"]],ALIAS=(CJ&&CJ.alias)||{}; /* alias ៖ {"12_32#3":"12_32#_marginal"} សម្រាប់ផែនការដែលមិនបានភ្ជាប់ចំណុចរង */
  var only=(location.hash||"").slice(1); if(only)CASES=CASES.filter(function(c){return c.join("+")===only});
  renderLp();
- window.LP_DB&&Object.keys(LP_DB).forEach(function(k){lessonPlanDB[k]=LP_DB[k]});
+ window.LP_DB&&Object.keys(LP_DB).forEach(function(k){lessonPlanDB[k]=LP_DB[k]});Object.keys(ALIAS).forEach(function(k){lessonPlanDB[k]=LP_DB[ALIAS[k]]});
  var jobs=[];CASES.forEach(function(c){(c.length>1?[90]:[45,90]).forEach(function(d){jobs.push([c,d])})});
  var out=[],ji=0;
  function brSplit(root){var n=0,tot=0;[].forEach.call(root.querySelectorAll("br"),function(b){var p=b.previousSibling,q=b.nextSibling;
