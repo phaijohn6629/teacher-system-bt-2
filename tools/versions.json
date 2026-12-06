@@ -139,6 +139,10 @@
   "hash": "d4d418dc11da89b1dbcb41febaf49297663538dc",
   "v": 5
  },
+ "lp9n.js": {
+  "hash": "46c10131d1c3f021fad2c813da2953788df3993a",
+  "v": 2
+ },
  "lpstore.js": {
   "hash": "7220e164bf5c478931ec3a6fc0251b827ff9accc",
   "v": 4
@@ -248,8 +252,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "e9bc56699ff82eff55d3a24da997b166a8afd5b8",
-  "v": 310
+  "hash": "addb67581bc7fee58bbf0408ea3928d65abde7ac",
+  "v": 311
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",

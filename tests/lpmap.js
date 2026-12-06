@@ -189,4 +189,33 @@ ok(B1.every(function(k){var P=D["12_"+k];return P.title.indexOf("$")<0}),"Batch 
 var SV=window.FIG.svg("area y=sqrt(x) [0,4]\ny=-sqrt(x) [0,4]\n(x-4)^2/0.12+y^2/4=1 blue\nwindow x=-0.8..5.4 y=-2.8..2.8\nratio 0.65");
 ok(/<ellipse|<path/.test(SV)&&!/fig-err|NaN/.test(SV),"solid-of-revolution figure draws without errors");
 ok(B1.every(function(k){var P=D["12_"+k];return P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})})}),"every Batch 1–8 figure renders");
+/* 📘 ថ្នាក់ទី៩ Batch 1 (lp9n.js · ផ្ទុកបន្ទាប់ពី lp9.js · ១២ ចំណុច) */
+window={};eval(read("lessonplans.js"));eval(read("lp9.js"));var G9OLD=window.LP_DB,G9OLDK={};Object.keys(G9OLD).forEach(function(k){G9OLDK[k]=G9OLD[k]});eval(read("lp9n.js"));var D9=window.LP_DB;eval(read("fig.js"));
+var B9="18#1 18#1.1 18#1.2 18#2 18#3 9#1 4#4 1#1 1#2 1#3.1 1#3.2 1#3.3".split(" ");
+ok(/LPN=\{9:"lp9n\.js\?v=\d+"\}/.test(read("script.js"))&&/t\.src=LPN\[g\]/.test(read("script.js")),"script.js loads lp9n.js after lp9.js (LPN)");
+(function(){var C={},w0=window;window={};try{load("curriculum7.js")}catch(e){}window.CUR=window.CUR||{};load("curriculum9.js");load("curtree.js");var T=window.CURTREE.get(window.CUR[9],1),T4=window.CURTREE.get(window.CUR[9],4),T9=window.CURTREE.get(window.CUR[9],9),T18=window.CURTREE.get(window.CUR[9],18);
+  var by={1:T,4:T4,9:T9,18:T18};
+  B9.forEach(function(k){var l=+k.split("#")[0],pt=k.split("#")[1];ok(!!by[l].by[pt],"9_"+k+" is a real syllabus sub-point (CUR[9] tree)")});
+  /* ផលបូកចំណុចដែលនៅទទេ (ស្វ័យប្រវត្តិ) ក្នុងមេរៀន ១៨ · ៩ · ៤ ត្រូវបានបំពេញអស់ */
+  T18.list.forEach(function(N){ok(!!D9["9_18#"+N.k],"9_18#"+N.k+" has its own plan (no automatic plan)")});
+  ok(!!D9["9_9#1"]&&!!D9["9_4#4"],"9_9#1 and 9_4#4 have their own plans");
+  window=w0})();
+B9.forEach(function(k){
+  var key="9_"+k,P=D9[key];ok(P&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
+  if(G9OLDK[key])ok(P!==G9OLDK[key],key+" replaces the older lp9.js plan");
+  [2,3].forEach(function(i){
+    var S=P.steps[i],ids=function(c){return S[c].filter(function(x){return/^\[#\d+\] \S/.test(x)}).map(function(x){return x.match(/\d+/)[0]}).join()};
+    ok(ids("ct")&&ids("ct")===ids("tc")&&ids("ct")===ids("st")&&["tc","ct","st"].every(function(c){return/^\[#1\] /.test(S[c][0])}),key+" step "+(i+1)+": every block has teacher, content and student lines");
+    var R=lpRows(S.tc,S.ct,S.st,S.fg);ok(R.length===ids("ct").split(",").length&&R.every(function(b){return b.type==="blk"&&b.tc.length&&b.ct.length&&b.st.length}),key+" step "+(i+1)+": no empty cell");
+    ok((S.fg||[]).every(function(f){var m=/^#(\d+)\n/.exec(f);return m&&ids("ct").split(",").indexOf(m[1])>=0}),key+" step "+(i+1)+": figures point at a block")});
+  ok(P.steps[2].ct.filter(function(x){return/^\[#\d+\] /.test(x)}).length>=5&&P.steps[3].ct.filter(function(x){return/^\[#\d+\] /.test(x)}).length===3,key+" ≥5 teaching blocks + 3 table exercises");
+  var c=lpWsClass(P),h=lpWsHw(P);ok(c.length>=5&&c.length<=6&&h.length===3&&P.ex.key.length>=2,key+" worksheet ≥5 class + 3 homework: "+c.length+"+"+h.length);
+  ok(P.ex.ws.length===6&&P.ex.hw.length===3,key+" 6 class items + 3 homework items");
+  var all=[].concat.apply([P.title].concat(P.ex.ws,P.ex.hw,P.ex.key,P.obj.knowledge,P.obj.skills),P.steps.map(function(s){return[].concat(s.tc,s.ct,s.st)}));
+  ok(all.every(function(x){return(String(x).split("$").length%2)===1}),key+" balanced $");
+  ok(all.every(function(x){return String(x).split("$").every(function(m,i){return!(i%2)||!/[ក-៿]/.test(m)&&!/[\x00-\x1f]/.test(m)})}),key+" no Khmer or control characters inside maths");
+  ok(all.every(function(x){return String(x).indexOf("square")<0&&!/\bNaN\b|undefined/.test(String(x))}),key+" no \\square placeholder, no undefined");
+  ok(P.title.indexOf("$")<0,key+" plain-text title");
+  ok(P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})}),key+" every figure renders");
+});
 print("lpmap: checks "+n+" bad "+bad);
