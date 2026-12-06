@@ -72,6 +72,10 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Batch 5.7: grade 12 content, Batch 7 probability (2026-12-06, approved by the user) — `lp12.js`, `tests/lpmap.js`, `sw.js` v247
+- 10 new 45-min plans: `12_71#1`, `#1.ក`, `#1.ខ`, `#2`, `#2.ក`, `#2.ខ`, `#3`, `#3.ក`, `#3.ខ`, `#4` (6 class + 3 homework each, 10 figures, no engine change). Figures are plain commands built by `TREE()` / `DICE()` / `VENN()` in `lp12.js` (labels Latin/digits only, since SVG text is rasterized in the PDF). Notation `A_n^k`, `C_n^k`, `P(B\mid A)` as in the hub. 84 brute-force checks (itertools/fractions), 0 wrong; every worksheet and lesson item is self-contained (no «លំហាត់ N» cross-references, because combined plans renumber).
+- Verified, 18 cases (10 single + 8 combined), real `index.html`, Firebase blocked, headless Chrome and WKWebView (local `Khmer OS` fonts hidden): 0 cut sheets (screen and PDF clone), 72 print/download PDFs (518 pages) with pages = sheets and none empty, 0 KaTeX/figure errors, 0 split Khmer words, 0 misaligned or empty block cells. Not tested: Safari app, phones, live site. Guide ch. 6 not updated.
+
 ### ✅ p21 Batch 5.6: grade 12 content, Batch 6 differential equations (2026-12-06, approved by the user) — `lp12.js`, `tests/lpmap.js`, `sw.js` v246
 - 7 new 45-min plans: `12_61#1`, `#2`, `#2.ក`, `#2.ខ`, `12_62#1`, `#1.ក`, `#1.ខ` (6 class + 3 homework each, 7 figures, no engine change). Direction fields are plain `seg` lines built by `DIR()` in `lp12.js`. Convention: `y'+ay=0 ⇔ y=Ce^{-ax}` (also written `y'=ky ⇔ y=Ce^{kx}`, as in the hub). 281 sympy checks, 0 wrong. The local RAG returned only Manim limit source, nothing usable.
 - Verified, 13 cases (7 single + 6 combined), real `index.html`, Firebase blocked, headless Chrome and WKWebView (local `Khmer OS` fonts hidden): 0 cut sheets (screen and PDF clone), 52 print/download PDFs with pages = sheets and none empty, 0 KaTeX/figure errors, 0 split Khmer words, 0 misaligned or empty block cells. Not tested: Safari app, phones, live site. Guide ch. 6 not updated.
