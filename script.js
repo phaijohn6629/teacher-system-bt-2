@@ -2458,6 +2458,7 @@ function lpUnits(A){
   return U;
 }
 function lpPaginate(){
+  if(document.body.classList.contains("lpp")&&$("lpSheets").children.length)return true;   /* កំពុងបោះពុម្ព ៖ មិនបែងចែកទំព័រថ្មី (ចំនួនទំព័រត្រូវបានកំណត់ហើយ → ទំព័រទទេចុងក្រោយ) */
   var A=$("lpA4"),S=$("lpSheets");if(!A||!S||!S.getBoundingClientRect().width)return false;
   /* 🖼️ រូបដែលមិនទាន់ផ្ទុករួច → កម្ពស់វាស់តូចជាងពិត (ទំព័រលើស) ៖ ផ្ទុករួចបែងចែកទំព័រម្ដងទៀត */
   [].forEach.call(A.querySelectorAll("img"),function(i){if(!i.complete&&!i.lpW){i.lpW=1;i.addEventListener("load",function(){lpPSrc="";lpPages()},{once:true})}});
