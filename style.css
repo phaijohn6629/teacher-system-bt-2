@@ -1673,3 +1673,8 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 /* html2canvas គូរអក្សរទាបជាង browser បន្តិច → លើកអក្សរក្នុងស្លាក/រង្វង់ */
 .lp-pdfs .lp-wp{padding-bottom:1.5mm}.lp-pdfs .lp-wpt{padding-bottom:1.3mm;margin-bottom:-1.3mm}
 .lp-pdfs :is(.lp-bd,.lp-wno,.lp-sl i,.lp-pb){padding-bottom:2mm}.lp-pdfs .lp-wsh b{padding-bottom:2mm}.lp-pdfs .lp-pb{padding-bottom:1.2mm}
+/* 📄 lpPdfFit ៖ សន្លឹក PDF ហៀរ → បន្ថយគម្លាតបញ្ឈរតាមជំហាន (កម្ពស់បន្ទាត់ · padding តារាង) */
+.lp-pdfs.lp-sq1 :is(.lp-tb td,.lp-tb th){line-height:1.65;padding-top:5px;padding-bottom:5px}.lp-pdfs.lp-sq1 :is(.lp-xk,.lp-xl){line-height:1.75}
+.lp-pdfs.lp-sq2 :is(.lp-tb td,.lp-tb th){line-height:1.6;padding-top:4px;padding-bottom:4px}.lp-pdfs.lp-sq2 :is(.lp-xk,.lp-xl){line-height:1.7}
+.lp-pdfs.lp-sq3 :is(.lp-tb td,.lp-tb th){line-height:1.55;padding-top:3px;padding-bottom:3px}.lp-pdfs.lp-sq3 :is(.lp-xk,.lp-xl){line-height:1.65}
+.lp-pdfs.lp-sq4 :is(.lp-tb td,.lp-tb th){line-height:1.5;padding-top:2px;padding-bottom:2px}.lp-pdfs.lp-sq4 :is(.lp-xk,.lp-xl){line-height:1.6}

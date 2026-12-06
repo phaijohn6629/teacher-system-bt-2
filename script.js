@@ -2114,7 +2114,7 @@ var LPS=["រដ្ឋបាលថ្នាក់រៀន","រំលឹកម�
    obj = វត្ថុបំណង ៣ វិស័យ (ប្រភេទ: បញ្ជីអក្សរ) · mat = សម្ភារៈ · dur = រយៈពេលសរុប (នាទី) · steps[5] = {n: ឈ្មោះជំហាន, t: នាទី, tc: សកម្មភាពគ្រូ[], ct: ខ្លឹមសារមេរៀន[], st: សកម្មភាពសិស្ស[]} */
 var lessonPlanDB={};   /* ទិន្នន័យថ្នាក់ទី១២ នៅក្នុង lp12.js (window.LP_DB) · lessonplans.js (LPX) */
 /* 📦 ផ្ទុកឯកសារទិន្នន័យតាមថ្នាក់ (lp{g}.js → window.LP_DB) ពេលគ្រូជ្រើសថ្នាក់ · បន្ថែមថ្នាក់ថ្មី = បន្ថែមឈ្មោះឯកសារ (មានលេខ ?v=) ក្នុង LPF + sw.js + tools/bump.py ស្វ័យប្រវត្តិ */
-var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=11"},LPP={};
+var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=12"},LPP={};
 function lpMerge(){
   if(window.LP_DB)Object.keys(LP_DB).forEach(function(k){lessonPlanDB[k]=LP_DB[k]});
   if(window.LPX)Object.keys(LPX).forEach(function(k){lessonPlanDB[k]=LPX[k]});   /* កិច្ចតែងការពី lessonplans.js មានអាទិភាពខ្ពស់ជាង */
@@ -2662,12 +2662,13 @@ function lpSvgPng(svg){
   return new Promise(function(ok){
     try{
       var r=svg.getBoundingClientRect();if(!r.width||!r.height)return ok();
+      var cs0=getComputedStyle(svg),dsp=cs0.display,va0=cs0.verticalAlign,mg0=cs0.margin;   /* រូប PNG ត្រូវមានប្រអប់ដូច SVG ដើម (display · ទីតាំងបញ្ឈរ · គម្លាត) បើមិនដូច្នោះ ជួរដែលមានរូបកម្ពស់ប្ដូរ (+២៥ px) */
       var c=svg.cloneNode(true),A=svg.querySelectorAll("*"),B=c.querySelectorAll("*");
       [].forEach.call(A,function(e,i){var cs=getComputedStyle(e);LPSV.forEach(function(k){B[i].style.setProperty(k,cs.getPropertyValue(k))})});
       c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width",r.width);c.setAttribute("height",r.height);c.style.cssText="width:"+r.width+"px;height:"+r.height+"px";
       var im=new Image();
       im.onload=function(){try{var k=document.createElement("canvas");k.width=Math.ceil(r.width*3);k.height=Math.ceil(r.height*3);k.getContext("2d").drawImage(im,0,0,k.width,k.height);
-        var o=new Image();o.onload=o.onerror=function(){ok()};o.src=k.toDataURL("image/png");o.style.cssText=(svg.closest(".katex")?"display:block;position:absolute;left:0;top:0;max-width:none;max-height:none;margin:0;":"display:inline-block;vertical-align:middle;")+"width:"+r.width+"px;height:"+r.height+"px";
+        var o=new Image();o.onload=o.onerror=function(){ok()};o.src=k.toDataURL("image/png");o.style.cssText=(svg.closest(".katex")?"display:block;position:absolute;left:0;top:0;max-width:none;max-height:none;margin:0;":(dsp==="inline"?"display:inline-block;vertical-align:middle;":"display:"+dsp+";vertical-align:"+va0+";margin:"+mg0+";"))+"width:"+r.width+"px;height:"+r.height+"px";
         var at=svg.getBoundingClientRect();svg.replaceWith(o);
         /* SVG ក្នុង KaTeX (សញ្ញា | ខ្ពស់ · ដេទែរមីណង់) មិនមែនសុទ្ធតែនៅជ្រុងប្រអប់មេ → ដាក់រូបត្រង់ទីតាំងដើម */
         if(o.style.position==="absolute"){var now=o.getBoundingClientRect();o.style.left=(at.left-now.left)+"px";o.style.top=(at.top-now.top)+"px"}}catch(e){console.warn("lpSvgPng:",e);ok()}};
@@ -2686,6 +2687,13 @@ function lpPdfPage(sheet,hold){
   [].forEach.call(c.querySelectorAll(".lp-wa"),function(a){for(var y=23,H=a.offsetHeight;y<H-6;y+=23){var l=document.createElement("i");l.className="lp-rl";l.style.top=y+"px";a.appendChild(l)}});
   return c;
 }
+/* 📄 ច្បាប់ចម្លង PDF ធំជាងសន្លឹកអេក្រង់ (kerning បិទ → អក្សរ/រូបមន្តទូលាយជាង → បន្ទាត់ខ្លះកាត់ជា ២) · សន្លឹកអេក្រង់ត្រូវបានបែងចែកពេញដល់គែម ដូច្នេះច្បាប់ចម្លងអាចហៀរចូលកន្លែងលេខទំព័រ ឬក្រៅក្រដាស
+   ដំណោះស្រាយ ៖ បើច្បាប់ចម្លងហៀរ → បន្ថយតែគម្លាតបញ្ឈរ (កម្ពស់បន្ទាត់ · padding ក្នុងតារាង) ជាជំហាន lp-sq1…4 (ទទឹងអក្សរមិនប្ដូរ → ការចុះបន្ទាត់មិនប្ដូរ) · សន្លឹកដែលមិនហៀរ មិនប្ដូរអ្វីទេ */
+function lpPdfFit(c){
+  var bd=c.querySelector(".lp-shb");if(!bd)return 0;var i=0;
+  while(i<4&&bd.scrollHeight>bd.clientHeight+1){if(i)c.classList.remove("lp-sq"+i);i++;c.classList.add("lp-sq"+i)}
+  return i;
+}
 function lpH2P(){
   return(window.html2pdf?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src=H2P_URL;s.onload=ok;s.onerror=function(){s.remove();no(new Error("h2p-load"))};document.head.appendChild(s)}))
     .then(function(){return document.fonts?document.fonts.ready:0});
@@ -2700,7 +2708,7 @@ function lpPdf(){
     lpPSrc="";lpPaginate();   /* ពុម្ពអក្សរ/រូបផ្ទុករួច → បែងចែកទំព័រម្ដងទៀតមុនថត */
     hold=document.createElement("div");hold.className="pdfhold";document.body.appendChild(hold);
     var P=[].map.call(S.children,function(s){return lpPdfPage(s,hold)});
-    return Promise.all([].map.call(hold.querySelectorAll("svg"),lpSvgPng)).then(function(){return P});
+    return Promise.all([].map.call(hold.querySelectorAll("svg"),lpSvgPng)).then(function(){P.forEach(lpPdfFit);return P});
   }).then(function(P){
     var o={margin:0,filename:name,image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:[]}};
     var w=window.html2pdf().set(o).from(P[0]).toPdf();
