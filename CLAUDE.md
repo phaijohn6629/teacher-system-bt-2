@@ -72,6 +72,15 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Batch 5.5: grade 12 content, Batch 5 integrals (2026-12-06, approved by the user) — `lp12.js`, `tests/lpmap.js`, `sw.js` v245
+- 13 new 45-min plans: `12_51#1`, `#2`, `#2.ក`–`#2.ឆ`, `#3`, `#3.ក`–`#3.គ` (6 class + 3 homework each, 9 area / solid-of-revolution figures, no engine change). 206 sympy / numeric checks, 0 wrong. The local RAG returned only Manim source, nothing usable.
+- Verified, 20 cases (13 single + 7 combined), real `index.html`, Firebase blocked, headless Chrome and WKWebView (local `Khmer OS` fonts hidden): 0 cut sheets (screen and PDF clone), 80 print/download PDFs with pages = sheets and none empty, 0 KaTeX/figure errors, 0 split Khmer words, 0 misaligned or empty block cells. Not tested: Safari app, phones, live site. Guide ch. 6 not updated.
+
+### ✅ p21 Batch 5.4: grade 12 content, Batch 4 rational · exponential · logarithm (2026-12-05, approved by the user) — `lp12.js`, `fig.js`, `tests/lpmap.js`, `sw.js` v244
+- 11 new 45-min plans: `12_41#1`, `#1.ក`, `#1.ខ`, `#2`, `#2.ក`, `#2.ខ`, `12_42#1–3`, `12_43#1–2` (6 class + 3 homework each, 12 graphs, variation tables as KaTeX arrays). 187 sympy checks, 0 wrong. The local RAG returned only Manim source, nothing usable.
+- `fig.js`: new optional command `ratio h/w` (drawing height ÷ width), so graphs with a tall y-range are not drawn narrow in the lesson column; figures without it are unchanged. Rational branches are drawn on separate domains so no stroke crosses a vertical asymptote.
+- Verified, 18 cases (11 single + 7 combined), real `index.html`, Firebase blocked, headless Chrome and WKWebView (local Khmer fonts hidden): 0 cut sheets (screen and PDF clone), print and download page counts = sheets, 0 KaTeX/figure errors, 0 split Khmer syllables, 0 misaligned block rows. Not tested: Safari app, phones, live site. Guide ch. 6 not updated.
+
 ### ✅ p21 Batch 5.3: grade 12 content, Batch 3 lines · planes · spheres (2026-12-05, approved by the user) — `lp12.js`, `fig.js`, `tests/lpmap.js`, `sw.js` v243
 - 9 new 45-min plans: `12_102#1`, `#1.ក`, `#1.ខ`, `#1.គ`, `#2`, `#2.ក`, `#3`, `#3.ក`, `#3.ខ` (6 class + 3 homework each, 10 schematic figures). 122 independent answer checks, 0 wrong. The local RAG returned nothing relevant.
 - `fig.js`: vector arrowheads (and axis / complex-plane arrows) are now real `<polygon class=fig-ah>` shapes. The shared `<marker id=figA>` arrowheads were missing on lesson-plan sheets in Chrome and WebKit, print and PDF (Batch 2 figures too). Corner points that need no label are written as literal coordinates in `poly`/`seg`.

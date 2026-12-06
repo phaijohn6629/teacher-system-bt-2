@@ -12,7 +12,7 @@
      x^2/9+y^2/4=1         ខ្សែកោងសមីការ (អេលីប អ៊ីពែបូល …)
      A(1,2)                ចំណុច · seg A B · line A B · vec A B · poly A B C · circle A 2 · circle A B
      complex z1=1+i z2=-2+3i   ចំណុច/វ៉ិចទ័រលើប្លង់កុំផ្លិច (អ័ក្ស Re · Im)
-     text (1,2) ស្លាក  ·  window x=-4..6 y=-3..5  ·  nogrid  ·  noaxes
+     text (1,2) ស្លាក  ·  window x=-4..6 y=-3..5  ·  ratio 0.65 (កម្ពស់/ទទឹងរូប)  ·  nogrid  ·  noaxes
    ======================================================================== */
 (function(){
 "use strict";
@@ -75,12 +75,13 @@ function arrow(x1,y1,x2,y2,c){var a=Math.atan2(y2-y1,x2-x1),co=Math.cos(a),si=Ma
 function svg(spec){
   var lines=String(spec||"").split(/\n|;/).map(function(l){return l.trim()}).filter(Boolean);
   if(!lines.length)return"";
-  var P={},items=[],errs=[],win=null,grid=true,axes=true,cx=false,ci=0,autoLab=false;
+  var P={},items=[],errs=[],win=null,ratio=0,grid=true,axes=true,cx=false,ci=0,autoLab=false;
   function nextC(){return PAL[(ci++)%PAL.length]}
   lines.forEach(function(L){
     try{
       var c=color(L),t=c[0].trim(),col=c[1],m;
       if(/^nogrid$/i.test(t)){grid=false;return}
+      if((m=/^ratio\s+(\d*\.?\d+)$/i.exec(t))){ratio=+m[1];return}
       if(/^labels$/i.test(t)){autoLab=true;return}
       if(/^noaxes$/i.test(t)){axes=false;return}
       if((m=/^window\s+(.*)$/i.exec(t))){win=win||{};var mx=/x\s*=\s*(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)/i.exec(m[1]),my=/y\s*=\s*(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)/i.exec(m[1]);if(mx){win.x0=+mx[1];win.x1=+mx[2]}if(my){win.y0=+my[1];win.y1=+my[2]}return}
@@ -142,7 +143,7 @@ function svg(spec){
   Y0=Math.min.apply(null,ys);Y1=Math.max.apply(null,ys);
   if(win&&win.y0!=null){Y0=win.y0;Y1=win.y1}else{Y0=Math.floor(Math.max(Y0,-10)-1);Y1=Math.ceil(Math.min(Y1,10)+1)}
   if(!(X1>X0))X1=X0+1;if(!(Y1>Y0))Y1=Y0+1;
-  var W=380,H=Math.max(200,Math.min(460,W*(Y1-Y0)/(X1-X0))),pad=14;
+  var W=380,H=Math.max(200,Math.min(460,W*(ratio||(Y1-Y0)/(X1-X0)))),pad=14;
   function sx(x){return pad+(x-X0)/(X1-X0)*(W-2*pad)}
   function sy(y){return H-pad-(y-Y0)/(Y1-Y0)*(H-2*pad)}
   var g="<svg viewBox='0 0 "+W+" "+H+"' class=fig-svg role=img xmlns='http://www.w3.org/2000/svg' font-family='system-ui,sans-serif' font-size=11><rect width=100% height=100% fill=#fff />";
