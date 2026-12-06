@@ -69,7 +69,7 @@ ok(lpSanE({mt:["5Es",""],steps:[]}).mt.join("|")==="5Es|"&&lpSanE({mt:"x"}).mt==
 ok(/LPACR=\{[^}]*\bTPS:1/.test(S),"[TPS] is not italic maths");
 ok(!/id="lpMg"/.test(read("index.html"))&&!/lpMg/.test(S)&&/id="lpWarn"/.test(read("index.html")),"management dropdown removed · warning bar present");
 var R0=String.raw,LPXsrc=read("lessonplans.js");window={};eval(LPXsrc);
-ok(!window.LPX["12_22#2"]&&!window.LPX["12_32#3"]&&window.LPX["12_22#_indet"]&&window.LPX["12_32#_marginal"],"wrong grade 12 mappings detached, text kept");
+ok(!window.LPX["12_22#2"]&&!window.LPX["12_32#3"]&&window.LPX["12_32#_marginal"],"wrong grade 12 mappings detached, text kept");
 /* 🌳 Batch 1 ៖ ធ្លាក់ទៅចំណុចមេ · រួមចំណុច · សន្លឹកកិច្ចការតាមចំណុច */
 load("curtree.js");var CURTREE=window.CURTREE||this.CURTREE;
 var lessonPlanDB={};function lpDu(){return 45}
@@ -102,7 +102,7 @@ var PB={title:"A",steps:[{n:"s",t:3,tc:[],ct:[],st:[]}]},OV=lpOverlay(PB,lpSanE(
 ok(OV.titleEd&&OV.title==="B"&&OV.steps[0].n==="ថ្មី"&&OV.steps[0].t===7.5&&OV.ex.hw.join()==="h"&&OV.wsEdited&&PB.title==="A"&&PB.steps[0].t===3,"edited title, step name, minutes and homework · original untouched");
 ok(!lpOverlay(PB,{title:"A"}).titleEd&&lpOverlay(PB,lpSanE({ws:["c"]})).ex.hw.length===0,"unchanged title not flagged · old edits keep one list");
 window={};eval(read("lessonplans.js"));var L=window.LPX;
-ok(L["12_22#4.ក"]===L["12_22#4"]&&L["12_22#4.ខ"]===L["12_22#_indet"]&&L["12_22#4.គ"]===L["12_22#_indet"]&&L["12_22#5.ក"]===L["12_22#5"],"grade 12 nested keys");
+
 ok(/id="lpTree"/.test(read("index.html"))&&!/id="lpS2"/.test(read("index.html"))&&/curtree\.js\?v=/.test(read("index.html")),"tree selector in index.html");
 /* 📄 PDF ៖ pdfLineFix វាស់ម្ដងមួយព្យាង្គ → <br> មិនអាចធ្លាក់ចន្លោះព្យញ្ជនៈ និងស្រៈ/ជើង (ម|េរៀន) */
 eval(blk(/var PDFSYL=/,/\nfunction pdfLineFix\(/));
@@ -160,9 +160,10 @@ var CB=lpCombine("2","1",[S1("1"),S1("2")]).P;
   ok(JSON.stringify(lpRows(G.tc,J.steps[i].ct,G.st,J.steps[i].fg,J.steps[i].pfg))===JSON.stringify(R),"step "+(i+1)+": edited + saved block plan keeps the same rows");
 });
 P2={lpM:"",lpT:""};
-/* 📘 ថ្នាក់ទី១២ Batch 1–8 */
+/* 📘 ថ្នាក់ទី១២ Batch 1–9 */
 window={};eval(read("lessonplans.js"));var LPB=window.LPB,LPX1=window.LPX;eval(read("lp12.js"));var D=window.LP_DB;
-var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3 101#1 101#2 101#2.ក 101#2.ខ 101#3 101#3.ក 101#3.ខ 102#1 102#1.ក 102#1.ខ 102#1.គ 102#2 102#2.ក 102#3 102#3.ក 102#3.ខ 41#1 41#1.ក 41#1.ខ 41#2 41#2.ក 41#2.ខ 42#1 42#2 42#3 43#1 43#2 51#1 51#2 51#2.ក 51#2.ខ 51#2.គ 51#2.ឃ 51#2.ង 51#2.ច 51#2.ឆ 51#3 51#3.ក 51#3.ខ 51#3.គ 61#1 61#2 61#2.ក 61#2.ខ 62#1 62#1.ក 62#1.ខ 71#1 71#1.ក 71#1.ខ 71#2 71#2.ក 71#2.ខ 71#3 71#3.ក 71#3.ខ 71#4 81#1 81#2 81#2.ក 81#2.ខ 82#1 82#2 82#2.ក 82#2.ខ 83#1 83#2 83#2.ក 83#2.ខ".split(" ");
+var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3 101#1 101#2 101#2.ក 101#2.ខ 101#3 101#3.ក 101#3.ខ 102#1 102#1.ក 102#1.ខ 102#1.គ 102#2 102#2.ក 102#3 102#3.ក 102#3.ខ 41#1 41#1.ក 41#1.ខ 41#2 41#2.ក 41#2.ខ 42#1 42#2 42#3 43#1 43#2 51#1 51#2 51#2.ក 51#2.ខ 51#2.គ 51#2.ឃ 51#2.ង 51#2.ច 51#2.ឆ 51#3 51#3.ក 51#3.ខ 51#3.គ 61#1 61#2 61#2.ក 61#2.ខ 62#1 62#1.ក 62#1.ខ 71#1 71#1.ក 71#1.ខ 71#2 71#2.ក 71#2.ខ 71#3 71#3.ក 71#3.ខ 71#4 81#1 81#2 81#2.ក 81#2.ខ 82#1 82#2 82#2.ក 82#2.ខ 83#1 83#2 83#2.ក 83#2.ខ 11#3 11#5 11#6 11#7 11#8 11#9 11#10 11#11 22#1 22#_indet 22#3 22#4 22#5".split(" ");
+ok(D["12_22#4.ក"]===D["12_22#4"]&&D["12_22#4.ខ"]===D["12_22#_indet"]&&D["12_22#4.គ"]===D["12_22#_indet"]&&D["12_22#5.ក"]===D["12_22#5"],"grade 12 nested keys");
 B1.forEach(function(k){
   var key="12_"+k,P=D[key];ok(P&&!LPX1[key]&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
   [2,3].forEach(function(i){
