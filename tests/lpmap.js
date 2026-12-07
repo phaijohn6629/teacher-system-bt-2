@@ -250,7 +250,14 @@ B10D.forEach(function(k){var key="10_"+k;ok(!!D10[key]&&D10[key]!==G10OLDK[key],
 var B10E="61#1 61#2 61#3 61#4 61#5 63#1 63#2 71#1 71#2 71#3 71#4 72#1 72#2".split(" ");
 B10E.forEach(function(k){var key="10_"+k;ok(!!D10[key]&&D10[key]!==G10OLDK[key],key+" is a new plan in lp10n.js (replaces the lp10.js plan)");
   ok(!D10[key].steps.some(function(s){return[].concat(s.tc,s.ct,s.st).some(function(x){return/⟦img|square/.test(String(x))})}),key+" no embedded image or square")});
-B10.concat(B10B,B10C,B10D,B10E).forEach(function(k){
+/* 📘 ថ្នាក់ទី១០ Batch 6 (ចុងក្រោយ ៖ ៨១ · ៨២ · ៩១–៩៤) */
+var B10F="81#1 81#2 81#3 81#4 82#1 82#2 82#3 91#1 91#2 91#3 92#1 92#2 92#3 93#2 93#3 94#3".split(" ");
+B10F.forEach(function(k){var key="10_"+k;ok(!!D10[key]&&D10[key]!==G10OLDK[key],key+" is a new plan in lp10n.js (replaces the lp10.js plan)");
+  ok(!D10[key].steps.some(function(s){return[].concat(s.tc,s.ct,s.st).some(function(x){return/⟦img|square/.test(String(x))})}),key+" no embedded image or square")});
+/* ថ្នាក់ទី១០ ១០០% ៖ គ្រប់ផែនការនៃមេរៀន ៨១ ៨២ ៩១–៩៤ ជាផែនការថ្មីក្នុង lp10n.js (គ្មានផែនការចាស់ lp10.js សល់) */
+(function(){var ks=Object.keys(D10).filter(function(k){return/^10_(81|82|91|92|93|94)#/.test(k)});var old=ks.filter(function(k){return D10[k]===G10OLDK[k]});
+  ok(ks.length>=19&&old.length===0,"lessons 81 82 91-94: every plan is new ("+ks.length+" plans, old "+old.length+": "+old.join(" ")+")")})();
+B10.concat(B10B,B10C,B10D,B10E,B10F).forEach(function(k){
   var key="10_"+k,P=D10[key];ok(P&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
   [2,3].forEach(function(i){
     var S=P.steps[i],ids=function(c){return S[c].filter(function(x){return/^\[#\d+\] \S/.test(x)}).map(function(x){return x.match(/\d+/)[0]}).join()};

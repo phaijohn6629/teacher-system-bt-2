@@ -73,6 +73,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Grade 10, Batch G10-6 (final — **Grade 10 is 100% complete**): lessons 81–94 (2026-12-07, committed) — `lp10n.js` (`?v=8`), `tests/lpmap.js`, `script.js?v=325`, `sw.js` v265
+- 16 plans in `lp10n.js` replace the last legacy `lp10.js` ones (same keys, 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`): `10_81#1`–`#4` (vectors: meaning, add/subtract, scalar multiple/collinear/unit, coordinates), `82#1`–`#3` (position vectors and division points, lines and normal vectors, geometric applications), `91#1`–`#3` (translation), `92#1`–`#3` (reflection), `93#2`–`#3` (rotation of figures, in coordinates), `94#3` (homothety in coordinates). 17 figures. With `93#1`, `94#1`, `94#2` from Batch 1, every legacy plan of lessons 81, 82 and 91–94 is now new (`tests/lpmap.js` asserts none is left).
+- Conventions: division point `AM:MB=m:n` internal `(n·A+m·B)/(m+n)`, external `(n·A−m·B)/(n−m)`; rotation + = anticlockwise; homothety «ការបំប្លែងចាំង» `A'=P+c(A−P)`.
+- Answers: 467 sympy checks, 0 wrong (one bad exercise, `92#1` ws5, found and fixed). Verified: Chrome 37 runs / 238 sheets and WebKit 37 runs / 237 sheets, 0 cut, 0 KaTeX errors, 0 misaligned cells, 0 split syllables; Chrome and WebKit print-to-PDF pages = sheets (`93#2+93#3` @90 is 8 sheets in WebKit, 9 in Chrome — engine difference). `./tests/run.sh` all `bad 0` except the known random `tests/practice.js` flake (also seen on HEAD, 2 of 10 runs). Not tested: Safari app, phones, live site.
+
 ### ✅ p21 Grade 10, Batch G10-5: lessons 61–72#2 (2026-12-07, committed) — `lp10n.js` (`?v=7`), `tests/lpmap.js`, `script.js?v=324`, `sw.js` v264
 - 13 plans in `lp10n.js` replace the older `lp10.js` ones (same keys, 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`): `10_61#1`–`#5`, `63#1`–`#2`, `71#1`–`#4`, `72#1`–`#2` (functions, statistics). 13 figures. Child sub-points still fall back to these parents.
 - **Khmer terms (user-confirmed against the MoEYS book):** «ចំនួនប្រជាជន», «គំរូ», «ឯកត្តជន», «អថេរបរិមាណដាច់ / ជាប់», «ប្រេកង់កើន / ថយ», «ចតុភាគ», «ចំណុចកណ្ដាលថ្នាក់». The grouped-median interpolation formula in `72#2` stays as an optional extension (like `72#3`).
