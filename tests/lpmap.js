@@ -234,7 +234,11 @@ var B10="34#6 44#1 51#1 51#2 51#3 51#4 51#5 62#1 62#2 62#3 62#4 62#5 72#3 93#1 9
   var gaps=0,tot=0;Object.keys(C10.LS).forEach(function(l){CT.get(C10,l).list.forEach(function(N){tot++;var own=D10["10_"+l+"#"+N.k],up=CT.anc(N.k).some(function(a){return D10["10_"+l+"#"+a]});if(!own&&!up){gaps++;print("GAP 10_"+l+"#"+N.k)}})});
   ok(tot>150&&gaps===0,"every grade 10 sub-point has its own plan or a parent plan (points "+tot+", gaps "+gaps+")");
   window=w0})();
-B10.forEach(function(k){
+/* 📘 ថ្នាក់ទី១០ Batch 2 (lp10n.js · ១៤ ផែនការចាស់ lp10.js ជំនួសដោយផែនការថ្មី · មេរៀន ១១–២៣) */
+var B10B="11#1 11#2 11#3 12#1 12#2 21#1 21#2 21#3 22#1 22#2 22#3 23#1 23#2 23#3".split(" ");
+B10B.forEach(function(k){var key="10_"+k;ok(!!D10[key]&&D10[key]!==G10OLDK[key],key+" is a new plan in lp10n.js (replaces the lp10.js / alias one)");
+  ok(!G10OLDK[key]||!D10[key].steps.some(function(s){return[].concat(s.tc,s.ct,s.st).some(function(x){return/⟦img/.test(String(x))})}),key+" no embedded legacy image")});
+B10.concat(B10B).forEach(function(k){
   var key="10_"+k,P=D10[key];ok(P&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
   [2,3].forEach(function(i){
     var S=P.steps[i],ids=function(c){return S[c].filter(function(x){return/^\[#\d+\] \S/.test(x)}).map(function(x){return x.match(/\d+/)[0]}).join()};
