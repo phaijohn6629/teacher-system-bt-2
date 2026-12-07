@@ -191,15 +191,16 @@ ok(/<ellipse|<path/.test(SV)&&!/fig-err|NaN/.test(SV),"solid-of-revolution figur
 ok(B1.every(function(k){var P=D["12_"+k];return P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})})}),"every Batch 1–8 figure renders");
 /* 📘 ថ្នាក់ទី៩ Batch 1 (lp9n.js · ផ្ទុកបន្ទាប់ពី lp9.js · ១២ ចំណុច) */
 window={};eval(read("lessonplans.js"));eval(read("lp9.js"));var G9OLD=window.LP_DB,G9OLDK={};Object.keys(G9OLD).forEach(function(k){G9OLDK[k]=G9OLD[k]});eval(read("lp9n.js"));var D9=window.LP_DB;eval(read("fig.js"));
-var B9="18#1 18#1.1 18#1.2 18#2 18#3 9#1 4#4 1#1 1#2 1#3.1 1#3.2 1#3.3 1#3.4 1#3.5 1#3.6 2#1 2#2 2#3 2#4 3#1 3#2 3#3 3#3.1 3#3.2".split(" ");
+var B9="18#1 18#1.1 18#1.2 18#2 18#3 9#1 4#4 4#1 4#2 4#3 5#3 5#4 6#1 6#2 6#3 7#1 7#2 7#3 7#4 1#1 1#2 1#3.1 1#3.2 1#3.3 1#3.4 1#3.5 1#3.6 2#1 2#2 2#3 2#4 3#1 3#2 3#3 3#3.1 3#3.2".split(" ");
 ok(/LPN=\{9:"lp9n\.js\?v=\d+"\}/.test(read("script.js"))&&/t\.src=LPN\[g\]/.test(read("script.js")),"script.js loads lp9n.js after lp9.js (LPN)");
-(function(){var C={},w0=window;window={};try{load("curriculum7.js")}catch(e){}window.CUR=window.CUR||{};load("curriculum9.js");load("curtree.js");var T=window.CURTREE.get(window.CUR[9],1),T4=window.CURTREE.get(window.CUR[9],4),T9=window.CURTREE.get(window.CUR[9],9),T18=window.CURTREE.get(window.CUR[9],18),T2=window.CURTREE.get(window.CUR[9],2),T3=window.CURTREE.get(window.CUR[9],3);
-  var by={1:T,2:T2,3:T3,4:T4,9:T9,18:T18};
+(function(){var C={},w0=window;window={};try{load("curriculum7.js")}catch(e){}window.CUR=window.CUR||{};load("curriculum9.js");load("curtree.js");var T=window.CURTREE.get(window.CUR[9],1),T4=window.CURTREE.get(window.CUR[9],4),T9=window.CURTREE.get(window.CUR[9],9),T18=window.CURTREE.get(window.CUR[9],18),T2=window.CURTREE.get(window.CUR[9],2),T3=window.CURTREE.get(window.CUR[9],3),T5=window.CURTREE.get(window.CUR[9],5),T6=window.CURTREE.get(window.CUR[9],6),T7=window.CURTREE.get(window.CUR[9],7);
+  var by={1:T,2:T2,3:T3,4:T4,5:T5,6:T6,7:T7,9:T9,18:T18};
   B9.forEach(function(k){var l=+k.split("#")[0],pt=k.split("#")[1];ok(!!by[l].by[pt],"9_"+k+" is a real syllabus sub-point (CUR[9] tree)")});
   /* ផលបូកចំណុចដែលនៅទទេ (ស្វ័យប្រវត្តិ) ក្នុងមេរៀន ១៨ · ៩ · ៤ ត្រូវបានបំពេញអស់ */
   T18.list.forEach(function(N){ok(!!D9["9_18#"+N.k],"9_18#"+N.k+" has its own plan (no automatic plan)")});
   ok(!!D9["9_9#1"]&&!!D9["9_4#4"],"9_9#1 and 9_4#4 have their own plans");
   [T,T2,T3].forEach(function(TT,i){var l=[1,2,3][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 2)")})});
+  [T4,T5,T6,T7].forEach(function(TT,i){var l=[4,5,6,7][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 3)")})});
   window=w0})();
 B9.forEach(function(k){
   var key="9_"+k,P=D9[key];ok(P&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
