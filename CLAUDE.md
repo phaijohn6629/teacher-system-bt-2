@@ -73,6 +73,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Grade 10, Batch G10-5: lessons 61–72#2 (2026-12-07, committed) — `lp10n.js` (`?v=7`), `tests/lpmap.js`, `script.js?v=324`, `sw.js` v264
+- 13 plans in `lp10n.js` replace the older `lp10.js` ones (same keys, 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`): `10_61#1`–`#5`, `63#1`–`#2`, `71#1`–`#4`, `72#1`–`#2` (functions, statistics). 13 figures. Child sub-points still fall back to these parents.
+- **Khmer terms (user-confirmed against the MoEYS book):** «ចំនួនប្រជាជន», «គំរូ», «ឯកត្តជន», «អថេរបរិមាណដាច់ / ជាប់», «ប្រេកង់កើន / ថយ», «ចតុភាគ», «ចំណុចកណ្ដាលថ្នាក់». The grouped-median interpolation formula in `72#2` stays as an optional extension (like `72#3`).
+- Answers: 178 sympy checks, 0 wrong. Verified: Chrome and WebKit 32 cases, 0 cut, 0 KaTeX errors, 0 misaligned cells, 0 split syllables; `./tests/run.sh` all `bad 0` (3,952 `lpmap` checks). Not tested: Safari app, phones, live site.
+
 ### ✅ p21 Grade 10, Batch G10-4: lessons 34#3–52#3 (2026-12-07, committed) — `lp10n.js` (`?v=6`), `tests/lpmap.js`, `script.js?v=323`, `sw.js` v263
 - 14 plans in `lp10n.js` replace the older `lp10.js` ones (same keys, 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`): `10_34#3`–`#5`, `41#1`–`#2`, `42#1`, `#3`, `#4`, `43#1`–`#2`, `44#2`, `52#1`–`#3`. 11 figures. Child sub-points still fall back to these parents.
 - **Khmer terms (user decision):** rhombus = «ចតុកោណស្មើ» (never «រ៉ូមប៊ូស»); equilateral triangle = «ត្រីកោណសម័ង្ស» (not «ជ្រុងស្មើគ្នាទាំងបី»).
