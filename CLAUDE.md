@@ -73,6 +73,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p21 Grade 10, Batch G10-4: lessons 34#3–52#3 (2026-12-07, committed) — `lp10n.js` (`?v=6`), `tests/lpmap.js`, `script.js?v=323`, `sw.js` v263
+- 14 plans in `lp10n.js` replace the older `lp10.js` ones (same keys, 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`): `10_34#3`–`#5`, `41#1`–`#2`, `42#1`, `#3`, `#4`, `43#1`–`#2`, `44#2`, `52#1`–`#3`. 11 figures. Child sub-points still fall back to these parents.
+- **Khmer terms (user decision):** rhombus = «ចតុកោណស្មើ» (never «រ៉ូមប៊ូស»); equilateral triangle = «ត្រីកោណសម័ង្ស» (not «ជ្រុងស្មើគ្នាទាំងបី»).
+- Answers: 208 sympy checks, 0 wrong. Verified: Chrome and WebKit 33 cases, 0 cut, 0 KaTeX errors, 0 misaligned cells, 0 split syllables; PDF pages = sheets. After the wording change `10_42#3` was re-checked in Chrome (45/90) and `./tests/run.sh` is all `bad 0`. Not tested: Safari app, phones, live site.
+
 ### ✅ p21 Grade 10, Batch G10-3: lessons 31–34#2 (2026-12-07, committed) — `lp10n.js` (`?v=4`), `tests/lpmap.js`, `script.js?v=321`, `sw.js` v261
 - 14 plans in `lp10n.js` replace the older `lp10.js` ones (same keys, 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`): `10_31#1–5` (complex numbers · quadratics: factor/square root/completing the square · Δ and complex roots · S and P · word problems), `32#1–5` (radical equations with extraneous roots · biquadratic/grouping · remainder and factor theorems · rational-root + Horner · applications), `33#1–2` (3-unknown systems · linear+quadratic, S/P), `34#1–2` (inequality properties and proofs · first-degree inequalities, sign tables). 8 figures. Child sub-points (ក ខ …) still fall back to these parents. `34#3`–`#5` are still old plans (next batch).
 - Answers: 254 sympy checks, 0 wrong (sympy only under `/usr/bin/python3`). Verified: Chrome and WebKit (local Khmer fonts hidden) 32 cases, 205/204 sheets, 0 cut, 0 KaTeX errors, 0 misaligned cells, 0 split syllables; Chrome and WebKit print-to-PDF 32/32 pages = sheets. `./tests/run.sh` all `bad 0`. Not tested: Safari app, phones, live site.

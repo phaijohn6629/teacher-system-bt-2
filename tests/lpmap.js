@@ -242,7 +242,11 @@ B10B.forEach(function(k){var key="10_"+k;ok(!!D10[key]&&D10[key]!==G10OLDK[key],
 var B10C="31#1 31#2 31#3 31#4 31#5 32#1 32#2 32#3 32#4 32#5 33#1 33#2 34#1 34#2".split(" ");
 B10C.forEach(function(k){var key="10_"+k;ok(!!D10[key]&&D10[key]!==G10OLDK[key],key+" is a new plan in lp10n.js (replaces the lp10.js plan)");
   ok(!D10[key].steps.some(function(s){return[].concat(s.tc,s.ct,s.st).some(function(x){return/⟦img|square/.test(String(x))})}),key+" no embedded image or square")});
-B10.concat(B10B,B10C).forEach(function(k){
+/* 📘 ថ្នាក់ទី១០ Batch 4 */
+var B10D="34#3 34#4 34#5 41#1 41#2 42#1 42#3 42#4 43#1 43#2 44#2 52#1 52#2 52#3".split(" ");
+B10D.forEach(function(k){var key="10_"+k;ok(!!D10[key]&&D10[key]!==G10OLDK[key],key+" is a new plan in lp10n.js (replaces the lp10.js plan)");
+  ok(!D10[key].steps.some(function(s){return[].concat(s.tc,s.ct,s.st).some(function(x){return/⟦img|square/.test(String(x))})}),key+" no embedded image or square")});
+B10.concat(B10B,B10C,B10D).forEach(function(k){
   var key="10_"+k,P=D10[key];ok(P&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
   [2,3].forEach(function(i){
     var S=P.steps[i],ids=function(c){return S[c].filter(function(x){return/^\[#\d+\] \S/.test(x)}).map(function(x){return x.match(/\d+/)[0]}).join()};
