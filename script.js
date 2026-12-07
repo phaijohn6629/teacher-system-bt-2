@@ -2055,7 +2055,7 @@ $("lbG").onclick=function(e){
 
 /* មុខងារប្ដូរផ្ទាំង (Tabs) */
 /* ទាញយក JavaScript តែពេលបើកផ្ទាំងដែលត្រូវការ (Lazy Loading) · បន្ទាប់ពីទំព័រទំនេរ ទាញទុកជាមុនដើម្បីប្ដូរផ្ទាំងបានលឿន */
-var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=8", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=10"],lps:["lpstore.js?v=4"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
+var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=10"],lps:["lpstore.js?v=4"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
 var NEED={p21:["cur","tm","lps"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
 function lazy(g){
   if(lzP[g])return lzP[g];
@@ -2114,7 +2114,7 @@ var LPS=["រដ្ឋបាលថ្នាក់រៀន","រំលឹកម�
    obj = វត្ថុបំណង ៣ វិស័យ (ប្រភេទ: បញ្ជីអក្សរ) · mat = សម្ភារៈ · dur = រយៈពេលសរុប (នាទី) · steps[5] = {n: ឈ្មោះជំហាន, t: នាទី, tc: សកម្មភាពគ្រូ[], ct: ខ្លឹមសារមេរៀន[], st: សកម្មភាពសិស្ស[]} */
 var lessonPlanDB={};   /* ទិន្នន័យថ្នាក់ទី១២ នៅក្នុង lp12.js (window.LP_DB) · lessonplans.js (LPX) */
 /* 📦 ផ្ទុកឯកសារទិន្នន័យតាមថ្នាក់ (lp{g}.js → window.LP_DB) ពេលគ្រូជ្រើសថ្នាក់ · បន្ថែមថ្នាក់ថ្មី = បន្ថែមឈ្មោះឯកសារ (មានលេខ ?v=) ក្នុង LPF + sw.js + tools/bump.py ស្វ័យប្រវត្តិ */
-var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=14"},LPN={9:"lp9n.js?v=8"},LPP={};   /* LPN = ឯកសារផែនការថ្មី ផ្ទុកបន្ទាប់ពី LPF[g] ហើយជំនួសផែនការចាស់ដែល key ដូចគ្នា */
+var LPF={7:"lp7.js?v=14",8:"lp8.js?v=5",9:"lp9.js?v=5",10:"lp10.js?v=8",11:"lp11.js?v=8",12:"lp12.js?v=14"},LPN={9:"lp9n.js?v=9",10:"lp10n.js?v=2"},LPP={};   /* LPN = ឯកសារផែនការថ្មី ផ្ទុកបន្ទាប់ពី LPF[g] ហើយជំនួសផែនការចាស់ដែល key ដូចគ្នា */
 function lpMerge(){
   if(window.LP_DB)Object.keys(LP_DB).forEach(function(k){lessonPlanDB[k]=LP_DB[k]});
   if(window.LPX)Object.keys(LPX).forEach(function(k){lessonPlanDB[k]=LPX[k]});   /* កិច្ចតែងការពី lessonplans.js មានអាទិភាពខ្ពស់ជាង */

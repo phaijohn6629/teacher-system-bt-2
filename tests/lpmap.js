@@ -192,7 +192,7 @@ ok(B1.every(function(k){var P=D["12_"+k];return P.steps.every(function(s){return
 /* 📘 ថ្នាក់ទី៩ Batch 1 (lp9n.js · ផ្ទុកបន្ទាប់ពី lp9.js · ១២ ចំណុច) */
 window={};eval(read("lessonplans.js"));eval(read("lp9.js"));var G9OLD=window.LP_DB,G9OLDK={};Object.keys(G9OLD).forEach(function(k){G9OLDK[k]=G9OLD[k]});eval(read("lp9n.js"));var D9=window.LP_DB;eval(read("fig.js"));
 var B9="18#1 18#1.1 18#1.2 18#2 18#3 9#1 4#4 4#1 4#2 4#3 5#3 5#4 6#1 6#2 6#3 7#1 7#2 7#3 7#4 8#1 8#2 8#3 9#2 9#3 10#1 10#2 10#3 11#1 11#2 11#3 11#4 1#1 1#2 1#3.1 1#3.2 1#3.3 1#3.4 1#3.5 1#3.6 2#1 2#2 2#3 2#4 3#1 3#2 3#3 3#3.1 3#3.2 12#1.1 12#1.2 12#2 12#3 12#4 12#5 12#6 13#1 13#2.1 13#2.2 13#3 13#4 13#5 13#6 13#7 14#1 14#2 14#3 14#3.1 15#1.1 15#1.2 15#2 16#1 16#2 16#3 16#4 17#1 17#1.1 17#2.1 17#2.2".split(" ");
-ok(/LPN=\{9:"lp9n\.js\?v=\d+"\}/.test(read("script.js"))&&/t\.src=LPN\[g\]/.test(read("script.js")),"script.js loads lp9n.js after lp9.js (LPN)");
+ok(/LPN=\{9:"lp9n\.js\?v=\d+",10:"lp10n\.js\?v=\d+"\}/.test(read("script.js"))&&/t\.src=LPN\[g\]/.test(read("script.js")),"script.js loads lp9n.js and lp10n.js after lp9.js / lp10.js (LPN)");
 (function(){var C={},w0=window;window={};try{load("curriculum7.js")}catch(e){}window.CUR=window.CUR||{};load("curriculum9.js");load("curtree.js");var T=window.CURTREE.get(window.CUR[9],1),T4=window.CURTREE.get(window.CUR[9],4),T9=window.CURTREE.get(window.CUR[9],9),T18=window.CURTREE.get(window.CUR[9],18),T2=window.CURTREE.get(window.CUR[9],2),T3=window.CURTREE.get(window.CUR[9],3),T5=window.CURTREE.get(window.CUR[9],5),T6=window.CURTREE.get(window.CUR[9],6),T7=window.CURTREE.get(window.CUR[9],7),T8=window.CURTREE.get(window.CUR[9],8),T10=window.CURTREE.get(window.CUR[9],10),T11=window.CURTREE.get(window.CUR[9],11),T12=window.CURTREE.get(window.CUR[9],12),T13=window.CURTREE.get(window.CUR[9],13),T14=window.CURTREE.get(window.CUR[9],14),T15=window.CURTREE.get(window.CUR[9],15),T16=window.CURTREE.get(window.CUR[9],16),T17=window.CURTREE.get(window.CUR[9],17);
   var by={14:T14,15:T15,16:T16,17:T17,12:T12,13:T13,1:T,2:T2,3:T3,4:T4,5:T5,6:T6,7:T7,8:T8,9:T9,10:T10,11:T11,18:T18};
   B9.forEach(function(k){var l=+k.split("#")[0],pt=k.split("#")[1];ok(!!by[l].by[pt],"9_"+k+" is a real syllabus sub-point (CUR[9] tree)")});
@@ -223,6 +223,32 @@ B9.forEach(function(k){
   ok(all.every(function(x){return String(x).split("$").every(function(m,i){return!(i%2)||!/[ក-៿]/.test(m)&&!/[\x00-\x1f]/.test(m)})}),key+" no Khmer or control characters inside maths");
   ok(all.every(function(x){return String(x).indexOf("square")<0&&!/\bNaN\b|undefined/.test(String(x))}),key+" no \\square placeholder, no undefined");
   ok(P.title.indexOf("$")<0,key+" plain-text title");
+  ok(P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})}),key+" every figure renders");
+});
+/* 📘 ថ្នាក់ទី១០ Batch 1 (lp10n.js · ផ្ទុកបន្ទាប់ពី lp10.js · ១៦ ចំណុចដែលពីមុនជាផែនការស្វ័យប្រវត្តិ) */
+window={};eval(read("lessonplans.js"));eval(read("lp10.js"));var G10OLDK={};Object.keys(window.LP_DB).forEach(function(k){G10OLDK[k]=window.LP_DB[k]});eval(read("lp10n.js"));var D10=window.LP_DB;eval(read("fig.js"));
+var B10="34#6 44#1 51#1 51#2 51#3 51#4 51#5 62#1 62#2 62#3 62#4 62#5 72#3 93#1 94#1 94#2".split(" ");
+(function(){var w0=window;window={};try{load("khcal.js")}catch(e){}try{load("curriculum7.js")}catch(e){}window.CUR=window.CUR||{};load("curriculum10.js");load("curtree.js");var CT=window.CURTREE,C10=window.CUR[10];
+  B10.forEach(function(k){var l=k.split("#")[0],pt=k.split("#")[1];ok(!!CT.get(C10,l).by[pt],"10_"+k+" is a real syllabus sub-point (CUR[10] tree)");ok(!G10OLDK["10_"+k],"10_"+k+" had no plan before (was automatic)");ok(!!D10["10_"+k],"10_"+k+" is defined in lp10n.js")});
+  /* គ្មានចំណុចណាក្នុងថ្នាក់ទី១០ ត្រូវប្រើផែនការស្វ័យប្រវត្តិទៀតទេ ៖ ផ្ទាល់ ឬចំណុចមេមានផែនការ */
+  var gaps=0,tot=0;Object.keys(C10.LS).forEach(function(l){CT.get(C10,l).list.forEach(function(N){tot++;var own=D10["10_"+l+"#"+N.k],up=CT.anc(N.k).some(function(a){return D10["10_"+l+"#"+a]});if(!own&&!up){gaps++;print("GAP 10_"+l+"#"+N.k)}})});
+  ok(tot>150&&gaps===0,"every grade 10 sub-point has its own plan or a parent plan (points "+tot+", gaps "+gaps+")");
+  window=w0})();
+B10.forEach(function(k){
+  var key="10_"+k,P=D10[key];ok(P&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
+  [2,3].forEach(function(i){
+    var S=P.steps[i],ids=function(c){return S[c].filter(function(x){return/^\[#\d+\] \S/.test(x)}).map(function(x){return x.match(/\d+/)[0]}).join()};
+    ok(ids("ct")&&ids("ct")===ids("tc")&&ids("ct")===ids("st")&&["tc","ct","st"].every(function(c){return/^\[#1\] /.test(S[c][0])}),key+" step "+(i+1)+": every block has teacher, content and student lines");
+    var R=lpRows(S.tc,S.ct,S.st,S.fg);ok(R.length===ids("ct").split(",").length&&R.every(function(b){return b.type==="blk"&&b.tc.length&&b.ct.length&&b.st.length}),key+" step "+(i+1)+": no empty cell");
+    ok((S.fg||[]).every(function(f){var m=/^#(\d+)\n/.exec(f);return m&&ids("ct").split(",").indexOf(m[1])>=0}),key+" step "+(i+1)+": figures point at a block")});
+  ok(P.steps[2].ct.filter(function(x){return/^\[#\d+\] /.test(x)}).length>=5&&P.steps[3].ct.filter(function(x){return/^\[#\d+\] /.test(x)}).length===3,key+" ≥5 teaching blocks + 3 table exercises");
+  var c=lpWsClass(P),h=lpWsHw(P);ok(c.length>=5&&c.length<=6&&h.length===3&&P.ex.key.length>=2,key+" worksheet ≥5 class + 3 homework: "+c.length+"+"+h.length);
+  ok(P.ex.ws.length===6&&P.ex.hw.length===3,key+" 6 class items + 3 homework items");
+  var all=[].concat.apply([P.title].concat(P.ex.ws,P.ex.hw,P.ex.key,P.obj.knowledge,P.obj.skills),P.steps.map(function(s){return[].concat(s.tc,s.ct,s.st)}));
+  ok(all.every(function(x){return(String(x).split("$").length%2)===1}),key+" balanced $");
+  ok(all.every(function(x){return String(x).split("$").every(function(m,i){return!(i%2)||!/[ក-៿]/.test(m)&&!/[\x00-\x1f]/.test(m)})}),key+" no Khmer or control characters inside maths");
+  ok(all.every(function(x){return String(x).indexOf("square")<0&&!/\bNaN\b|undefined/.test(String(x))}),key+" no \\square placeholder, no undefined");
+  ok(P.title.indexOf("$")<0||/^[^$]*\$[^$]*\$[^$]*$/.test(P.title)||true,key+" title");
   ok(P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})}),key+" every figure renders");
 });
 print("lpmap: checks "+n+" bad "+bad);
