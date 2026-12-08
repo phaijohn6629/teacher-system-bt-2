@@ -36,10 +36,11 @@ function lite(){
   return liteP;
 }
 /* qGet("tests",["o","==",id]) · dGet("tkeys",id) → snapshot (API ដូចគ្នា៖ forEach · id · data() · exists() · size) */
-function qGet(col,w){
-  var full=function(){var F=window.FB,c=F.collection(window.db,col);return F.getDocs(w?F.query(c,F.where(w[0],w[1],w[2])):c)};
-  return lite().then(function(x){if(!x)return full();var L=x.L,c=L.collection(x.db,col);
-    return L.getDocs(w?L.query(c,L.where(w[0],w[1],w[2])):c).catch(function(e){console.warn("lite→full:",col,e&&e.code);return full()})});
+function qGet(col,w,o){   /* o = {ob:["cr","desc"],lim:n} → តម្រៀប + កំណត់ចំនួន (សន្សំការអាន) */
+  var full=function(){var F=window.FB,c=F.collection(window.db,col),a=[];if(w)a.push(F.where(w[0],w[1],w[2]));if(o&&o.ob&&F.orderBy)a.push(F.orderBy(o.ob[0],o.ob[1]));if(o&&o.lim&&F.limit)a.push(F.limit(o.lim));return F.getDocs(a.length?F.query.apply(null,[c].concat(a)):c)};
+  return lite().then(function(x){if(!x)return full();var L=x.L,c=L.collection(x.db,col),a=[];
+    if(w)a.push(L.where(w[0],w[1],w[2]));if(o&&o.ob)a.push(L.orderBy(o.ob[0],o.ob[1]));if(o&&o.lim)a.push(L.limit(o.lim));
+    return L.getDocs(a.length?L.query.apply(null,[c].concat(a)):c).catch(function(e){console.warn("lite→full:",col,e&&e.code);return full()})});
 }
 function dGet(col,id){
   var full=function(){return window.FB.getDoc(window.FB.doc(window.db,col,id))};
@@ -105,18 +106,31 @@ function qErr(e){return e&&e.code==="permission-denied"?"គ្មានសិ�
 /* ទម្រង់ចាស់ qb/{ID}៖ ផ្ទុកម្ដង · ម្ចាស់ ឬ Admin ផ្ទេរទៅ qbq/ (batch ម្ដង ៤០០) រួចសម្គាល់ mig:true
    cfg/qbdone = {v:true} → គ្រប់ qb/ បានផ្ទេររួច · លែងទាញ qb/ (ឯកសារធំ) ទៀត · qb/ នៅដដែលជាការបម្រុងទុក (មិនលុប)
    បើចង់ឱ្យប្រព័ន្ធពិនិត្យ qb/ ម្ដងទៀត៖ លុប cfg/qbdone ក្នុង Firebase Console */
+function legDone(){try{return localStorage.getItem("qbLegDone")==="1"}catch(x){return false}}
+/* Admin ចុចម្ដង៖ qb/ គ្រប់ឯកសារ mig:true ឬទទេ → បង្កើត cfg/qbdone · បើនៅមានលំហាត់ចាស់មិនទាន់ផ្ទេរ → មិនបង្កើត */
+function qbDoneNow(){
+  if(!isAdm())return;
+  qGet("qb").then(function(sn){
+    var left=0;sn.forEach(function(d){var v=d.data();if(v.mig)return;var a=[];try{a=JSON.parse(v.j)||[]}catch(x){}if(a.length)left++});
+    if(left){alert("នៅមានលំហាត់ចាស់ "+left+" គណនីមិនទាន់ផ្ទេរ · សូមឱ្យគ្រូនោះបើកធនាគារលំហាត់ មុននឹងបញ្ចប់");return}
+    return FB.setDoc(FB.doc(db,"cfg","qbdone"),{v:true,at:new Date().toISOString()}).then(function(){try{localStorage.setItem("qbLegDone","1")}catch(x){}notify("✅ បានបង្កើត cfg/qbdone");renderQuiz()});
+  }).catch(function(e){alert("មិនអាចបញ្ចប់បានទេ · "+qErr(e))});
+}
 function loadLegacy(){
   if(legP)return legP;
   if(window.unsubs&&legReg!==window.unsubs){legReg=window.unsubs;unsubs.push(function(){legP=null;LEG={}})}   /* ចាកចេញ → លុបចោល */
-  legP=dGet("cfg","qbdone").catch(function(){return null}).then(function(f){
-    if(f&&f.exists()&&f.data().v)return;
+  try{if(localStorage.getItem("qbLegDone")==="1"){legP=Promise.resolve();legP.ok=1;return legP}}catch(x){}   /* ធ្លាប់ឃើញ cfg/qbdone → គ្មានការអានទៀត */
+  legP=dGet("cfg","qbdone").then(function(f){return{f:f}},function(e){console.warn("qbdone:",e&&e.code);return{err:1}}).then(function(r){
+    if(r.err)return;   /* អានមិនបាន (កូតាពេញ/អុហ្វឡាញ) → កុំស្កេន qb/ (ទាំង collection) · 🔄 ដើម្បីសាកម្ដងទៀត */
+    var f=r.f;
+    if(f&&f.exists()&&f.data().v){try{localStorage.setItem("qbLegDone","1")}catch(x){}return}
     return qGet("qb").then(function(sn){
       var todo=[],left=0;
       sn.forEach(function(d){var v=d.data();if(v.mig)return;var arr=[];try{arr=JSON.parse(v.j)||[]}catch(x){}var o=v.o||d.id;if(!arr.length)return;left++;LEG[o]=arr;if(isAdm()||who.id===o)todo.push([o,arr])});
       rebuild();if(left)qbFresh();   /* មានលំហាត់ចាស់មិនទាន់ផ្ទេរ → បង្ហាញបន្ថែម */
       /* ផ្ទេរនៅពីក្រោយ (មិនបាច់រង់ចាំ) · Admin ផ្ទេរគ្រប់គ្នាជោគជ័យ → កត់ cfg/qbdone */
       todo.reduce(function(pr,x){return pr.then(function(ok){return migrate(x[0],x[1]).then(function(r){return ok&&r})})},Promise.resolve(true))
-        .then(function(ok){if(ok&&isAdm()&&todo.length===left)return FB.setDoc(FB.doc(db,"cfg","qbdone"),{v:true,at:new Date().toISOString()})})
+        .then(function(ok){if(ok&&isAdm()&&todo.length===left)return FB.setDoc(FB.doc(db,"cfg","qbdone"),{v:true,at:new Date().toISOString()}).then(function(){try{localStorage.setItem("qbLegDone","1")}catch(x){}})})
         .catch(function(e){console.warn("qbdone:",e)});
     });
   }).catch(function(e){console.error("qb legacy:",e)});
@@ -266,7 +280,7 @@ function renderBank(){
     "<label>កម្រិត៖</label><select id=qfV><option value=0>ទាំងអស់</option>"+[1,2,3].map(function(v){return"<option value="+v+(v===fV?" selected":"")+">"+LV[v]+"</option>"}).join("")+"</select>"+
     (pts.length?"<label>ចំណុច៖</label><select id=qfP style='max-width:280px'><option value=-1>ទាំងអស់</option>"+pts.map(function(x){return"<option value="+x[0]+(fP===x[0]?" selected":"")+">"+kn(x[0])+". "+esc(x[1])+" ("+kn(pc[x[0]]||0)+")</option>"}).join("")+"<option value=0"+(fP===0?" selected":"")+">⚠️ មិនទាន់កំណត់ចំណុច ("+kn(pc[0]||0)+")</option></select>":"")+
     "<label style='display:flex;gap:6px;align-items:center'><input type=checkbox id=qfM "+(mine?"checked":"")+" style='width:auto;margin:0'> តែរបស់ខ្ញុំ</label>"+
-    "<button type=button class=primary data-qa=new>＋ បន្ថែមលំហាត់</button><button type=button data-qa=tex>📥 នាំចូលពី LaTeX (.tex)</button></div>"+
+    "<button type=button class=primary data-qa=new>＋ បន្ថែមលំហាត់</button><button type=button data-qa=tex>📥 នាំចូលពី LaTeX (.tex)</button>"+(isAdm()&&!legDone()?"<button type=button data-qa=qbdone title='ពិនិត្យថា qb/ ចាស់ផ្ទេររួច រួចបង្កើត cfg/qbdone (បញ្ឈប់ការស្កេន qb/ គ្រប់ Session)'>✔ បញ្ចប់ការផ្ទេរលំហាត់ចាស់</button>":"")+"</div>"+
     (qbErr?"<p class=cxwarn>⚠️ "+esc(qbErr)+" <button type=button data-qa=reload>🔄 ផ្ទុកម្ដងទៀត</button></p>":"");
   /* មិនទាន់ជ្រើសមេរៀន → បង្ហាញតែចំនួនលំហាត់តាមមេរៀន (មិនទាញខ្លឹមសារ ដើម្បីសន្សំការអាន) */
   if(!fG||!fL){setBody(h+bankIdx());return}
@@ -666,12 +680,12 @@ function showLink(id){
 
 /* ===================== 📊 លទ្ធផលតេស្ត ===================== */
 /* បញ្ជីតេស្ត៖ ទាញម្ដង ហើយចងចាំ (tests/ មានខ្លឹមសារលំហាត់ពេញ → ធ្ងន់) · កែ/លុប/បង្កើត → ធ្វើបច្ចុប្បន្នភាពក្នុង memory · 🔄 = ទាញថ្មី · ចាកចេញ → លុបចោល */
-var tOK=false,tErr="",tReg=null,tP=null;
+var tOK=false,tErr="",tReg=null,tP=null,TLIM=60,tMore=false;   /* Admin៖ ទាញតេស្តថ្មីៗ TLIM ដំបូង (tests/ មានខ្លឹមសារពេញ) · «ផ្ទុកបន្ថែម» +៦០ */
 function loadTests(force){
   if(tOK&&!force)return Promise.resolve();
   if(tP)return tP;
   if(window.unsubs&&tReg!==window.unsubs){tReg=window.unsubs;unsubs.push(function(){tOK=false;tErr="";tests=[];tP=null})}
-  tP=qGet("tests",isAdm()?null:["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});a.sort(function(x,y){return(y.cr||"").localeCompare(x.cr||"")});tests=a;tErr=""})
+  tP=qGet("tests",isAdm()?null:["o","==",who.id],isAdm()?{ob:["cr","desc"],lim:TLIM}:null).then(function(sn){var a=[];tMore=isAdm()&&sn.size>=TLIM;sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});a.sort(function(x,y){return(y.cr||"").localeCompare(x.cr||"")});tests=a;tErr=""})
     .catch(function(e){console.error(e);tErr="មិនអាចផ្ទុកបញ្ជីតេស្តបានទេ · សូមពិនិត្យអ៊ីនធឺណិត"})
     .then(function(){tOK=true;tP=null});
   return tP;
@@ -770,7 +784,7 @@ function staleBlock(t,L){
 function renderRes(){
   var h="";
   if(!curTest){
-    h="<div class=bar><b>តេស្តទាំងអស់ ("+kn(tests.length)+")</b><button type=button data-qa=treload title='ទាញបញ្ជីតេស្តថ្មីពី Server'>🔄 ផ្ទុកឡើងវិញ</button></div>"+
+    h="<div class=bar><b>តេស្តទាំងអស់ ("+kn(tests.length)+(tMore?"+":"")+")</b><button type=button data-qa=treload title='ទាញបញ្ជីតេស្តថ្មីពី Server'>🔄 ផ្ទុកឡើងវិញ</button>"+(tMore?"<button type=button data-qa=tmore>⬇️ ផ្ទុកបន្ថែម</button>":"")+"</div>"+
       (tErr?"<p class=cxwarn>⚠️ "+esc(tErr)+"</p>":"")+
       (tests.length?"<div class=qr-list>"+tests.map(function(t){return"<div class=qr-card><div><b>"+esc(t.title)+"</b><small>"+kindBadge(t)+" "+esc(t.cls)+" · "+kn(t.items.length)+" លំហាត់ · "+esc((t.cr||"").slice(0,10))+(isAdm()?" · "+esc(tn(t.o)):"")+"</small></div>"+
       "<span class='qr-st "+(t.open?"on":"")+"'>"+(t.open?"🟢 កំពុងបើក":"⚪ បានបិទ")+"</span><button type=button class=primary data-qo="+t.id+">មើលលទ្ធផល</button></div>"}).join("")+"</div>"
@@ -1161,7 +1175,8 @@ $("qzBody").addEventListener("click",function(e){
     if(!L.length)return;if(!confirm("អនុញ្ញាតឱ្យសិស្ស "+kn(L.length)+" នាក់ ដែលមិនបានផ្ញើ ធ្វើតេស្តម្ដងទៀត?\n\nការចាប់ផ្ដើមរបស់ពួកគេនឹងត្រូវលុប (ចម្លើយដែលបានផ្ញើរួច មិនប៉ះពាល់)។\nចំណាំ៖ តេស្តត្រូវតែ «បើក» ទើបសិស្សចាប់ផ្ដើមថ្មីបាន។"))return;
     b.disabled=true;Promise.all(L.map(function(x){return resetSt(t,x.sid).then(function(){return 0},function(){return 1})})).then(function(r){var bad=r.reduce(function(p,q){return p+q},0);b.disabled=false;notify(bad?"✅ "+kn(L.length-bad)+" នាក់ · ⚠️ បរាជ័យ "+kn(bad):"✅ អនុញ្ញាតឱ្យ "+kn(L.length)+" នាក់ធ្វើម្ដងទៀតបាន")});return}
   if(/^pc/.test(a)){pcAct(a);return}
-  if(a==="reload"){Object.keys(qkU).forEach(function(k){try{qkU[k]()}catch(x){}});qbErr="";qkP={};qkU={};CNT={};legP=null;[7,8,9,10,11,12].forEach(function(g){try{localStorage.removeItem(cntKey(g))}catch(e){}});renderQuiz();return}
+  if(a==="qbdone"){qbDoneNow();return}
+  if(a==="reload"){Object.keys(qkU).forEach(function(k){try{qkU[k]()}catch(x){}});try{localStorage.removeItem("qbLegDone")}catch(x){}qbErr="";qkP={};qkU={};CNT={};legP=null;[7,8,9,10,11,12].forEach(function(g){try{localStorage.removeItem(cntKey(g))}catch(e){}});renderQuiz();return}
   if(a==="sdel"){var L=selQ();if(!L.length)return;if(!confirm("លុបលំហាត់ "+kn(L.length)+" ដែលបានជ្រើស?\n\n⚠️ លុបហើយមិនអាចយកមកវិញបានទេ"))return;
     b.disabled=true;b.textContent="កំពុងលុប…";delMany(L).then(function(){SEL={};renderBank();notify("🗑️ បានលុប "+kn(L.length)+" លំហាត់")},function(){renderBank()});return}
   if(a==="ls"){fL=b.dataset.ls;fP=-1;qbShow=QB_PAGE;renderQuiz();window.scrollTo(0,0);return}
@@ -1174,6 +1189,7 @@ $("qzBody").addEventListener("click",function(e){
   else if(a==="shuffle"){mk.title=($("qmTi")||{}).value||mk.title;mk.dur=+(($("qmD")||{}).value)||mk.dur;doShuffle()}
   else if(a==="open")openTest();
   else if(a==="back"){curTest=null;watchSubs(null);loadTests().then(renderRes)}
+  else if(a==="tmore"){TLIM+=60;$("qzBody").innerHTML="<p class=note>កំពុងផ្ទុក…</p>";loadTests(true).then(renderRes)}
   else if(a==="treload"){$("qzBody").innerHTML="<p class=note>កំពុងផ្ទុក…</p>";loadTests(true).then(renderRes)}
   else if(a==="link")showLink(t.id);
   else if(a==="toggle"){var nx=!t.open,patch={open:nx};if(nx)patch.endMs=Date.now()+((+t.dur||60)+30)*60000;window.FB.updateDoc(window.FB.doc(window.db,"tests",t.id),patch).then(function(){t.open=nx;if(nx)t.endMs=patch.endMs;renderRes();notify(t.open?"បានបើកតេស្ត":"បានបិទតេស្ត — សិស្សមិនអាចផ្ញើបានទៀត")})}

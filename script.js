@@ -39,11 +39,40 @@
     var sauth = AU.getAuth(A.initializeApp(firebaseConfig, "secondary"));
     /* 📱 ចងចាំខ្ញុំ → រក្សាទិន្នន័យក្នុងឧបករណ៍ (IndexedDB) → បើកលើកក្រោយ បង្ហាញភ្លាមពី cache រួចធ្វើបច្ចុប្បន្នភាពពី Cloud
        មិនចងចាំ (ឧបករណ៍រួម) → memory តែប៉ុណ្ណោះ ហើយលុប cache ចាស់ចោល */
+    /* 💾 Firestore cache ក្នុង IndexedDB ជានិច្ច (Refresh / ភ្ញាក់ទូរស័ព្ទ → មិនអានទាំង collection ម្ដងទៀត)
+       ចងចាំខ្ញុំ → រក្សាលើឧបករណ៍ · មិនចងចាំ (ឧបករណ៍រួម) → ប្រើក្នុង Tab នេះ ហើយ «ចាកចេញ» លុបចោល (doLogout)
+       បិទ Tab មិនទាន់ចាកចេញ → ពេលបើកលើកក្រោយ (គ្មាន Tab ផ្សេងដំណើរការ ≥ ៦០ វិ) លុប cache ចាស់មុនចាប់ផ្ដើម
+       Tab ផ្សេងកំពុងដំណើរការ → ប្រើ memory (មិនប៉ះ cache របស់ Tab នោះ) */
+    var persist = rem, fresh = false;
+    if (!rem) {
+      var mine = false, hb = 0;
+      try { mine = sessionStorage.getItem("fsSess") === "1"; hb = +localStorage.getItem("fsLive") || 0; } catch (e) {}
+      if (mine) persist = true;
+      else if (Date.now() - hb > 60000 && indexedDB && indexedDB.databases) { persist = true; fresh = true; }
+    }
+    var wipe = function () {
+      return new Promise(function (ok) {
+        var t = setTimeout(ok, 2500);
+        try {
+          indexedDB.databases().then(function (l) {
+            return Promise.all(l.filter(function (d) { return d.name && d.name.indexOf("firestore/") === 0; }).map(function (d) {
+              return new Promise(function (r) { var q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = function () { r(); }; });
+            }));
+          }).catch(function () {}).then(function () { clearTimeout(t); ok(); });
+        } catch (e) { clearTimeout(t); ok(); }
+      });
+    };
+    return (fresh ? wipe() : Promise.resolve()).then(function () {
     var db = null;
-    if (rem) { try { db = FS.initializeFirestore(app, { localCache: FS.persistentLocalCache({ tabManager: FS.persistentMultipleTabManager() }) }); } catch (e) { console.warn("persistent cache:", e); } }
-    else { try { indexedDB.databases().then(function (l) { l.forEach(function (d) { if (d.name && d.name.indexOf("firestore/") === 0) indexedDB.deleteDatabase(d.name); }); }).catch(function () {}); } catch (e) {} }
+    if (persist) { try { db = FS.initializeFirestore(app, { localCache: FS.persistentLocalCache({ tabManager: FS.persistentMultipleTabManager() }) }); } catch (e) { console.warn("persistent cache:", e); } }
+    if (db && !rem) {
+      try { sessionStorage.setItem("fsSess", "1"); } catch (e) {}
+      var beat = function () { try { localStorage.setItem("fsLive", String(Date.now())); } catch (e) {} };
+      beat(); setInterval(beat, 20000);
+    }
     window.db = db || FS.getFirestore(app);
-    window.FBPERSIST = !!db;
+    window.FBPERSIST = rem && !!db;   /* «ចងចាំខ្ញុំ» (ប្រើដោយ exam.js ជ្រើស localStorage) */
+    window.FBIDB = !!db;              /* មាន cache IndexedDB (រួមទាំង Tab មិនចងចាំ) */
     window.FB = {
       auth: auth, sauth: sauth,
       doc: FS.doc, collection: FS.collection, getDoc: FS.getDoc, getDocs: FS.getDocs,
@@ -57,10 +86,12 @@
       EmailAuthProvider: AU.EmailAuthProvider,
       GoogleAuthProvider: AU.GoogleAuthProvider, signInWithPopup: AU.signInWithPopup, linkWithPopup: AU.linkWithPopup,
       getAdditionalUserInfo: AU.getAdditionalUserInfo, getDocFromServer: FS.getDocFromServer,
+      terminate: FS.terminate, clearIndexedDbPersistence: FS.clearIndexedDbPersistence, orderBy: FS.orderBy, limit: FS.limit,
       setRemember: function (on) { return AU.setPersistence(auth, on ? AU.indexedDBLocalPersistence : AU.browserSessionPersistence); }
     };
     return AU.setPersistence(sauth, AU.inMemoryPersistence)
       .catch(function () {});
+    });
   });
 })();
 
@@ -162,8 +193,13 @@ function showLogin(){
 function doLogout(){
   stopSync();
   try{localStorage.removeItem("remUntil")}catch(e){}   /* ចាកចេញ = ឈប់ចងចាំលើឧបករណ៍នេះ */
-  var done=function(){try{sessionStorage.clear()}catch(e){}location.reload()};
-  if(window.FB&&window.FB.auth)window.FB.signOut(window.FB.auth).then(done,done);else done();
+  var done=function(){try{sessionStorage.clear();localStorage.removeItem("fsLive")}catch(e){}location.reload()};
+  /* 🧹 លុប cache Firestore (IndexedDB) ពេលចាកចេញ → ឧបករណ៍រួមមិនទុកទិន្នន័យគ្រូមុន */
+  var wipe=function(){
+    var F=window.FB;if(!window.FBIDB||!F||!F.terminate||!F.clearIndexedDbPersistence)return Promise.resolve();
+    return Promise.race([F.terminate(window.db).then(function(){return F.clearIndexedDbPersistence(window.db)}).catch(function(e){console.warn("clear cache:",e)}),new Promise(function(r){setTimeout(r,3000)})]);
+  };
+  if(window.FB&&window.FB.auth)window.FB.signOut(window.FB.auth).then(wipe,wipe).then(done,done);else wipe().then(done,done);
 }
 /* ⚡ ចូលលឿន៖ ចងចាំព័ត៌មានគណនី (id · ឈ្មោះ · តួនាទី) ក្នុងឧបករណ៍ → បើកកម្មវិធីភ្លាម ហើយផ្ទៀងផ្ទាត់ពី Cloud នៅពីក្រោយ
    បើ Cloud ខុសពីអ្វីដែលចងចាំ (ឧ. ត្រូវបានបិទសិទ្ធិ/ប្ដូរតួនាទី) → ផ្ទុកឡើងវិញ · សិទ្ធិពិតនៅតែការពារដោយ firestore.rules */
@@ -3337,11 +3373,13 @@ function validBackup(o){
   return objs.every(function(k){return o[k]==null||typeof o[k]==="object"});
 }
 /* Backup៖ ទិន្នន័យក្នុង memory (ទម្រង់ចាស់ · Restore បាន) + Admin៖ គ្រប់ collection ពី Cloud (cloud.{collection}.{id}) */
-var BKC=["app","cfg","users","tasks","rs","wr","ah","sched","ts","cx","mc","mclog","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","qbq","qimg","pcls","xcls","prt","mt","plc","tests","tkeys","subs","timg","mcp","hub","att","exams","pgpsub","pgpcon","lpsaved"];
-function bkCloud(){
+var BKC=["app","cfg","users","tasks","rs","wr","ah","sched","ts","cx","mc","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","pgpsub","pgpcon","lpsaved"];
+/* 📦 ទិន្នន័យធំៗ (រាប់ពាន់ឯកសារ) · មិនរួមក្នុង Backup លំនាំដើម → ត្រូវធីកជាជម្រើស (ការពារកូតាអាន Firestore) */
+var BKB=["qbq","qimg","timg","subs","prt","mclog","att"];
+function bkCloud(bulk){
   var F=window.FB,out={},err=[];if(!F||!window.db||!F.getDocs)return Promise.resolve({cloud:null,err:["offline"]});
   var one=function(c,q){return F.getDocs(q||F.collection(window.db,c)).then(function(sn){var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()})}).catch(function(e){err.push(c+": "+(e.code||e.message))})};
-  var ps=BKC.map(function(c){return one(c)});
+  var ps=BKC.concat(bulk?BKB:[]).map(function(c){return one(c)});
   ps.push(one("dl",F.query(F.collection(window.db,"dl"),F.where("o","==",who.id))));   /* កំណត់ហេតុប្រចាំថ្ងៃ = ឯកជន → តែរបស់ខ្លួន */
   ps.push(one("pgp",F.query(F.collection(window.db,"pgp"),F.where("o","==",who.id))));   /* 🧭 ផែនការគន្លងអាជីព = ឯកជន → តែរបស់ខ្លួន */
   return Promise.all(ps).then(function(){return{cloud:out,err:err}});
@@ -3351,20 +3389,54 @@ function bkPlans(){   /* 🧩 Backup របស់គ្រូ ៖ កិច្�
   var get=F.getDocs(F.query(F.collection(window.db,"lpsaved"),F.where("o","==",who.id))).then(function(sn){var o={};sn.forEach(function(d){o[d.id]=d.data()});return o});
   return Promise.race([get,new Promise(function(ok){setTimeout(function(){ok(null)},8000)})]).catch(function(e){console.warn("backup lpsaved:",e);return null});
 }
-function bkPayload(full){
+function bkPayload(full,bulk){
   var payload={version:5,date:new Date().toISOString(),teachers:data.map(function(t){var c=Object.assign({},t);delete c.pw;return c}),tasks:tasks,demo:ex,demoReports:window.DEMO?DEMO.payload():undefined,results:rs,obs:ob,reports:wr,achievements:ah,library:lib};
   if(!full)return bkPlans().then(function(m){if(m)payload.lessonPlans=m;return{p:payload,n:0,err:m?[]:["lpsaved"]}});
-  return bkCloud().then(function(r){payload.cloud=r.cloud;payload.cloudErr=r.err;var n=0;Object.keys(r.cloud||{}).forEach(function(c){n+=Object.keys(r.cloud[c]).length});return{p:payload,n:n,nc:Object.keys(r.cloud||{}).length,err:r.err}});
+  payload.cloudBulk=!!bulk;
+  return bkCloud(bulk).then(function(r){payload.cloud=r.cloud;payload.cloudErr=r.err;var n=0;Object.keys(r.cloud||{}).forEach(function(c){n+=Object.keys(r.cloud[c]).length});return{p:payload,n:n,nc:Object.keys(r.cloud||{}).length,err:r.err}});
+}
+/* ❓ បញ្ជាក់មុន Backup ពេញលេញ៖ រាប់ចំនួនឯកសារ (getCountFromServer · ~១ ការអានក្នុង ១០០០ ឯកសារ) រួចសួរ · ជម្រើសទិន្នន័យធំៗ */
+function bkAsk(){
+  var F=window.FB,all=BKC.concat(BKB);
+  return new Promise(function(res){
+    var d=document.createElement("dialog");d.style.cssText="max-width:520px;width:94vw;border:none;border-radius:16px;padding:18px";
+    d.innerHTML="<h3 style='margin:0 0 8px'>💾 Backup ពេញលេញ</h3><div id=bkAsk class=note>⏳ កំពុងរាប់ចំនួនឯកសារ…</div>"+
+      "<label style='display:flex;gap:8px;align-items:flex-start;margin:12px 0'><input type=checkbox id=bkBulk style='width:auto;margin-top:4px'><span>រួមបញ្ចូលទិន្នន័យធំៗ (លំហាត់/រូបភាព/កំណត់ត្រា)<br><small id=bkBulkN></small></span></label>"+
+      "<p class=note style='margin:0 0 12px'>ការទាញគ្រប់ឯកសារ ប្រើកូតាអាន Firestore (ឥតគិតថ្លៃ ៥០,០០០/ថ្ងៃ) · ឯកសារ ១ = ១ ការអាន។</p>"+
+      "<div style='display:flex;gap:8px;justify-content:flex-end'><button type=button id=bkNo>បោះបង់</button><button type=button class=primary id=bkYes disabled>បន្ត Backup</button></div>";
+    document.body.appendChild(d);d.showModal();
+    var core=null,bulk=null,box=d.querySelector("#bkBulk"),fin=function(v){try{d.close()}catch(e){}d.remove();res(v)};
+    var upd=function(){
+      var a=d.querySelector("#bkAsk"),n=d.querySelector("#bkBulkN");
+      if(core==null){a.innerHTML="⚠️ រាប់មិនបាន (ប្រហែលកូតាអានពេញ ឬអ៊ីនធឺណិត) · Backup អាចបរាជ័យ ឬចំណាយកូតាច្រើន";n.textContent="មិនដឹងចំនួន";}
+      else{a.innerHTML="ឯកសារសំខាន់ៗ៖ <b>"+kn(core)+"</b> ឯកសារ ≈ <b>"+kn(core)+"</b> ការអាន";n.textContent="បន្ថែម "+kn(bulk)+" ឯកសារ (សរុប ≈ "+kn(core+bulk)+" ការអាន)"}
+      d.querySelector("#bkYes").disabled=false;
+    };
+    d.querySelector("#bkNo").onclick=function(){fin(null)};d.addEventListener("cancel",function(){fin(null)});
+    d.querySelector("#bkYes").onclick=function(){
+      if(box.checked&&!confirm("⚠️ ទិន្នន័យធំៗ"+(bulk!=null?" ("+kn(bulk)+" ឯកសារ)":"")+" នឹងប្រើកូតាអានច្រើន។ បន្តមែនទេ?"))return;
+      fin({bulk:box.checked});
+    };
+    if(!F||!F.getCountFromServer){upd();return}
+    Promise.all(all.map(function(c){return F.getCountFromServer(F.collection(window.db,c)).then(function(r){return[c,r.data().count]},function(){return[c,-1]})})).then(function(a){
+      var bad=a.some(function(x){return x[1]<0});
+      if(bad&&a.every(function(x){return x[1]<0}))return upd();
+      core=0;bulk=0;a.forEach(function(x){var n=Math.max(0,x[1]);if(BKB.indexOf(x[0])>=0)bulk+=n;else core+=n});upd();
+    });
+  });
 }
 function bkName(full){var d=new Date(),z=function(x){return("0"+x).slice(-2)};return"teacher-system-backup-"+(full?"full-":"")+d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+(full?"_"+z(d.getHours())+z(d.getMinutes()):"")+".json"}
 function bkMark(){try{localStorage.setItem("lastBk_"+who.id,String(Date.now()))}catch(x){}bkBtn()}
 function bkLast(){var t=0;try{t=+localStorage.getItem("lastBk_"+who.id)||0}catch(x){}return t}
 function bkBtn(){var b=$("btnBackupD");if(!b)return;b.hidden=!isAdm();var t=bkLast();b.title="ផ្ញើ Backup ពេញលេញទៅ Google Drive › «Backup ប្រព័ន្ធគ្រូ»"+(t?" · លើកចុងក្រោយ "+new Date(t).toLocaleString("en-GB"):" · មិនទាន់ធ្លាប់")}
-$("btnBackup").onclick=function(){
-  var b=this,full=isAdm();
+function bkRun(b,opt){
+  var full=isAdm();
   if(b&&b.disabled)return Promise.resolve();
+  var ask=full&&!(opt&&opt.noAsk)?bkAsk():Promise.resolve({bulk:false});
+  return ask.then(function(o){
+  if(!o)return;
   if(full){if(b&&b.tagName)b.disabled=true;notify("⏳ កំពុងទាញទិន្នន័យទាំងអស់ពី Cloud ...")}
-  var pr=bkPayload(full).then(function(r){
+  var pr=bkPayload(full,o.bulk).then(function(r){
     var a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(r.p,null,2)],{type:"application/json"}));
     a.download=bkName(full);document.body.appendChild(a);a.click();a.remove();
@@ -3372,7 +3444,9 @@ $("btnBackup").onclick=function(){
     else notify(r.err.length?"⚠️ បានទាញយក Backup ប៉ុន្តែកិច្ចតែងការដែលបានរក្សាទុកអានមិនបាន":"បានទាញយកឯកសារបម្រុងទុក (Backup) រួចរាល់!");
   });
   return pr.finally(function(){if(b&&b.tagName)b.disabled=false});
-};
+  });
+}
+$("btnBackup").onclick=function(){return bkRun(this)};
 /* ☁️ Backup ទៅ Google Drive (Admin) · folder «Backup ប្រព័ន្ធគ្រូ» · ប្រើការភ្ជាប់ Drive ដូចលទ្ធផលតេស្ត (scope drive.file) */
 var BKF="Backup ប្រព័ន្ធគ្រូ";
 function bkFolder(again){
@@ -3396,14 +3470,16 @@ if($("btnBackupD"))$("btnBackupD").onclick=function(){
   var b=this,D=window.DRIVE;if(!isAdm()||b.disabled)return;
   if(!D){alert("មុខងារ Google Drive មិនទាន់ផ្ទុករួច សូមព្យាយាមម្ដងទៀត");return}
   b.disabled=true;var t0=b.textContent;
-  (D.tok()?Promise.resolve():D.connect(false)).then(function(){
-    b.textContent="⏳ កំពុងទាញទិន្នន័យ...";return bkPayload(true);
+  var bulk=false;
+  bkAsk().then(function(o){if(!o)throw"cancel";bulk=o.bulk;return D.tok()?Promise.resolve():D.connect(false)}).then(function(){
+    b.textContent="⏳ កំពុងទាញទិន្នន័យ...";return bkPayload(true,bulk);
   }).then(function(r){
     b.textContent="⏳ កំពុងផ្ញើទៅ Drive...";var json=JSON.stringify(r.p);
     return bkUpload(json,bkName(true)).then(function(x){
       bkMark();notify("✅ បានផ្ញើ Backup ទៅ Google Drive › «"+BKF+"» ("+kn(r.n)+" ឯកសារ · "+(json.length/1048576).toFixed(1)+" MB)"+(r.err.length?" · ⚠️ "+r.err.length+" ប្រភេទអានមិនបាន":""));
     });
   }).catch(function(e){
+    if(e==="cancel")return;
     console.error("drive backup",e);
     if(e==="nocid")alert("Admin មិនទាន់កំណត់ Google Client ID ទេ។\n\nAdmin៖ ⚙️ ការកំណត់ → 🏫 សាលា → «Google Drive Client ID»");
     else alert("មិនអាចផ្ញើ Backup ទៅ Google Drive បានទេ ("+(e&&e.message||e&&e.error||e)+")\n\nអ្នកនៅតែអាចប្រើ «💾 បម្រុងទុក (Backup)» ដើម្បីទាញយកឯកសារបាន។");
@@ -3428,7 +3504,7 @@ $("fileRestore").onchange=function(e){
       var obj=JSON.parse(ev.target.result);
       if(!validBackup(obj))throw new Error("Invalid format");
       if(confirm("តើអ្នកពិតជាចង់បញ្ចូលទិន្នន័យពីឯកសារនេះជំនួសទិន្នន័យបច្ចុប្បន្នមែនទេ?")){
-        $("btnBackup").onclick();
+        bkRun($("btnBackup"),{noAsk:true});   /* បម្រុងទុកមុនស្ដារ · ទិន្នន័យសំខាន់ៗ មិនសួរ */
         data=obj.teachers.map(function(t){var c=Object.assign({},t);delete c.pw;return c});
         if(obj.tasks)tasks=obj.tasks;
         if(obj.demo){var sk=ex.skip;ex=obj.demo;if(sk&&!ex.skip)ex.skip=sk}
@@ -4060,7 +4136,7 @@ function phase2(){
 function snapK(k){return"syS_"+(prof&&prof.uid||"")+"_"+k}
 var snapT={};
 function snapSave(k){
-  if(window.FBPERSIST||!srvOk(k))return;
+  if(window.FBIDB||!srvOk(k))return;
   clearTimeout(snapT[k]);snapT[k]=setTimeout(function(){
     try{var j=JSON.stringify(sy.cache[k]||{}),tot=j.length;
       Object.keys(MAP).forEach(function(x){if(x!==k){var v=sessionStorage.getItem(snapK(x));if(v)tot+=v.length}});
@@ -4069,7 +4145,7 @@ function snapSave(k){
   },800);
 }
 function snapLoad(){
-  if(window.FBPERSIST)return;
+  if(window.FBIDB)return;
   var any=false;
   Object.keys(MAP).forEach(function(k){
     var c=null;try{c=JSON.parse(sessionStorage.getItem(snapK(k))||"null")}catch(e){}
