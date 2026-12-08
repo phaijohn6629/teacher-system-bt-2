@@ -101,7 +101,7 @@ function rebuild(){
   qb=o;
 }
 function qbFresh(){if(!$("p17").hidden&&(QV==="bank"||QV==="make")&&!document.querySelector("dialog[open]")){var y=window.scrollY;keepFocus(QV==="bank"?renderBank:renderMake);window.scrollTo(0,y)}}
-function qErr(e){return e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ (សូម Admin Publish firestore.rules កំណែថ្មី · មាន qbq)":e&&/resource-exhausted|too large|exceeds/i.test(String(e.code||"")+String(e.message||""))?"ទិន្នន័យធំពេក":"សូមពិនិត្យអ៊ីនធឺណិត"}
+function qErr(e){return e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ (សូម Admin Publish firestore.rules កំណែថ្មី · មាន qbq)":e&&e.code==="resource-exhausted"&&!/too large|exceeds/i.test(String(e.message||""))?"ពេញកម្រិតអានទិន្នន័យប្រចាំថ្ងៃរបស់ Firebase (Quota exceeded) — សូមរង់ចាំម៉ោង ៣:០០ រសៀល ដើម្បី Reset ឬព្យាយាមម្ដងទៀត":e&&/resource-exhausted|too large|exceeds/i.test(String(e.code||"")+String(e.message||""))?"ទិន្នន័យធំពេក":"សូមពិនិត្យអ៊ីនធឺណិត"}
 /* ទម្រង់ចាស់ qb/{ID}៖ ផ្ទុកម្ដង · ម្ចាស់ ឬ Admin ផ្ទេរទៅ qbq/ (batch ម្ដង ៤០០) រួចសម្គាល់ mig:true
    cfg/qbdone = {v:true} → គ្រប់ qb/ បានផ្ទេររួច · លែងទាញ qb/ (ឯកសារធំ) ទៀត · qb/ នៅដដែលជាការបម្រុងទុក (មិនលុប)
    បើចង់ឱ្យប្រព័ន្ធពិនិត្យ qb/ ម្ដងទៀត៖ លុប cfg/qbdone ក្នុង Firebase Console */
@@ -154,13 +154,26 @@ function ensureK(ks){
 function ready(ks){return ks.every(function(k){return qkP[k]&&qkP[k].ok})}
 function lsOf(g){var C=window.CUR&&window.CUR[g];return C?Object.keys(C.LS).sort(function(a,b){return a-b}):[]}
 /* ចំនួនលំហាត់តាមមេរៀន៖ Firestore count() (១ ការអាន ក្នុង ១០០០ លំហាត់) · មិនទាញខ្លឹមសារ */
+var CNT_TTL=20*60*1000;
+function cntKey(g){return"qbCnt_"+g}
+function cntCache(g){try{var j=JSON.parse(localStorage.getItem(cntKey(g))||"null");if(j&&j.v&&Date.now()-j.t<CNT_TTL&&Date.now()>=j.t)return j.v}catch(e){}return null}
 function loadCnt(g){
   if(CNT[g])return CNT[g].p;
   var o={v:{}};CNT[g]=o;
+  var c=cntCache(g);
+  if(c){o.v=c;o.ok=1;o.p=Promise.resolve();return o.p}   /* ចំនួនថ្មីៗ (≤ ២០ នាទី) ពី localStorage → មិនហៅ Firestore */
   if(!FB.getCountFromServer){o.p=Promise.resolve();return o.p}
-  o.p=Promise.all(lsOf(g).map(function(n){
-    return FB.getCountFromServer(FB.query(FB.collection(db,"qbq"),FB.where("g","==",g),FB.where("ls","==",+n))).then(function(r){o.v[n]=r.data().count},function(e){console.warn("count:",g,n,e)});
-  })).then(function(){o.ok=1;qbFresh()});
+  var ls=lsOf(g),bad=0,err=null;
+  o.p=Promise.all(ls.map(function(n){
+    return FB.getCountFromServer(FB.query(FB.collection(db,"qbq"),FB.where("g","==",g),FB.where("ls","==",+n))).then(function(r){o.v[n]=r.data().count},function(e){bad++;err=err||e;console.warn("count:",g,n,e)});
+  })).then(function(){
+    if(ls.length&&bad===ls.length){   /* ទាំងអស់បរាជ័យ → កុំចាត់ទុកថារួច · បង្ហាញកំហុស · 🔄 ដើម្បីសាកម្ដងទៀត */
+      o.fail=1;qbErr="មិនអាចរាប់លំហាត់បានទេ · "+qErr(err);qbFresh();return;
+    }
+    o.ok=1;
+    if(!bad){try{var j=JSON.stringify({t:Date.now(),v:o.v});if(window.LSG)LSG.set(localStorage,cntKey(g),j);else localStorage.setItem(cntKey(g),j)}catch(e){}}
+    qbFresh();
+  });
   return o.p;
 }
 /* ចំនួនលំហាត់នៃមេរៀន៖ បើទាញរួច → រាប់ពិត · បើមិនទាន់ → ពី count() + ទម្រង់ចាស់ដែលមិនទាន់ផ្ទេរ */
@@ -169,7 +182,7 @@ function nLs(g,n){
   var c=CNT[g]&&CNT[g].v[n],l=0;Object.keys(LEG).forEach(function(t){(LEG[t]||[]).forEach(function(q){if(+q.g===g&&+q.ls===+n)l++})});
   return c==null?(l||null):c+l;
 }
-function cntChanged(g){if(CNT[g]&&!CNT[g].ok)return;delete CNT[g]}
+function cntChanged(g){try{localStorage.removeItem(cntKey(g))}catch(e){}if(CNT[g]&&!CNT[g].ok&&!CNT[g].fail)return;delete CNT[g]}
 function needG(){
   if(QV==="bank")return fG&&fL?[kOf(fG,fL)]:[];
   if(QV==="make"){var c=myClasses(mk.tid||who.id)[mk.ci||0],g=c?XC.gc(c):0;return g?Object.keys(mk.ls).filter(function(k){return mk.ls[k]}).map(function(k){return kOf(g,k)}):[]}
@@ -233,12 +246,12 @@ function bankIdx(){
   if(!fG)return"<div class=qz-gidx>"+grades().map(function(g){return"<button type=button data-qa=g data-g="+g+">ថ្នាក់ទី"+kn(g)+"</button>"}).join("")+"</div><p class=note>ជ្រើសថ្នាក់ ដើម្បីមើលមេរៀន និងចំនួនលំហាត់។</p>";
   var C=window.CUR&&window.CUR[fG];if(!C)return"<p class=note>ថ្នាក់នេះមិនទាន់មានកម្មវិធីសិក្សា។</p>";
   if(!CNT[fG])loadCnt(fG);
-  var wait=CNT[fG]&&!CNT[fG].ok,grp={},order=[],tot=0;
+  var wait=CNT[fG]&&!CNT[fG].ok&&!CNT[fG].fail,fail=CNT[fG]&&CNT[fG].fail,grp={},order=[],tot=0;
   lsOf(fG).forEach(function(n){var l=C.LS[n],k=l[3]?"ជំពូកទី"+kn(l[3])+" "+l[4]:(l[2]==="ធ"?"ធរណីមាត្រ":"ពីជគណិត");if(!grp[k]){grp[k]=[];order.push(k)}grp[k].push(n)});
   var h="<div class=qz-idx>"+order.map(function(k){return"<div class=qz-ich><b>"+esc(k)+"</b>"+grp[k].map(function(n){
     var c=nLs(fG,n);if(c)tot+=c;
     return"<button type=button data-qa=ls data-ls="+n+(c?"":" class=z")+"><span>"+esc(lsName(fG,n).replace(/^ជំពូកទី\S+ · /,""))+"</span><em>"+(c==null?(wait?"…":"?"):kn(c))+"</em></button>"}).join("")+"</div>"}).join("")+"</div>";
-  return"<p class=note style='margin:0 0 10px'>ថ្នាក់ទី"+kn(fG)+" · "+(wait?"កំពុងរាប់…":"សរុប <b>"+kn(tot)+"</b> លំហាត់")+" · ចុចលើមេរៀន ដើម្បីមើល ឬកែលំហាត់</p>"+h;
+  return"<p class=note style='margin:0 0 10px'>ថ្នាក់ទី"+kn(fG)+" · "+(wait?"កំពុងរាប់…":fail?"មិនអាចរាប់បាន":"សរុប <b>"+kn(tot)+"</b> លំហាត់")+" · ចុចលើមេរៀន ដើម្បីមើល ឬកែលំហាត់</p>"+h;
 }
 /* 🧱 បញ្ចូល HTML ក្នុង #qzBody តែពេលខ្លឹមសារប្ដូរពិតប្រាកដ → refreshView (Cloud sync) មិនគូរ select/input ឡើងវិញ (បើមិនដូច្នេះ ៖ select ដែលកំពុងបើកបិទ · ជម្រើសលោតត្រឡប់ · អត្ថបទដែលកំពុងវាយបាត់) */
 function setBody(h){var b=$("qzBody"),k=QV+"|"+h;if(b.__h===k&&b.__f&&b.firstChild===b.__f)return false;b.__h=k;b.innerHTML=h;b.__f=b.firstChild;return true}   /* firstChild ត្រូវនៅដដែល → DOM មិនត្រូវបានជំនួសដោយកូដផ្សេង (placeholder, EXAM…) */
@@ -1148,7 +1161,7 @@ $("qzBody").addEventListener("click",function(e){
     if(!L.length)return;if(!confirm("អនុញ្ញាតឱ្យសិស្ស "+kn(L.length)+" នាក់ ដែលមិនបានផ្ញើ ធ្វើតេស្តម្ដងទៀត?\n\nការចាប់ផ្ដើមរបស់ពួកគេនឹងត្រូវលុប (ចម្លើយដែលបានផ្ញើរួច មិនប៉ះពាល់)។\nចំណាំ៖ តេស្តត្រូវតែ «បើក» ទើបសិស្សចាប់ផ្ដើមថ្មីបាន។"))return;
     b.disabled=true;Promise.all(L.map(function(x){return resetSt(t,x.sid).then(function(){return 0},function(){return 1})})).then(function(r){var bad=r.reduce(function(p,q){return p+q},0);b.disabled=false;notify(bad?"✅ "+kn(L.length-bad)+" នាក់ · ⚠️ បរាជ័យ "+kn(bad):"✅ អនុញ្ញាតឱ្យ "+kn(L.length)+" នាក់ធ្វើម្ដងទៀតបាន")});return}
   if(/^pc/.test(a)){pcAct(a);return}
-  if(a==="reload"){Object.keys(qkU).forEach(function(k){try{qkU[k]()}catch(x){}});qbErr="";qkP={};qkU={};CNT={};legP=null;renderQuiz();return}
+  if(a==="reload"){Object.keys(qkU).forEach(function(k){try{qkU[k]()}catch(x){}});qbErr="";qkP={};qkU={};CNT={};legP=null;[7,8,9,10,11,12].forEach(function(g){try{localStorage.removeItem(cntKey(g))}catch(e){}});renderQuiz();return}
   if(a==="sdel"){var L=selQ();if(!L.length)return;if(!confirm("លុបលំហាត់ "+kn(L.length)+" ដែលបានជ្រើស?\n\n⚠️ លុបហើយមិនអាចយកមកវិញបានទេ"))return;
     b.disabled=true;b.textContent="កំពុងលុប…";delMany(L).then(function(){SEL={};renderBank();notify("🗑️ បានលុប "+kn(L.length)+" លំហាត់")},function(){renderBank()});return}
   if(a==="ls"){fL=b.dataset.ls;fP=-1;qbShow=QB_PAGE;renderQuiz();window.scrollTo(0,0);return}
