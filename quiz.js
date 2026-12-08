@@ -155,7 +155,7 @@ function ensureK(ks){
     var un=FB.onSnapshot(FB.query(FB.collection(db,"qbq"),FB.where("g","==",g),FB.where("ls","==",ls)),function(sn){
       Object.keys(QD).forEach(function(k){var x=QD[k].q;if(x.g===g&&+x.ls===ls)delete QD[k]});
       sn.forEach(function(d){var v=d.data();QD[d.id]={o:v.o,q:toQ(v)}});
-      rebuild();qbErr="";if(CNT[g]&&CNT[g].v)CNT[g].v[ls]=sn.size;
+      rebuild();qbErr="";if(CNT[g]&&CNT[g].v){CNT[g].v[ls]=sn.size;if(CNT[g].ok&&!sn.metadata.fromCache)try{var ot=0;try{ot=(JSON.parse(localStorage.getItem(cntKey(g))||"null")||{}).t||0}catch(e){}var cj=JSON.stringify({t:ot||Date.now(),v:CNT[g].v});   /* t ដើម (កុំបន្ថយ TTL ឱ្យមេរៀនផ្សេង) */if(window.LSG)LSG.set(localStorage,cntKey(g),cj);else localStorage.setItem(cntKey(g),cj)}catch(e){}}
       if(first){first=false;if(qkP[key])qkP[key].ok=1;done()}else qbFresh();
     },function(e){console.error("qbq:",key,e);qbErr="មិនអាចផ្ទុកធនាគារលំហាត់បានទេ · "+qErr(e);delete qkP[key];done();qbFresh()});
     qkU[key]=un;

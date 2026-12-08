@@ -48,7 +48,7 @@
       var mine = false, hb = 0;
       try { mine = sessionStorage.getItem("fsSess") === "1"; hb = +localStorage.getItem("fsLive") || 0; } catch (e) {}
       if (mine) persist = true;
-      else if (Date.now() - hb > 60000 && indexedDB && indexedDB.databases) { persist = true; fresh = true; }
+      else if (Date.now() - hb > 300000 && indexedDB && indexedDB.databases) { persist = true; fresh = true; }
     }
     var wipe = function () {
       return new Promise(function (ok) {
@@ -193,7 +193,7 @@ function showLogin(){
 function doLogout(){
   stopSync();
   try{localStorage.removeItem("remUntil")}catch(e){}   /* ចាកចេញ = ឈប់ចងចាំលើឧបករណ៍នេះ */
-  var done=function(){try{sessionStorage.clear();localStorage.removeItem("fsLive")}catch(e){}location.reload()};
+  var done=function(){try{sessionStorage.clear();localStorage.removeItem("fsLive");for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(kk&&(/^(profC_|syE_|qbCnt_)/.test(kk)||kk==="qbLegDone"))localStorage.removeItem(kk)}}catch(e){}location.reload()};
   /* 🧹 លុប cache Firestore (IndexedDB) ពេលចាកចេញ → ឧបករណ៍រួមមិនទុកទិន្នន័យគ្រូមុន */
   var wipe=function(){
     var F=window.FB;if(!window.FBIDB||!F||!F.terminate||!F.clearIndexedDbPersistence)return Promise.resolve();
@@ -3418,7 +3418,8 @@ function bkAsk(){
       fin({bulk:box.checked});
     };
     if(!F||!F.getCountFromServer){upd();return}
-    Promise.all(all.map(function(c){return F.getCountFromServer(F.collection(window.db,c)).then(function(r){return[c,r.data().count]},function(){return[c,-1]})})).then(function(a){
+    var cto=function(p){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(-1)},10000)})])};   /* ១០ វិនាទី → រាប់មិនបាន (ប៊ូតុងមិនជាប់) */
+    Promise.all(all.map(function(c){return cto(F.getCountFromServer(F.collection(window.db,c)).then(function(r){return[c,r.data().count]},function(){return[c,-1]})).then(function(x){return x===-1?[c,-1]:x})})).then(function(a){
       var bad=a.some(function(x){return x[1]<0});
       if(bad&&a.every(function(x){return x[1]<0}))return upd();
       core=0;bulk=0;a.forEach(function(x){var n=Math.max(0,x[1]);if(BKB.indexOf(x[0])>=0)bulk+=n;else core+=n});upd();
@@ -3432,9 +3433,11 @@ function bkBtn(){var b=$("btnBackupD");if(!b)return;b.hidden=!isAdm();var t=bkLa
 function bkRun(b,opt){
   var full=isAdm();
   if(b&&b.disabled)return Promise.resolve();
-  var ask=full&&!(opt&&opt.noAsk)?bkAsk():Promise.resolve({bulk:false});
+  var askD=full&&!(opt&&opt.noAsk);
+  if(askD&&b&&b.tagName)b.disabled=true;   /* កុំឱ្យចុចពីរដង → ប្រអប់ពីរ */
+  var ask=askD?bkAsk():Promise.resolve({bulk:false});
   return ask.then(function(o){
-  if(!o)return;
+  if(!o){if(askD&&b&&b.tagName)b.disabled=false;return}
   if(full){if(b&&b.tagName)b.disabled=true;notify("⏳ កំពុងទាញទិន្នន័យទាំងអស់ពី Cloud ...")}
   var pr=bkPayload(full,o.bulk).then(function(r){
     var a=document.createElement("a");
@@ -4162,16 +4165,7 @@ function seGet(){try{return JSON.parse(localStorage.getItem(seKey())||"{}")||{}}
 function seSet(id,emp){if(emp)sy.E[id]=1;else delete sy.E[id];try{localStorage.setItem(seKey(),JSON.stringify(sy.E))}catch(e){}}
 function diagArm(){var b=$("syncBar");if(b)b.remove();sy.diagOn=false;sy.diagLog=false;sy.diagD=Date.now();clearTimeout(sy.diagT);clearTimeout(sy.diagT2);
   sy.diagT=setTimeout(function(){sy.diagOn=true;syncDiag()},1500);   /* សញ្ញា Sync តូចនៅជ្រុង (មិនរាំងស្ទះ) */sy.diagT2=setTimeout(syncDiag,30500)}
-/* 📶 ទុកឱ្យ Firestore SDK តភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិ (មិនហៅ kick លើ visibilitychange/online ដើម្បីកុំឱ្យអាន listener ទាំងអស់ឡើងវិញ) */
-var kickAt=0,KICK_GAP=120000;
-function kick(why){
-  if(!who||!window.db||!window.FB||!window.FB.disableNetwork||sy.kicking)return;
-  if(!navigator.onLine){notify("⚠️ កំពុងដាច់ការតភ្ជាប់!"); return;}
-  if(Date.now()-kickAt<KICK_GAP){console.info("reconnect skipped (cooldown):",why);return}
-  kickAt=Date.now();sy.kicking=1;console.info("reconnect:",why);
-  window.FB.disableNetwork(window.db).catch(function(){}).then(function(){return window.FB.enableNetwork(window.db)}).catch(function(e){console.error("reconnect:",e); notify("មិនអាចតភ្ជាប់ឡើងវិញបានទេ!")}).then(function(){sy.kicking=0});
-  if(Object.keys(MAP).some(function(k){return sy.subd[k]&&!sy.first[k]}))diagArm();
-}
+/* 📶 Firestore SDK តភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិ (មិនមាន kick/disableNetwork ដើម្បីកុំឱ្យអាន listener ទាំងអស់ឡើងវិញ) */
 document.addEventListener("visibilitychange",function(){if(document.hidden){Object.keys(sy.dirty||{}).forEach(function(k){if(sy.dirty[k]&&!sy.busy[k]&&MAP[k]){clearTimeout(sy.t[k]);flush(k)}})}});
 /* 🩺 ទិន្នន័យមិនមកពី Cloud ក្រោយ ១២ វិនាទី → របារព្រមាន (ទិន្នន័យណា · មូលហេតុ) + ប៊ូតុងទាញម្ដងទៀត */
 var SYN={teachers:"បញ្ជីគ្រូ",tasks:"កិច្ចតែងការ",rs:"ថ្នាក់/សិស្ស",ex:"ថ្នាក់និទស្សន៍",exrpt:"របាយការណ៍និទស្សន៍",obs:"សង្កេតថ្នាក់",wr:"របាយការណ៍",ah:"ស្នាដៃ",lib:"ឯកសារ",sched:"កាលវិភាគ",ts:"Timesheet",sig:"ហត្ថលេខា",cx:"សម្រង់អត្ថបទ",mc:"ប្រធានថ្នាក់"};
