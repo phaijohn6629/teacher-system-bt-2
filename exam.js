@@ -3,7 +3,7 @@
    - ផ្នែក I, II, … = មេរៀន + កម្រិត + ចំនួនលំហាត់រង (ក ខ គ …) + ពិន្ទុ · 🔄 បង្កើតឡើងវិញ · ✏️ កែដោយដៃ
    - 🖨️ បោះពុម្ព A4 (ក្បាល/ជើងតាមគំរូសាលា · ថ្ងៃចន្ទគតិ) · វិញ្ញាសា ក/ខ (លេខខុសគ្នា) · 🔑 ចម្លើយ និងដំណោះស្រាយ
    - 📱 អនឡាញ៖ សិស្សមើលប្រធានលើទូរស័ព្ទ (exam.html) ក្នុងនាទីកំណត់ · សរសេរចម្លើយលើក្រដាស · មិនទទួលចម្លើយ
-   Firestore៖ exams/{id} = {o, cls, t, u, j:JSON} (គ្រូ) · exm/{id} = {o,t,cls,dur,endMs,open,names,sch} (សាធារណៈពេលបើក)
+   Firestore៖ exams/{id} = {o, cls, t, u, j:JSON} (គ្រូ) · exm/{id} = {o,t,cls,dur,endMs,open,names,abB,sch} (សាធារណៈពេលបើក)
               exq/{id}_{លេខកូដ} = {o, t:id, j:JSON វិញ្ញាសា (គ្មានចម្លើយ)} · exv/{id}_{សិស្ស} = អ្នកកំពុងមើល (🚩)
    ត្រូវផ្ទុកបន្ទាប់ពី quiz.js · expaper.js
    ======================================================================== */
@@ -312,9 +312,10 @@ function goOnline(){
   if(!confirm("បើកប្រឡងអនឡាញ «"+EXP.head(E)+"» ឥឡូវនេះ?\n\n• រយៈពេល "+E.dur+" នាទី (ចាប់ពីពេលនេះ)\n• សិស្សមើលប្រធានលើទូរស័ព្ទ ហើយសរសេរចម្លើយលើក្រដាស\n• អស់ម៉ោង → ប្រធានលាក់ដោយស្វ័យប្រវត្តិ"))return;
   if(STID.dups(c).length){alert("មានអត្តលេខសិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return}
   goingOn=true;
-  var code=code6(),endMs=Date.now()+(+E.dur||45)*60000,names=c.st.map(function(s,i){
-    return{k:STID.sid(s,i),n:s.n,ab:abFor(E,c,s,i)}});
-  Promise.all([F.setDoc(F.doc(window.db,"exm",E.id),{o:E.o,t:EXP.head(E),cls:E.cls,ext:!!c.isExternal,sub:E.sub,dur:+E.dur||45,endMs:endMs,open:true,lx:lxOf(E),names:names,guest:!!E.guest,sch:inf().school}),
+  /* names ត្រូវមានតែ {k,n} (Rules ផ្គូផ្គងទាំងស្រុងពេលសិស្សបង្កើត exv) · សិស្សវិញ្ញាសា ខ រក្សាក្នុង abB */
+  var abB=[],code=code6(),endMs=Date.now()+(+E.dur||45)*60000,names=c.st.map(function(s,i){
+    var k=STID.sid(s,i);if(abFor(E,c,s,i)==="ខ")abB.push(k);return{k:k,n:s.n}});
+  Promise.all([F.setDoc(F.doc(window.db,"exm",E.id),{o:E.o,t:EXP.head(E),cls:E.cls,ext:!!c.isExternal,sub:E.sub,dur:+E.dur||45,endMs:endMs,open:true,lx:lxOf(E),names:names,abB:abB,guest:!!E.guest,sch:inf().school}),
     F.setDoc(F.doc(window.db,"exq",E.id+"_"+code),{o:E.o,t:E.id,j:pub(E)})]).then(function(){
     E.on={open:true,code:code,endMs:endMs};
     try{save(true)}catch(x){console.error("save:",x)}
