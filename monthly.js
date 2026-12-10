@@ -118,15 +118,19 @@ function fullNote(F,k,M){var v=num(F[k]);return v&&Math.abs(v-M)>1e-9?"វាយ
 function dupInfo(c){var t=STID.dupText(c);return t?"<p class=cxwarn>⚠️ មាន ID ជាន់គ្នា — ពិន្ទុតេស្ត និងការនាំចូលរបស់សិស្សទាំងនេះត្រូវបានផ្អាក រហូតកែ ID នៅផ្ទាំង «សិស្ស និងអវត្តមាន»៖<br>"+esc(t).replace(/\n/g,"<br>")+"</p>":""}
 /* តេស្តលើកទី១/ទី២ ពីផ្នែកតេស្ត */
 var MW={};   /* ការព្រមាន ID ត្រូវតែឈ្មោះខុស (ក្នុង Session) */
+var MP={};   /* តេស្តថ្មីដែលរង់ចាំគ្រូជ្រើសរបៀបបញ្ចូល (ក្នុង Session) */
 function wKey(c){return mT+"|"+c.n+"|"+mM}
 function testInfo(R,c){
-  var S=R.src||{},warns=MW[wKey(c)]||[];
+  var S=R.src||{},warns=MW[wKey(c)]||[],pend=MP[wKey(c)]||{};
   return"<div class=ms-tests>"+["t1","t2","c"].map(function(k){var x=S[k],L=k==="t1"?"តេស្តលើកទី១":k==="t2"?"តេស្តលើកទី២":"ប្រឡងទម្រង់បិទ";
     /* សិស្សដែលគ្មានពិន្ទុ (មិនបានផ្ញើ ឬរកមិនឃើញក្នុងតេស្ត) */
     var miss=x?c.st.filter(function(s){var r=(R.r||{})[key(s)];return!r||r[k]==null}).map(function(s){return esc(s.n)}):[];
     return"<div class='ms-tc"+(x?" on":"")+"'><b>📝 "+L+"</b>"+(x?"<span>«"+esc(x.title)+"» · "+kn(x.n)+" លំហាត់"+(k==="c"?" (ពេញ "+kn(x.n)+" → /"+kn(fmt(maxes(c).c))+")":"")+" · មានពិន្ទុ "+kn(c.st.length-miss.length)+"/"+kn(c.st.length)+" នាក់</span>"+
       (x.gone?"<small style='display:block;color:#b45309'>⚠️ រកតេស្តនេះមិនឃើញឥឡូវនេះ (ប្ដូរឈ្មោះថ្នាក់ · ប្ដូរប្រភេទ/ខែ · លុប ឬបណ្ដាញ) — ពិន្ទុដែលមានត្រូវបានរក្សាទុក។ បើចង់ដក សូមលុបក្នុងប្រអប់ពិន្ទុ។</small>":"")+
-      (miss.length?"<small style='display:block;color:#b45309'>⚠️ គ្មានពិន្ទុ ("+kn(miss.length)+")៖ "+miss.join(" · ")+"<br>(មិនទាន់ផ្ញើចម្លើយ · ពិនិត្យនៅ «📝 តេស្ត → 📊 លទ្ធផលតេស្ត»)</small>":""):"<span class=note style='margin:0'>មិនទាន់មានតេស្ត «"+L+"» សម្រាប់ខែនេះ — បង្កើតនៅ «📝 តេស្ត → 🧪 បង្កើតតេស្ត» ដោយជ្រើសប្រភេទ «"+L+"»</span>")+"</div>"}).join("")+
+      (miss.length?"<small style='display:block;color:#b45309'>⚠️ គ្មានពិន្ទុ ("+kn(miss.length)+")៖ "+miss.join(" · ")+"<br>(មិនទាន់ផ្ញើចម្លើយ · ពិនិត្យនៅ «📝 តេស្ត → 📊 លទ្ធផលតេស្ត»)</small>":"")+
+      (S[k]&&S[k].mode==="merge"?"<small style='display:block'>➕ របៀបបញ្ចូលបន្ថែម៖ សិស្សមិនបានប្រឡង រក្សាពិន្ទុដដែល</small>":"")+
+      (pend[k]?"<small style='display:block;color:#b91c1c'><b>⚠️ មានតេស្តថ្មី «"+esc(pend[k].title)+"» (បានផ្ញើ "+kn(pend[k].cnt)+" នាក់) — ពិន្ទុមិនទាន់ប្ដូរ។ សូមជ្រើសរបៀបបញ្ចូល។</b></small>":"")+
+      (canE()?"<button type=button data-mmerge="+k+(pend[k]?" class=primary":"")+">📥 បញ្ចូលពិន្ទុ…</button>":""):"<span class=note style='margin:0'>មិនទាន់មានតេស្ត «"+L+"» សម្រាប់ខែនេះ — បង្កើតនៅ «📝 តេស្ត → 🧪 បង្កើតតេស្ត» ដោយជ្រើសប្រភេទ «"+L+"»</span>")+"</div>"}).join("")+
     "<button type=button data-msync>🔄 ធ្វើបច្ចុប្បន្នភាព</button></div>"+
     (warns.length?"<div class=cxwarn><b>⚠️ ID ត្រូវគ្នា តែឈ្មោះខុស — មិនទាន់ដាក់ពិន្ទុ៖</b>"+warns.map(function(w){var s=c.st[w.i];return"<div style='margin-top:4px'>ID «"+esc(w.sid)+"» ៖ ក្នុងថ្នាក់ «"+esc(s?s.n:"")+"» · ក្នុងតេស្ត «"+esc(w.test)+"»"+
       (w.other?" (ឈ្មោះនេះជាសិស្សផ្សេងក្នុងថ្នាក់)":canE()?" <button type=button data-msame='"+w.i+"|"+esc(w.test)+"'>✔ ជាមនុស្សតែមួយ</button>":"")+"</div>"}).join("")+"</div>":"");
@@ -170,31 +174,37 @@ function pinFull(R,k,max,prevN){
     if(r[k+"m"]){if(!man)r[k+"f"]=num(F[k])||max}else r[k+"f"]=prevN||num(F[k])||max});
 }
 /* បញ្ចូលពិន្ទុតេស្ត O = {t1,t2,c} ទៅថ្នាក់ · មិនលុបពិន្ទុ ពេលរកតេស្តមិនឃើញ ឬតេស្តគ្មានចម្លើយ */
-function applyTests(c,R,O){
+/* opt៖ mode:{t1:"all"|"merge"} · hold:{t1:1} = រង់ចាំគ្រូជ្រើសរបៀប (មិនប៉ះជួរនោះ) · only:"t1" = អនុវត្តតែជួរនេះ */
+function applyTests(c,R,O,opt){
+  opt=opt||{};
+  function skip(k){return(opt.only&&opt.only!==k)||!!(opt.hold&&opt.hold[k])}
   R.src=R.src||{};R.f=R.f||{};R.r=R.r||{};
   var sh=sharedKeys(c),warn={};
   function note(M){M.mis.forEach(function(w){warn[w.i+"|"+w.test]=w})}
   ["t1","t2"].forEach(function(k){
+    if(skip(k))return;
     var x=O[k],prev=R.src[k];
     if(!x){if(prev)R.src[k]=Object.assign({},prev,{gone:1});return}
     var M=matchFull(c,x),nsub=Object.keys(x.by).length;note(M);
+    var mode=(opt.mode&&opt.mode[k])||(prev&&prev.id===x.t.id?prev.mode:""),merge=mode==="merge";
     pinFull(R,k,maxes(c).t,prev&&prev.n);
     c.st.forEach(function(s,i){var kk=key(s);if(sh[kk])return;var r=R.r[kk],v=M.s[i];
       if(r&&r[k+"m"])return;   /* ✏️ គ្រូវាយដោយដៃ → អាទិភាព មិនជាន់ */
       if(v!=null){r=R.r[kk]=r||{};r[k]=v;r[k+"f"]=x.n;r[k+"i"]=x.t.id+"/"+M.from[i];return}
-      if(!r||r[k]==null||!nsub)return;
+      if(merge||!r||r[k]==null||!nsub)return;   /* បញ្ចូលបន្ថែម → សិស្សមិនបានប្រឡង មិនប៉ះ */
       /* លុបតែពេលដឹងច្បាស់៖ តេស្តត្រូវបានជំនួស · ចម្លើយត្រូវបានលុប (អនុញ្ញាតធ្វើម្ដងទៀត) · ចម្លើយនោះជារបស់សិស្សផ្សេង */
       var p=r[k+"i"]?String(r[k+"i"]).split("/"):null,tid=p?p[0]:prev&&prev.id,q=p?p[1]:null;
       if(!q&&M.tn[M.sids[i]]!==undefined&&QUIZ.nmKey(M.tn[M.sids[i]])===QUIZ.nmKey(s.n))q=M.sids[i];
       if((tid&&tid!==x.t.id)||(tid&&q&&(x.by[q]==null||M.used[q]))){delete r[k];delete r[k+"f"];delete r[k+"i"];if(!Object.keys(r).length)delete R.r[kk]}
     });
-    if(!(R.fm&&R.fm[k]))R.f[k]=x.n;
-    R.src[k]={id:x.t.id,title:x.t.title,n:x.n,cnt:nsub};
+    if(!(R.fm&&R.fm[k])&&(!merge||R.f[k]==null))R.f[k]=x.n;
+    R.src[k]={id:x.t.id,title:x.t.title,n:x.n,cnt:nsub};if(mode)R.src[k].mode=mode;
   });
   /* 📝 ប្រឡងទម្រង់បិទ → «ប្រឡងបិទ» (r.c)៖ ពិន្ទុត្រូវ/ចំនួនលំហាត់ × ពិន្ទុអតិបរមាប្រឡងបិទ
      r.cs = តម្លៃដែលដាក់ស្វ័យប្រវត្តិលើកមុន · គ្រូកែដោយដៃ (r.c ≠ r.cs) → មិនជំនួស · សិស្សមិនបានធ្វើ → មិនប៉ះ */
   var xc=O.c;
-  if(xc){
+  if(skip("c")){}
+  else if(xc){
     var Mc0=matchFull(c,xc),Mc=maxes(c).c;note(Mc0);
     c.st.forEach(function(s,i){var v=Mc0.s[i],kk=key(s);if(v==null||sh[kk])return;
       var val=scaleC(v,xc.n,Mc);if(val==null)return;var r=R.r[kk]=R.r[kk]||{};
@@ -202,6 +212,92 @@ function applyTests(c,R,O){
     R.src.c={id:xc.t.id,title:xc.t.title,n:xc.n,cnt:Object.keys(xc.by).length};
   }else if(R.src.c)R.src.c=Object.assign({},R.src.c,{gone:1});
   return Object.keys(warn).map(function(k){return warn[k]});
+}
+/* 🧩 តេស្តសង/ប្រឡងម្ដងទៀត៖ «បញ្ចូលបន្ថែម» = សរសេរតែសិស្សបានផ្ញើ · «ជំនួសទាំងអស់» = ដូចមុន */
+/* ពិន្ទុតេស្តដែល «ជំនួសទាំងអស់» នឹងលុប៖ មកពីតេស្តផ្សេង ហើយសិស្សមិនមានក្នុងតេស្តថ្មី */
+function lostBy(c,R,k,x){
+  var prev=(R.src||{})[k],M=matchFull(c,x),sh=sharedKeys(c),out=[];
+  c.st.forEach(function(s,i){var kk=key(s),r=(R.r||{})[kk];if(sh[kk]||M.s[i]!=null||!r||r[k]==null||r[k+"m"])return;
+    var tid=r[k+"i"]?String(r[k+"i"]).split("/")[0]:prev&&prev.id;
+    if(tid&&tid!==x.t.id)out.push({key:kk,name:s.n,old:r[k]})});
+  return out;
+}
+function needsChoice(c,R,k,x){var p=(R.src||{})[k];if(p&&p.id===x.t.id&&p.mode)return false;return lostBy(c,R,k,x).length>0}
+/* ផែនការ «បញ្ចូលបន្ថែម»៖ fill = ប្រអប់ទទេ · replace = ជំនួសពិន្ទុចាស់ · same = ដដែល · rest = មិនបានប្រឡង (មិនប៉ះ) */
+function mergePlan(c,R,k,x){
+  var M=matchFull(c,x),sh=sharedKeys(c),F=R.f||{},P={k:k,id:x.t.id,fill:[],replace:[],same:[],rest:[]};
+  c.st.forEach(function(s,i){
+    var kk=key(s),got=M.s[i],v=got==null||sh[kk]?null:k==="c"?scaleC(got,x.n,maxes(c).c):got;
+    if(v==null){P.rest.push({key:kk,name:s.n});return}
+    var r=(R.r||{})[kk]||{},e={key:kk,name:s.n,v:v,from:M.from[i]};
+    if(r[k]==null){P.fill.push(e);return}
+    e.old=r[k];e.man=k==="c"?!(r.cs!=null&&+r.c===+r.cs):!!r[k+"m"];
+    if(k!=="c")e.oldFull=fullOf(r,F,k)||maxes(c).t;
+    (+r[k]===v&&(k==="c"||e.oldFull===x.n)?P.same:P.replace).push(e);
+  });
+  return P;
+}
+function applyMerge(c,R,x,P){
+  var k=P.k,tq=k!=="c";R.src=R.src||{};R.f=R.f||{};R.r=R.r||{};
+  if(tq)pinFull(R,k,maxes(c).t,R.src[k]&&R.src[k].n);   /* ពិន្ទុចាស់រក្សាពិន្ទុពេញរបស់វា */
+  var L=P.fill.concat(P.replace,P.same);
+  L.forEach(function(e){var r=R.r[e.key]=R.r[e.key]||{};r[k]=e.v;
+    if(!tq){r.cs=e.v;return}
+    r[k+"f"]=x.n;r[k+"i"]=x.t.id+"/"+e.from;delete r[k+"m"];delete r[k+"x"]});
+  if(tq&&R.f[k]==null)R.f[k]=x.n;
+  R.src[k]={id:x.t.id,title:x.t.title,n:x.n,cnt:Object.keys(x.by).length};
+  if(tq)R.src[k].mode="merge";
+  return P.fill.length+P.replace.length;
+}
+/* លទ្ធផល «ជំនួសទាំងអស់» (សាកលើច្បាប់ចម្លង · មិនសរសេរ) */
+function allPlan(c,R,k,x){
+  var T=JSON.parse(JSON.stringify(R)),O={},P={k:k,id:x.t.id,fill:[],replace:[],remove:[]};O[k]=x;
+  var m={};m[k]="all";applyTests(c,T,O,{only:k,mode:m});
+  c.st.forEach(function(s){var kk=key(s),a=((R.r||{})[kk]||{})[k],b=((T.r||{})[kk]||{})[k],e={key:kk,name:s.n,old:a,v:b};
+    if(a==null&&b!=null)P.fill.push(e);else if(a!=null&&b==null)P.remove.push(e);else if(a!=null&&+a!==+b)P.replace.push(e)});
+  return P;
+}
+var MT={t1:"តេស្តលើកទី១",t2:"តេស្តលើកទី២",c:"ប្រឡងទម្រង់បិទ"};
+function mergeBody(c,R,k,x,mode){
+  var cnt=Object.keys(x.by).length,P=mode==="merge"?mergePlan(c,R,k,x):allPlan(c,R,k,x);
+  function names(L,f){return L.length?"<div style='max-height:130px;overflow:auto;margin:2px 0 6px;font-size:.9rem'>"+L.map(f||function(e){return esc(e.name)}).join(" · ")+"</div>":""}
+  function chg(e){return esc(e.name)+" ("+fmt(+e.old)+(e.oldFull&&e.oldFull!==x.n?"/"+fmt(e.oldFull):"")+" → "+fmt(+e.v)+(k!=="c"&&e.oldFull&&e.oldFull!==x.n?"/"+fmt(x.n):"")+(e.man?" ✏️":"")+")"}
+  function radio(v,t,d){return"<label style='display:block;margin:0 0 6px'><input type=radio name=mmode data-mm="+v+(mode===v?" checked":"")+"> <b>"+t+"</b><small style='display:block;margin-left:22px'>"+d+"</small></label>"}
+  var h=radio("merge","បញ្ចូលបន្ថែម / ជំនួសតែសិស្សបានប្រឡង","សម្រាប់តេស្តសង ឬប្រឡងម្ដងទៀត · សិស្សផ្សេងរក្សាពិន្ទុដដែល")+
+    radio("all","ជំនួសទាំងអស់","សម្រាប់តេស្តទាំងថ្នាក់"+(k==="c"?" · ពិន្ទុវាយដោយដៃ មិនត្រូវជំនួស":" · ពិន្ទុពីតេស្តចាស់របស់អ្នកមិនបានប្រឡង នឹងត្រូវលុប · ពិន្ទុវាយដោយដៃ នៅដដែល"))+"<hr>";
+  if(!cnt)h+="<p class=cxwarn>⚠️ មិនទាន់មានសិស្សផ្ញើចម្លើយក្នុងតេស្តនេះទេ — ពិន្ទុនៅដដែល។</p>";
+  h+="<p style='margin:4px 0'>✅ បំពេញប្រអប់ទទេ៖ <b>"+kn(P.fill.length)+"</b> នាក់</p>"+names(P.fill)+
+    "<p style='margin:4px 0'>🔁 ជំនួសពិន្ទុចាស់៖ <b>"+kn(P.replace.length)+"</b> នាក់</p>"+names(P.replace,chg);
+  if(mode==="merge")h+="<p style='margin:4px 0'>⏸ រក្សាដដែល (មិនប៉ះ)៖ <b>"+kn(P.rest.length+P.same.length)+"</b> នាក់</p>"+(P.replace.some(function(e){return e.man})?"<p class=note style='margin:4px 0'>✏️ = ពិន្ទុវាយដោយដៃ ដែលនឹងត្រូវជំនួស</p>":"");
+  else h+="<p style='margin:4px 0"+(P.remove.length?";color:#b91c1c":"")+"'>🗑️ លុបពិន្ទុចាស់៖ <b>"+kn(P.remove.length)+"</b> នាក់</p>"+names(P.remove);
+  return{html:h,plan:P,ok:cnt>0};
+}
+function mergeShow(c,k,x,mode){
+  var ct=mT,cn=c.n,cmo=mM,d=dlg3("dlgMsMerge"),B;
+  function draw(){B=mergeBody(c,rec(c,false),k,x,mode);
+    d.innerHTML="<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>📥 បញ្ចូលពិន្ទុ ៖ "+MT[k]+"</h2><p style='margin:0 0 8px'>ថ្នាក់ <b>"+esc(cn)+"</b> · "+moTxt()+" · «"+esc(x.t.title)+"» · បានផ្ញើ "+kn(Object.keys(x.by).length)+" នាក់</p>"+B.html+
+      "<div class=bar style='justify-content:flex-end;margin-top:8px'><button type=button data-x=cancel>បោះបង់</button><button type=button class=primary data-x=ok"+(B.ok?"":" disabled")+">បញ្ជាក់</button></div></form>"}
+  d.onchange=function(e){var v=e.target.dataset.mm;if(v){mode=v;draw()}};
+  d.onclick=function(e){
+    var b=e.target.closest("[data-x]");if(!b)return;d.close();if(b.dataset.x!=="ok"||!B.ok)return;
+    var cc=cls();if(!cc||!canE()||mT!==ct||cc.n!==cn||mM!==cmo){alert("ថ្នាក់ ឬខែបានប្ដូរ — មិនបាននាំចូលទេ។ សូមសាកម្ដងទៀត។");return}
+    var now=mergeBody(cc,rec(cc,false),k,x,mode);
+    if(JSON.stringify(now.plan)!==JSON.stringify(B.plan)){alert("ពិន្ទុ ឬបញ្ជីសិស្សបានប្ដូរពេលកំពុងមើល — សូមពិនិត្យម្ដងទៀត។");mergeShow(cc,k,x,mode);return}
+    var R=rec(cc,true);
+    if(mode==="merge")applyMerge(cc,R,x,now.plan);else{var O={},m={};O[k]=x;m[k]="all";applyTests(cc,R,O,{only:k,mode:m})}
+    var sk=wKey(cc);if(MP[sk])delete MP[sk][k];
+    savR();renderMs();notify("✅ បានបញ្ចូលពិន្ទុ «"+MT[k]+"»");
+  };
+  draw();if(!d.open)d.showModal();
+}
+/* អានតេស្តថ្មីពី Server មុនបង្ហាញ */
+function mergeDlg(k){
+  var c=cls();if(!c||!canE()||!window.QUIZ)return;var ct=mT,cn=c.n,cmo=mM;
+  QUIZ.forMonth(ct,cn,cmo).then(function(O){
+    var cc=cls();if(!cc||mT!==ct||cc.n!==cn||mM!==cmo)return;
+    if(!O[k]){alert("រកតេស្តនេះមិនឃើញទេ");return}
+    mergeShow(cc,k,O[k],"merge");
+  }).catch(function(e){console.error("ms merge:",e);alert("មិនអាចយកពិន្ទុតេស្តបានទេ")});
 }
 function syncTests(c,manual){
   if(!window.QUIZ||!window.FB)return;
@@ -211,11 +307,14 @@ function syncTests(c,manual){
   QUIZ.forMonth(mT,c.n,mM).then(function(O){
     var cc=cls();if(cmo!==mM||ct!==mT||!cc||cc.n!==c.n)return;c=cc;   /* ប្រើកំណែថ្នាក់បច្ចុប្បន្ន (អាចបានផ្ទុកពី Cloud ឡើងវិញ) */
     var had=!!(c.ms&&c.ms[mM]),R=rec(c,true),before=JSON.stringify([R.f,R.r,R.src||{}]),wb=JSON.stringify(MW[sk]||[]);
-    MW[sk]=applyTests(c,R,O);
+    var hold={},wp=JSON.stringify(MP[sk]||{});
+    ["t1","t2"].forEach(function(k){var x=O[k];if(x&&needsChoice(c,R,k,x))hold[k]={title:x.t.title,cnt:Object.keys(x.by).length,lost:lostBy(c,R,k,x).length}});
+    MP[sk]=hold;
+    MW[sk]=applyTests(c,R,O,{hold:hold});
     var changed=JSON.stringify([R.f,R.r,R.src])!==before&&(had||Object.keys(O).length>0);
     if(!had&&!changed)delete c.ms[mM];
     if(changed)savR();
-    if(changed||JSON.stringify(MW[sk])!==wb)renderMs();else if(manual)notify("ពិន្ទុតេស្តត្រឹមត្រូវហើយ");
+    if(changed||JSON.stringify(MW[sk])!==wb||JSON.stringify(hold)!==wp)renderMs();else if(manual&&!Object.keys(hold).length)notify("ពិន្ទុតេស្តត្រឹមត្រូវហើយ");
   }).catch(function(e){console.error("ms sync:",e);if(manual)alert("មិនអាចយកពិន្ទុតេស្តបានទេ")}).then(function(){
     syncing=false;if(syncAgain){syncAgain=false;var c2=cls();if(c2&&canE())syncTests(c2)}});
 }
@@ -333,6 +432,7 @@ $("msBody").addEventListener("change",function(e){
 });
 $("msBody").addEventListener("click",function(e){
   if(e.target.closest("[data-msync]")){var c=cls();if(c&&canE())syncTests(c,true);return}
+  var mb=e.target.closest("[data-mmerge]");if(mb){mergeDlg(mb.dataset.mmerge);return}
   var b=e.target.closest("[data-msame]");if(!b)return;
   var c2=cls();if(!c2||!canE())return;var p=b.dataset.msame.split("|"),s=c2.st[+p[0]],t=p.slice(1).join("|");if(!s)return;
   if(!confirm("បញ្ជាក់ថា «"+t+"» ក្នុងតេស្ត និង «"+s.n+"» ក្នុងថ្នាក់ ជាសិស្សតែមួយ?"))return;
@@ -960,7 +1060,7 @@ function pickFull(c){
 }
 window.MSSEC={target:targetHtml,detect:detectSec,fields:secFields,score:cellScore,plan:planSection,apply:applySection,on:secOn,ready:secReady,body:secBody,preview:secPreview,run:importSection,readOpt:readOpt};
 window.MSPR={rows:practiceRows,defaults:practiceDefaults,record:practiceRecord,sig:prSig,choose:prChoose,html:prPickHtml,preview:practicePreview,pick:pickPractice};
-window.MSIO={build:buildExport,workbook:workbook,sheets:sheetsOf,meta:readMeta,planS:planStages,applyS:applyStages,writes:writes,detect:detect,plan:planImport,apply:applyImport,tests:applyTests,match:matchFull,calc:calc,maxes:maxes,setScore:setScore,setFull:setFull};
+window.MSIO={needsChoice:needsChoice,mergePlan:mergePlan,applyMerge:applyMerge,mergeBody:mergeBody,build:buildExport,workbook:workbook,sheets:sheetsOf,meta:readMeta,planS:planStages,applyS:applyStages,writes:writes,detect:detect,plan:planImport,apply:applyImport,tests:applyTests,match:matchFull,calc:calc,maxes:maxes,setScore:setScore,setFull:setFull};
 
 /* ---------- ⬇️ នាំចេញ Excel · 🖨️ បោះពុម្ព ---------- */
 function moTxt(){var p=mM.split("-");return"ខែ"+M[+p[1]-1]+" ឆ្នាំ"+kn(p[0])}

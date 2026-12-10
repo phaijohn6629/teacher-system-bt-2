@@ -774,7 +774,11 @@ function watchSubs(t){
 function stTime(at,addMin){var d=at&&at.toDate?at.toDate():at&&at.seconds?new Date(at.seconds*1000):null;if(!d)return"…";if(addMin)d=new Date(d.getTime()+addMin*60000);return kn(("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2))}
 /* អនុញ្ញាតឱ្យធ្វើម្ដងទៀត៖ លុប subs + rcpt + st របស់សិស្សម្នាក់ (នីមួយៗ catch ដាច់ដោយឡែក) */
 function resetSt(t,sid){var FB=window.FB,k=t.id+"_"+sid,has=subs.some(function(x){return x.sid===sid});   /* គ្មាន subs → មិនលុប subs (ឯកសារមិនមាន → rules របស់គ្រូមិនម្ចាស់ Admin បដិសេធ) */
-  return Promise.all(["subs","rcpt","st"].filter(function(c){return c!=="subs"||has}).map(function(c){return FB.deleteDoc(FB.doc(window.db,c,k)).catch(function(e){if(c==="subs"||(c==="st"&&e&&e.code==="permission-denied"))throw e})}))}
+  return Promise.all(["subs","rcpt","st"].filter(function(c){return c!=="subs"||has}).map(function(c){return FB.deleteDoc(FB.doc(window.db,c,k)).catch(function(e){if(c==="subs"||(c==="st"&&e&&e.code==="permission-denied"))throw e;
+    /* បង្កាន់ដៃនៅសល់ = សិស្សនៅតែជាប់ → ត្រូវរាយការណ៍ថាបរាជ័យ */
+    if(c==="rcpt")return dGet(c,k).then(function(d){if(d.exists())throw e})})}))}
+function setOpen(t,nx){var patch={open:nx};if(nx)patch.endMs=Date.now()+((+t.dur||60)+30)*60000;
+  window.FB.updateDoc(window.FB.doc(window.db,"tests",t.id),patch).then(function(){t.open=nx;if(nx)t.endMs=patch.endMs;if(QV==="res"&&curTest===t)renderRes();notify(t.open?"បានបើកតេស្ត":"បានបិទតេស្ត — សិស្សមិនអាចផ្ញើបានទៀត")},function(e){alert("មិនអាចប្ដូរបានទេ · "+qErr(e))})}
 function elapsed(at){var d=at&&at.toDate?at.toDate():at&&at.seconds?new Date(at.seconds*1000):null;if(!d)return"";var m=Math.max(0,Math.round((Date.now()-d.getTime())/60000));return m<60?kn(m)+" នាទីមុន":m<1440?kn(Math.floor(m/60))+" ម៉ោងមុន":kn(Math.floor(m/1440))+" ថ្ងៃមុន"}
 /* ⚠️ ប្លុក «មិនបានផ្ញើ» ៖ ចាប់ផ្ដើមហើយ (st/) តែគ្មាន subs · តេស្តបិទ/ផុតម៉ោង */
 function staleBlock(t,L){
@@ -808,7 +812,7 @@ function renderRes(){
     (v2?"<div class=qr-sec>🔒 <b>តេស្តមានការការពារ</b> · មួយឈ្មោះ មួយឧបករណ៍ · ផ្ញើបានក្នុងរយៈពេលកំណត់"+(t.dur?" (+១០ នាទី)":"")+(t.pc?" · 🔑 លេខកូដចូល <b class=qz-pcb>"+esc(pcOf[t.id]||"…")+"</b>":"")+"</div>":"<div class=qr-sec off>ℹ️ តេស្តនេះបង្កើតមុនការការពារថ្មី (គ្មានលេខកូដ · គ្មានការកំណត់ឧបករណ៍)</div>")+
     "<div class=qr-kpi><div><b>"+kn(R.length)+"/"+kn((t.names||[]).length)+"</b>បានធ្វើ</div>"+(v2?"<div><b style='color:#d97706'>"+kn(progLive.length)+"</b>⏳ កំពុងធ្វើ</div>"+(progStale.length?"<div><b style='color:#b91c1c'>"+kn(progStale.length)+"</b>⚠️ មិនបានផ្ញើ</div>":""):"")+"<div><b>"+(n?kn((avg).toFixed(1)):"—")+"/"+kn(n)+"</b>មធ្យម</div><div><b>"+kn(R.filter(function(r){return r.p>=50}).length)+"</b>ជាប់ (≥៥០%)</div><div><b style='color:#b91c1c'>"+kn(R.filter(function(r){return r.s.lv||r.s.cp}).length)+"</b>🚩 សង្ស័យ</div><div id=qrDrv><b>"+(driveTok()?"✅":"—")+"</b>Drive ស្វ័យប្រវត្តិ</div></div>"+
     "<div class=wrap><table><thead><tr><th>ចំណាត់ថ្នាក់</th><th>ឈ្មោះសិស្ស</th><th>ពិន្ទុ</th><th>ភាគរយ</th><th>ពេលផ្ញើ</th><th>រយៈពេល</th><th title='ចាកចេញពីផ្ទាំងតេស្ត (ប្ដូរ Tab/កម្មវិធី) · ចម្លង/បិទភ្ជាប់'>🚩 សង្ស័យ</th><th></th></tr></thead><tbody>"+
-    (R.length||progLive.length?R.map(function(r,i){return"<tr><td>"+kn(i+1)+"</td><td class=nm><button type=button class=qr-stb data-qst='"+esc(r.s.sid)+"' title='មើលក្រដាសកិច្ចការលម្អិតរបស់សិស្សនេះ'>"+esc(r.s.sn)+" <small>📄</small></button></td><td><b>"+kn(r.sc)+"/"+kn(r.n)+"</b></td><td><span class=pb><i style='width:"+r.p+"%'></i></span> "+r.p.toFixed(0)+"%</td><td>"+esc((r.s.at||"").replace("T"," ").slice(5,16))+"</td><td>"+(r.s.dur?kn(Math.round(r.s.dur/60))+" នាទី":"")+"</td><td>"+acCell(r.s)+"</td><td><button type=button class=qr-rs data-qrs='"+esc(r.s.sid)+"' title='លុបចម្លើយនេះ ហើយអនុញ្ញាតឱ្យសិស្សធ្វើម្ដងទៀត'>🔄</button>"+(CK[r.s.sid]?" <button type=button class=qr-rs data-qcert='"+esc(r.s.sid)+"' title='បោះពុម្ព Certificate'>🎓</button>":"")+"</td></tr>"}).join("")+
+    (R.length||progLive.length?R.map(function(r,i){return"<tr><td>"+kn(i+1)+"</td><td class=nm><button type=button class=qr-stb data-qst='"+esc(r.s.sid)+"' title='មើលក្រដាសកិច្ចការលម្អិតរបស់សិស្សនេះ'>"+esc(r.s.sn)+" <small>📄</small></button></td><td><b>"+kn(r.sc)+"/"+kn(r.n)+"</b></td><td><span class=pb><i style='width:"+r.p+"%'></i></span> "+r.p.toFixed(0)+"%</td><td>"+esc((r.s.at||"").replace("T"," ").slice(5,16))+"</td><td>"+(r.s.dur?kn(Math.round(r.s.dur/60))+" នាទី":"")+"</td><td>"+acCell(r.s)+"</td><td><button type=button class=qr-rs data-qrs='"+esc(r.s.sid)+"' title='លុបចម្លើយរបស់សិស្សនេះ ហើយអនុញ្ញាតឱ្យធ្វើម្ដងទៀត' style='white-space:nowrap'>🔄 ឱ្យប្រឡងម្តងទៀត</button>"+(CK[r.s.sid]?" <button type=button class=qr-rs data-qcert='"+esc(r.s.sid)+"' title='បោះពុម្ព Certificate'>🎓</button>":"")+"</td></tr>"}).join("")+
       progLive.map(function(x){return"<tr class=qr-ip><td>⏳</td><td class=nm>"+esc(x.sn||x.sid)+"</td><td colspan=5>កំពុងធ្វើ · ចាប់ផ្ដើម "+esc(stTime(x.at))+(t.dur?" · ផុតម៉ោង "+esc(stTime(x.at,t.dur)):"")+"</td><td><button type=button class=qr-rs data-qrs='"+esc(x.sid)+"' title='អនុញ្ញាតឱ្យចាប់ផ្ដើមម្ដងទៀត (ឧ. ប្ដូរឧបករណ៍ ឬមានអ្នកផ្សេងប្រើឈ្មោះនេះ)'>🔄</button></td></tr>"}).join(""):"<tr><td colspan=8 class=empty>មិនទាន់មានសិស្សផ្ញើចម្លើយទេ។</td></tr>")+"</tbody></table></div>"+
     staleBlock(t,progStale)+(miss.length?"<p class=note>មិនទាន់ធ្វើ ("+kn(miss.length)+")៖ "+miss.map(function(x){return esc(x.n)}).join(" · ")+"</p>":"")+
     "<h3 style='margin:16px 0 8px'>📊 វិភាគតាមលំហាត់</h3><div class=qz-list>"+t.items.map(function(q,i){return qBreak(t,q,i,K[q.id],R)}).join("")+"</div>";
@@ -1169,8 +1173,9 @@ $("qzBody").addEventListener("click",function(e){
   if(b.dataset.qd){var p2=b.dataset.qd.split("|");if(!confirm("លុបលំហាត់នេះ?"))return;delQ(p2[0],p2[1]).then(function(){renderBank();notify("បានលុបលំហាត់")});return}
   if(b.dataset.qo){curTest=tests.filter(function(t){return t.id===b.dataset.qo})[0];watchSubs(curTest);renderRes();return}
   if(b.dataset.qrs&&curTest){var t0=curTest,sid=b.dataset.qrs,nm=((t0.names||[]).filter(function(x){return x.k===sid})[0]||{}).n||sid;
-    if(!confirm("អនុញ្ញាតឱ្យ «"+nm+"» ធ្វើតេស្តម្ដងទៀត?\n\nចម្លើយដែលបានផ្ញើ (បើមាន) នឹងត្រូវលុប ហើយសិស្សអាចចាប់ផ្ដើមថ្មីលើឧបករណ៍ណាមួយ។"))return;
-    b.disabled=true;resetSt(t0,sid).then(function(){notify("✅ «"+nm+"» អាចធ្វើតេស្តម្ដងទៀតបាន")},function(e){b.disabled=false;alert("មិនអាចលុបបានទេ · "+qErr(e))});return}
+    if(!confirm("ឱ្យ «"+nm+"» ប្រឡងម្តងទៀត?\n\n• ចម្លើយ និងពិន្ទុក្នុងតេស្តនេះរបស់សិស្សនេះ (បើមាន) នឹងត្រូវលុប\n• សិស្សផ្សេងដែលបានផ្ញើរួច មិនប៉ះពាល់ ហើយធ្វើម្ដងទៀតមិនបានទេ"))return;
+    b.disabled=true;resetSt(t0,sid).then(function(){notify("✅ «"+nm+"» អាចធ្វើតេស្តម្ដងទៀតបាន");
+      if(!t0.open&&confirm("តេស្តកំពុងបិទ។ បើកវិញឥឡូវនេះ ដើម្បីឱ្យ «"+nm+"» ធ្វើបាន?\n\n(សិស្សដែលមិនទាន់ផ្ញើ ក៏អាចធ្វើបានដែរ)"))setOpen(t0,true)},function(e){b.disabled=false;alert("មិនអាចលុបបានទេ · "+qErr(e))});return}
   if(b.dataset.qa==="pcxdel"){pcExDel(+b.dataset.pxd);return}
   var a=b.dataset.qa,t=curTest;
   if(a==="resetall"&&t){var nowMs2=Date.now(),L=stl.filter(function(x){return!subs.some(function(y){return y.sid===x.sid})&&(!t.open||(t.dur&&(function(){var d=x.at&&x.at.toDate?x.at.toDate():null;return d&&nowMs2>d.getTime()+(+t.dur+10)*60000})()))});
@@ -1194,7 +1199,7 @@ $("qzBody").addEventListener("click",function(e){
   else if(a==="tmore"){TLIM+=60;$("qzBody").innerHTML="<p class=note>កំពុងផ្ទុក…</p>";loadTests(true).then(renderRes)}
   else if(a==="treload"){$("qzBody").innerHTML="<p class=note>កំពុងផ្ទុក…</p>";loadTests(true).then(renderRes)}
   else if(a==="link")showLink(t.id);
-  else if(a==="toggle"){var nx=!t.open,patch={open:nx};if(nx)patch.endMs=Date.now()+((+t.dur||60)+30)*60000;window.FB.updateDoc(window.FB.doc(window.db,"tests",t.id),patch).then(function(){t.open=nx;if(nx)t.endMs=patch.endMs;renderRes();notify(t.open?"បានបើកតេស្ត":"បានបិទតេស្ត — សិស្សមិនអាចផ្ញើបានទៀត")})}
+  else if(a==="toggle")setOpen(t,!t.open);
   else if(a==="cert")certPrint();
   else if(a==="csv")dlCSV(resRows(t),"តេស្ត-"+t.cls+"-"+(t.cr||"").slice(0,10)+".csv");
   else if(a==="drive"){(driveTok()?Promise.resolve():driveConnect(false)).then(function(){return driveSave(t,false)}).catch(function(e){if(e==="nocid")driveClick()})}

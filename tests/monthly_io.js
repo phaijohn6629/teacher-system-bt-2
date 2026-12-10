@@ -592,4 +592,41 @@ window.document=oldDoc;
 ok(/practice:function\(tid,cls\)/.test(read("quiz.js")),"QUIZ.practice exported");
 })();
 
+/* ---------- 🧩 តេស្តសង៖ បញ្ចូលបន្ថែម / ជំនួសទាំងអស់ ---------- */
+(function(){
+  var c=mkc("12A",base),R=R0();IO.tests(c,R,{t1:tst("q1",30,[subs[0],subs[1]],subs)});
+  var mk=tst("q2",20,[["S2","ស្រីពៅ",18],["S3","វិបុល",15]],subs),before=JSON.stringify(R);
+  ok(IO.needsChoice(c,R,"t1",mk),"makeup test would wipe → ask first");
+  ok(IO.needsChoice(c,R,"t1",tst("q2",20,[],subs)),"new test with no submissions yet is held too");
+  IO.tests(c,R,{t1:mk},{hold:{t1:1}});eq(JSON.stringify(R),before,"held column: nothing changes");
+  var P=IO.mergePlan(c,R,"t1",mk),nm=function(L){return L.map(function(e){return e.key})};
+  eq([nm(P.fill),nm(P.replace),nm(P.rest)],[["i:S3"],["i:S2"],["i:S1"]],"plan: fill / replace / untouched");
+  eq(JSON.stringify(R),before,"planning writes nothing");
+  var was=pts(c,R,0,"t");
+  IO.applyMerge(c,R,mk,P);
+  eq([R.r["i:S1"].t1,R.r["i:S2"].t1,R.r["i:S3"].t1],[10,18,15],"merge: only submitters change");
+  ok(Math.abs(pts(c,R,0,"t")-was)<1e-9,"untouched student keeps the same points");
+  ok(!IO.needsChoice(c,R,"t1",mk),"choice remembered");
+  IO.tests(c,R,{t1:mk});eq([R.r["i:S1"].t1,R.src.t1.mode],[10,"merge"],"later sync keeps non-submitters");
+  IO.tests(c,R,{t1:tst("q2",20,[["S3","វិបុល",15]],subs)});eq(R.r["i:S2"].t1,18,"merge: reset attempt keeps old score until resubmitted");
+  IO.tests(c,R,{t1:tst("q2",20,[["S2","ស្រីពៅ",20],["S3","វិបុល",15]],subs)});eq(R.r["i:S2"].t1,20,"merge: resubmission updates");
+  /* ពិន្ទុវាយដោយដៃ */
+  c=mkc("12A",base);R=R0();var r=R.r["i:S2"]={};IO.setScore(c,R,r,"t1","0");r=R.r["i:S1"]={};IO.setScore(c,R,r,"t1","40");
+  P=IO.mergePlan(c,R,"t1",mk);ok(P.replace[0].man,"manual score flagged in the summary");
+  var full=pts(c,R,0,"t");IO.applyMerge(c,R,mk,P);
+  eq([R.r["i:S2"].t1,R.r["i:S2"].t1m],[18,undefined],"confirmed merge replaces a typed score");
+  ok(Math.abs(pts(c,R,0,"t")-full)<1e-9,"other typed score unchanged");
+  /* ជំនួសទាំងអស់ */
+  c=mkc("12A",base);R=R0();IO.tests(c,R,{t1:tst("q1",30,subs)});
+  var B=IO.mergeBody(c,R,"t1",mk,"all");eq(nm(B.plan.remove),["i:S1"],"overwrite summary lists removals");
+  IO.tests(c,R,{t1:mk,c:tst("qc",40,[["S1","ដារា",40]])},{only:"t1",mode:{t1:"all"}});
+  eq([R.r["i:S1"],R.r["i:S2"].t1,R.src.c],[undefined,18,undefined],"overwrite all = old behaviour, one column only");
+  ok(!IO.needsChoice(c,R,"t1",mk),"overwrite choice remembered");
+  /* ប្រឡងបិទ */
+  c=mkc("12A",base);R=R0();IO.tests(c,R,{c:tst("qc",40,[["S1","ដារា",40],["S2","ស្រីពៅ",20]])});
+  var m2=tst("qc2",40,[["S3","វិបុល",30]],subs);P=IO.mergePlan(c,R,"c",m2);IO.applyMerge(c,R,m2,P);
+  eq([R.r["i:S1"].c,R.r["i:S2"].c,R.r["i:S3"].c],[25,12.5,18.75],"closed exam merge");
+  ok(!IO.mergeBody(c,R,"c",tst("qc3",40,[],subs),"merge").ok,"nothing to confirm without submissions");
+})();
+
 print("monthly_io: checks "+n+" bad "+bad);
