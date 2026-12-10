@@ -685,7 +685,9 @@ function loadTests(force){
   if(tOK&&!force)return Promise.resolve();
   if(tP)return tP;
   if(window.unsubs&&tReg!==window.unsubs){tReg=window.unsubs;unsubs.push(function(){tOK=false;tErr="";tests=[];tP=null})}
-  tP=qGet("tests",isAdm()?null:["o","==",who.id],isAdm()?{ob:["cr","desc"],lim:TLIM}:null).then(function(sn){var a=[];tMore=isAdm()&&sn.size>=TLIM;sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});a.sort(function(x,y){return(y.cr||"").localeCompare(x.cr||"")});tests=a;tErr=""})
+  tP=qGet("tests",isAdm()?null:["o","==",who.id],isAdm()?{ob:["cr","desc"],lim:TLIM}:null).then(function(sn){var a=[];tMore=isAdm()&&sn.size>=TLIM;sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});a.sort(function(x,y){return(y.cr||"").localeCompare(x.cr||"")});tests=a;tErr="";
+      /* 🔒 តេស្តរបស់ខ្លួនដែលផុតម៉ោងយូរហើយ → បិទនៅពីក្រោយ (script.js AUTOCLOSE) */
+      if(window.AUTOCLOSE)AUTOCLOSE.list("tests",a).then(function(n){if(n&&QV==="res"&&!curTest)renderRes()})})
     .catch(function(e){console.error(e);tErr="មិនអាចផ្ទុកបញ្ជីតេស្តបានទេ · សូមពិនិត្យអ៊ីនធឺណិត"})
     .then(function(){tOK=true;tP=null});
   return tP;

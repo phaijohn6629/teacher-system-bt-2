@@ -55,6 +55,10 @@ setTimeout(window.bootFail,12000);
 <script src="khcal.js?v=1"></script>
 <script src="fig.js?v=9"></script>
 <script src="expaper.js?v=27"></script>
+<script>
+/* 📲 Service worker ដូច student.html → សិស្សដែលស្កេន QR ចូលផ្ទាល់ ក៏មានច្បាប់ក្នុងឧបករណ៍ពេលអ៊ីនធឺណិតខ្សោយ */
+if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
 <script type="module">
 /* ========================================================================
    ទំព័រសិស្សមើលវិញ្ញាសាប្រឡងទម្រង់បើក (គ្មាន Login) · សិស្សសរសេរចម្លើយលើក្រដាស · ទំព័រនេះមិនទទួលចម្លើយ
@@ -90,6 +94,13 @@ const isB=()=>(M.abB||[]).includes(me.k)||me.ab==="ខ";   /* me.ab = ប្រ�
 function armed(){return acOn&&!over&&Date.now()>=graceEnd}
 function rand(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("")}
 
+/* 🕒 ម៉ោង Server (ទូរស័ព្ទកំណត់ម៉ោងខុស → មិនឱ្យជាប់សោខុស)៖ HEAD ទំព័រខ្លួនឯង អាន header Date · មិនអាន Firestore · គ្មានអ៊ីនធឺណិត → 0 (ឬតម្លៃដែលវាស់រួចក្នុង Tab នេះ) */
+let clockOffsetMs=0;try{clockOffsetMs=+sessionStorage.getItem("rmp_clk")||0}catch(e){}
+const now=()=>Date.now()+clockOffsetMs;
+function syncClock(){const t0=Date.now();return fetch("./?t="+t0,{method:"HEAD",cache:"no-store"}).then(r=>{const s=Date.parse(r.headers.get("date")||""),t1=Date.now();
+  if(isFinite(s)&&t1-t0<10000){clockOffsetMs=Math.round(s+500-(t0+t1)/2);try{sessionStorage.setItem("rmp_clk",String(clockOffsetMs))}catch(e){}}}).catch(()=>{})}
+const clockP=syncClock(),clockReady=()=>Promise.race([clockP,new Promise(r=>setTimeout(r,3000))]);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncClock()});
 let M=null,me=null,K="",endMs=0,tick=0,over=false,acOn=false,AC={lv:0,lt:0,cp:0},awayAt=0,seq=0,pushT=0,graceEnd=0,badAt=0,gdT=0;
 /* ---------- ១. ព័ត៌មានប្រឡង ---------- */
 const LX=()=>{const v=Math.floor(+(M&&M.lx));return v>=1&&v<=5?v:3};   /* ចំនួនដែលគ្រូកំណត់ (exm.lx) · ដូច lxOf ក្នុង exam.js */
@@ -99,7 +110,7 @@ function hdr(){$("tt").textContent=M.t||"ប្រឡង";$("ts").textContent=(M
 function fastResume(){
   let M0=null,P=null;try{M0=JSON.parse(LS.get("exm_"+id)||"null");P=JSON.parse(LS.get("exp_"+id)||"null")}catch(e){return false}
   const k0=LS.get("exk_"+id);
-  if(!M0||!P||!k0||!M0.open||!Array.isArray(M0.names)||!(+M0.endMs>Date.now()))return false;
+  if(!M0||!P||!k0||!M0.open||!Array.isArray(M0.names)||!(+M0.endMs>now()))return false;
   const m0=findMe(M0,k0);if(!m0)return false;
   M=M0;endMs=+M.endMs;hdr();me=m0;K=id+"_"+me.k;return show(P,true);
 }
@@ -110,7 +121,8 @@ async function start(){
   catch(e){if(e&&e.code==="permission-denied")return ended("ប្រឡងនេះបានបិទ");try{M=JSON.parse(LS.get("exm_"+id)||"null")}catch(x){}
     if(!M){app.innerHTML=`<div class="card msg"><div class=big>📶</div><h2>អ៊ីនធឺណិតខ្សោយ</h2><p class=note>មិនអាចផ្ទុកបានទេ</p><button class=btn id=rt>🔄 ព្យាយាមម្ដងទៀត</button></div>`;$("rt").onclick=()=>location.reload();return}}
   endMs=+M.endMs||0;
-  if(!M.open||Date.now()>endMs)return ended(M.open?"អស់ម៉ោងប្រឡងហើយ":"ប្រឡងនេះបានបិទ");
+  await clockReady();
+  if(!M.open||now()>endMs)return ended(M.open?"អស់ម៉ោងប្រឡងហើយ":"ប្រឡងនេះបានបិទ");
   if(!Array.isArray(M.names))M.names=[];
   hdr();
   /* បើកឡើងវិញលើឧបករណ៍ដដែល → បន្តភ្លាម */
@@ -180,7 +192,7 @@ function show(P,reload){
   if(reload&&LS.get("rl_"+K)){AC.lv++;acSave();if(AC.lv<LX())warnLeft("ការបិទ ឬផ្ទុកទំព័រឡើងវិញ ត្រូវបានរាប់ជាការចាកចេញ")}
   LS.set("rl_"+K,"1");
   if(LX()&&AC.lv>=LX()){lockOut();return true}
-  const f=()=>{const s=Math.max(0,Math.round((endMs-Date.now())/1000)),t=$("tm");if(t){t.textContent="⏱ "+kn(Math.floor(s/60))+":"+kn(String(s%60).padStart(2,"0"));t.classList.toggle("low",s<=300)}
+  const f=()=>{const s=Math.max(0,Math.round((endMs-now())/1000)),t=$("tm");if(t){t.textContent="⏱ "+kn(Math.floor(s/60))+":"+kn(String(s%60).padStart(2,"0"));t.classList.toggle("low",s<=300)}
     if(!s){clearInterval(tick);timeUp()}};
   tick=setInterval(f,1000);f();
   /* ពិនិត្យម៉ោងថ្មីពីគ្រូ (បន្ថែមម៉ោង ឬបិទមុន) រៀងរាល់ ៦០ វិនាទី · Refresh → ពិនិត្យភ្លាម (នៅពីក្រោយ) */

@@ -67,6 +67,10 @@ setTimeout(window.bootFail,12000);
 .qim .retry{cursor:pointer;color:var(--brand);text-decoration:underline}
 </style>
 <div id="net" class="net" hidden></div>
+<script>
+/* 📲 Service worker ដូច student.html → សិស្សដែលស្កេន QR ចូលផ្ទាល់ ក៏មានច្បាប់ក្នុងឧបករណ៍ពេលអ៊ីនធឺណិតខ្សោយ */
+if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
 <script type="module">
 /* ========================================================================
    ទំព័រសិស្សធ្វើតេស្ត (គ្មាន Login) · firestore-lite (REST)

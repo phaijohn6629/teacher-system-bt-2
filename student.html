@@ -75,6 +75,12 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 const KEY="rmp_stu_cls", norm=s=>String(s||"").replace(/\s+/g,"").replace(/^M-/i,"").toUpperCase();
 const to=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:"deadline-exceeded"}),ms))]);
 let cls=(LS.get(KEY)||"").trim(), open=null, busy=false, loadErr=null;
+/* 🕒 ម៉ោង Server (ទូរស័ព្ទកំណត់ម៉ោងខុស → មិនឱ្យជាប់សោខុស)៖ HEAD ទំព័រខ្លួនឯង អាន header Date · មិនអាន Firestore · គ្មានអ៊ីនធឺណិត → 0 (ឬតម្លៃដែលវាស់រួចក្នុង Tab នេះ) */
+let clockOffsetMs=0;try{clockOffsetMs=+sessionStorage.getItem("rmp_clk")||0}catch(e){}
+const now=()=>Date.now()+clockOffsetMs;
+function syncClock(){const t0=Date.now();return fetch("./?t="+t0,{method:"HEAD",cache:"no-store"}).then(r=>{const s=Date.parse(r.headers.get("date")||""),t1=Date.now();
+  if(isFinite(s)&&t1-t0<10000){clockOffsetMs=Math.round(s+500-(t0+t1)/2);try{sessionStorage.setItem("rmp_clk",String(clockOffsetMs))}catch(e){}}}).catch(()=>{})}
+const clockP=syncClock(),clockReady=()=>Promise.race([clockP,new Promise(r=>setTimeout(r,3000))]);
 
 const KIND_ORD={exm:0,test:1,pexam:2};
 const itemHref=x=>x.kind==="test"?"test.html?t="+encodeURIComponent(x.id):x.kind==="pexam"?"practice.html#c="+encodeURIComponent(x.id):"exam.html?e="+encodeURIComponent(x.id);
@@ -86,7 +92,7 @@ const itemSort=(a,b)=>{
   return String(b.m.cr||"").localeCompare(String(a.m.cr||""));
 };
 function leftTxt(ms){
-  const m=Math.max(0,Math.round((ms-Date.now())/60000));
+  const m=Math.max(0,Math.round((ms-now())/60000));
   if(m<60)return"នៅសល់ "+kn(m)+" នាទី";
   const h=Math.floor(m/60), r=m%60;
   return"នៅសល់ "+kn(h)+" ម៉ោង"+(r?" "+kn(r)+" នាទី":"");
@@ -102,7 +108,7 @@ function warnHtml(){
   return`<div class="card" style="border:2px solid #fbbf24;background:#fffbeb"><p style="margin:0;color:#92400e;font-size:.9rem"><b>⚠️ ការព្រមាន៖</b> ${esc(errMsg(loadErr))}</p><button class="btn alt" id="rtw" style="margin-top:8px;padding:8px 12px;font-size:.9rem">🔄 ពិនិត្យម្ដងទៀត</button></div>`;
 }
 
-const CACHE_KEY="rmp_stu_open_v1", CACHE_TTL=120000;
+const CACHE_KEY="rmp_stu_open_v1", CACHE_TTL=600000;   /* ⚡ Quota៖ ១០ នាទី · ចង់ឃើញភ្លាម → ប៊ូតុង «🔄 ពិនិត្យវិញ្ញាសាថ្មី» */
 let lastFetch=0;
 function keepActive(items,now){
   return (items||[]).filter(x=>{
@@ -129,8 +135,8 @@ function cacheRead(){
     if(!raw)return null;
     const c=JSON.parse(raw);
     if(!c||typeof c.t!=="number"||!Array.isArray(c.d))return null;
-    if(Date.now()-c.t>=CACHE_TTL)return null;
-    return {t:c.t,d:keepActive(c.d,Date.now())};
+    if(Date.now()-c.t>=CACHE_TTL||c.t-Date.now()>60000)return null;
+    return {t:c.t,d:keepActive(c.d,now())};
   }catch(e){return null}
 }
 function cacheWrite(items){
@@ -142,6 +148,7 @@ async function load(force){
     if(c){loadErr=null;lastFetch=c.t;return c.d}
   }
   loadErr=null;
+  /* query មួយ field (==) → មិនត្រូវការ Composite Index · rules តម្រូវ open==true / ex.on==true */
   const qExm=query(collection(db,"exm"),where("open","==",true));
   const qTst=query(collection(db,"tests"),where("open","==",true));
   const qPex=query(collection(db,"pcls"),where("ex.on","==",true));
@@ -150,27 +157,27 @@ async function load(force){
     console.error("exm:",rExm.reason,"tests:",rTst.reason,"pcls:",rPex.reason);
     throw rExm.reason||rTst.reason||rPex.reason;
   }
-  const now=Date.now(), out=[];
+  const tn=now(), out=[];
   if(rExm.status==="fulfilled"){
-    rExm.value.forEach(d=>{const m=d.data();if(m&&m.open===true&&(+m.endMs||0)>now)out.push({id:d.id,kind:"exm",m})});
+    rExm.value.forEach(d=>{const m=d.data();if(m&&m.open===true&&(+m.endMs||0)>tn)out.push({id:d.id,kind:"exm",m})});
   }else{console.error("exm:",rExm.reason);loadErr=rExm.reason}
   if(rTst.status==="fulfilled"){
     rTst.value.forEach(d=>{
       const m=d.data();if(!m||m.open!==true)return;
-      if(m.endMs!=null){if((+m.endMs||0)>now)out.push({id:d.id,kind:"test",m});return}
+      if(m.endMs!=null){if((+m.endMs||0)>tn)out.push({id:d.id,kind:"test",m});return}
       const cr=Date.parse(m.cr||"");
-      if(isFinite(cr)&&now-cr<=86400000)out.push({id:d.id,kind:"test",m});
+      if(isFinite(cr)&&tn-cr<=86400000)out.push({id:d.id,kind:"test",m});
     });
   }else{console.error("tests:",rTst.reason);loadErr=rTst.reason}
   if(rPex.status==="fulfilled"){
     rPex.value.forEach(d=>{
       const m=d.data(), e=m&&m.ex;
       if(!m||m.open!==true||!e||e.on!==true)return;
-      if(typeof e.t==="number"&&isFinite(e.t)&&now>=e.t)return;
+      if(typeof e.t==="number"&&isFinite(e.t)&&tn>=e.t)return;
       out.push({id:d.id,kind:"pexam",m});
     });
   }else{console.error("pcls:",rPex.reason);loadErr=rPex.reason}
-  lastFetch=now;
+  lastFetch=Date.now();
   if(!loadErr)cacheWrite(out);
   return out;
 }
@@ -181,7 +188,7 @@ function guestHtml(){
   const g=(open||[]).filter(x=>x.m.guest===true).sort(itemSort);
   if(!g.length)return"";
   return `<div class="card ex" style="border:2px solid #86efac"><h3 style="margin:0 0 6px;font-size:1.02rem">🟢 🌐 ប្រឡង / តេស្តបើកទូលាយ (Guest)</h3><p class="note" style="margin:0 0 4px">សម្រាប់សិស្សក្រៅប្រព័ន្ធ · វាយឈ្មោះខ្លួនឯងដើម្បីចូលធ្វើ</p>
-  ${g.map(x=>{const {m,kind}=x,tag=kind==="test"?"☑️ តេស្តពហុជម្រើស":kind==="pexam"?"🏁 ប្រឡង ៦ កម្រិត":"📝 ប្រឡងបើក",tm=kind==="test"?(+m.dur?`⏱ ${kn(+m.dur)} នាទី`:"⏱ មិនកំណត់ម៉ោង"):kind==="pexam"?(m.ex&&typeof m.ex.t==="number"&&isFinite(m.ex.t)?`⏱ ${leftTxt(m.ex.t)}`:"⏱ កំពុងបើក"):`⏱ ${kn(+m.dur||0)} នាទី · នៅសល់ ${kn(Math.max(0,Math.round((+m.endMs-Date.now())/60000)))} នាទី`;return `<a class="btn" style="text-align:left" href="${itemHref(x)}">🟢 🌐 ${esc(itemTitle(x))} <span style="font-weight:400;font-size:.82rem;display:block">${tag} · ${tm}${m.cls?" · "+esc(m.cls):""}</span></a>`}).join("")}</div>`;
+  ${g.map(x=>{const {m,kind}=x,tag=kind==="test"?"☑️ តេស្តពហុជម្រើស":kind==="pexam"?"🏁 ប្រឡង ៦ កម្រិត":"📝 ប្រឡងបើក",tm=kind==="test"?(+m.dur?`⏱ ${kn(+m.dur)} នាទី`:"⏱ មិនកំណត់ម៉ោង"):kind==="pexam"?(m.ex&&typeof m.ex.t==="number"&&isFinite(m.ex.t)?`⏱ ${leftTxt(m.ex.t)}`:"⏱ កំពុងបើក"):`⏱ ${kn(+m.dur||0)} នាទី · នៅសល់ ${kn(Math.max(0,Math.round((+m.endMs-now())/60000)))} នាទី`;return `<a class="btn" style="text-align:left" href="${itemHref(x)}">🟢 🌐 ${esc(itemTitle(x))} <span style="font-weight:400;font-size:.82rem;display:block">${tag} · ${tm}${m.cls?" · "+esc(m.cls):""}</span></a>`}).join("")}</div>`;
 }
 function pickView(){
   $("tools").hidden=true;$("sub").textContent="វិទ្យាល័យបឹងត្របែក";
@@ -192,22 +199,25 @@ function pickView(){
   (open||[]).forEach(x=>{const c=String(x.m.cls||"").trim();if(c&&!off.has(norm(c))&&!extL.some(y=>norm(y)===norm(c)))extL.push(c)});
   const extH=extL.length?`<h3 class="gh">🟢 ថ្នាក់បន្ថែម · កំពុងបើកវិញ្ញាសា</h3><div class="cls">${extL.map(c=>`<button data-c="${esc(c)}">🟢 ${esc(c)}</button>`).join("")}</div>`:"";
   app.innerHTML=warnHtml()+guestHtml()+`<div class="card"><h2 style="margin:0 0 4px;font-size:1.05rem">🏫 ជ្រើសរើសថ្នាក់របស់អ្នក</h2>
-   <p class="note" style="margin:0">ជ្រើសម្ដងគត់ · កម្មវិធីនឹងចងចាំ · 🟢 = មានវិញ្ញាសា ឬតេស្តកំពុងបើក</p>
+   <p class="note" style="margin:0">ជ្រើសម្ដងគត់ · កម្មវិធីនឹងចងចាំ${open?" · 🟢 = មានវិញ្ញាសា ឬតេស្តកំពុងបើក":""}</p>
+   ${open?"":`<button class="btn alt" id="peek">🌐 សិស្សក្រៅប្រព័ន្ធ / ថ្នាក់បន្ថែម · បង្ហាញវិញ្ញាសាកំពុងបើក</button>`}
    ${extH}
    ${groups.map(x=>`<h3 class="gh">ថ្នាក់ទី ${kn(x.g)}</h3><div class="cls">${x.l.map(c=>`<button data-c="${esc(c)}">${live.has(norm(c))?"🟢 ":""}${esc(c)}</button>`).join("")}</div>`).join("")}
    <h3 class="gh">ថ្នាក់ផ្សេង (វាយដោយដៃ)</h3>
    <input type="text" id="cin" placeholder="ឧ. 10NGS-C" autocomplete="off" autocapitalize="characters">
    <button class="btn alt" id="cok">✅ យល់ព្រម</button></div>`;
   if($("rtw"))$("rtw").onclick=()=>home(true);
+  if($("peek"))$("peek").onclick=()=>home(true);
   app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>setCls(b.dataset.c));
   $("cok").onclick=()=>{const v=$("cin").value.trim();if(v)setCls(v)};
   $("cin").onkeydown=e=>{if(e.key==="Enter")$("cok").click()};
 }
 function setCls(c){cls=String(c).trim().slice(0,30);LS.set(KEY,cls);open=null;home(false)}
+function checkedTxt(){if(!lastFetch)return"";const d=new Date(lastFetch);return"<br>ពិនិត្យចុងក្រោយម៉ោង "+kn(String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))}
 function listView(){
   $("tools").hidden=false;$("sub").textContent="ថ្នាក់ "+cls;
   const wh=warnHtml(),gh=guestHtml(),mine=(open||[]).filter(x=>norm(x.m.cls)===norm(cls)&&x.m.guest!==true).sort(itemSort);
-  if(!mine.length){app.innerHTML=wh+gh+`<div class="card msg"><div class="big">📭</div><h2>មិនទាន់មានវិញ្ញាសា ឬតេស្តកំពុងបើកសម្រាប់ថ្នាក់ ${esc(cls)} ទេ</h2><p class="note">ពេលគ្រូបើកវិញ្ញាសា សូមចុច «🔄 ពិនិត្យវិញ្ញាសាថ្មី»</p></div>`;if($("rtw"))$("rtw").onclick=()=>home(true);return}
+  if(!mine.length){app.innerHTML=wh+gh+`<div class="card msg"><div class="big">📭</div><h2>មិនទាន់មានវិញ្ញាសា ឬតេស្តកំពុងបើកសម្រាប់ថ្នាក់ ${esc(cls)} ទេ</h2><p class="note">ពេលគ្រូបើកវិញ្ញាសា សូមចុច «🔄 ពិនិត្យវិញ្ញាសាថ្មី»${checkedTxt()}</p><button class="btn" id="rfs2">🔄 ពិនិត្យវិញ្ញាសាថ្មី</button></div>`;$("rfs2").onclick=()=>home(true);if($("rtw"))$("rtw").onclick=()=>home(true);return}
   app.innerHTML=wh+gh+mine.map(x=>{const {m,kind}=x;
     if(kind==="test"){
       const nq=Array.isArray(m.items)&&m.items.length?`<span class="chip">📋 ${kn(m.items.length)} សំណួរ</span>`:"";
@@ -222,7 +232,7 @@ function listView(){
       return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip p">🏁 ប្រឡង ៦ កម្រិត</span><span class="chip">🏫 ${esc(m.cls)}</span>${nl}<span class="chip">🎯 ជាប់ ≥ ${kn(+e.p||80)}%</span><span class="chip g">🟢 កំពុងបើក${dl}</span></div>
       <a class="btn" href="${itemHref(x)}">🏁 ចូលប្រឡង ៦ កម្រិត</a></div>`;
     }
-    const left=Math.max(0,Math.round((+m.endMs-Date.now())/60000));
+    const left=Math.max(0,Math.round((+m.endMs-now())/60000));
     return `<div class="card ex"><h3>${esc(itemTitle(x))}</h3><div class="meta"><span class="chip">📝 ប្រឡងបើក</span><span class="chip">🏫 ${esc(m.cls)}</span><span class="chip">⏱ ${kn(+m.dur||0)} នាទី</span><span class="chip g">🟢 កំពុងបើក · នៅសល់ ${kn(left)} នាទី</span></div>
     <a class="btn" href="${itemHref(x)}">✍️ ចូលប្រឡង</a></div>`}).join("");
   if($("rtw"))$("rtw").onclick=()=>home(true);
@@ -235,14 +245,19 @@ function errView(e){
 async function home(force){
   if(busy)return;busy=true;
   const f=force===true;
-  if(!cls){if(f||!cacheRead())app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងផ្ទុក…</div>`;try{open=await load(f)}catch(e){console.error(e);open=[];loadErr=e}busy=false;return pickView()}
+  /* ⚡ Quota៖ មិនទាន់ជ្រើសថ្នាក់ → មិន query ទេ (ប្រើ cache បើមាន) · query តែពេលសិស្សចុច «🌐 …បង្ហាញវិញ្ញាសាកំពុងបើក» */
+  if(!cls){
+    if(f){app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងផ្ទុក…</div>`;await clockReady();try{open=await load(true)}catch(e){console.error(e);open=null;loadErr=e}}
+    else{await clockReady();const c=cacheRead();open=c?c.d:null;loadErr=null;if(c)lastFetch=c.t}
+    busy=false;return pickView();
+  }
   $("tools").hidden=false;$("sub").textContent="ថ្នាក់ "+cls;
   if(f||!cacheRead())app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងពិនិត្យវិញ្ញាសា…</div>`;
-  try{open=await load(f);busy=false;listView()}catch(e){console.error(e);busy=false;errView(e)}
+  try{await clockReady();open=await load(f);busy=false;listView()}catch(e){console.error(e);busy=false;errView(e)}
 }
 $("chg").onclick=()=>{open=null;LS.del(KEY);cls="";home(false)};
 $("rfs").onclick=()=>home(true);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cls&&!busy&&Date.now()-lastFetch>=CACHE_TTL)home(false)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;syncClock().then(()=>{if(cls&&!busy&&Date.now()-lastFetch>=CACHE_TTL)home(false)})});
 home(false);
 
 /* ---------- 📲 ណែនាំដំឡើង Add to Home Screen ---------- */

@@ -332,7 +332,7 @@ function stopOnline(){
 }
 function extend(min){
   var E=X.E,F=window.FB,end=Math.max(E.on.endMs,Date.now())+min*60000;
-  F.updateDoc(F.doc(window.db,"exm",E.id),{endMs:end}).then(function(){E.on.endMs=end;save(true);editor();notify("បានបន្ថែម "+min+" នាទី")},function(){alert("មិនអាចបន្ថែមម៉ោងបានទេ")});
+  F.updateDoc(F.doc(window.db,"exm",E.id),{endMs:end,open:true})   /* open:true ៖ ប្រហែល AUTOCLOSE បានបិទក្រោយអស់ម៉ោងយូរ */.then(function(){E.on.endMs=end;save(true);editor();notify("បានបន្ថែម "+min+" នាទី")},function(){alert("មិនអាចបន្ថែមម៉ោងបានទេ")});
 }
 function watch(){
   unwatch();var E=X.E,F=window.FB;if(!E||!E.on||!E.on.open)return;

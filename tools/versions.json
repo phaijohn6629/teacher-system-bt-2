@@ -60,8 +60,8 @@
   "v": 1
  },
  "exam.js": {
-  "hash": "3614d1326cda5afd21bd295b7ed0394bf2798130",
-  "v": 148
+  "hash": "f638c7cf6890fb5fb6e66a61eebb7dc599c18c4d",
+  "v": 149
  },
  "excerpt.js": {
   "hash": "f894145fe4cd8e06463bce74b5fc5b6049d3e3a4",
@@ -248,16 +248,16 @@
   "v": 2
  },
  "quiz.js": {
-  "hash": "1b1959c1be74135079f41b64dcc25c4f8cc81afd",
-  "v": 61
+  "hash": "628a6ecfb914474c3ca19d56222817d82397cf75",
+  "v": 62
  },
  "sched.js": {
   "hash": "04495823ad8c344bd0c8f4f470e53de7e51ae98b",
   "v": 32
  },
  "script.js": {
-  "hash": "ba3f553629df2b3b8174edcd0572a6f996c84f58",
-  "v": 327
+  "hash": "46b09783849d76886fe841554ea9a3d130c486da",
+  "v": 328
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",

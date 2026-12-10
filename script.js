@@ -4132,9 +4132,59 @@ function phase2(){
   if(who&&who.role!=="monitor"){
     ensureSub(DASH_SUB);
     ensureSub(TAB_SUB[curPage()]);
+    setTimeout(AUTOCLOSE.sweep,8000);   /* ក្រោយទិន្នន័យ Dashboard មកដល់ · នៅពីក្រោយ */
   }
   subProfiles();
 }
+/* 🔒 បិទស្វ័យប្រវត្តិ៖ ប្រឡង/តេស្តរបស់ «ខ្លួនឯង» ដែលភ្លេចបិទ (student.html អានឯកសារ open==true ទាំងអស់ → កុំឱ្យកកកុញ ស៊ី Quota)
+   exm = endMs + ១ ម៉ោង · tests មានកំណត់ម៉ោង = endMs + ១ ម៉ោង · tests មិនកំណត់ម៉ោង (កិច្ចការផ្ទះ) = + ៧ ថ្ងៃ · pcls = ex.t + ១ ម៉ោង (បិទតែប្រឡង ៦ កម្រិត · តំណហ្វឹកហាត់នៅដដែល)
+   query មានតែ == (o · open / ex.on) → មិនត្រូវការ Composite Index · សរសេរក្នុង transaction (ពិនិត្យម្ដងទៀតលើ Server · គ្រូទើបបន្ថែមម៉ោង → មិនបិទ) */
+var AUTOCLOSE=(function(){
+  var GRACE=36e5,UNTIMED=7*864e5,GAP=6*36e5,busy=false;
+  function expired(col,v,now){
+    if(!v)return false;
+    if(col==="pcls"){var e=v.ex;return!!(e&&e.on===true&&typeof e.t==="number"&&e.t>0&&now>e.t+GRACE)}
+    if(v.open!==true)return false;
+    var end=+v.endMs||0;
+    if(col==="exm")return end>0&&now>end+GRACE;
+    var cr=Date.parse(v.cr||"")||0;
+    if(!(+v.dur>0)){var b=end||cr;return b>0&&now>b+UNTIMED}
+    if(!end&&cr)end=cr+864e5;
+    return end>0&&now>end+GRACE;
+  }
+  function close(col,id,me){
+    var F=window.FB,ref=F.doc(window.db,col,id);
+    return F.runTransaction(window.db,function(tx){return tx.get(ref).then(function(d){
+      var v=d.exists()?d.data():null;
+      if(!v||v.o!==me||!expired(col,v,Date.now()))return false;
+      tx.update(ref,col==="pcls"?{"ex.on":false}:{open:false});return true;
+    })}).catch(function(e){console.warn("autoclose:",col,id,e&&e.code);return false});
+  }
+  /* បញ្ជីដែលទាញមកស្រាប់ (មិនអានបន្ថែម) → បិទ ហើយកែក្នុង memory · resolve = ចំនួនដែលបានបិទ */
+  function list(col,items){
+    if(!window.FB||!window.db||!who||who.role==="monitor")return Promise.resolve(0);
+    var me=who.id,now=Date.now();
+    return Promise.all(items.filter(function(x){return x.o===me&&expired(col,x,now)}).map(function(x){
+      return close(col,x.id,me).then(function(ok){if(ok){if(col==="pcls")x.ex.on=false;else x.open=false}return ok?1:0});
+    })).then(function(a){return a.reduce(function(s,n){return s+n},0)});
+  }
+  /* Dashboard៖ ម្ដងក្នុង ៦ ម៉ោង ក្នុងឧបករណ៍មួយ */
+  function sweep(){
+    var F=window.FB;
+    if(busy||!F||!window.db||!who||who.role==="monitor"||navigator.onLine===false)return;
+    var me=who.id,key="acl_"+me;
+    try{if(Date.now()-(+localStorage.getItem(key)||0)<GAP)return}catch(e){}
+    busy=true;
+    Promise.all([["exm","open"],["tests","open"],["pcls","ex.on"]].map(function(c){
+      return F.getDocs(F.query(F.collection(window.db,c[0]),F.where("o","==",me),F.where(c[1],"==",true))).then(function(sn){
+        var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});
+        return list(c[0],a);
+      });
+    })).then(function(){try{localStorage.setItem(key,String(Date.now()))}catch(e){}},function(e){console.warn("autoclose sweep:",e&&e.code||e)})
+      .then(function(){busy=false});
+  }
+  return{expired:expired,list:list,sweep:sweep};
+})();
 /* 💾 snapshot ក្នុង sessionStorage (តែ Session មិនចងចាំ · លុបពេលបិទ Tab) · ចងចាំខ្ញុំ = Firestore IndexedDB cache រួចហើយ */
 function snapK(k){return"syS_"+(prof&&prof.uid||"")+"_"+k}
 var snapT={};
