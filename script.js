@@ -41,15 +41,23 @@
        មិនចងចាំ (ឧបករណ៍រួម) → memory តែប៉ុណ្ណោះ ហើយលុប cache ចាស់ចោល */
     /* 💾 Firestore cache ក្នុង IndexedDB ជានិច្ច (Refresh / ភ្ញាក់ទូរស័ព្ទ → មិនអានទាំង collection ម្ដងទៀត)
        ចងចាំខ្ញុំ → រក្សាលើឧបករណ៍ · មិនចងចាំ (ឧបករណ៍រួម) → ប្រើក្នុង Tab នេះ ហើយ «ចាកចេញ» លុបចោល (doLogout)
-       បិទ Tab មិនទាន់ចាកចេញ → ពេលបើកលើកក្រោយ (គ្មាន Tab ផ្សេងដំណើរការ ≥ ៦០ វិ) លុប cache ចាស់មុនចាប់ផ្ដើម
-       Tab ផ្សេងកំពុងដំណើរការ → ប្រើ memory (មិនប៉ះ cache របស់ Tab នោះ) */
-    var persist = rem, fresh = false;
+       បិទ Tab មិនទាន់ចាកចេញ → cache នៅរក្សា ៨ ម៉ោង (១ ថ្ងៃធ្វើការ) · ហួសពីនេះ (គ្មាន Tab ណាដំណើរការ) លុបមុនចាប់ផ្ដើម
+       Tab ទី២ ប្រើ cache រួមគ្នា (persistentMultipleTabManager) → មិនទាញទិន្នន័យទាំងអស់ម្ដងទៀត
+       គណនីផ្សេងចូលលើឧបករណ៍ដដែល → cacheOwner() លុប cache គណនីមុន (បើលុបមិនបានព្រោះ Tab ផ្សេងកំពុងប្រើ → fsMem = memory) */
+    var IDLE_WIPE = 8 * 36e5;
+    var persist = rem, fresh = false, mem = false;
+    try { mem = sessionStorage.getItem("fsMem") === "1"; } catch (e) {}
     if (!rem) {
-      var mine = false, hb = 0;
-      try { mine = sessionStorage.getItem("fsSess") === "1"; hb = +localStorage.getItem("fsLive") || 0; } catch (e) {}
+      var mine = false, hb = 0, out = false;
+      try { mine = sessionStorage.getItem("fsSess") === "1"; hb = +localStorage.getItem("fsLive") || 0; out = localStorage.getItem("fsWipe") === "1"; } catch (e) {}
       if (mine) persist = true;
-      else if (Date.now() - hb > 300000 && indexedDB && indexedDB.databases) { persist = true; fresh = true; }
+      else if (window.indexedDB && indexedDB.databases) {
+        persist = true;
+        var idle = Date.now() - hb;
+        fresh = idle > IDLE_WIPE || (out && idle > 90000);   /* out = ធ្លាប់ «ចាកចេញ» តែ cache មិនទាន់លុបបាន (Tab ផ្សេងបើក) */
+      }
     }
+    if (mem) { persist = false; fresh = false; }
     var wipe = function () {
       return new Promise(function (ok) {
         var t = setTimeout(ok, 2500);
@@ -58,7 +66,11 @@
             return Promise.all(l.filter(function (d) { return d.name && d.name.indexOf("firestore/") === 0; }).map(function (d) {
               return new Promise(function (r) { var q = indexedDB.deleteDatabase(d.name); q.onsuccess = q.onerror = q.onblocked = function () { r(); }; });
             }));
-          }).catch(function () {}).then(function () { clearTimeout(t); ok(); });
+          }).catch(function () {}).then(function () {
+            clearTimeout(t);
+            try { localStorage.removeItem("fsWipe"); for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("ttl_") === 0) localStorage.removeItem(k); } } catch (e) {}
+            ok();
+          });
         } catch (e) { clearTimeout(t); ok(); }
       });
     };
@@ -76,6 +88,7 @@
     window.FB = {
       auth: auth, sauth: sauth,
       doc: FS.doc, collection: FS.collection, getDoc: FS.getDoc, getDocs: FS.getDocs,
+      getDocFromCache: FS.getDocFromCache, getDocsFromCache: FS.getDocsFromCache,
       setDoc: FS.setDoc, updateDoc: FS.updateDoc, deleteDoc: FS.deleteDoc,
       query: FS.query, where: FS.where, onSnapshot: FS.onSnapshot, disableNetwork: FS.disableNetwork, enableNetwork: FS.enableNetwork,
       runTransaction: FS.runTransaction, addDoc: FS.addDoc, serverTimestamp: FS.serverTimestamp, writeBatch: FS.writeBatch, getCountFromServer: FS.getCountFromServer,
@@ -193,17 +206,33 @@ function showLogin(){
 function doLogout(){
   stopSync();
   try{localStorage.removeItem("remUntil")}catch(e){}   /* ចាកចេញ = ឈប់ចងចាំលើឧបករណ៍នេះ */
-  var done=function(){try{sessionStorage.clear();localStorage.removeItem("fsLive");for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(kk&&(/^(profC_|syE_|qbCnt_)/.test(kk)||kk==="qbLegDone"))localStorage.removeItem(kk)}}catch(e){}location.reload()};
+  try{localStorage.setItem("fsWipe","1")}catch(e){}
+  var done=function(){try{sessionStorage.clear();localStorage.removeItem("fsLive");for(var i=localStorage.length-1;i>=0;i--){var kk=localStorage.key(i);if(kk&&(/^(profC_|syE_|qbCnt_|ttl_)/.test(kk)||kk==="qbLegDone"))localStorage.removeItem(kk)}}catch(e){}location.reload()};
   /* 🧹 លុប cache Firestore (IndexedDB) ពេលចាកចេញ → ឧបករណ៍រួមមិនទុកទិន្នន័យគ្រូមុន */
   var wipe=function(){
     var F=window.FB;if(!window.FBIDB||!F||!F.terminate||!F.clearIndexedDbPersistence)return Promise.resolve();
-    return Promise.race([F.terminate(window.db).then(function(){return F.clearIndexedDbPersistence(window.db)}).catch(function(e){console.warn("clear cache:",e)}),new Promise(function(r){setTimeout(r,3000)})]);
+    return Promise.race([F.terminate(window.db).then(function(){return F.clearIndexedDbPersistence(window.db)}).then(function(){try{localStorage.removeItem("fsUid")}catch(e){}}).catch(function(e){console.warn("clear cache:",e)}),new Promise(function(r){setTimeout(r,3000)})]);
   };
   if(window.FB&&window.FB.auth)window.FB.signOut(window.FB.auth).then(wipe,wipe).then(done,done);else wipe().then(done,done);
 }
 /* ⚡ ចូលលឿន៖ ចងចាំព័ត៌មានគណនី (id · ឈ្មោះ · តួនាទី) ក្នុងឧបករណ៍ → បើកកម្មវិធីភ្លាម ហើយផ្ទៀងផ្ទាត់ពី Cloud នៅពីក្រោយ
    បើ Cloud ខុសពីអ្វីដែលចងចាំ (ឧ. ត្រូវបានបិទសិទ្ធិ/ប្ដូរតួនាទី) → ផ្ទុកឡើងវិញ · សិទ្ធិពិតនៅតែការពារដោយ firestore.rules */
+/* 🔐 cache IndexedDB ជារបស់គណនីណា (fsUid) · គណនីផ្សេងចូល → លុប cache រួចផ្ទុកទំព័រឡើងវិញ · true = កំពុងផ្ទុកឡើងវិញ */
+function cacheOwner(uid){
+  var old="";try{old=localStorage.getItem("fsUid")||""}catch(e){}
+  if(!window.FBIDB)return false;
+  if(!old||old===uid){try{localStorage.setItem("fsUid",uid)}catch(e){}return false}
+  var F=window.FB,done=false;
+  var go=function(cleared){if(done)return;done=true;try{
+      if(cleared){localStorage.setItem("fsUid",uid);for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ttl_")===0)localStorage.removeItem(k)}}
+      else sessionStorage.setItem("fsMem","1");   /* Tab ផ្សេងកំពុងប្រើ cache → Tab នេះប្រើ memory */
+    }catch(e){}location.reload()};
+  setTimeout(function(){go(false)},3000);
+  F.terminate(window.db).then(function(){return F.clearIndexedDbPersistence(window.db)}).then(function(){go(true)},function(e){console.warn("cache owner:",e);go(false)});
+  return true;
+}
 function enterApp(user){
+  if(cacheOwner(user.uid))return;
   var ck="profC_"+user.uid,c=null;
   try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
   var net=window.FB.getDoc(window.FB.doc(window.db,"users",user.uid)).then(function(sn){
@@ -2102,6 +2131,7 @@ function lazy(g){
 setTimeout(function(){var go=function(){Object.keys(LAZY).forEach(function(g){lazy(g).catch(function(){})})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});else go()},2500);
 function show(p){
   if(p==="p23"&&!canK())p="p0";   /* 🧭 Admin · ប្រធាន · អនុប្រធាន */
+  liveFor(p);   /* ✏️ ផ្ទាំងកែទិន្នន័យ → ប្ដូរពីអានម្ដង ទៅ live (មុន phase2 កុំអានពីរដង) */
   if(p!=="p0"&&sy.started&&!sy.ph2)phase2();   /* ⚡ បើកផ្ទាំងផ្សេង → ទាញទិន្នន័យដំណាក់កាលទី២ ភ្លាម */
   if(sy.started)ensureSub(TAB_SUB[p]);   /* ⚡ Lazy Subscribe៖ ទាញ collection តែពេលបើកផ្ទាំងនោះ */
   var need=(NEED[p]||[]).filter(function(g){return!lzD[g]});
@@ -2137,6 +2167,7 @@ function show(p){
   if(p==="p22"&&window.renderTm)renderTm();
   if(p==="p23"&&window.renderPgp)renderPgp();
   if(p==="p0")renderDash();syncNav(p);
+  if(p==="p0"||p==="p1"||p==="p7")refreshOnce(false);   /* ហួស TTL ទើបអានម្ដងទៀត */
 }
 $("tabs").onclick=function(e){var b=e.target.closest("button");if(b)show(b.dataset.p)};
 /* ===== 🧩 កិច្ចតែងការបង្រៀន (p21) · UI Layout + បញ្ជា · ខ្លឹមសារស្វ័យប្រវត្តិនឹងបន្ថែមជំហានបន្ទាប់ ===== */
@@ -3138,15 +3169,39 @@ function avHtml(id,name,sz){
   return"<span class=av-i style='width:"+s+"px;height:"+s+"px;font-size:"+Math.round(s*.48)+"px'>"+esc(Array.from(String(name||id).trim())[0]||"?")+"</span>";
 }
 function curPage(){return["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].filter(function(x){return !$(x).hidden})[0]||"p0"}
+/* 🗃️ អានម្ដង + TTL ៣០ នាទី (ជំនួស onSnapshot សម្រាប់ទិន្នន័យកម្រប្ដូរ)៖ ក្នុង TTL អានពី cache ក្នុងឧបករណ៍ (០ read)
+   ttl_{uid}_{id} = {t: ពេលទាញពី Server, n: ចំនួនឯកសារ} · cache ខ្វះជាង n → ទាញពី Server ម្ដងទៀត · force = ប៊ូតុង «ទាញទិន្នន័យថ្មី» */
+var TTL_MS=30*60000;
+function ttlKey(id){return"ttl_"+(prof&&prof.uid||"")+"_"+id}
+function ttlRead(id){try{var s=JSON.parse(localStorage.getItem(ttlKey(id)));var age=s?Date.now()-s.t:-1;return age>=0&&age<TTL_MS?s:null}catch(e){return null}}
+function ttlMark(id,n){try{localStorage.setItem(ttlKey(id),JSON.stringify({t:Date.now(),n:n}))}catch(e){}}
+function ttlGet(id,ref,isDoc,force){
+  var F=window.FB;
+  var cnt=function(sn){return isDoc?(sn.exists()?1:0):sn.size};
+  var net=function(){return(isDoc?F.getDoc(ref):F.getDocs(ref)).then(function(sn){
+    var n=cnt(sn);
+    if(sn.metadata&&sn.metadata.fromCache){if(!n)throw{code:"unavailable"};return{sn:sn,t:0,server:false}}   /* offline */
+    ttlMark(id,n);return{sn:sn,t:Date.now(),server:true};
+  })};
+  var s=!force&&ttlRead(id),fc=isDoc?F.getDocFromCache:F.getDocsFromCache;
+  if(!s||!fc)return net();
+  return fc(ref).then(function(sn){return cnt(sn)>=s.n?{sn:sn,t:s.t,server:false}:net()},net);
+}
+/* 👤 profiles (មានរូបថត · កម្រប្ដូរ)៖ អានម្ដង + TTL */
 function subProfiles(){
   if(sy.profSub)return;sy.profSub=1;
+  loadProfiles(false);
+}
+function loadProfiles(force){
+  if(!window.FB||!window.db)return;
+  var gen=sy.gen;sy.profAt=Date.now();
   try{
-    var un=window.FB.onSnapshot(window.FB.collection(window.db,"profiles"),function(sn){
-      var o={};sn.forEach(function(d){var v=d.data();if(v&&v.o)o[String(v.o).toUpperCase()]=v});
-      profs=o;applyProfNames();updateUserInfo();
+    ttlGet("profiles",window.FB.collection(window.db,"profiles"),false,force).then(function(r){
+      if(gen!==sy.gen||!who)return;
+      var o={};r.sn.forEach(function(d){var v=d.data();if(v&&v.o)o[String(v.o).toUpperCase()]=v});
+      profs=o;sy.profAt=r.t||Date.now();applyProfNames();updateUserInfo();
       var c=curPage();if(c==="p0")renderDash();else if(c==="p1")render();
-    },function(err){console.error("profiles:",err)});
-    unsubs.push(un);
+    }).catch(function(err){sy.profAt=Date.now()-TTL_MS+60000;console.error("profiles:",err)});
   }catch(e){console.error(e)}
 }
 /* ឈ្មោះដែលគ្រូកែខ្លួនឯង (profiles.nm) → បង្ហាញគ្រប់កន្លែង */
@@ -3165,6 +3220,11 @@ function openProfile(id){
   id=(typeof id==="string"&&id)?id:who.id;
   if(id!==who.id&&!isAdm()){alert("អ្នកកែបានតែព័ត៌មានរបស់ខ្លួនឯងប៉ុណ្ណោះ!");return}
   pfFor=id;
+  /* ទម្រង់រក្សាទុកទាំង document → អានច្បាប់ថ្មីពី Server មុន (១ read · រង់ចាំអតិបរមា ១.៥ វិ) កុំឱ្យ cache ចាស់ជាន់ */
+  var get=window.FB&&window.db?window.FB.getDoc(window.FB.doc(window.db,"profiles",id)).then(function(sn){if(sn.exists())profs[id]=sn.data()},function(){}):Promise.resolve();
+  Promise.race([get,new Promise(function(ok){setTimeout(ok,1500)})]).then(function(){if(who&&pfFor===id&&!$("dlgProf").open)fillProfile(id)});
+}
+function fillProfile(id){
   var t=data.filter(function(x){return x.id===id})[0]||{},p=profs[id]||{},me=id===who.id;
   $("pfH").textContent=me?"👤 ប្រវត្តិរូបរបស់ខ្ញុំ":"👤 ប្រវត្តិរូប — "+(t.name||id);
   $("pfId").value=id;$("pfName").value=p.nm||t.name||(me?who.name:"")||id;
@@ -3232,18 +3292,19 @@ function allCls(ids){var o=[];ids.forEach(function(id){(rs.c&&rs.c[id]||[]).forE
 function dCard(num,lbl,col){return"<div class=modern-card><h3 class=dnum style='font-size:28px;color:"+col+"'>"+kn(num)+"</h3><p style='color:var(--text-muted)'>"+esc(lbl)+"</p></div>"}
 function dEmpty(t){return"<p class=note style='margin:0'>"+t+"</p>"}
 /* ===== 🚨 Security Alert លើ Dashboard (Admin) ===== */
-var SEC={list:[],on:false,open:false};
+var SEC={list:[],on:false,open:false},SEC_MAX=30;   /* តាមដានតែ ៣០ ថ្មីបំផុត */
 function secRender(adm){
   var B=$("dSec");if(!B)return;
   if(!adm){B.hidden=true;return}
   if(!SEC.on&&window.FB&&window.db){SEC.on=true;
-    try{window.FB.onSnapshot(window.FB.collection(window.db,"security_alerts"),function(sn){
-      SEC.list=sn.docs.map(function(d){var x=d.data();x._id=d.id;return x}).sort(function(a,b){return(b.ts||0)-(a.ts||0)});secRender(true);
-    },function(){SEC.on=false})}catch(e){SEC.on=false}}
+    var F=window.FB;
+    try{SEC.un=F.onSnapshot(F.query(F.collection(window.db,"security_alerts"),F.orderBy("ts","desc"),F.limit(SEC_MAX)),function(sn){
+      SEC.list=sn.docs.map(function(d){var x=d.data();x._id=d.id;return x});secRender(true);
+    },function(){SEC.on=false});unsubs.push(SEC.un)}catch(e){SEC.on=false}}
   var un=SEC.list.filter(function(x){return !x.rd}).length;
   if(!SEC.list.length){B.hidden=true;B.innerHTML="";return}
   B.hidden=false;
-  var rows=SEC.list.slice(0,30).map(function(x){
+  var rows=SEC.list.map(function(x){
     var t=x.ts?new Date(x.ts).toLocaleString("en-GB"):"";
     return"<div style='padding:6px 0;border-top:1px solid #fca5a5;"+(x.rd?"opacity:.6":"")+"'><b>"+(x.rd?"":"🔴 ")+esc(x.ty)+"</b> · "+esc(t)+"<div class=note style='margin:0'>ID៖ "+esc(x.id||"-")+" · "+esc(x.sc||"")+" · សិស្សធ្លាប់ប្រើឧបករណ៍៖ "+esc(x.stu||"-")+"<br>"+esc(x.ua||"")+"</div></div>"}).join("");
   var h="<div style='border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;border-radius:12px;padding:10px 14px'>"+
@@ -3257,7 +3318,8 @@ document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-sec]");if(!b)return;var a=b.dataset.sec,F=window.FB;
   if(a==="tog"){SEC.open=!SEC.open;secRender(true)}
   if(a==="rd")SEC.list.filter(function(x){return !x.rd}).forEach(function(x){F.updateDoc(F.doc(window.db,"security_alerts",x._id),{rd:true}).catch(function(){})});
-  if(a==="clr"){if(!confirm("លុបកំណត់ត្រាសុវត្ថិភាពទាំងអស់?"))return;SEC.list.forEach(function(x){F.deleteDoc(F.doc(window.db,"security_alerts",x._id)).catch(function(){})})}
+  if(a==="clr"){if(!confirm("លុបកំណត់ត្រាសុវត្ថិភាពទាំងអស់?"))return;
+    F.getDocs(F.collection(window.db,"security_alerts")).then(function(sn){sn.forEach(function(d){F.deleteDoc(F.doc(window.db,"security_alerts",d.id)).catch(function(){})})}).catch(notifyErr)}
 });
 function renderDash(){
   if(!who||$("p0").hidden)return;
@@ -3287,6 +3349,7 @@ function renderDash(){
   $("dQa").innerHTML=qa.map(function(x){return"<button type=button class=qa data-go='"+x[0]+"'><span class=qi aria-hidden=true>"+x[1]+"</span><b>"+x[2]+"</b><span class=qs>"+x[3]+"</span></button>"}).join("");
   if(adm)$("dQa").insertAdjacentHTML("beforeend","<button type=button class=qa data-mts-slides><span class=qi aria-hidden=true>🎞️</span><b>ស្លាយបង្រៀន</b><span class=qs>Math Teaching Studio · ថ្នាក់ទី១០–១២</span></button>"); /* បង្ហាញតែ Admin សិន */
   $("dQa").insertAdjacentHTML("beforeend","<a class=qa href='https://phaijohnaa-netizen.github.io/math-geometry-lab/' target=_blank rel='noopener noreferrer'><span class=qi aria-hidden=true>📐</span><b>Math Geometry Lab</b><span class=qs>មន្ទីរពិសោធន៍ធរណីមាត្រ ↗</span></a>");
+  $("dQa").insertAdjacentHTML("beforeend","<button type=button class=qa data-refresh><span class=qi aria-hidden=true>🔄</span><b>ទាញទិន្នន័យថ្មី</b><span class=qs>ពី Cloud ឥឡូវនេះ</span></button>");
   /* លទ្ធផលសិក្សា (និទ្ទេស) */
   var per=0,PN=["","ឆមាសទី១","ឆមាសទី២","ប្រចាំឆ្នាំ"];
   [3,2,1].forEach(function(p){if(!per&&cls.some(function(x){var o=cnt(x.c,p);return o.A+o.B+o.C+o.D+o.E+o.F>0}))per=p});
@@ -3355,6 +3418,7 @@ function renderDash(){
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pn.hidden)close(true)});
 })();
 $("p0").addEventListener("click",function(e){
+  if(e.target.closest("[data-refresh]")){refreshOnce(true);notify("🔄 កំពុងទាញទិន្នន័យថ្មីពី Cloud…");return}
   var b=e.target.closest("[data-go]");if(!b)return;
   if(b.dataset.go==="prof")openProfile();else show(b.dataset.go);
 });
@@ -3891,6 +3955,7 @@ function canDel(p,old){
 function push(k){
   if(!window.db||!window.FB||!window.FB.auth||!window.FB.auth.currentUser)return;
   sy.dirty[k]=1;
+  if(sy.live&&ONCE_TABS[k]&&!sy.live[k])goLive(k);   /* មុនសរសេរ ត្រូវមានទិន្នន័យ live ពី Server */
   clearTimeout(sy.t[k]);
   sy.t[k]=setTimeout(function(){flush(k)},700);
 }
@@ -3899,7 +3964,7 @@ async function flush(k){
   /* ការពារ៖ កុំសរសេរមុនពេលទទួលទិន្នន័យពី Cloud ជាលើកដំបូង (Internet យឺត) — បើមិនដូច្នេះ ទិន្នន័យទទេក្នុង memory អាចជាន់ទិន្នន័យពិតក្នុង Cloud */
   if(!sy.first[k]){(sy.early||(sy.early={}))[k]=1;delete sy.dirty[k];console.warn("write before first load blocked:",k);return}
   /* ទិន្នន័យបង្ហាញពី cache ក្នុងឧបករណ៍ តែមិនទាន់ផ្ទៀងផ្ទាត់ពី Server → ពន្យារការសរសេរ (អតិបរមា ២០ វិនាទី) កុំឱ្យទិន្នន័យចាស់ជាន់ទិន្នន័យថ្មីក្នុង Cloud */
-  if(!srvOk(k)&&Date.now()-(sy.t0||0)<20000){sy.t[k]=setTimeout(function(){flush(k)},1000);return}
+  if(!srvOk(k)&&Date.now()-Math.max(sy.t0||0,(sy.liveT&&sy.liveT[k])||0)<20000){sy.t[k]=setTimeout(function(){flush(k)},1000);return}
   sy.busy[k]=1;delete sy.dirty[k];
   var ok=true;
   /* ការពារ៖ មិនសរសេរបញ្ជីគ្រូដែលខ្លីជាងក្នុង Cloud (លើកលែងលុបគ្រូដោយចេតនា) */
@@ -4014,6 +4079,8 @@ function trySeed(k){      /* មានតែ Admin ទេដែលបង្ក�
   if(!isAdm()||sy.seeded[k])return;
   if(k==="tasks"||k==="rs"||k==="wr"||k==="ah"||k==="sched"||k==="exrpt"){sy.seeded[k]=1;return}   /* ទិន្នន័យរបស់គ្រូ៖ កុំសរសេរពីកុំព្យូទ័រ Admin ពេលចាប់ផ្ដើម */
   if(k==="obs"&&!sy.teachersReady)return;
+  /* ទិន្នន័យអានម្ដង៖ កុំបង្កើត document ដំបូង លើកលែង Server ទើបឆ្លើយថាទទេ (ឬកំពុង migrate) */
+  if(sy.live&&ONCE_TABS[k]&&!sy.live[k]&&!(sy.mig&&sy.mig[k])&&!(sy.fresh[k]&&!Object.keys(sy.cache[k]||{}).length))return;
   sy.seeded[k]=1;
   if(k==="obs"&&!Object.keys(sy.cache.obs||{}).length&&!sy.legacy.obs)ob=defO();
   push(k);
@@ -4051,21 +4118,73 @@ function onData(k){
   if(sy.dirty[k]||sy.busy[k]){sy.pending[k]=1;return}   /* កុំជាន់ការកែដែលមិនទាន់រក្សាទុក */
   applyCloud(k);
 }
+/* 📉 អានម្ដង (TTL ៣០ នាទី) ជំនួស listener រហូតដល់គ្រូបើកផ្ទាំងដែលកែទិន្នន័យនោះ → ពេលនោះប្ដូរទៅ live
+   (ការសរសេរធ្វើតែលើទិន្នន័យ live · Dashboard ត្រូវការត្រឹមតែអាន) */
+var ONCE_TABS={ex:["p4"],exrpt:["p4"],obs:["p6"],wr:["p9","p13"],ah:["p10"],lib:["p11"]};
+function refFor(s){
+  var F=window.FB;
+  if(s.doc)return F.doc.apply(null,[window.db].concat(s.doc.split("/")));
+  if(s.w)return F.query(F.collection(window.db,s.col),F.where(s.w,"==",who.id));
+  if(s.own&&!isAdm())return F.query(F.collection(window.db,s.col),F.where("o","==",who.id));
+  return F.collection(window.db,s.col);
+}
+function subTtlId(s){return s.doc||s.col+"?"+(s.w||(s.own&&!isAdm()?"o":""))}
+function fetchOnce(k,force){
+  sy.subd[k]=1;var subs=subsFor(k),gen=sy.gen,tk=sy.ticket[k]=(sy.ticket[k]||0)+1;
+  if(k==="obs"||k==="exrpt")(sy.mode||(sy.mode={}))[k]=obsLead()?"all":"own";
+  sy.onceAt[k]=Date.now();
+  var stale=function(){return gen!==sy.gen||tk!==sy.ticket[k]||sy.live[k]};
+  Promise.all(subs.map(function(s){return ttlGet(subTtlId(s),refFor(s),!!s.doc,force)})).then(function(res){
+    if(stale())return;
+    var cache={},got={};
+    subs.forEach(function(s,i){
+      var sn=res[i].sn;got[i]=1;
+      if(s.doc){if(sn.exists())cache[s.doc]=sn.data()}
+      else sn.forEach(function(d){cache[s.col+"/"+d.id]=d.data()});
+    });
+    sy.cache[k]=cache;sy.need[k]=subs.length;sy.got[k]=got;
+    sy.onceAt[k]=Math.min.apply(null,res.map(function(r){return r.t||Date.now()}));
+    sy.fresh[k]=res.every(function(r){return r.server});
+    (sy.ok||(sy.ok={}))[k]=1;if(sy.err)delete sy.err[k];
+    onData(k);
+  }).catch(function(err){
+    if(stale())return;
+    sy.onceAt[k]=Date.now()-TTL_MS+60000;   /* សាកម្ដងទៀតក្រោយ ១ នាទី */
+    console.error("Sync error:",k,err);(sy.err||(sy.err={}))[k]=(err&&(err.code||err.message))||"error";if(sy.diagOn)syncDiag();
+  });
+}
+function goLive(k){
+  if(!sy.live||sy.live[k])return;
+  sy.live[k]=1;sy.liveT[k]=Date.now();if(sy.srv)delete sy.srv[k];
+  subscribe(k);
+}
+function liveFor(p){
+  if(!sy.started||!who||who.role==="monitor")return;
+  Object.keys(ONCE_TABS).forEach(function(k){if(MAP[k]&&ONCE_TABS[k].indexOf(p)>=0)goLive(k)});
+}
+/* 🔄 ទិន្នន័យអានម្ដងដែលហួស TTL (ឬ force) → អានម្ដងទៀត */
+function refreshOnce(force){
+  if(!sy.started||!who||who.role==="monitor")return;
+  var now=Date.now();
+  Object.keys(ONCE_TABS).forEach(function(k){
+    if(sy.subd[k]&&!sy.live[k]&&(force||now-(sy.onceAt[k]||0)>=TTL_MS))fetchOnce(k,force);
+  });
+  if(sy.profSub&&(force||now-(sy.profAt||0)>=TTL_MS))loadProfiles(force);
+}
 function subscribe(k){
+  if(sy.live&&ONCE_TABS[k]&&!sy.live[k])return fetchOnce(k,false);
   sy.subd[k]=1;var subs=subsFor(k);
   (sy.unK||(sy.unK={}))[k]=[];sy.qd=sy.qd||{};Object.keys(sy.qd).forEach(function(e){if(e.indexOf(k+"|")===0)delete sy.qd[e]});
   if(k==="obs"||k==="exrpt")(sy.mode||(sy.mode={}))[k]=obsLead()?"all":"own";   /* គ្រូធម្មតា៖ query តាម t និង o របស់ខ្លួនតែប៉ុណ្ណោះ (ត្រូវនឹង rules) */
-  sy.need[k]=subs.length;sy.got[k]={};sy.cache[k]={};
+  sy.need[k]=subs.length;sy.got[k]={};
+  if(!(sy.live&&sy.live[k]&&sy.cache[k]))sy.cache[k]={};   /* ប្ដូរពីអានម្ដង → រក្សាទិន្នន័យចាស់រហូត snapshot មកដល់ */
   subs.forEach(function(s,si){
-    var ref;
-    if(s.doc)ref=window.FB.doc.apply(null,[window.db].concat(s.doc.split("/")));
-    else if(s.w)ref=window.FB.query(window.FB.collection(window.db,s.col),window.FB.where(s.w,"==",who.id));
-    else if(s.own&&!isAdm())ref=window.FB.query(window.FB.collection(window.db,s.col),window.FB.where("o","==",who.id));
-    else ref=window.FB.collection(window.db,s.col);
+    var ref=refFor(s);
     var un=window.FB.onSnapshot(ref,{includeMetadataChanges:true},function(sn){
       /* លើកដំបូង៖ កុំទទួល snapshot «ទទេ» ពី cache (ពេល offline/យឺត) — រង់ចាំ Server · snapshot ពី cache ដែលមានទិន្នន័យ ទទួលបាន */
       var emp=s.doc?!sn.exists():sn.empty!==false&&!sn.size,eid=k+"|"+si,fc=!!(sn.metadata&&sn.metadata.fromCache);
       if(!fc&&!!sy.E[eid]!==emp)seSet(eid,emp);   /* ចងចាំថា Server ឆ្លើយ «ទទេ» (ឧ. Timesheet របស់គ្រូថ្មី) */
+      if(!fc&&sy.live&&ONCE_TABS[k])ttlMark(subTtlId(s),s.doc?(emp?0:1):sn.size);   /* Reload ក្នុង TTL → មិនអានម្ដងទៀត */
       if(!sy.first[k]&&fc&&emp&&!sy.E[eid])return;   /* ទទេពី cache តែ Server មិនធ្លាប់ថាទទេ → រង់ចាំ Server */
       (sy.ok||(sy.ok={}))[k]=1;
       var cache=sy.cache[k];
@@ -4099,7 +4218,7 @@ function srvReady(k){
   if(READY_KEYS.indexOf(k)<0)return;
   setTimeout(function(){refreshSoon();if(window.MONUI&&MONUI.apply){MONUI.apply();MONUI.sync()}},0);
 }
-function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false;sy.profSub=0}
+function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false;sy.profSub=0;sy.gen=(sy.gen||0)+1;if(window.SEC){SEC.on=false;SEC.list=[]}}
 /* ⚡ ចាប់ផ្ដើម Sync (Stale-While-Revalidate + Lazy Subscribe តាមផ្ទាំង)
    ០) Session មិន «ចងចាំខ្ញុំ» (គ្មាន cache Firestore ក្នុងឧបករណ៍)៖ បង្ហាញ snapshot ចុងក្រោយពី sessionStorage ភ្លាម (snapLoad)
    ១) ទិន្នន័យចាំបាច់សម្រាប់ Dashboard (CRIT) មុនគេ · រង់ចាំ Promise.allSettled + Timeout ៣ វិនាទី
@@ -4120,6 +4239,7 @@ function startSync(){
   stopSync();try{bkRemind()}catch(e){console.error(e)}
   sy.cache={};sy.got={};sy.first={};sy.synced={};sy.seeded={};sy.touch={};sy.ok={};sy.err={};sy.srv={};sy.t0=Date.now();
   sy.E=seGet();sy.wait={};sy.ph2=false;sy.started=true;sy.subd={};
+  sy.live={};sy.liveT={};sy.onceAt={};sy.ticket={};sy.fresh={};
   var crit=critKeys();
   var waits=crit.map(function(k){return new Promise(function(ok){sy.wait[k]=ok})});
   snapLoad();
@@ -4130,6 +4250,7 @@ function startSync(){
 function phase2(){
   if(sy.ph2||!sy.started)return;sy.ph2=true;
   if(who&&who.role!=="monitor"){
+    liveFor(curPage());
     ensureSub(DASH_SUB);
     ensureSub(TAB_SUB[curPage()]);
     setTimeout(AUTOCLOSE.sweep,8000);   /* ក្រោយទិន្នន័យ Dashboard មកដល់ · នៅពីក្រោយ */
@@ -4215,6 +4336,7 @@ function seGet(){try{return JSON.parse(localStorage.getItem(seKey())||"{}")||{}}
 function seSet(id,emp){if(emp)sy.E[id]=1;else delete sy.E[id];try{localStorage.setItem(seKey(),JSON.stringify(sy.E))}catch(e){}}
 function diagArm(){var b=$("syncBar");if(b)b.remove();sy.diagOn=false;sy.diagLog=false;sy.diagD=Date.now();clearTimeout(sy.diagT);clearTimeout(sy.diagT2);
   sy.diagT=setTimeout(function(){sy.diagOn=true;syncDiag()},1500);   /* សញ្ញា Sync តូចនៅជ្រុង (មិនរាំងស្ទះ) */sy.diagT2=setTimeout(syncDiag,30500)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&who&&/^p[017]$/.test(curPage()))refreshOnce(false)});
 /* 📶 Firestore SDK តភ្ជាប់ឡើងវិញដោយស្វ័យប្រវត្តិ (មិនមាន kick/disableNetwork ដើម្បីកុំឱ្យអាន listener ទាំងអស់ឡើងវិញ) */
 document.addEventListener("visibilitychange",function(){if(document.hidden){Object.keys(sy.dirty||{}).forEach(function(k){if(sy.dirty[k]&&!sy.busy[k]&&MAP[k]){clearTimeout(sy.t[k]);flush(k)}})}});
 /* 🩺 ទិន្នន័យមិនមកពី Cloud ក្រោយ ១២ វិនាទី → របារព្រមាន (ទិន្នន័យណា · មូលហេតុ) + ប៊ូតុងទាញម្ដងទៀត */

@@ -1,0 +1,89 @@
+/* 🧪 កាត់ Firestore Reads (R2/R3)៖ អានម្ដង+TTL ជំនួស listener · ប្ដូរទៅ live ពេលបើកផ្ទាំងកែ · cache ៨ ម៉ោង + Tab ទី២
+   ដំណើរការពីថតគម្រោង៖ jsc tests/reads.js   (កូដស្រង់ពីប្រភពពិត) */
+var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
+var G=this,SC=read("script.js");
+function grab(a,b){var i=SC.indexOf(a);if(i<0)throw"missing "+a;var j=SC.indexOf(b,i+a.length);if(j<0)throw"missing "+b;return SC.slice(i,j)}
+function line(a){return grab(a,"\n")+"\n"}
+var NOW=1e12;Date.now=function(){return NOW};
+var T=[],tid=0;
+G.setTimeout=function(f,ms){T.push({id:++tid,f:f,ms:ms||0});return tid};
+G.clearTimeout=function(i){T=T.filter(function(t){return t.id!==i})};
+function run(){for(var k=0;k<60;k++){drainMicrotasks();if(!T.length)break;T.sort(function(a,b){return a.ms-b.ms||a.id-b.id});var t=T.shift();if(t.ms<1000)t.f()}drainMicrotasks()}
+function el(){return{hidden:true,style:{},dataset:{},innerHTML:"",addEventListener:function(){},querySelector:function(){return null},querySelectorAll:function(){return[]},classList:{add:function(){}},remove:function(){},appendChild:function(){},setAttribute:function(){}}}
+var window=G,document={hidden:false,addEventListener:function(){},querySelector:function(){return null},querySelectorAll:function(){return[]},createElement:el,body:el(),activeElement:null};
+G.addEventListener=function(){};
+function mkStore(){var s={};return{s:s,getItem:function(k){return k in s?s[k]:null},setItem:function(k,v){s[k]=String(v)},removeItem:function(k){delete s[k]},key:function(i){return Object.keys(s)[i]},get length(){return Object.keys(s).length}}}
+var localStorage=mkStore(),sessionStorage=mkStore();
+var navigator={onLine:true},console={error:function(){},warn:function(){},info:function(){},log:function(){}};
+var els={};function $(i){return els[i]||(els[i]=el())}
+function esc(s){return String(s)}function kn(v){return String(v)}function notify(){}
+/* ---------- Firestore ក្លែងក្លាយ (រាប់ការអានពី Server) ---------- */
+var server=[],cached=[],listeners=[],SIZE={wr:3,ah:3,lib:4,exrows:12,obsrows:36,exrpt:2,profiles:9};
+function qsnap(name){var a=[];for(var i=0;i<(SIZE[name]||0);i++)a.push({id:"d"+i,data:function(){return{o:"T001",u:"x"}}});
+  return{size:a.length,empty:!a.length,forEach:function(f){a.forEach(f)},metadata:{fromCache:false}}}
+function dsnap(){return{exists:function(){return true},data:function(){return{}},metadata:{fromCache:false}}}
+var FB={doc:function(d,c,i){return{doc:c+"/"+i}},collection:function(d,c){return{c:c}},query:function(c){return c},where:function(){return{}},
+  onSnapshot:function(ref){var L={name:ref.c||ref.doc,on:true};listeners.push(L);return function(){L.on=false}},
+  getDocs:function(r){server.push(r.c);return Promise.resolve(qsnap(r.c))},getDoc:function(r){server.push(r.doc);return Promise.resolve(dsnap())},
+  getDocsFromCache:function(r){cached.push(r.c);return Promise.resolve(qsnap(r.c))},getDocFromCache:function(r){cached.push(r.doc);return Promise.resolve(dsnap())},
+  setDoc:function(){return Promise.resolve()},updateDoc:function(){return Promise.resolve()}};
+var db={};G.FB=FB;G.db=db;G.FBIDB=true;
+var data=[],tasks={},rs={c:{}},ex={r:[]},ob={r:[]},wr={r:{}},ah={r:{}},lib={i:[]},rt="",rc=0,unsubs=[],usersById={},profs={};
+var prof={uid:"u1",id:"T001"},who={id:"T001",name:"ក",role:"admin",rl:""};
+$("appSection").hidden=false;
+function isAdm(){return true}function obsLead(){return true}function render(){}function renderDash(){}function updateUserInfo(){}function bkRemind(){}
+var PAGE="p0";function curPage(){return PAGE}function applyProfNames(){}
+var AUTOCLOSE={sweep:function(){}};
+eval.call(G,grab("var TTL_MS=","/* ឈ្មោះដែលគ្រូកែខ្លួនឯង (profiles.nm)"));
+eval.call(G,grab("var sy={","/* Admin ម្នាក់ដំបូង")+line("function lsGet("));
+refreshView=function(){};FB.auth={currentUser:{}};MAP.exrpt={};
+var applied=[];MAP.teachers.load=function(){};Object.keys(MAP).forEach(function(k){MAP[k].load=function(){applied.push(k)};MAP[k].docs=function(){return{}}});
+afterTeachers=function(){};migrateRs=function(){};
+function live(){return listeners.filter(function(l){return l.on}).map(function(l){return l.name}).sort()}
+function has(a,x){return a.indexOf(x)>=0}
+var ONCE_COLS=["exrows","cfg/ex","obsrows","cfg/obs","exrpt","cfg/exrpt","wr","ah","lib","profiles"];
+/* ១) បើក Dashboard លើកដំបូង */
+startSync();phase2();run();
+ok(live().join()==="app/teachers,cfg/rs,rs,tasks","dashboard keeps only 4 listeners: "+live());
+ok(ONCE_COLS.every(function(c){return has(server,c)}),"once collections fetched from server first time: "+server);
+ok(["ex","obs","exrpt","wr","ah","lib"].every(function(k){return sy.first[k]&&has(applied,k)}),"once data applied");
+ok(!srvOk("ex")&&!inputsReady(["ex"]),"once data never counts as server-confirmed (no auto writes)");
+/* ២) Reload ក្នុង TTL → ០ read */
+NOW+=10*60000;server=[];cached=[];listeners=[];startSync();phase2();run();
+ok(server.length===0,"reload within TTL reads nothing from server: "+server);
+ok(ONCE_COLS.every(function(c){return has(cached,c)}),"served from cache");
+/* ៣) ក្នុង TTL មិនអានម្ដងទៀត · ហួស TTL អាន */
+refreshOnce(false);run();ok(server.length===0,"refresh within TTL is free");
+NOW+=31*60000;refreshOnce(false);run();
+ok(ONCE_COLS.every(function(c){return has(server,c)}),"expired → refetched: "+server);
+server=[];refreshOnce(true);run();ok(ONCE_COLS.every(function(c){return has(server,c)}),"manual refresh forces server");
+/* ៤) cache ខ្វះ (ត្រូវបានលុប) → ទាញពី Server */
+NOW+=60000;server=[];SIZE.lib=1;localStorage.setItem("ttl_u1_lib?",JSON.stringify({t:NOW,n:4}));fetchOnce("lib",false);run();
+ok(has(server,"lib"),"partial cache falls back to server");SIZE.lib=4;
+/* ៥) បើកផ្ទាំងកែ → live */
+liveFor("p9");run();ok(has(live(),"wr")&&!has(live(),"ah"),"p9 makes wr live only");
+liveFor("p9");ok(live().filter(function(x){return x==="wr"}).length===1,"no duplicate listener");
+liveFor("p4");ok(has(live(),"exrows")&&has(live(),"exrpt"),"p4 makes ex+exrpt live");
+/* ៦) សរសេរលើទិន្នន័យអានម្ដង → ប្ដូរទៅ live មុន ហើយរង់ចាំ Server */
+push("ah");ok(has(live(),"ah"),"push() upgrades to live");ok(!srvOk("ah")&&sy.liveT.ah===NOW,"write waits for server confirmation");
+server=[];NOW+=31*60000;refreshOnce(false);run();ok(!has(server,"wr")&&!has(server,"ah"),"live keys are not polled");
+ok(has(server,"lib")&&has(server,"obsrows"),"non-live keys still refresh");
+/* ៧) ចាកចេញ/ចាប់ផ្ដើមឡើងវិញ → live កំណត់ឡើងវិញ */
+listeners=[];startSync();phase2();run();ok(live().length===4,"restart returns to 4 listeners");
+/* ៨) TAB ដែលកែទិន្នន័យ ត្រូវមានក្នុង ONCE_TABS ហើយ TAB_SUB ដដែល */
+Object.keys(ONCE_TABS).forEach(function(k){ONCE_TABS[k].forEach(function(p){ok(has(TAB_SUB[p]||[],k),p+" subscribes "+k)})});
+ok(/liveFor\(p\);[\s\S]{0,200}phase2\(\)/.test(SC),"show() upgrades before phase2");
+ok(/orderBy\("ts","desc"\),F\.limit\(SEC_MAX\)/.test(SC),"security alerts listener is bounded");
+ok((SC.match(/onSnapshot\(/g)||[]).length===2,"script.js has only 2 onSnapshot call sites");
+/* ៩) R3 ៖ ការសម្រេចចិត្តរក្សា/លុប cache ពេលចាប់ផ្ដើម */
+var boot=new Function("rem","localStorage","sessionStorage","window","indexedDB",grab("var IDLE_WIPE","var wipe = function")+";return{persist:persist,fresh:fresh}");
+function B(rem,ls,ss){var a=mkStore(),b=mkStore();Object.keys(ls||{}).forEach(function(k){a.setItem(k,ls[k])});Object.keys(ss||{}).forEach(function(k){b.setItem(k,ss[k])});var idb={databases:1};return boot(rem,a,b,{indexedDB:idb},idb)}
+var r=B(false,{fsLive:NOW-5000});ok(r.persist&&!r.fresh,"second tab shares persistence");
+r=B(false,{fsLive:NOW-3*36e5});ok(r.persist&&!r.fresh,"3 h idle keeps cache");
+r=B(false,{fsLive:NOW-9*36e5});ok(r.persist&&r.fresh,"9 h idle wipes");
+r=B(false,{fsWipe:"1"});ok(r.fresh,"after logout wipes");
+r=B(false,{fsWipe:"1",fsLive:NOW-5000});ok(r.persist&&!r.fresh,"never wipes while another tab is alive");
+r=B(false,{fsLive:NOW-9*36e5},{fsSess:"1"});ok(r.persist&&!r.fresh,"same-tab reload keeps cache");
+r=B(false,{},{fsMem:"1"});ok(!r.persist&&!r.fresh,"other account with shared cache locked → memory");
+r=B(true,{});ok(r.persist&&!r.fresh,"remember-me always persistent");
+print("reads: checks "+n+" bad "+bad);
