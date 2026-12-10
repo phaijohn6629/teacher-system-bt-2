@@ -1,0 +1,12 @@
+name = "rean-math-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# តម្លៃមិនសម្ងាត់ · Secrets ដាក់ដោយ «wrangler secret put» (កុំសរសេរក្នុងឯកសារនេះ)
+[vars]
+FIREBASE_PROJECT_ID = "math-teacher-system-bt"
+ALLOWED_ORIGINS = "https://phaijohn6629.github.io"
+GEMINI_MODEL = "gemini-3.8-flash"
+
+[observability]
+enabled = true

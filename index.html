@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- 🛡️ CSP (GitHub Pages មិនអាចកំណត់ header → meta)៖ Script បានតែពីគម្រោង · cdnjs · Firebase (gstatic) · Google Sign-in · 'unsafe-eval' សម្រាប់ html2pdf (polyfill) · 'unsafe-inline' សម្រាប់ onclick ក្នុងកូដ -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.gstatic.com https://accounts.google.com https://apis.google.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://drive.google.com https://accounts.google.com https://apis.google.com https://content.googleapis.com https://*.firebaseapp.com; default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://phaijohnaa-netizen.github.io https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.gstatic.com https://accounts.google.com https://apis.google.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://drive.google.com https://accounts.google.com https://apis.google.com https://content.googleapis.com https://*.firebaseapp.com; default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://phaijohnaa-netizen.github.io https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://accounts.google.com https://rean-math-ai.phaijohn.workers.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="google-site-verification" content="GWhey1Dte_gKGoM2QsrZQKyHtKzOftVLoxJoRBP80iE" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=201">
+<link rel="stylesheet" href="style.css?v=202">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=8">
@@ -268,7 +268,7 @@
 <div class="seg gseg" role="tablist" aria-label="និទស្សន៍ និងសង្កេត"><button type="button" data-go="p4" aria-selected="false">🎓 ថ្នាក់និទស្សន៍</button><button type="button" data-go="p6" aria-selected="true">🔍 សង្កេតថ្នាក់</button></div>
 <div class="seg" id="oseg"><button data-ov="1" aria-selected="true">កាលវិភាគសង្កេត</button><button data-ov="2" aria-selected="false">ទម្រង់សង្កេត</button><button data-ov="3" aria-selected="false">សង្ខេប</button></div>
 <div id="ov1"><div class="bar"><label for="od">ថ្ងៃសង្កេត៖</label><select id="od"></select><label for="oy">ឆ្នាំចាប់ផ្ដើម៖</label><input id="oy" type="number" style="flex:0 0 90px;width:90px"><label for="om">ខែ៖</label><select id="om"></select></div><div class="wrap"><table id="ov1t"></table></div></div>
-<div id="ov2" hidden><div class="bar"><button id="opv">‹ មុន</button><select id="oi" aria-label="ជ្រើសការសង្កេត"></select><button id="onx">បន្ទាប់ ›</button><button id="opr" class="primary">🖨️ បោះពុម្ពទម្រង់នេះ</button></div><div id="of"></div></div>
+<div id="ov2" hidden><div class="bar"><button id="opv">‹ មុន</button><select id="oi" aria-label="ជ្រើសការសង្កេត"></select><button id="onx">បន្ទាប់ ›</button><button id="opr" class="primary">🖨️ បោះពុម្ពទម្រង់នេះ</button></div><div id="oai"></div><div id="of"></div></div>
 <div id="ov3" hidden><div class="bar"><button id="o3pr" class="primary">🖨️ បោះពុម្ពសង្ខេប</button></div><div class="wrap"><table id="o3t"></table></div><details style="margin-top:14px"><summary>កម្រិតនិទ្ទេស (ភាគរយនៃ ១៦៥)</summary><div id="oth" style="padding:10px 0"></div></details></div>
 </section>
 
@@ -736,8 +736,9 @@
 <script src="khseg.js?v=5"></script>
 <script src="stid.js?v=3"></script>
 <script src="curtree.js?v=2"></script>
-<script src="script.js?v=329"></script>
+<script src="script.js?v=330"></script>
 <script src="gauth.js?v=2"></script>
+<script src="obsai.js?v=2"></script>
 <script src="colmap.js?v=2"></script>
 <script src="walker.js?v=9"></script>
 <script src="sched.js?v=32"></script>

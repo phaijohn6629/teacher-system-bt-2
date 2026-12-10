@@ -73,6 +73,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ AI classroom observation (2026-12-10, committed; Worker deployed) — `worker/`, `firestore.rules` (**must be published**), `tests/lpsave.js`
+- `worker/worker.js` (Cloudflare Worker): verifies the Firebase ID token, reads Firestore with the user's token, allows only the row's observer / lead / Admin. `POST /ai/observe` (`obsId,narrative,chips,lessonPlanId` → `sc,cm,basis,g{0,2,4}`), `/ai/consult` (→ `g{1,3,5}`), `/notion/alert`, `/notion/resolve`. It never writes Firestore. Teacher names/IDs are redacted before Gemini; `lpsaved.ctl` is never sent. `OC` is copied in the Worker: keep it equal to `script.js`.
+- Rules: any active teacher can now **read** `lpsaved` (writes unchanged). `obsrows.status` = `""` / `pending_consultation` / `completed`; `t` cannot change it; while pending, `g[1]` and `g[3]` must be empty.
+- Step 2 done (2026-12-10): `obsai.js` (panel `#oai` in p6, stage 1 → `pending_consultation` → stage 2 → `completed`, Notion alert/resolve with retry, 🎤 `km-KH`, 🔔 listener on pending rows only), hooks in `script.js` (`OBO` has `status`; g1/g3 read-only while pending), CSP host, `tests/obsai.js`, `script.js?v=330`, `sw.js` v273. Worker deployed at `https://rean-math-ai.phaijohn.workers.dev` (by the user). Verified in headless Chrome with fake Firebase/Worker; real AI, Notion and microphone not tested. Not done: part-1 autofill from `lpsaved`, quick chips, guide ch. 7.
+
+
 ### ✅ p21 Grade 10, Batch G10-6 (final — **Grade 10 is 100% complete**): lessons 81–94 (2026-12-07, committed) — `lp10n.js` (`?v=8`), `tests/lpmap.js`, `script.js?v=325`, `sw.js` v265
 - 16 plans in `lp10n.js` replace the last legacy `lp10.js` ones (same keys, 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`): `10_81#1`–`#4` (vectors: meaning, add/subtract, scalar multiple/collinear/unit, coordinates), `82#1`–`#3` (position vectors and division points, lines and normal vectors, geometric applications), `91#1`–`#3` (translation), `92#1`–`#3` (reflection), `93#2`–`#3` (rotation of figures, in coordinates), `94#3` (homothety in coordinates). 17 figures. With `93#1`, `94#1`, `94#2` from Batch 1, every legacy plan of lessons 81, 82 and 91–94 is now new (`tests/lpmap.js` asserts none is left).
 - Conventions: division point `AM:MB=m:n` internal `(n·A+m·B)/(m+n)`, external `(n·A−m·B)/(n−m)`; rotation + = anticlockwise; homothety «ការបំប្លែងចាំង» `A'=P+c(A−P)`.

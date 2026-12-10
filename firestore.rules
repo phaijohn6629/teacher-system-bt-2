@@ -261,17 +261,29 @@ service cloud.firestore {
         && request.resource.data.g[4] is string && request.resource.data.g[4].size() < 8000
         && request.resource.data.g[5] is string && request.resource.data.g[5].size() < 8000;
     }
+    // status ៖ គ្មាន/"" (ជួរចាស់) · "pending_consultation" · "completed" — គ្រូត្រូវសង្កេត (t) កែ status មិនបាន
+    // ពេល pending_consultation ប្រអប់របស់អ្នកសង្កេត g[1] (ចំណុចល្អ) និង g[3] (ចំណុចគួរអភិវឌ្ឍ) ត្រូវនៅទទេ
+    //   (Rules លាក់ field មួយក្នុង document មិនបាន → មិនឱ្យមានទិន្នន័យទាល់តែ completed)
+    function obsStatusOk() {
+      return request.resource.data.get('status', '') in ['', 'pending_consultation', 'completed']
+        && (request.resource.data.get('status', '') != 'pending_consultation'
+            || (request.resource.data.get('g', null) is list
+                && request.resource.data.g.size() == 6
+                && request.resource.data.g[1] == ''
+                && request.resource.data.g[3] == ''));
+    }
     match /obsrows/{id} {
       allow read: if isAdmin() || isObsLead()
         || isOwner(resource.data.t) || isOwner(resource.data.o);
       // Admin · ប្រធាន · អនុប្រធាន (cfg/klead.ids) បន្ថែម/កែ/លុបបានគ្រប់ជួរ
-      allow create, delete: if isAdmin() || isObsLead();
-      allow update: if isAdmin() || isObsLead()
+      allow create: if (isAdmin() || isObsLead()) && obsStatusOk();
+      allow delete: if isAdmin() || isObsLead();
+      allow update: if obsStatusOk() && (isAdmin() || isObsLead()
         || (isOwner(resource.data.o)
-            && changedOnly(['sub','cl','tm','rm','n','ab','ch','ls','ct','sc','cm','g']))
+            && changedOnly(['sub','cl','tm','rm','n','ab','ch','ls','ct','sc','cm','g','status']))
         || (isOwner(resource.data.t)
             && changedOnly(['sub','rm','n','ab','ch','ls','ct','g'])
-            && teacherNotesOnly());
+            && teacherNotesOnly()));
     }
 
     // ===================== របាយការណ៍ថ្នាក់និទស្សន៍ (ដាច់ពីសង្កេតថ្នាក់) =====================
@@ -639,7 +651,8 @@ service cloud.firestore {
       allow delete: if isAdmin() || (pgpLead() && resource.data.o == myId());
     }
     // ===================== lpsaved/{id} — កិច្ចតែងការដែលបានរក្សាទុក (p21) =====================
-    // ឯកជន៖ ម្ចាស់អាន/កែ · Admin អាន (Backup) និងលុប · doc ID = "<ID គ្រូ>_…"
+    // គ្រូសកម្មទាំងអស់អាន (អ្នកសង្កេតត្រូវផ្ទៀងផ្ទាត់ជាមួយកិច្ចតែងការ · ប្រធានថ្នាក់អានមិនបាន)
+    // ម្ចាស់តែប៉ុណ្ណោះបង្កើត/កែ · ម្ចាស់ ឬ Admin លុប · doc ID = "<ID គ្រូ>_…"
     function lpRec() {
       return request.resource.data.keys().hasOnly(['o','n','g','l','k','du','cl','d','j','r','u','cr'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 200
@@ -654,8 +667,7 @@ service cloud.firestore {
         && request.resource.data.cr is string && request.resource.data.cr.size() < 40;
     }
     match /lpsaved/{id} {
-      allow get: if active() && (resource == null || resource.data.o == myId() || isAdmin());
-      allow list: if active() && (resource.data.o == myId() || isAdmin());
+      allow read: if active();
       allow create: if active() && lpRec()
         && request.resource.data.o == myId()
         && id.matches(myId() + '_.+')

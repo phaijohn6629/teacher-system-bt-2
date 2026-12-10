@@ -32,3 +32,8 @@ rean-pgp-*.json
 obs.json
 extracted_data.json
 demo.json
+
+# 🔐 Cloudflare Worker (secrets សាកល្បងក្នុងម៉ាស៊ីន)
+worker/.dev.vars
+worker/.wrangler/
+node_modules/

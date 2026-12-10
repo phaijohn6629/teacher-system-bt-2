@@ -2131,6 +2131,7 @@ function lazy(g){
 setTimeout(function(){var go=function(){Object.keys(LAZY).forEach(function(g){lazy(g).catch(function(){})})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});else go()},2500);
 function show(p){
   if(p==="p23"&&!canK())p="p0";   /* 🧭 Admin · ប្រធាន · អនុប្រធាន */
+  if(p!=="p6"&&window.OBSAI)OBSAI.micStop();   /* 🎤 ចេញពីផ្ទាំងសង្កេត → បិទ Microphone */
   liveFor(p);   /* ✏️ ផ្ទាំងកែទិន្នន័យ → ប្ដូរពីអានម្ដង ទៅ live (មុន phase2 កុំអានពីរដង) */
   if(p!=="p0"&&sy.started&&!sy.ph2)phase2();   /* ⚡ បើកផ្ទាំងផ្សេង → ទាញទិន្នន័យដំណាក់កាលទី២ ភ្លាម */
   if(sy.started)ensureSub(TAB_SUB[p]);   /* ⚡ Lazy Subscribe៖ ទាញ collection តែពេលបើកផ្ទាំងនោះ */
@@ -3395,7 +3396,7 @@ function renderDash(){
     A.innerHTML="<h3>⚠️ ចំណុចត្រូវយកចិត្តទុកដាក់ (Admin)</h3><div class=attn><div><b>មិនទាន់មានគណនី Login ("+noAcc.length+")</b><div>"+chips(noAcc,"✅ គ្រប់គ្នាមានគណនីរួចហើយ")+"</div></div><div><b>មិនទាន់មានរបាយការណ៍ខែនេះ ("+noRep.length+")</b><div>"+chips(noRep,"✅ គ្រប់គ្នាមានរបាយការណ៍")+"</div></div><div><b>មិនទាន់មានថ្នាក់ក្នុងប្រព័ន្ធពិន្ទុ ("+noCls.length+")</b><div>"+chips(noCls,"✅ គ្រប់គ្នាមានថ្នាក់")+"</div></div></div>";
   }
   /* ការជូនដំណឹង (🔔)៖ កាលវិភាគក្នុង ៧ ថ្ងៃខាងមុខ + ការងារដែលនៅខ្វះ */
-  var nt=[],t7=new Date(t0);t7.setDate(t7.getDate()+7);
+  var nt=window.OBSAI?OBSAI.notes():[],t7=new Date(t0);t7.setDate(t7.getDate()+7);
   ev.forEach(function(e){if(e.d<t7)nt.push(["🗓️",e.k,"ថ្ងៃ"+DAYF[e.d.getDay()]+" "+kn(e.d.getDate())+" "+M[e.d.getMonth()]+(e.tm?" · "+e.tm:"")+(e.w?" · "+e.w:""),e.go])});
   if(adm){
     if(noAcc.length)nt.push(["🔐","គ្រូ "+kn(noAcc.length)+" នាក់មិនទាន់មានគណនី Login","ទិន្នន័យគ្រូ","p1"]);
@@ -3406,7 +3407,7 @@ function renderDash(){
   var nc=$("ntCount");nc.hidden=!nt.length;nc.textContent=nt.length>9?"9+":kn(nt.length);
   $("ntBell").setAttribute("aria-label","ការជូនដំណឹង ("+nt.length+")");
   $("ntPanel").innerHTML="<h4>🔔 ការជូនដំណឹង</h4>"+(nt.length?nt.map(function(x){
-    return"<button type=button class=nt-item role=menuitem data-go='"+x[3]+"'><span class=ni aria-hidden=true>"+x[0]+"</span><span><b>"+esc(x[1])+"</b><small>"+esc(x[2])+"</small></span></button>"}).join(""):"<div class=nt-empty>✅ មិនមានការជូនដំណឹងថ្មីទេ</div>");
+    return"<button type=button class=nt-item role=menuitem data-go='"+x[3]+"'"+(x[4]?" data-obs='"+esc(x[4])+"'":"")+"><span class=ni aria-hidden=true>"+x[0]+"</span><span><b>"+esc(x[1])+"</b><small>"+esc(x[2])+"</small></span></button>"}).join(""):"<div class=nt-empty>✅ មិនមានការជូនដំណឹងថ្មីទេ</div>");
 }
 /* ប៊ូតុង 🔔៖ បើក/បិទបញ្ជី · ចុចក្រៅ ឬ Esc ដើម្បីបិទ */
 (function(){
@@ -3420,7 +3421,7 @@ function renderDash(){
 $("p0").addEventListener("click",function(e){
   if(e.target.closest("[data-refresh]")){refreshOnce(true);notify("🔄 កំពុងទាញទិន្នន័យថ្មីពី Cloud…");return}
   var b=e.target.closest("[data-go]");if(!b)return;
-  if(b.dataset.go==="prof")openProfile();else show(b.dataset.go);
+  if(b.dataset.obs&&window.OBSAI)OBSAI.open(b.dataset.obs);else if(b.dataset.go==="prof")openProfile();else show(b.dataset.go);
 });
 $("p0").addEventListener("keydown",function(e){
   if(e.key!=="Enter"&&e.key!==" ")return;var b=e.target.closest(".up-row[data-go]");if(b){e.preventDefault();show(b.dataset.go)}
@@ -3671,10 +3672,11 @@ function obsVisIdx(){var a=[];ob.r.forEach(function(r,i){if(obsVis(r))a.push(i)}
 /* ផ្នែកទី១ ដែលគ្រូត្រូវសង្កេតកែបានដោយខ្លួនឯង (ត្រូវនឹង firestore.rules ៖ sub rm n ab ch ls ct) · ថ្នាក់/ម៉ោង/ថ្ងៃ/ពិន្ទុ/គ្រូ/អ្នកសង្កេត = បិទ */
 var OBT=["sub","rm","n","ab","ch","ls","ct"];
 function obsTF(r,f){return !!who&&!!r&&r.t===who.id&&OBT.indexOf(f)>=0}
+/* status៖ "" → pending_consultation → completed (obsai.js) · t កែមិនបាន */
 /* 🔐 ការសរសេរទៅ Cloud របស់គ្រូធម្មតា (មិនមែន Admin/ប្រធាន/អនុប្រធាន)៖ ផ្ញើតែវាលដែលប្ដូរ និងមានសិទ្ធិ (ត្រូវនឹង firestore.rules) ដោយ updateDoc
    — មុននេះ setDoc ផ្ញើទាំងជួរ (មានវាលលំនាំដើមដែល normObsRow បន្ថែមលើជួរចាស់) → Rules បដិសេធ «គ្មានសិទ្ធិ» ទោះគ្រូមានសិទ្ធិកែ g ក៏ដោយ
    អ្នកសង្កេត (o)៖ sub cl tm rm n ab ch ls ct sc cm g · គ្រូត្រូវសង្កេត (t)៖ sub rm n ab ch ls ct g · គ្រូផ្សេង៖ គ្មាន (បញ្ជីទទេ) */
-var OBO=["sub","cl","tm","rm","n","ab","ch","ls","ct","sc","cm","g"];
+var OBO=["sub","cl","tm","rm","n","ab","ch","ls","ct","sc","cm","g","status"];
 function obsAllowed(old,me){var a=[];if(old&&me){if(old.o===me)a=a.concat(OBO);if(old.t===me)a=a.concat(OBT.concat(["g"]))}return a}
 function obsEmptyV(v){return v==null||v===""||(Array.isArray(v)&&v.every(function(x){return x==null||x===""}))}
 function obsPatch(nw,old,me){var p={};obsAllowed(old,me).forEach(function(k){
@@ -3702,7 +3704,7 @@ ob.r.forEach(function(r,i){var mi=r.x?XM.indexOf(omn(i)):Math.floor(i/4);if(om!=
 var isAdmin = obsLead();
 var canEditObs = obsEdit(r);
 if(r.x&&!xh){xh=1;b+="<tr class=tr><td colspan=9>ការសង្កេតបន្ថែម (ច័ន្ទ–សុក្រ)</td></tr>"}
-b+=(!r.x&&mi!==hm?(hm=mi,"<tr class=tr><td colspan=9>"+M[omn(i)-1]+" "+(ob.y+(omn(i)>=11?0:1))+"</td></tr>"):"")+"<tr><td>"+(i+1)+"</td><td>"+(r.x?"ថ្ងៃ"+DY[(odt(i).getDay()+6)%7]:"សប្ដាហ៍ទី"+"១២៣៤"[i%4])+"</td><td><input type=date data-o='"+i+"|dt' value='"+iso(odt(i))+"' "+(isAdmin?"":"readonly")+"></td><td><select data-o='"+i+"|t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select></td><td><select data-o='"+i+"|o' "+(canEditObs?"":"disabled")+">"+oopt(r.o)+"</select></td><td><select data-o='"+i+"|cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select></td><td><select data-o='"+i+"|tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select></td><td>"+(t===""?"—":t+"/165 · <b>"+lvl(t/165)+"</b>")+"</td><td><button data-of='"+i+"'>បើកទម្រង់</button>"+(r.x&&obsLead()?" <button data-odel='"+i+"' title='លុបការសង្កេតបន្ថែមនេះ'>🗑</button>":"")+"</td></tr>"});
+b+=(!r.x&&mi!==hm?(hm=mi,"<tr class=tr><td colspan=9>"+M[omn(i)-1]+" "+(ob.y+(omn(i)>=11?0:1))+"</td></tr>"):"")+"<tr><td>"+(i+1)+"</td><td>"+(r.x?"ថ្ងៃ"+DY[(odt(i).getDay()+6)%7]:"សប្ដាហ៍ទី"+"១២៣៤"[i%4])+"</td><td><input type=date data-o='"+i+"|dt' value='"+iso(odt(i))+"' "+(isAdmin?"":"readonly")+"></td><td><select data-o='"+i+"|t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select></td><td><select data-o='"+i+"|o' "+(canEditObs?"":"disabled")+">"+oopt(r.o)+"</select></td><td><select data-o='"+i+"|cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select></td><td><select data-o='"+i+"|tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select></td><td>"+(t===""?"—":t+"/165 · <b>"+lvl(t/165)+"</b>")+(r.status==="pending_consultation"?" <span class=oai-tag title='រង់ចាំពិគ្រោះយោបល់'>⏳ រង់ចាំពិគ្រោះ</span>":"")+"</td><td><button data-of='"+i+"'>បើកទម្រង់</button>"+(r.x&&obsLead()?" <button data-odel='"+i+"' title='លុបការសង្កេតបន្ថែមនេះ'>🗑</button>":"")+"</td></tr>"});
 var ad=$("oadd");if(!ad){ad=document.createElement("div");ad.id="oadd";ad.style.margin="6px 0";$("ov1t").parentNode.insertBefore(ad,$("ov1t"))}
 var adH=obsLead()?"<button type=button data-oadd=1>➕ បន្ថែមការសង្កេតថ្មី (ច័ន្ទ–សុក្រ)</button>":"";if(ad.innerHTML!==adH)ad.innerHTML=adH;
 $("ov1t").innerHTML="<thead><tr><th>ល.រ</th><th>សប្ដាហ៍</th><th>កាលបរិច្ឆេទ</th><th>គ្រូត្រូវសង្កេត</th><th>អ្នកសង្កេត</th><th>ថ្នាក់</th><th>ម៉ោង</th><th>លទ្ធផល</th><th></th></tr></thead><tbody>"+b+"</tbody>"}
@@ -3714,8 +3716,9 @@ function obsErrBanner(){
 }
 function renderO2(){
   try{
+    if(window.OBSAI)OBSAI.pick();   /* ចុចពី 🔔 */
     var warn=obsErrBanner(),VI=obsVisIdx();
-    if(!VI.length){$("oi").innerHTML="";$("of").innerHTML=warn+"<div class=card><p class=note>មិនមានទម្រង់សង្កេតដែលពាក់ព័ន្ធនឹងអ្នកទេ។</p></div>";return}
+    if(!VI.length){if(window.OBSAI)OBSAI.panel(-1);$("oi").innerHTML="";$("of").innerHTML=warn+"<div class=card><p class=note>មិនមានទម្រង់សង្កេតដែលពាក់ព័ន្ធនឹងអ្នកទេ។</p></div>";return}
     if(oc<0||oc>=ob.r.length||VI.indexOf(oc)<0)oc=VI[0];var i=oc,r=ob.r[i]=normObsRow(ob.r[i]);var h=warn;
     $("oi").innerHTML=VI.map(function(k){var x=ob.r[k];return"<option value="+k+(k===i?" selected":"")+">"+(k+1)+". "+obsLbl(k)+" — "+esc(tn(x.t))+"</option>"}).join("");
     var isAdmin = obsLead();
@@ -3733,9 +3736,11 @@ function renderO2(){
     var GL=["ដំណើរការទូទៅនៃការបង្រៀន","១. ចំណុចល្អ — អ្នកសង្កេត","១. ចំណុចល្អ — គ្រូបង្រៀន","២. ចំណុចគួរអភិវឌ្ឍ — អ្នកសង្កេត","២. ចំណុចគួរអភិវឌ្ឍ — គ្រូបង្រៀន","៣. ផែនការកែលម្អសម្រាប់បង្រៀនពេលក្រោយ"];
     h+="<div class=card><h3>ផ្នែកទី៣ ៖ កំណត់ហេតុនៃការសង្កេត</h3><div class=fg>"+GL.map(function(l,j){
       var fieldCanEdit = (canEditObs || (!!who && who.id === r.t));   /* គ្រូត្រូវសង្កេតកែបានទាំង ៦ ប្រអប់នៃផ្នែកទី៣ */
-      return"<div"+(j===0||j===5?" class=full":"")+"><label>"+l+"</label><textarea rows=3 data-g='"+j+"' "+(fieldCanEdit?"":"readonly")+">"+esc(r.g[j])+"</textarea></div>"
+      var held=r.status==="pending_consultation"&&(j===1||j===3);   /* Rules៖ ត្រូវទទេរហូតដល់បញ្ចប់ការពិគ្រោះ */
+      return"<div"+(j===0||j===5?" class=full":"")+"><label>"+l+"</label><textarea rows=3 data-g='"+j+"' "+(held?"placeholder='បំពេញក្រោយពិគ្រោះយោបល់ (ដំណាក់កាលទី២)' ":"")+(fieldCanEdit&&!held?"":"readonly")+">"+esc(r.g[j])+"</textarea></div>"
     }).join("")+"</div></div>";
     $("of").innerHTML=h;
+    if(window.OBSAI)OBSAI.panel(i);
   }catch(err){
     console.error("renderO2:",err);
     $("of").innerHTML=obsErrBanner()+"<div class=card style='border:2px solid #dc2626;background:#fef2f2'><p style='margin:0;color:#991b1b'><b>❌ កំហុសពេលបង្ហាញទម្រង់សង្កេត៖</b> "+esc(err&&err.message?err.message:String(err))+"</p></div>";
@@ -4068,6 +4073,7 @@ function afterTeachers(){
   updateUserInfo();render();
   pgpMount();   /* តួនាទីប្រធាន/អនុប្រធាន ទើបដឹងពីបញ្ជីគ្រូ */
   if(sy.first.obs)trySeed("obs");
+  if(sy.ph2&&window.OBSAI)OBSAI.watch();   /* តួនាទីប្ដូរ → query ថ្មី */
   ["obs","exrpt"].forEach(function(k){   /* តួនាទីទើបដឹង (ប្រធាន/អនុប្រធាន) → subscribe ឡើងវិញ ដើម្បីអានគ្រប់ជួរ */
     if(sy.subd&&sy.subd[k]&&sy.mode&&sy.mode[k]&&sy.mode[k]!==(obsLead()?"all":"own")){
       ((sy.unK&&sy.unK[k])||[]).forEach(function(f){try{f()}catch(e){}});subscribe(k)}});
@@ -4218,7 +4224,7 @@ function srvReady(k){
   if(READY_KEYS.indexOf(k)<0)return;
   setTimeout(function(){refreshSoon();if(window.MONUI&&MONUI.apply){MONUI.apply();MONUI.sync()}},0);
 }
-function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false;sy.profSub=0;sy.gen=(sy.gen||0)+1;if(window.SEC){SEC.on=false;SEC.list=[]}}
+function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false;sy.profSub=0;sy.gen=(sy.gen||0)+1;if(window.OBSAI)OBSAI.stop();if(window.SEC){SEC.on=false;SEC.list=[]}}
 /* ⚡ ចាប់ផ្ដើម Sync (Stale-While-Revalidate + Lazy Subscribe តាមផ្ទាំង)
    ០) Session មិន «ចងចាំខ្ញុំ» (គ្មាន cache Firestore ក្នុងឧបករណ៍)៖ បង្ហាញ snapshot ចុងក្រោយពី sessionStorage ភ្លាម (snapLoad)
    ១) ទិន្នន័យចាំបាច់សម្រាប់ Dashboard (CRIT) មុនគេ · រង់ចាំ Promise.allSettled + Timeout ៣ វិនាទី
@@ -4253,6 +4259,7 @@ function phase2(){
     liveFor(curPage());
     ensureSub(DASH_SUB);
     ensureSub(TAB_SUB[curPage()]);
+    if(window.OBSAI)OBSAI.watch();   /* 🔔 ការសង្កេតរង់ចាំពិគ្រោះ */
     setTimeout(AUTOCLOSE.sweep,8000);   /* ក្រោយទិន្នន័យ Dashboard មកដល់ · នៅពីក្រោយ */
   }
   subProfiles();

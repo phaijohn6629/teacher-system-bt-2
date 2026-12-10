@@ -19,7 +19,8 @@ ok(Object.keys(f).concat(["r","u"]).every(function(k){return up.indexOf(k)>=0})&
 ok(utf8("ab")===2&&utf8("ក")===3&&utf8("é")===2&&utf8("😀")===4&&tooBig(new Array(300002).join("ក"))&&!tooBig("ក"),"size limit counts bytes");
 var rb=R.slice(R.indexOf("match /lpsaved/{id}"),R.indexOf("match /{document=**}",R.indexOf("match /lpsaved/{id}")));
 var al=rb.match(/allow [a-z, ]+:[^;]+;/g);
-ok(al.length===5&&al.every(function(a){return a.indexOf("active()")>0&&a.indexOf("myId()")>0}),"every rule: active teacher + own id");
+ok(al.length===4&&al.every(function(a){return a.indexOf("active()")>0}),"every rule: active teacher");
+ok(al.filter(function(a){return/^allow (create|update|delete)/.test(a)&&a.indexOf("myId()")>0}).length===3&&/allow read: if active\(\);/.test(rb),"any active teacher reads (observer) · writes need own id");
 ok(!/allow (create|update)[^;]*isAdmin/.test(rb)&&R.indexOf("size() <= "+MAXC)>0,"Admin cannot write another teacher's plan · size matches rules");
 /* ids */
 var e={title:"T",steps:[]},id=migId("T001","12_11#3",e);
