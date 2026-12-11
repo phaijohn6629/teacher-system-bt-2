@@ -41,7 +41,7 @@ var applied=[];MAP.teachers.load=function(){};Object.keys(MAP).forEach(function(
 afterTeachers=function(){};migrateRs=function(){};
 function live(){return listeners.filter(function(l){return l.on}).map(function(l){return l.name}).sort()}
 function has(a,x){return a.indexOf(x)>=0}
-var ONCE_COLS=["exrows","cfg/ex","obsrows","cfg/obs","exrpt","cfg/exrpt","wr","ah","lib","profiles"];
+var ONCE_COLS=["exrows","cfg/ex","obsrows","cfg/obs","exrpt","cfg/exrpt","wr/T001","ah","lib","profiles"];
 /* ១) បើក Dashboard លើកដំបូង */
 startSync();phase2();run();
 ok(live().join()==="app/teachers,cfg/rs,rs,tasks","dashboard keeps only 4 listeners: "+live());
@@ -61,12 +61,12 @@ server=[];refreshOnce(true);run();ok(ONCE_COLS.every(function(c){return has(serv
 NOW+=60000;server=[];SIZE.lib=1;localStorage.setItem("ttl_u1_lib?",JSON.stringify({t:NOW,n:4}));fetchOnce("lib",false);run();
 ok(has(server,"lib"),"partial cache falls back to server");SIZE.lib=4;
 /* ៥) បើកផ្ទាំងកែ → live */
-liveFor("p9");run();ok(has(live(),"wr")&&!has(live(),"ah"),"p9 makes wr live only");
-liveFor("p9");ok(live().filter(function(x){return x==="wr"}).length===1,"no duplicate listener");
+liveFor("p9");run();ok(has(live(),"wr/T001")&&!has(live(),"ah"),"p9 makes wr live only");
+liveFor("p9");ok(live().filter(function(x){return x==="wr/T001"}).length===1,"no duplicate listener");
 liveFor("p4");ok(has(live(),"exrows")&&has(live(),"exrpt"),"p4 makes ex+exrpt live");
 /* ៦) សរសេរលើទិន្នន័យអានម្ដង → ប្ដូរទៅ live មុន ហើយរង់ចាំ Server */
 push("ah");ok(has(live(),"ah"),"push() upgrades to live");ok(!srvOk("ah")&&sy.liveT.ah===NOW,"write waits for server confirmation");
-server=[];NOW+=31*60000;refreshOnce(false);run();ok(!has(server,"wr")&&!has(server,"ah"),"live keys are not polled");
+server=[];NOW+=31*60000;refreshOnce(false);run();ok(!has(server,"wr/T001")&&!has(server,"ah"),"live keys are not polled");
 ok(has(server,"lib")&&has(server,"obsrows"),"non-live keys still refresh");
 /* ៧) ចាកចេញ/ចាប់ផ្ដើមឡើងវិញ → live កំណត់ឡើងវិញ */
 listeners=[];startSync();phase2();run();ok(live().length===4,"restart returns to 4 listeners");

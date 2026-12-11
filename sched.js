@@ -285,8 +285,32 @@ function khDateHtml(prefix,dv,ov,ro){
 }
 /* ម៉ោងពី «របាយការណ៍ការងារ» → ជួរ «ប្រធានក្រុម» (h.l) · ខ្លឹមសាររបាយការណ៍ និងមេរៀនពី «សម្រង់អត្ថបទ» → Workplan នៃថ្ងៃដូចគ្នា
    la/wa = តម្លៃដែលបំពេញស្វ័យប្រវត្តិ (ដើម្បីដឹងថា Workplan មិនមែនគ្រូវាយដោយដៃ ហើយដកចេញវិញពេលលុបសកម្មភាព) */
+/* អានរបាយការណ៍ការងារ wr/{tsT} បានទេ (តែ T001/T002 លើ Timesheet ខ្លួនឯង) */
+function wrReadable(){return wrCan()&&tsT===who.id}
+/* គ្មានសិទ្ធិអានរបាយការណ៍៖ បញ្ចូលតែមេរៀនពី «សម្រង់អត្ថបទ» ទៅ Workplan · មិនប៉ះម៉ោង · មិនលុបបន្ទាត់ដែលមកពីរបាយការណ៍ពីមុន
+   cw = បន្ទាត់ដែលមកពីសម្រង់អត្ថបទ (ដឹងថាបន្ទាត់ណាអាចជំនួសបាន) · Workplan វាយដោយដៃ (w!==wa) មិនប៉ះ */
+function cxWorkplan(){
+  if(!inputsReady(["ts","cx","sched"]))return;
+  var cx=window.CXDAYS?window.CXDAYS(tsT,tsMo):{},ds=Object.keys(cx);
+  if(!ds.length)return;
+  var y=+tsMo.slice(0,4),m=+tsMo.slice(5,7),rec=getRec(false)||getRec(true),ch=false;
+  var lines=function(s){return String(s||"").split("\n").filter(Boolean)};
+  rec.days=rec.days||{};
+  ds.forEach(function(d){
+    var cd=rec.days[d];
+    if(cd&&cd.w&&cd.w!==cd.wa)return;
+    var nw=cx[d],was=lines(cd&&cd.cw);
+    var keep=lines(cd&&cd.w).filter(function(x){return was.indexOf(x)<0&&nw.indexOf(x)<0});
+    var tx=nw.concat(keep).join("\n"),cw=nw.join("\n");
+    if(!cd)cd=rec.days[d]=defDay(tsT,y,m,+d);
+    if(cd.w!==tx||cd.wa!==tx||cd.cw!==cw){cd.w=tx;cd.wa=tx;cd.cw=cw;ch=true}
+  });
+  if(ch)saveT();
+}
 function wrSync(){
-  if(!canEd(tsT)||typeof wr==="undefined")return;
+  if(!canEd(tsT))return;
+  if(!wrReadable())return cxWorkplan();   /* ❗ របាយការណ៍ទទេក្នុង memory មិនមែនមានន័យថាត្រូវលុបម៉ោង */
+  if(typeof wr==="undefined")return;
   if(!inputsReady(["ts","wr","cx","sched"]))return;   /* ប្រភពមិនទាន់មកដល់ → កុំលុបខ្លឹមសារ/ម៉ោងស្វ័យប្រវត្តិ */
   var y=+tsMo.slice(0,4),m=+tsMo.slice(5,7),n=dim(y,m),by={},ch=false;
   (wr.r[tsT]||[]).forEach(function(e){
@@ -359,7 +383,7 @@ function renderTS(){
    "<div><label>រហូតដល់</label><input type=date data-f='to' value='"+esc(rec?rec.to:iso(y,m,n))+"' "+(ro?"readonly":"")+"></div>"+
    "<div><label>ផ្សេងៗ (បើមានសូមបញ្ជាក់)</label><input data-f='ex' value='"+esc((rec&&rec.ex)||"")+"' "+(ro?"readonly":"")+"></div>"+
    "</div>";
-  h+="<p class=note style='margin:4px 0 8px'>💡 ម៉ោង «ប្រធានក្រុម» (ពី «របាយការណ៍ការងារ») និង Workplan (ពី «របាយការណ៍ការងារ» និងមេរៀនក្នុង «សម្រង់អត្ថបទ») ត្រូវបានបំពេញដោយស្វ័យប្រវត្តិ (Workplan ដែលបានវាយដោយដៃមិនត្រូវជំនួសទេ)។</p>";
+  h+="<p class=note style='margin:4px 0 8px'>💡 "+(wrReadable()?"ម៉ោង «ប្រធានក្រុម» (ពី «របាយការណ៍ការងារ») និង Workplan (ពី «របាយការណ៍ការងារ» និងមេរៀនក្នុង «សម្រង់អត្ថបទ»)":"Workplan (ពីមេរៀនក្នុង «សម្រង់អត្ថបទ»)")+" ត្រូវបានបំពេញដោយស្វ័យប្រវត្តិ (Workplan ដែលបានវាយដោយដៃមិនត្រូវជំនួសទេ)។</p>";
   h+="<div class=wrap><table class=tsg id=tsG><thead><tr><th>ថ្ងៃទី</th><th>បរិយាយ</th>"+HC.map(function(c){return"<th title='"+esc(c[1])+"'>"+c[2]+"</th>"}).join("")+"<th style='min-width:240px'>ផែនការសកម្មភាព (Workplan)</th></tr></thead><tbody>";
   for(var d=1;d<=n;d++){
     var cd=curDay(rec,y,m,d),on=inRange(rec,y,m,d),wd=new Date(y,m-1,d).getDay(),rest=cd.st==="ឈប់សម្រាក"||cd.st==="បុណ្យជាតិ";
@@ -491,13 +515,22 @@ $("tsBody").onclick=function(e){
   rec.ft[p==="d"?"kt":"mk"]="";saveT();renderTS();
   notify("បានកំណត់ថ្ងៃទី "+kh(best.getDate())+" ខែ"+M[best.getMonth()]+" "+kh(best.getFullYear()));
 };
+function wrKeep(nd,old){
+  ["wa","cw"].forEach(function(k){if(old[k]!=null)nd[k]=old[k]});
+  [["la","l"],["va","v"]].forEach(function(q){if(old[q[0]]!=null){nd[q[0]]=old[q[0]];nd.h[q[1]]=num(old.h&&old.h[q[1]])}});
+  var xb=num(old.xb),xs=num(old.xs);
+  if(xb){nd.xb=xb;nd.h.b=num(nd.h.b)+xb-xs}
+  if(xs){nd.xs=xs;nd.h.i=num(nd.h.i)+xs}
+}
 $("tsFill").onclick=function(){
   if(!canEd(tsT))return;
   var rec=getRec(true);
   if(!schOf(tsT).length){alert("មិនទាន់មានកាលវិភាគរបស់គ្រូនេះទេ — សូមនាំចូល ឬបញ្ចូលក្នុងផ្ទាំង «កាលវិភាគបង្រៀន» មុន។");return}
   if(!confirm("ជំនួសស្ថានភាព និងម៉ោង ទាំងអស់ក្នុងខែនេះដោយតម្លៃតាមកាលវិភាគ? (ផែនការសកម្មភាព Workplan នឹងនៅដដែល)"))return;
   var y=+tsMo.slice(0,4),m=+tsMo.slice(5,7),n=dim(y,m),nw={};
-  for(var d=1;d<=n;d++){var old=rec.days[d];if(old&&old.w){var nd=defDay(tsT,y,m,d);nd.w=old.w;nw[d]=nd}}
+  var rd=wrReadable();   /* អានរបាយការណ៍មិនបាន → រក្សាម៉ោងដែលមកពីរបាយការណ៍ (គណនាឡើងវិញមិនបាន) */
+  for(var d=1;d<=n;d++){var old=rec.days[d],kw=!rd&&old&&(old.la!=null||old.va!=null||old.xb||old.xs);
+    if(old&&(old.w||kw)){var nd=defDay(tsT,y,m,d);nd.w=old.w||"";if(!rd)wrKeep(nd,old);nw[d]=nd}}
   rec.days=nw;   /* ថ្ងៃគ្មាន Workplan → ប្រើតម្លៃពីកាលវិភាគផ្ទាល់ */
   saveT();renderTS();notify("បានបំពេញម៉ោងតាមកាលវិភាគ");
 };

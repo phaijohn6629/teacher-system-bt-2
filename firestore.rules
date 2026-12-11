@@ -59,8 +59,9 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     // ទិន្នន័យចាស់ (document ធំ) → Admin អានបានតែដើម្បីបំលែង មិនអាចសរសេរ
+    // app/wr = ច្បាប់ចម្លងចាស់នៃរបាយការណ៍ការងារ → គ្មាននរណាអានបាន (មើល match /wr ខាងក្រោម)
     match /app/{legacy} {
-      allow read: if isAdmin();
+      allow get: if isAdmin() && legacy != 'wr';
       allow write: if false;
     }
 
@@ -86,13 +87,15 @@ service cloud.firestore {
       allow create, update: if (isAdmin() || isOwner(tid)) && request.resource.data.o == tid;
       allow delete: if isAdmin();
     }
-    // របាយការណ៍ និងស្នាដៃ៖ ម្ចាស់ ឬ Admin តែប៉ុណ្ណោះ អាន/សរសេរ
-    // (ការ Query របស់គ្រូត្រូវមាន where("o","==", ID ខ្លួនឯង) — កម្មវិធីធ្វើរួចហើយ)
+    // របាយការណ៍ការងារ (ផ្ទាំង p9)៖ តែ T001 និង T002 · ម្នាក់ៗលើឯកសារខ្លួនឯងប៉ុណ្ណោះ · Admin មិនអាចរំលងបាន
+    // (កម្មវិធីអានដោយ get ឯកសារ wr/{ID ខ្លួន} ផ្ទាល់ មិនមែន query) · ត្រូវដូច wrCan() ក្នុង script.js
+    function wrOwner(tid) { return active() && myId() == tid && tid in ['T001', 'T002']; }
     match /wr/{tid} {
-      allow read: if isAdmin() || isOwner(resource.data.o);
-      allow create, update: if (isAdmin() || isOwner(tid)) && request.resource.data.o == tid;
-      allow delete: if isAdmin();
+      allow read, delete: if wrOwner(tid);
+      allow create, update: if wrOwner(tid) && request.resource.data.o == tid;
     }
+    // ស្នាដៃ៖ ម្ចាស់ ឬ Admin តែប៉ុណ្ណោះ អាន/សរសេរ
+    // (ការ Query របស់គ្រូត្រូវមាន where("o","==", ID ខ្លួនឯង) — កម្មវិធីធ្វើរួចហើយ)
     match /ah/{tid} {
       allow read: if isAdmin() || isOwner(resource.data.o);
       allow create, update: if (isAdmin() || isOwner(tid)) && request.resource.data.o == tid;

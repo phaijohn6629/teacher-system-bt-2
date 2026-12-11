@@ -75,6 +75,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p9 «របាយការណ៍ការងារ» private to T001/T002 (2026-12-11, committed; `firestore.rules` published by the user) — `firestore.rules`, `script.js`, `sched.js`, `storeadm.js`, `style.css`, `tests/wraccess.js`, `sw.js` v288
+- `wr/{id}`: read/write/delete only when `myId()==id` and id is T001 or T002. **No Admin override**; legacy `app/wr` is unreadable (so `app` is read document by document in Backup). `wrCan()` (script.js) must match `wrOwner()` (rules). The app reads `wr/{own}` with a doc listener, never a query.
+- Existing `wr` documents of other teachers stay in Firestore, hidden. The app never deletes a `wr` document. Backup contains only the signed-in user's report; Restore restores only that one.
+- p13 stays open to everyone. When `wr/{tsT}` is not readable, `wrSync()` runs `cxWorkplan()` only (excerpt → Workplan, adds without erasing; field `cw` = excerpt lines) and «⚡ បំពេញម៉ោង» keeps report-derived hours (`wrKeep`).
+- Preferences are per account (`wrMeta_{id}`). Menus are hidden unless `body.wr-ok`.
+
 ### ✅ p23 career path dashboard + «កំណត់ត្រាគន្លងអាជីព» tracking (2026-12-11, committed; `firestore.rules` published by the user) — `pgplead.js`, `pgp.js`, `script.js`, `style.css`, `tests/pgp.js`, `sw.js` v287
 - Supersedes the p23 access notes below. **Only T001 writes** `pgpsub`/`pgpcon` (`careerHead()` in rules; deputy and other Admins cannot). Personal plan/log (`pgp.js`) = T001 + Admin only. Every teacher (not monitors) has the p23 menu.
 - Others are read-only: `get` of `pgpsub/{y}_{ownId}` and `pgpsub/{y}_summary`, and `pgpcon` where `t` = own id. The staff view must never contain inputs or read other teachers' docs (tested).

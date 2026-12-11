@@ -19,7 +19,8 @@ sy.srv.rs[1]=1;ok(inputsReady(["rs","cx"]),"all subs → ready");ok(!inputsReady
 ok(/var was=srvOk\(k\);[\s\S]{0,300}onData\(k\);\s*if\(!was&&srvOk\(k\)\)srvReady\(k\)/.test(SC),"listener fires srvReady on first server confirmation");
 /* ៣) wrSync / cxSyncFuture / tWrite ៖ ប្រភពមិនទាន់មក → គ្មានការអាន/សរសេរអ្វីទាំងអស់ */
 var READY=false,touched=[],asked=[];inputsReady=function(k){asked=k;return READY};   /* ជំនួសអនុគមន៍ពិតដែល eval ខាងលើ */
-function canEd(){return true}var wr={r:{}},tsT="T1",cxT="T1";
+function canEd(){return true}function wrCan(){return true}var wr={r:{}},tsT="T1",cxT="T1",who={id:"T1"};
+eval(grab(SH,"function wrReadable(){","\n"));
 function getRec(){touched.push("ts");throw "reached"}
 function cxRec(){touched.push("cx");return null}
 var tsMo="2026-12";function dim(){touched.push("dim");throw "reached"}
@@ -32,7 +33,7 @@ eval(grab(EX,"function cxSyncFuture(){","\nfunction renderCx"));
 READY=false;ok(!reached(cxSyncFuture),"cxSyncFuture blocked until ready");ok(asked.indexOf("sched")>=0&&asked.indexOf("cx")>=0,"cxSyncFuture waits for cx+sched");
 READY=true;ok(reached(cxSyncFuture),"cxSyncFuture runs when ready");
 ok(/if\(inputsReady\(\["cx","sched"\]\)&&\(!r0\|\|!r0\.auto\)/.test(EX),"auto-fill waits for cx+sched");
-var who={id:"T1"},FB={runTransaction:function(){}},window={FB:FB},mcd={r:{}};function isMon(){return false}
+var FB={runTransaction:function(){}},window={FB:FB},mcd={r:{}};function isMon(){return false}
 var Obj=Object;Object.defineProperty(mcd,"r",{get:function(){touched.push("mc");return{}}});
 eval(grab(MO,"function tWrite(){","\nvar _push"));
 READY=false;ok(!reached(tWrite),"tWrite blocked until ready");ok(["teachers","rs","mc","sched","cx"].every(function(k){return asked.indexOf(k)>=0}),"tWrite waits for all sources");

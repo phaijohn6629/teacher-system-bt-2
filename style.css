@@ -2065,3 +2065,6 @@ dialog#anDlg[open]{animation:anUp .25s ease}
 .cp-con summary{cursor:pointer;line-height:1.9}
 .cp-goal{margin:8px 0 0;line-height:1.8}.cp-goal p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:760px){.cp-mine{grid-template-columns:minmax(0,1fr)}.cp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 📝 របាយការណ៍ការងារ (p9)៖ ប៊ូតុងចូលបង្ហាញតែគណនី T001 · T002 (body.wr-ok) */
+body:not(.wr-ok) [data-p="p9"],body:not(.wr-ok) [data-go="p9"]{display:none!important}
