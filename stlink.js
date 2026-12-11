@@ -1,5 +1,8 @@
 /* ========================================================================
-   📲 តំណលទ្ធផលផ្ទាល់ខ្លួនរបស់សិស្ស (student.html#r=…) · គ្មាន Firestore · គ្មាន Login
+   📲 លទ្ធផលផ្ទាល់ខ្លួនរបស់សិស្ស (student.html) · គ្មាន Login
+   ១) កូដសិស្ស (student.html#k=XXXXXXXXXX ឬវាយកូដ ១០ តួ)៖ អាន stres/{កូដ} តាម REST → ខែថ្មី/ដែលកែ ទាញស្វ័យប្រវត្តិ
+      រក្សាកូដក្នុង localStorage rmp_stu_code · ខែដែលគ្រូដកចេញ ត្រូវលុបពីទូរស័ព្ទ · គ្មានអ៊ីនធឺណិត → បង្ហាញច្បាប់ដែលបានរក្សា
+   ២) តំណបម្រុង (student.html#r=…) · ទិន្នន័យទាំងអស់នៅក្នុងតំណ មិនប្រើ Firestore
    - គ្រូ (analysis.js)៖ ទិន្នន័យសិស្សម្នាក់ → STL.pack() → ដាក់ក្រោយ # នៃតំណ (មិនផ្ញើទៅ Server)
    - សិស្ស (student.html)៖ បើកតំណ ឬបិទភ្ជាប់សារ → STL.unpack() → រក្សាក្នុង localStorage rmp_stu_res
    - practice.html៖ STL.practiceNav() លាក់របារផ្ទាំងពេលកំពុងប្រឡង ៦ កម្រិត
@@ -13,6 +16,10 @@ var KEY="rmp_stu_res",KEEP=12,MAXCODE=12000,MAXJSON=100000;
 var MAX={tests:6,lessons:12,weak:8,paper:3,items:8};
 var MONTHS=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
 var GO=/^g=\d{1,3}&l=\d{1,3}&v=[1-6](&p=\d{1,2})?$/;
+/* 🔑 កូដសិស្ស៖ ៣២ តួ គ្មាន O/0 និង I/1 */
+var LKEY="rmp_stu_code",ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",CODE=/^[A-HJ-NP-Z2-9]{10}$/,MONTH=/^\d{4}-(0[1-9]|1[0-2])$/;
+var REST="https://firestore.googleapis.com/v1/projects/math-teacher-system-bt/databases/(default)/documents/stres/";
+var APIKEY="AIzaSyAtfudfLGNHCFYUwGxLM8_lfSZ-jYWQ6J8",WAIT=12000,AGAIN=60000;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function kn(n){return String(n).replace(/\d/g,function(d){return"០១២៣៤៥៦៧៨៩"[d]})}
@@ -109,6 +116,84 @@ function message(o,url){
     "🔒 តំណនេះសម្រាប់អ្នកតែម្នាក់ · សូមកុំផ្ញើបន្ត"].join("\n");
 }
 
+/* ---------- 🔑 កូដសិស្ស ---------- */
+function normCode(s){var c=String(s==null?"":s).toUpperCase().replace(/[\s\u200b-]+/g,"");return CODE.test(c)?c:""}
+function fmtCode(c){return c.slice(0,5)+"-"+c.slice(5)}
+/* អត្ថបទ → កូដ ៖ តំណ #k= · កូដសុទ្ធ · ឬ «XXXXX-XXXXX» ក្នុងសារ */
+function extractKey(text){
+  var s=String(text||"").trim(),m=/[#&]k=([A-Za-z0-9-]+)/.exec(s);
+  if(m)return normCode(m[1]);
+  if(s.length<=20&&normCode(s))return normCode(s);
+  m=/(?:^|[^A-Za-z0-9_-])([A-HJ-NP-Za-hj-np-z2-9]{5}-[A-HJ-NP-Za-hj-np-z2-9]{5})(?![A-Za-z0-9_-])/.exec(s);
+  return m?normCode(m[1]):"";
+}
+function codeMessage(name,cls,code,base){
+  return["សួស្ដី "+name+" 👋","នេះជាកូដផ្ទាល់ខ្លួនសម្រាប់មើលលទ្ធផលសិក្សា (ថ្នាក់ "+cls+")៖","","🔑 "+fmtCode(code),
+    "","👉 ចុចតំណនេះ៖",base+"#k="+code,
+    "","📱 បើប្រើ App «Rian Math សិស្ស»៖ បើក App → «📊 លទ្ធផល & បំប៉ន» → វាយកូដខាងលើ (ធ្វើតែម្ដង)",
+    "🔒 កូដនេះដូចលេខសម្ងាត់ · សូមកុំផ្ញើបន្ត"].join("\n");
+}
+/* ឯកសារ Firestore REST → object ធម្មតា (តែ string និង map ដែល stres ប្រើ) */
+function restVal(v){return!v?null:"stringValue"in v?v.stringValue:"mapValue"in v?restObj(v.mapValue.fields):null}
+function restObj(f){var o={};Object.keys(f||{}).forEach(function(k){o[k]=restVal(f[k])});return o}
+function headOf(d){
+  if(!d||!str(d.name,80))return null;
+  var m={};Object.keys(d.months||{}).forEach(function(k){if(MONTH.test(k)&&typeof d.months[k]==="string")m[k]=d.months[k]});
+  return{name:str(d.name,80),cls:str(d.cls,40),months:m};
+}
+function monthRec(d,mo){
+  if(!d||typeof d.j!=="string"||d.j.length>MAXJSON)return null;
+  try{var r=clean(JSON.parse(d.j));return r&&r.mo===mo?r:null}catch(e){return null}
+}
+/* → Promise<object|null (គ្មានឯកសារ)> · error.message = "denied" | "busy" | "net" */
+function cloudGet(id){
+  var ac=typeof AbortController==="function"?new AbortController():null,t;
+  var limit=new Promise(function(ok,no){t=root.setTimeout(function(){if(ac)ac.abort();no(new Error("net"))},WAIT)});
+  var req=root.fetch(REST+encodeURIComponent(id)+"?key="+APIKEY,{cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){
+    if(r.status===404)return null;
+    if(!r.ok)throw new Error(r.status===403?"denied":r.status===429?"busy":"net");
+    return r.json().then(function(j){return restObj(j.fields)});
+  }).catch(function(e){throw new Error(e&&(e.message==="denied"||e.message==="busy")?e.message:"net")});
+  return Promise.race([req,limit]).then(function(x){root.clearTimeout(t);return x},function(e){root.clearTimeout(t);throw e});
+}
+function netMsg(e){
+  return e&&e.message==="denied"?"⚠️ ប្រព័ន្ធមិនទាន់អនុញ្ញាតឱ្យមើលតាមកូដ · សូមប្រាប់គ្រូ":
+    e&&e.message==="busy"?"⚠️ ប្រព័ន្ធរវល់ពេក · សូមសាកម្ដងទៀតពេលក្រោយ":"📶 មិនអាចពិនិត្យលទ្ធផលថ្មីបានទេ · សូមពិនិត្យអ៊ីនធឺណិត";
+}
+/* ត្រូវទាញខែណា និងលុបខែណា · link = {c,n,cls,m:{ខែ:{u,id}}} */
+function syncPlan(link,head,recs){
+  var have={};recs.forEach(function(r){have[idOf(r)]=1});
+  return{
+    fetch:Object.keys(head.months).sort().reverse().slice(0,KEEP).filter(function(mo){var x=link.m[mo];return!x||x.u!==head.months[mo]||!have[x.id]}),
+    drop:Object.keys(link.m).filter(function(mo){return!(mo in head.months)})
+  };
+}
+/* កំណត់ត្រាដែលបានមកពីកូដ */
+function without(recs,link,months){
+  var ids={};(months||Object.keys(link.m)).forEach(function(mo){if(link.m[mo])ids[link.m[mo].id]=1});
+  return recs.filter(function(r){return!ids[idOf(r)]});
+}
+/* got = [{mo,rec|null}] · → {recs,link} (មិនកែ input) */
+function applySync(recs,link,head,got,drop){
+  var m=Object.assign({},link.m),out=without(recs,link,drop);
+  drop.forEach(function(mo){delete m[mo]});
+  got.forEach(function(g){
+    out=without(out,{m:m},[g.mo]);
+    if(g.rec){out=merge(out,g.rec);m[g.mo]={u:head.months[g.mo],id:idOf(g.rec)}}
+    else delete m[g.mo];
+  });
+  return{recs:out,link:{c:link.c,n:head.name,cls:head.cls,m:m}};
+}
+function readLink(){
+  try{
+    var o=JSON.parse(root.localStorage.getItem(LKEY)||"null"),c=o&&normCode(o.c),m={};
+    if(!c)return null;
+    Object.keys(o.m||{}).forEach(function(k){var x=o.m[k];if(MONTH.test(k)&&x&&typeof x.id==="string")m[k]={u:String(x.u||""),id:x.id}});
+    return{c:c,n:str(o.n,80),cls:str(o.cls,40),m:m};
+  }catch(e){return null}
+}
+function writeLink(l){try{if(l)root.localStorage.setItem(LKEY,JSON.stringify(l));else root.localStorage.removeItem(LKEY);return true}catch(e){return false}}
+
 /* ---------- ការរក្សាទុកក្នុងឧបករណ៍ ---------- */
 function idOf(r){return r.name+"|"+r.cls+"|"+r.mo}
 /* កំណត់ត្រាថ្មីជំនួសកំណត់ត្រាចាស់ (សិស្ស+ថ្នាក់+ខែ ដូចគ្នា) · ខែថ្មីមុន */
@@ -146,10 +231,13 @@ function html(r){
 function app(){
   var doc=root.document,$=function(i){return doc.getElementById(i)};
   var box=$("res"),exams=$("app"),all=read(),cur=0,msg="";
+  /* link = កូដដែលបានភ្ជាប់ · ask = រង់ចាំសិស្សបញ្ជាក់ឈ្មោះ · busy = កំពុងពិនិត្យ · checked = ពិនិត្យចុងក្រោយ · note = បញ្ហាបណ្ដាញ */
+  var link=readLink(),ask=null,busy="",checked=0,note="";
   function setHash(h){try{root.history.replaceState(null,"",root.location.pathname+root.location.search+h)}catch(e){}}
+  function shown(){return!box.hidden}
   function gradeNow(){
     var c="";try{c=root.localStorage.getItem("rmp_stu_cls")||""}catch(e){}
-    var m=/^\D*?(\d+)/.exec(c||(all[cur]&&all[cur].cls)||"");
+    var m=/^\D*?(\d+)/.exec(c||(link&&link.cls)||(all[cur]&&all[cur].cls)||"");
     return m&&+m[1]>=7&&+m[1]<=12?+m[1]:0;
   }
   function tabs(on){
@@ -158,32 +246,105 @@ function app(){
       if(a.dataset.tab==="prac"){var g=gradeNow();a.setAttribute("href","practice.html"+(g?"#g="+g:""))}
     });
   }
+  function linkCard(){
+    return"<div class='card st-key'><div><b>🔑 "+esc(link.n)+"</b><span class=note>ថ្នាក់ "+esc(link.cls)+" · កូដ ••••• "+esc(link.c.slice(5))+"</span></div>"+
+      "<button type=button class='btn alt' id=stSync"+(busy?" disabled":"")+">"+(busy?"⏳ កំពុងពិនិត្យ…":"🔄 ពិនិត្យលទ្ធផលថ្មី")+"</button>"+
+      (note&&!busy?"<p class=note role=status>"+esc(note)+"</p>":"")+"</div>";
+  }
   function paint(){
     if(cur>=all.length)cur=0;
+    var old=$("stIn"),typed=old?old.value:"",focused=old&&doc.activeElement===old,det=box.querySelector("details"),opened=det&&det.open;
     var r=all[cur],many=all.some(function(x){return x.name!==all[0].name});
-    var paste="<textarea id=stIn rows=3 placeholder='បិទភ្ជាប់តំណ ឬសារដែលគ្រូផ្ញើ នៅទីនេះ' autocomplete=off autocapitalize=off spellcheck=false></textarea><button type=button class=btn id=stOk>✅ បើកលទ្ធផល</button>";
+    var paste="<textarea id=stIn rows=2 aria-label='កូដ ឬតំណពីគ្រូ' placeholder='វាយកូដ ១០ តួ ឬបិទភ្ជាប់សារពីគ្រូ' autocomplete=off autocapitalize=characters spellcheck=false></textarea><button type=button class=btn id=stOk>✅ បើកលទ្ធផល</button>";
     var h=msg?"<div class='card st-msg' role=alert>"+esc(msg)+"</div>":"";
-    if(!r)h+="<div class=card><div class='msg' style='padding:6px 0 12px'><div class=big>📊</div><h2>មិនទាន់មានលទ្ធផលទេ</h2><p class=note>សុំតំណលទ្ធផលផ្ទាល់ខ្លួនពីគ្រូ រួចចុចតំណនោះ ឬចម្លងមកបិទភ្ជាប់ខាងក្រោម</p></div>"+paste+"</div>";
+    if(ask)h+="<div class='card st-ask'><div class=big>👤</div><p class=note>តើនេះជាអ្នកមែនទេ?</p><h2>"+esc(ask.head.name)+"</h2><p class=note>ថ្នាក់ "+esc(ask.head.cls)+"</p>"+
+      "<button type=button class=btn id=stYes>✅ មែន ជាខ្ញុំ</button><button type=button class='btn alt' id=stNo>❌ មិនមែនខ្ញុំទេ</button></div>";
     else{
-      if(all.length>1)h+="<div class=card><label class=st-sel>📅 ជ្រើសខែ<select id=stMo>"+all.map(function(x,i){return"<option value="+i+(i===cur?" selected":"")+">"+monthName(x.mo)+(many?" · "+esc(x.name):"")+"</option>"}).join("")+"</select></label></div>";
-      h+=html(r)+"<details class=card><summary>📋 បិទភ្ជាប់តំណថ្មីពីគ្រូ</summary>"+paste+"</details>"+
-        "<button type=button class='btn alt st-del' id=stDel>🗑️ លុបលទ្ធផលពីឧបករណ៍នេះ</button><p class=note style='text-align:center'>ប្រើទូរស័ព្ទរួមគ្នា? សូមលុបមុនប្រគល់ឱ្យអ្នកផ្សេង · លទ្ធផលនេះសម្រាប់ជួយរៀន មិនមែនព្រឹត្តិបត្រផ្លូវការទេ</p>";
+      if(busy==="find")h+="<div class='card msg'><div class=big>⏳</div>កំពុងស្វែងរកកូដ…</div>";
+      if(link)h+=linkCard();
+      if(!r){
+        if(link)h+="<div class=card><p style='margin:0'>"+(busy?"⏳ កំពុងទាញលទ្ធផល…":"📭 គ្រូមិនទាន់បង្ហោះលទ្ធផលទេ · កូដរបស់អ្នកភ្ជាប់រួចហើយ ពេលគ្រូបង្ហោះ វានឹងចេញនៅទីនេះ")+"</p></div><details class=card><summary>🔑 ប្ដូរកូដ ឬបិទភ្ជាប់តំណពីគ្រូ</summary>"+paste+"</details>";
+        else h+="<div class=card><div class='msg' style='padding:6px 0 12px'><div class=big>📊</div><h2>មើលលទ្ធផលរបស់អ្នក</h2><p class=note>វាយកូដផ្ទាល់ខ្លួនដែលគ្រូឱ្យ (ធ្វើតែម្ដង) ឬបិទភ្ជាប់សារពីគ្រូ</p></div>"+paste+"</div>";
+      }else{
+        if(all.length>1)h+="<div class=card><label class=st-sel>📅 ជ្រើសខែ<select id=stMo>"+all.map(function(x,i){return"<option value="+i+(i===cur?" selected":"")+">"+monthName(x.mo)+(many?" · "+esc(x.name):"")+"</option>"}).join("")+"</select></label></div>";
+        h+=html(r)+"<details class=card><summary>"+(link?"🔑 ប្ដូរកូដ ឬបិទភ្ជាប់តំណពីគ្រូ":"🔑 វាយកូដ ឬបិទភ្ជាប់តំណថ្មីពីគ្រូ")+"</summary>"+paste+"</details>";
+      }
+      if(r||link)h+="<button type=button class='btn alt st-del' id=stDel>🗑️ លុបលទ្ធផល"+(link?" និងកូដ":"")+"ពីឧបករណ៍នេះ</button><p class=note style='text-align:center'>ប្រើទូរស័ព្ទរួមគ្នា? សូមលុបមុនប្រគល់ឱ្យអ្នកផ្សេង · លទ្ធផលនេះសម្រាប់ជួយរៀន មិនមែនព្រឹត្តិបត្រផ្លូវការទេ</p>";
     }
     box.innerHTML=h;
+    var inp=$("stIn");
+    if(opened&&box.querySelector("details"))box.querySelector("details").open=true;
+    if(inp&&typed){inp.value=typed;if(focused)inp.focus()}
     if($("stMo"))$("stMo").onchange=function(){cur=+this.value;msg="";paint()};
-    $("stOk").onclick=function(){var c=extract($("stIn").value);if(!c){msg="⚠️ រកមិនឃើញតំណលទ្ធផលក្នុងអត្ថបទនេះទេ · សូមចម្លងសារពីគ្រូទាំងមូល";paint();return}open(c)};
+    if($("stOk"))$("stOk").onclick=submit;
+    if($("stSync"))$("stSync").onclick=function(){msg="";sync()};
+    if($("stYes"))$("stYes").onclick=accept;
+    if($("stNo"))$("stNo").onclick=function(){ask=null;msg="មិនបានភ្ជាប់ទេ · សូមពិនិត្យកូដ ឬសួរគ្រូ";paint()};
     if($("stDel"))$("stDel").onclick=function(){
-      if(!root.confirm("លុបលទ្ធផលទាំងអស់ពីឧបករណ៍នេះ?"))return;
+      if(!root.confirm("លុបលទ្ធផលទាំងអស់"+(link?" និងកូដ":"")+"ពីឧបករណ៍នេះ?"))return;
       try{root.localStorage.removeItem(KEY)}catch(e){}
-      all=[];cur=0;msg="";paint();tabs("res");
+      writeLink(null);link=null;ask=null;busy="";note="";all=[];cur=0;msg="";paint();tabs("res");
     };
   }
-  function show(on){
+  function submit(){
+    var v=$("stIn").value,c=extract(v),k=c?"":extractKey(v);
+    $("stIn").value="";
+    if(c)open(c);
+    else if(k)useCode(k);
+    else{msg="⚠️ កូដមិនត្រឹមត្រូវ · កូដមាន ១០ តួ (ឧ. ABCDE-23456) ឬចម្លងសារពីគ្រូទាំងមូល";paint();$("stIn")&&($("stIn").value=v)}
+  }
+  /* កូដថ្មី → រកឈ្មោះ រួចសួរបញ្ជាក់មុនរក្សាទុក */
+  function useCode(code){
+    msg="";ask=null;
+    if(link&&link.c===code){paint();return sync()}
+    busy="find";paint();
+    return cloudGet(code).then(function(d){
+      var head=headOf(d);busy="";
+      if(!head)msg="⚠️ រកកូដ "+fmtCode(code)+" មិនឃើញ · សូមពិនិត្យតួអក្សរ ឬសុំកូដថ្មីពីគ្រូ";
+      else ask={code:code,head:head};
+      paint();
+    },function(e){busy="";msg=netMsg(e);paint()});
+  }
+  function accept(){
+    if(!ask)return;
+    if(link)all=without(all,link);   /* កូដមុន (សិស្សផ្សេង) → ដកលទ្ធផលរបស់កូដនោះចេញ */
+    link={c:ask.code,n:ask.head.name,cls:ask.head.cls,m:{}};
+    ask=null;cur=0;
+    msg=writeLink(link)&&write(all)?"":"⚠️ ឧបករណ៍នេះមិនអាចរក្សាទុកបានទេ · បិទទំព័រ ត្រូវវាយកូដម្ដងទៀត";
+    tabs("res");sync();
+  }
+  function sync(){
+    if(!link||busy)return;
+    var code=link.c,newest="";
+    function still(){return link&&link.c===code}
+    busy="sync";note="";paint();
+    return cloudGet(code).then(function(d){
+      if(!still())return;
+      var head=headOf(d);
+      if(!head){
+        all=without(all,link);write(all);writeLink(null);link=null;cur=0;
+        msg="⚠️ កូដនេះលែងប្រើបានទៀតហើយ · សូមសុំកូដថ្មីពីគ្រូ";return;
+      }
+      var P=syncPlan(link,head,all);
+      return Promise.all(P.fetch.map(function(mo){return cloudGet(code+"_"+mo).then(function(x){return{mo:mo,rec:monthRec(x,mo)}})})).then(function(got){
+        if(!still())return;
+        var was=all[cur]?idOf(all[cur]):"",had=Object.keys(link.m),R=applySync(all,link,head,got,P.drop);
+        got.some(function(g){if(g.rec&&had.indexOf(g.mo)<0){newest=idOf(g.rec);return true}return false});   /* got = ខែថ្មីមុន */
+        all=R.recs;link=R.link;write(all);writeLink(link);
+        /* ខែថ្មីមកដល់ → បង្ហាញខែថ្មី · បើមិនមាន → នៅខែដែលកំពុងមើល */
+        var want=newest||was;cur=0;
+        all.some(function(r,i){if(idOf(r)===want){cur=i;return true}return false});
+      });
+    }).catch(function(e){if(still())note=netMsg(e)}).then(function(){busy="";checked=Date.now();if(shown())paint();tabs(shown()?"res":"exam")});
+  }
+  function show(on,noSync){
     var res=on==="res";
     doc.body.classList.toggle("vres",res);box.hidden=!res;exams.hidden=res;
-    if(res)paint();tabs(on);
+    if(res){paint();if(link&&!noSync&&!ask&&Date.now()-checked>AGAIN)sync()}
+    tabs(on);
   }
   function open(code){
+    ask=null;
     return unpack(code).then(function(r){
       all=merge(read().length?read():all,r);
       msg=write(all)?"":"⚠️ ឧបករណ៍នេះមិនអាចរក្សាទុកបានទេ · បិទទំព័រ លទ្ធផលនឹងបាត់";
@@ -195,11 +356,20 @@ function app(){
     });
   }
   function route(){
-    var h=root.location.hash,m=/^#r=([A-Za-z0-9_-]*)/.exec(h);
+    var h=root.location.hash,m=/^#r=([A-Za-z0-9_-]*)/.exec(h),k=/^#k=([A-Za-z0-9-]*)/.exec(h);
     if(m){setHash("#results");return open(m[1])}   /* ដកទិន្នន័យចេញពីរបារអាសយដ្ឋាន និងប្រវត្តិ */
+    if(k){
+      setHash("#results");var code=normCode(k[1]);msg="";
+      if(code&&link&&link.c===code){show("res");return}
+      show("res",true);
+      if(code)return useCode(code);
+      msg="⚠️ តំណកូដមិនពេញលេញ · សូមវាយកូដដោយដៃ";return paint();
+    }
     msg="";show(h==="#results"?"res":"exam");
   }
   root.addEventListener("hashchange",route);
+  doc.addEventListener("visibilitychange",function(){if(!doc.hidden&&shown()&&link&&!ask&&Date.now()-checked>AGAIN)sync()});
+  root.addEventListener("online",function(){if(shown()&&link&&!ask&&note)sync()});
   route();
 }
 
@@ -213,5 +383,5 @@ function practiceNav(){
   sync();
 }
 
-root.STL={clean:clean,pack:pack,unpack:unpack,plainCode:plainCode,extract:extract,message:message,merge:merge,html:html,monthName:monthName,app:app,practiceNav:practiceNav,MAX:MAX};
+root.STL={ALPHA:ALPHA,normCode:normCode,fmtCode:fmtCode,extractKey:extractKey,codeMessage:codeMessage,restObj:restObj,headOf:headOf,monthRec:monthRec,syncPlan:syncPlan,applySync:applySync,without:without,cloudGet:cloudGet,clean:clean,pack:pack,unpack:unpack,plainCode:plainCode,extract:extract,message:message,merge:merge,html:html,monthName:monthName,app:app,practiceNav:practiceNav,MAX:MAX};
 })(typeof window!=="undefined"?window:this);

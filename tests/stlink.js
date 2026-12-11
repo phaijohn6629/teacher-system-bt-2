@@ -73,4 +73,38 @@ var many=[];for(var i=1;i<=12;i++)many=S.merge(many,m("a","2025-"+(i<10?"0":"")+
 many=S.merge(many,m("a","2026-01",1));
 eq([many.length,many[0].mo,many[11].mo],[12,"2026-01","2025-02"],"keeps the 12 newest");
 
+/* ---------- 🔑 កូដសិស្ស ---------- */
+var K="ABCDE23456";
+eq([S.normCode("abcde-23456"),S.normCode(" ABCDE 23456 "),S.normCode("ABCDE2345"),S.normCode("ABCDE23450"),S.normCode("ABCDEI3456"),S.normCode(null)],[K,K,"","","",""],"codes: any case, dash or space · wrong length, 0 and I refused");
+eq(S.fmtCode(K),"ABCDE-23456","shown in two groups");
+var cm=S.codeMessage("សិស្ស គំរូ","10NGS-B",K,"https://example.org/student.html");
+ok(cm.indexOf("https://example.org/student.html#k="+K)>=0&&cm.indexOf("ABCDE-23456")>=0,"code message has the link and the code");
+eq([S.extractKey(cm),S.extractKey("abcde-23456"),S.extractKey("ABCDE23456"),S.extractKey("https://x/student.html#k=ABCDE-23456"),S.extractKey("កូដ ABCDE-23456 ណា")],[K,K,K,K,K],"typed, pasted message or link");
+eq([S.extractKey(""),S.extractKey("hello"),S.extractKey(url),S.extractKey(msg)],["","","",""],"an offline result link is not mistaken for a code");
+eq(S.extract(cm),"","a code message is not an offline link");
+var head=S.headOf(S.restObj({name:{stringValue:"ដារា"},cls:{stringValue:"10A"},o:{stringValue:"T1"},months:{mapValue:{fields:{"2026-12":{stringValue:"t1"},"2027-01":{stringValue:"t2"},"junk":{stringValue:"x"}}}}}));
+eq(head,{name:"ដារា",cls:"10A",months:{"2026-12":"t1","2027-01":"t2"}},"REST document decoded");
+eq(S.headOf(S.restObj({name:{stringValue:"a"},months:{mapValue:{}}})).months,{},"code with nothing published");
+eq([S.headOf(null),S.headOf({})],[null,null],"missing document");
+eq([S.monthRec({j:JSON.stringify(rec)},"2026-12").name,S.monthRec({j:JSON.stringify(rec)},"2027-01"),S.monthRec({j:"{"},"2026-12"),S.monthRec(null,"2026-12")],[rec.name,null,null,null],"month document checked");
+
+function mr(mo,pct){return S.clean({v:1,name:"ដារា",cls:"10A",mo:mo,pct:pct})}
+var link={c:K,n:"ដារា",cls:"10A",m:{}},P=S.syncPlan(link,head,[]);
+eq([P.fetch,P.drop],[["2027-01","2026-12"],[]],"first link fetches every month, newest first");
+var manual=m("ផ្សេង","2026-11",5);
+var A1=S.applySync([manual],link,head,[{mo:"2027-01",rec:mr("2027-01",70)},{mo:"2026-12",rec:mr("2026-12",60)}],[]);
+eq(A1.recs.map(function(r){return r.mo+":"+r.pct}),["2027-01:70","2026-12:60","2026-11:5"],"months saved next to an offline result");
+eq(link.m,{},"input is not modified");
+P=S.syncPlan(A1.link,head,A1.recs);
+eq([P.fetch,P.drop],[[],[]],"nothing new → nothing downloaded");
+var head2={name:"ដារា",cls:"10A",months:{"2027-01":"t9","2027-02":"t3"}};
+P=S.syncPlan(A1.link,head2,A1.recs);
+eq([P.fetch,P.drop],[["2027-02","2027-01"],["2026-12"]],"new and updated months fetched, unpublished month dropped");
+var A2=S.applySync(A1.recs,A1.link,head2,[{mo:"2027-02",rec:mr("2027-02",90)},{mo:"2027-01",rec:mr("2027-01",75)}],P.drop);
+eq(A2.recs.map(function(r){return r.mo+":"+r.pct}),["2027-02:90","2027-01:75","2026-11:5"],"updated in place, unpublished removed, offline result kept");
+eq(S.syncPlan(A2.link,head2,[manual]).fetch,["2027-02","2027-01"],"a result missing from the phone is downloaded again");
+var renamed=S.applySync(A2.recs,A2.link,{name:"ដារ៉ា",cls:"10A",months:head2.months},[{mo:"2027-01",rec:S.clean({v:1,name:"ដារ៉ា",cls:"10A",mo:"2027-01"})}],[]);
+eq(renamed.recs.filter(function(r){return r.mo==="2027-01"}).map(function(r){return r.name}),["ដារ៉ា"],"a corrected name replaces the old copy");
+eq(S.without(A2.recs,A2.link).map(function(r){return r.mo}),["2026-11"],"unlinking removes only what the code brought");
+
 print("stlink checks "+n+" bad "+bad);

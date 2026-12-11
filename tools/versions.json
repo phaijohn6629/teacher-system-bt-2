@@ -1,7 +1,7 @@
 {
  "analysis.js": {
-  "hash": "ad5fb2350f8b605bef57ba48a7005f05307865df",
-  "v": 9
+  "hash": "fe233833acde27d445dceddab88e56ade08bdef6",
+  "v": 10
  },
  "asc_pdf.js": {
   "hash": "1d38c581efe2d43f3a6f8a08de01c0ef52cac257",
@@ -268,8 +268,8 @@
   "v": 32
  },
  "script.js": {
-  "hash": "b8926393aa192da425d06d2053634a9322e272d2",
-  "v": 332
+  "hash": "72f5afa316bc6cdd54dff966c9507f68cf779903",
+  "v": 333
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -279,21 +279,25 @@
   "hash": "ccb3caaeb84920691021662338dd1f3463f1529e",
   "v": 5
  },
+ "stcloud.js": {
+  "hash": "df943da01fe370aed7341341ebf183f0f6ffdd99",
+  "v": 2
+ },
  "stid.js": {
   "hash": "9633a12ec2dc4486bf58dfd3559cbe021eb574c9",
   "v": 4
  },
  "stlink.js": {
-  "hash": "7371503174314942a074a151275c9a5e3e805d57",
-  "v": 2
+  "hash": "16ad8289853da972c82ec29a622f2d685eaf3cd7",
+  "v": 3
  },
  "storeadm.js": {
-  "hash": "e1d2293f87645a0ad5904da8ea1d5b77e9867517",
-  "v": 7
+  "hash": "a84617a57ba2e1f6c5d9c9c5eb2bf1198e713114",
+  "v": 8
  },
  "style.css": {
-  "hash": "f33d2ce3f810677b0cbafaaf14c11a87cb8b8a7b",
-  "v": 210
+  "hash": "30d4dd35ed505bbad00a547a0527241baa245d78",
+  "v": 212
  },
  "teachmethods.js": {
   "hash": "f4b9fdc594ea48176273627c4d13f81d6d1da1b7",

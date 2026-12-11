@@ -1690,9 +1690,9 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .ms-anb{padding:3px 8px;font-size:.75rem;white-space:nowrap;border-radius:999px;margin:0}
 .ms-anb.fail{border-color:#ef4444}.ms-anb.avg{border-color:#eab308}
 /* 🔍 p24 វិភាគការសិក្សា · ផ្ទាំងគ្រប់គ្រងបែបកាតអណ្តែត (#anDlg និង #anTip នៅក្រៅ #p24) */
-#p24,#anDlg{--an-red:#dc2626;--an-yel:#eab308;--an-grn:#16a34a;--an-gry:#94a3b8;--an-ind:#6366f1;
+#p24,#anDlg,#anKeys{--an-red:#dc2626;--an-yel:#eab308;--an-grn:#16a34a;--an-gry:#94a3b8;--an-ind:#6366f1;
   --an-sh1:0 1px 2px rgba(0,0,0,.30),0 6px 18px rgba(0,0,0,.28);--an-sh2:0 3px 6px rgba(0,0,0,.32),0 16px 34px rgba(0,0,0,.44)}
-:root[data-theme="light"] #p24,:root[data-theme="light"] #anDlg{--an-sh1:0 1px 2px rgba(15,23,42,.07),0 6px 18px rgba(30,58,138,.10);--an-sh2:0 3px 6px rgba(15,23,42,.08),0 16px 34px rgba(30,58,138,.18)}
+:root[data-theme="light"] #p24,:root[data-theme="light"] #anDlg,:root[data-theme="light"] #anKeys{--an-sh1:0 1px 2px rgba(15,23,42,.07),0 6px 18px rgba(30,58,138,.10);--an-sh2:0 3px 6px rgba(15,23,42,.08),0 16px 34px rgba(30,58,138,.18)}
 .an-f{display:inline-flex;align-items:center;gap:6px}.an-f[hidden]{display:none}
 #p24 .an-f select,#p24 .an-f input{width:auto;margin:0}
 #p24 .an-filter{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;gap:10px 14px;box-shadow:var(--an-sh1)}
@@ -1807,6 +1807,22 @@ dialog#anDlg[open]{display:flex;flex-direction:column}
 .an-cmp{margin-bottom:10px}.an-cn{font-size:.85rem;font-weight:700}.an-cn small{font-weight:400;color:var(--mute)}
 .an-cl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:.76rem}.an-cl b{text-align:right}
 .an-mf{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 18px;border-top:1px solid var(--line)}
+/* ☁️ របារបង្ហោះទៅ App សិស្ស + ផ្ទាំងកូដសិស្ស */
+.an-pub{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.an-pubs{flex:1 1 260px;min-width:0}.an-pubs .an-ct{margin:0}.an-pubst{margin:2px 0 0;font-size:.88rem;color:var(--mute)}
+.an-pub.ok{border-left:5px solid var(--an-grn)}.an-pub.warn{border-left:5px solid var(--an-yel)}.an-pub.warn .an-pubst{color:#d97706;font-weight:700}
+.an-pubb{display:flex;flex-wrap:wrap;gap:8px}.an-pubb button{margin:0}
+dialog#anKeys{width:min(560px,94vw);max-height:90vh;padding:0;overflow:hidden;border-radius:22px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:var(--an-sh2)}
+dialog#anKeys[open]{display:flex;flex-direction:column}
+.an-codes{margin:0;padding-left:1.8em}.an-codes li{padding:6px 0;border-bottom:1px solid var(--line)}
+.an-codes li>*{vertical-align:middle}.an-cnm{display:inline-block;width:calc(100% - 15.5em);min-width:7em;overflow-wrap:anywhere}
+.an-codes code{display:inline-block;width:8.6em;font-size:1rem;font-weight:700;letter-spacing:.04em}
+.an-cbt{display:inline-flex;gap:4px;float:right}.an-cbt button{margin:0;padding:3px 8px}
+@media(max-width:560px){
+  dialog#anKeys{width:96vw;max-height:92vh}#anKeys .an-mh,#anKeys .an-mb,#anKeys .an-mf{padding-left:12px;padding-right:12px}
+  .an-pubb{width:100%}.an-pubb button{flex:1 1 auto;white-space:normal;line-height:1.5}
+  .an-cnm{display:block;width:auto}
+}
 /* តារាងបញ្ចូលពិន្ទុប្រឡងលើក្រដាស */
 .an-grid{width:auto;min-width:100%}.an-grid th,.an-grid td{text-align:center;padding:4px 5px;vertical-align:middle}
 .an-grid td.an-nm{text-align:left;white-space:nowrap}
@@ -1857,6 +1873,21 @@ dialog#anDlg[open]{animation:anUp .25s ease}
 .pg.anr .cxf.anr-f{margin:5mm 2mm 0;gap:6mm;text-align:center}
 .pg.anr .cxf.anr-f>.moul{font-size:10pt}
 .pg.anr .anr-f .sb{min-height:18mm}.pg.anr .anr-f .anr-tn{font-size:10.5pt;text-align:center}
+/* 🔑 ក្រដាសកូដសិស្ស A4 (២ ជួរ × ៥) */
+.pg.anr.anr-slips table.sl{width:99.4%;min-width:0;table-layout:fixed;border-collapse:collapse;margin:0}
+.pg.anr.anr-slips{padding-top:1mm!important}   /* PDF៖ ស៊ុមលើនៃទំព័របន្ទាប់មិនលេចលើទំព័រមុន */
+.pg.anr.anr-slips table.sl>tbody>tr{break-inside:avoid;page-break-inside:avoid}
+.pg.anr.anr-slips table.sl>tbody>tr>td{width:50%;height:49mm;border:1px dashed #555;padding:2mm 3mm;vertical-align:top;text-align:left;white-space:normal;overflow:hidden}
+.pg.anr.anr-slips table.sl>tbody>tr>td.sl-no{border:0}
+.pg.anr.anr-slips .sl-h{font-size:8.5pt;line-height:1.6}
+.pg.anr.anr-slips .sl-n{font-size:11.5pt;font-weight:700;line-height:1.8}
+.pg.anr.anr-slips table.sl-b{width:100%;min-width:0;border-collapse:collapse;margin:1.8mm 0 0;table-layout:auto}
+.pg.anr.anr-slips table.sl-b td{border:0;padding:0;vertical-align:middle;text-align:left;white-space:normal;height:auto}
+.pg.anr.anr-slips td.sl-q{width:28mm}.pg.anr.anr-slips td.sl-q img{width:25mm;height:25mm;display:block}
+.pg.anr.anr-slips td.sl-t{font-size:8.5pt;line-height:1.55}
+.pg.anr.anr-slips .sl-c{font-family:Menlo,Consolas,monospace;font-size:15pt;font-weight:700;letter-spacing:.5pt;line-height:1.4}
+.pg.anr.anr-slips .sl-s{font-size:7.5pt;line-height:1.6}
+.pg.anr.anr-slips .sl-w{font-size:7.5pt;line-height:1.6;margin-top:.5mm}
 /* របាយការណ៍សិស្ស៖ ស្ដើងជាង ដើម្បីឱ្យល្មម A4 មួយទំព័រ */
 .pg.anr.anr-st{font-size:10pt;line-height:1.6}
 .pg.anr.anr-st h3.moul{font-size:9.5pt;margin:4px 0 2px}

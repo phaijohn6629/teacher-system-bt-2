@@ -558,6 +558,53 @@ service cloud.firestore {
         && request.resource.data.o == resource.data.o && request.resource.data.rv == resource.data.rv + 1;
       allow delete: if isAdmin() || isOwner(resource.data.o);
     }
+    // ===================== 🔑 stkey/{ID គ្រូ} = កូដសម្ងាត់របស់សិស្ស + ស្ថានភាពបង្ហោះ (stcloud.js) =====================
+    // គ្រូម្ចាស់ ឬ Admin តែប៉ុណ្ណោះ (គ្រូផ្សេង និងសិស្សអានមិនបាន)
+    function stkeyOk(tid) {
+      return request.resource.data.keys().hasOnly(['o','j','r','u'])
+        && request.resource.data.o == tid
+        && request.resource.data.j is string && request.resource.data.j.size() < 900000
+        && request.resource.data.r is int
+        && request.resource.data.u is string && request.resource.data.u.size() < 40;
+    }
+    match /stkey/{tid} {
+      allow get: if isAdmin() || isOwner(tid);
+      allow list: if isAdmin();
+      allow create: if (isAdmin() || isOwner(tid)) && stkeyOk(tid) && request.resource.data.r == 1;
+      allow update: if (isAdmin() || isOwner(tid)) && stkeyOk(tid) && request.resource.data.r == resource.data.r + 1;
+      allow delete: if isAdmin() || isOwner(tid);
+    }
+    // ===================== 📲 stres = លទ្ធផលដែលគ្រូបង្ហោះឱ្យសិស្ស (student.html · គ្មាន Login) =====================
+    // stres/{កូដ} = {o, name, cls, months:{YYYY-MM: ម៉ោងបង្ហោះ}, u} · stres/{កូដ}_{YYYY-MM} = {o, mo, j, u}
+    // កូដ ១០ តួចៃដន្យ = ដូចលេខសម្ងាត់៖ អ្នកដឹង ID ពិតប្រាកដ អានបាន (get) · សិស្សរាយបញ្ជី (list) មិនបាន
+    function stresHead(id) {
+      let d = request.resource.data;
+      return id.matches('[A-HJ-NP-Z2-9]{10}')
+        && d.keys().hasOnly(['o','name','cls','months','u'])
+        && d.o is string
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.cls is string && d.cls.size() <= 60
+        && d.months is map && d.months.size() <= 120
+        && d.u is string && d.u.size() < 40;
+    }
+    // លទ្ធផលប្រចាំខែ៖ ឯកសារកូដ (head) ត្រូវជារបស់គ្រូដដែល → គ្រូផ្សេងបន្ថែមខែក្លែងមិនបាន
+    function stresMonth(id) {
+      let d = request.resource.data;
+      return id.matches('[A-HJ-NP-Z2-9]{10}_[0-9]{4}-(0[1-9]|1[0-2])')
+        && d.keys().hasOnly(['o','mo','j','u'])
+        && d.mo is string && id.split('_')[1] == d.mo
+        && d.j is string && d.j.size() < 30000
+        && d.u is string && d.u.size() < 40
+        && getAfter(/databases/$(database)/documents/stres/$(id.split('_')[0])).data.o == d.o;
+    }
+    match /stres/{id} {
+      allow get: if true;
+      allow list: if isAdmin() || (active() && resource.data.o == myId());
+      allow create: if (isAdmin() || isOwner(request.resource.data.o)) && (stresHead(id) || stresMonth(id));
+      allow update: if (isAdmin() || isOwner(resource.data.o)) && request.resource.data.o == resource.data.o
+        && (stresHead(id) || stresMonth(id));
+      allow delete: if isAdmin() || isOwner(resource.data.o);
+    }
     // exm/{id} = ព័ត៌មានប្រឡងអនឡាញ (សិស្សអានបានពេលបើក) · endMs = ម៉ោងបញ្ចប់
     function exmDoc(id) { return get(/databases/$(database)/documents/exm/$(id)).data; }
     function exmLive(id) { return exmDoc(id).open == true && request.time.toMillis() < exmDoc(id).endMs + 300000; }
