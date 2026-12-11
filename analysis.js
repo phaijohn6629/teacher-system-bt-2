@@ -7,6 +7,7 @@
    - ពិន្ទុតាមរ៉ូម៉ាំង (តែប្រឡងបើកលើក្រដាស) = Firestore exsc/{ID វិញ្ញាសា} = {o, cls, mo, fmt, pg, t, secs:[{ls,pts,nm}], r:{គន្លឹះសិស្ស:{n,s:[ពិន្ទុ|null]}}, rv, u}
    - អាន exams/ តែប៉ុណ្ណោះ (មិនសរសេរ) · ពិន្ទុ «ប្រឡងបើក» ប្រចាំខែ (o) ប្ដូរតែពេលគ្រូចុច «Sync to o» ហើយបញ្ជាក់
    - 🖨️ របាយការណ៍ផ្លូវការ A4 ពីរ (ថ្នាក់ · សិស្សម្នាក់) → doPrint (PDF ឬបោះពុម្ព) · ស្ទីល .pg.anr ក្នុង style.css
+   - 📲 តំណលទ្ធផលសម្រាប់ App សិស្ស → stlink.js (ទិន្នន័យនៅក្នុងតំណ · គ្មានការសរសេរ Cloud)
    តេស្ត៖ tests/analysis.js
    ======================================================================== */
 (function(){
@@ -602,7 +603,7 @@ function modalHtml(row){
     "<h4>ប្រៀបធៀបនឹងមធ្យមថ្នាក់ តាមមេរៀន</h4>"+compareHtml(row)+
     "<h4>តេស្ត និងចំណុចត្រូវបំប៉ន</h4>"+testHtml(row.diag,row.loading)+
     (row.exams.length?"<h4>📄 ប្រឡងទម្រង់បើក (លើក្រដាស)</h4>"+row.exams.map(weakHtml).join(""):"")+"</div>"+
-    "<div class=an-mf><button type=button class=primary data-ancopy>📋 ចម្លងមតិកែលម្អ</button><button type=button data-anprint>🖨️ របាយការណ៍សិស្ស (A4)</button><button type=button data-anclose>បិទ</button></div>";
+    "<div class=an-mf><button type=button class=primary data-ancopy>📋 ចម្លងមតិកែលម្អ</button><button type=button data-anlink>📲 ចម្លងតំណសម្រាប់ App សិស្ស</button><button type=button data-anprint>🖨️ របាយការណ៍សិស្ស (A4)</button><button type=button data-anclose>បិទ</button></div>";
 }
 function feedbackOf(row){
   var d=row.diag,weak=[];
@@ -647,11 +648,41 @@ function studentData(row){
     paper:row.exams.map(function(x){return{title:x.doc.t||"វិញ្ញាសា",items:x.weak.map(function(w){return{rn:w.rn,lesson:lsName(x.doc.pg,w.ls,w.nm),score:r2s(w.v)+"/"+r2s(w.pts),state:w.state}})}})});
 }
 /* លទ្ធផលតេស្ត/ពិន្ទុក្រដាសមិនទាន់មកដល់ ឬអានមិនបាន → កុំបោះពុម្ពរបាយការណ៍ខ្វះដោយស្ងាត់ */
-function rptReady(){
+function rptReady(ask){
   var Q=S.tq[tqKey()],D=S.data[S.tid];
   if(!D||!Q||(Q.busy&&!Q.data)){alert("កំពុងទាញទិន្នន័យ… សូមរង់ចាំបន្តិច រួចចុចម្ដងទៀត។");return false}
   var err=Q.err||D.err;
-  return!err||confirm("⚠️ "+err+"\n\nរបាយការណ៍អាចខ្វះទិន្នន័យ។ បន្តបោះពុម្ពទេ?");
+  return!err||confirm("⚠️ "+err+"\n\n"+(ask||"របាយការណ៍អាចខ្វះទិន្នន័យ។ បន្តបោះពុម្ពទេ?"));
+}
+/* ---------- 📲 តំណលទ្ធផលសម្រាប់ App សិស្ស ---------- */
+/* ទិន្នន័យតែរបស់សិស្សម្នាក់នេះ (គ្មានអត្តលេខ · គ្មានហត្ថលេខា) · go = ផ្នែកក្រោយ # នៃ practiceUrl */
+function linkData(row){
+  var d=row.diag,inc=row.band==="inc";
+  function p(x){return x==null?null:Math.floor(x*100+1e-6)}
+  function go(g,ls,state,pt){return practiceUrl(g,ls,state,pt).split("#")[1]}
+  return{v:1,name:row.name,cls:row.cls,mo:S.mo,teacher:teacherName(),band:row.band,status:BAND[row.band],
+    pct:inc?null:p(row.pct),score:inc||row.pct==null?"":r2s(row.tot)+"/"+r2s(row.T),
+    tests:((d&&d.tests)||[]).map(function(t){return{kind:TK[t.kind],title:t.title,right:t.right,total:t.total}}),
+    lessons:lessonCompare(d&&d.all,S.ctx.G&&S.ctx.G.topics).map(function(x){return{lesson:lsName(x.g,x.ls,""),right:x.right,total:x.total,rate:p(x.rate),avg:p(x.avg)}}),
+    weak:((d&&d.weak)||[]).map(function(w){return{lesson:lsName(w.g,w.ls,""),point:w.pt?ptLabel(w.g,w.ls,w.pt):"",right:w.right,total:w.total,state:w.state,go:go(w.g,w.ls,w.state,w.pt)}}),
+    paper:row.exams.map(function(x){return{title:x.doc.t||"វិញ្ញាសា",items:x.weak.map(function(w){return{rn:w.rn,lesson:lsName(x.doc.pg,w.ls,w.nm),score:r2s(w.v)+"/"+r2s(w.pts),state:w.state,go:go(x.doc.pg,w.ls,w.state,0)}})}})};
+}
+/* Safari អនុញ្ញាតចម្លងតែក្នុងពេលចុច → ប្រគល់ Promise ទៅ ClipboardItem ភ្លាម (មិនរង់ចាំការបង្រួមជាមុន) */
+function copyLater(textP){
+  var cb=navigator.clipboard;
+  if(cb&&cb.write&&window.ClipboardItem){
+    try{return cb.write([new ClipboardItem({"text/plain":textP.then(function(t){return new Blob([t],{type:"text/plain"})})})])}catch(e){}
+  }
+  return textP.then(function(t){if(!cb)throw new Error("noclip");return cb.writeText(t)});
+}
+function sendLink(btn){
+  var row=openRow();if(!row||!rptReady("តំណអាចខ្វះទិន្នន័យ។ បន្តចម្លងទេ?"))return;
+  if(!window.STL){alert("មិនអាចផ្ទុកឯកសារបង្កើតតំណបានទេ · សូម Refresh ទំព័រ");return}
+  var o=linkData(row),base=new URL("student.html",location.href).href.split(/[?#]/)[0];
+  var textP=STL.pack(o).then(function(code){return STL.message(o,base+"#r="+code)});
+  copyLater(textP).then(function(){btn.textContent="✅ បានចម្លង · បិទភ្ជាប់ក្នុង Telegram"},function(){
+    textP.then(function(t){window.prompt("ចម្លងអត្ថបទនេះ ផ្ញើទៅសិស្ស៖",t)},function(){alert("មិនអាចបង្កើតតំណបានទេ")});
+  });
 }
 /* ហ្វុងរួចរាល់ → ហៅភ្លាមក្នុង click (Safari) · មិនទាន់ → រង់ចាំហ្វុង */
 function printDoc(h){
@@ -678,6 +709,7 @@ function dialog(){
   DLG.addEventListener("click",function(e){
     if(e.target===DLG||e.target.closest("[data-anclose]")){DLG.close();return}
     if(e.target.closest("[data-anprint]")){printStudent();return}
+    var l=e.target.closest("[data-anlink]");if(l){sendLink(l);return}
     var b=e.target.closest("[data-ancopy]"),row=b&&openRow();if(!row)return;
     var t=feedbackOf(row);
     function done(){b.textContent="✅ បានចម្លងរួច"}

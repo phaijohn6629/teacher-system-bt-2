@@ -11,12 +11,12 @@
    - រូប/ពុម្ពអក្សរក្នុងគម្រោង៖ ប្រើពីឧបករណ៍ ហើយធ្វើបច្ចុប្បន្នភាពនៅពីក្រោយ
    បិទ PWA បន្ទាន់៖ បើក index.html?nosw (លុប service worker + cache)
    ======================================================================== */
-var C = "ngs-app-v281";
+var C = "ngs-app-v282";
 var CDN_C = "ngs-cdn-v1";          /* ប្ដូរតែពេលចង់បោះចោល CDN ទាំងអស់ */
 var HTML_WAIT = 3500;
 var CDN = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.gstatic\.com)$/;
 /* ទំព័រសិស្ស៖ ត្រូវតែផ្ទុកបានគ្រប់ · លេខ ?v= ត្រូវដូចក្នុង HTML (tools/bump.py កែទាំងពីរ) */
-var SHELL = ["student.html", "exam.html", "test.html", "lsguard.js?v=2", "khcal.js?v=1", "fig.js?v=9", "expaper.js?v=27"];
+var SHELL = ["student.html", "exam.html", "test.html", "stlink.js?v=2", "lsguard.js?v=2", "khcal.js?v=1", "fig.js?v=9", "expaper.js?v=27"];
 var EXTRA = ["manifest-student.json", "icon-180.png", "icon-192.png", "fonts/khmer-os-muol-light.ttf"];   /* ខ្វះក៏បាន */
 var FB = "https://www.gstatic.com/firebasejs/10.8.0/", KX = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
 var LIBS = [FB + "firebase-app.js", FB + "firebase-firestore-lite.js", KX + "katex.min.css", KX + "katex.min.js", KX + "contrib/auto-render.min.js",

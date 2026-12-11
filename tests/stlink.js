@@ -1,0 +1,76 @@
+/* 🧪 តំណលទ្ធផលសិស្ស ៖ stlink.js (កូដពិត) · ដំណើរការ៖ jsc tests/stlink.js */
+var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
+function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
+var window=this;
+load("stlink.js");
+var S=window.STL;
+
+var rec={v:1,name:"សិស្ស គំរូ",cls:"10NGS-B",mo:"2026-12",teacher:"គ្រូ គំរូ",band:"avg",status:"ត្រូវពង្រឹងបន្ថែម",pct:63,score:"94.5/150",
+  tests:[{kind:"តេស្តទី១",title:"ពហុធា 😀",right:6,total:10}],
+  lessons:[{lesson:"ពហុធា",right:6,total:10,rate:60,avg:72}],
+  weak:[{lesson:"ពហុធា",point:"ការដាក់ជាផលគុណកត្តា",right:1,total:4,state:"fail",go:"g=10&l=11&v=1&p=3"},{lesson:"សំណុំ",point:"",right:3,total:5,state:"review",go:"g=10&l=22&v=5"}],
+  paper:[{title:"ប្រឡងខែធ្នូ",items:[{rn:"II",lesson:"ចំនួន",score:"3/10",state:"fail",go:"g=10&l=23&v=1"}]}]};
+
+eq(S.clean(rec),rec,"a valid record is unchanged");
+
+/* ---------- បំប្លែងកូដ ---------- */
+var code=S.plainCode(rec);
+ok(/^j[A-Za-z0-9_-]+$/.test(code),"code is URL safe");
+var got=null,err=null;
+S.unpack(code).then(function(r){got=r},function(e){err=e.message});
+drainMicrotasks();
+eq(got,rec,"Khmer + emoji round trip");
+function fails(c,m){var e=null,v=null;S.unpack(c).then(function(r){v=r},function(x){e=x.message});drainMicrotasks();ok(v===null&&e!==null,m+" got "+JSON.stringify(v))}
+fails("","empty");
+fails("j","too short");
+fails(code.slice(0,code.length-9),"truncated link");
+fails("x"+code.slice(1),"unknown format");
+fails("j!!!!","not base64url");
+fails("j"+new Array(13000).join("A"),"over the size limit");
+fails(null,"not a string");
+["a","ab","abc","abcd"].forEach(function(t){
+  var r=null;S.unpack(S.plainCode(S.clean({v:1,name:t,mo:"2026-01"}))).then(function(x){r=x});drainMicrotasks();
+  ok(r&&r.name===t,"base64 tail length "+t.length);
+});
+
+/* ---------- ទិន្នន័យក្លែង ---------- */
+eq([S.clean(null),S.clean({}),S.clean({v:2,name:"a",mo:"2026-12"}),S.clean({v:1,name:"",mo:"2026-12"}),S.clean({v:1,name:"a",mo:"2026-13"}),S.clean({v:1,name:"a",mo:"<b>"})],[null,null,null,null,null,null],"invalid records are refused");
+function link(go){return S.clean({v:1,name:"a",mo:"2026-12",weak:[{lesson:"x",go:go}]}).weak[0].go}
+eq(["javascript:alert(1)","https://evil.example","g=10&l=11&v=1'onclick=x","g=10&l=11&v=9","g=10&l=11&v=1&c=abcd",5].map(link),["","","","","",""],"only g=&l=&v=[&p=] practice targets");
+eq(["g=10&l=11&v=1","g=12&l=102&v=5","g=10&l=11&v=1&p=3"].map(link),["g=10&l=11&v=1","g=12&l=102&v=5","g=10&l=11&v=1&p=3"],"real practice targets pass");
+var evil=S.clean({v:1,name:"<img src=x onerror=alert(1)>",cls:"\"><script>",mo:"2026-12",teacher:"'<b>",band:"\" onmouseover=\"x",status:"<i>",score:"<s>",
+  tests:[{kind:"<u>",title:"' onload='x",right:"<",total:-4}],lessons:[{lesson:"<svg>",rate:"50\"><x",avg:900}],
+  weak:[{lesson:"<a>",point:"<p x>",state:"zz"}],paper:[{title:"<h1>",items:[{rn:"<x>",lesson:"<y>",score:"<z>"}]}]});
+var H=S.html(evil);
+ok(!/<img|<script|<svg|<b>x|<u>|<h1>|<a>|<p x>|<x>|<y>|<z>|<i>(?!<)|onload='x|onmouseover="/.test(H.replace(/<i style='width:\d+%'><\/i>/g,"")),"every string is escaped");
+eq([evil.band,evil.pct,evil.tests[0].right,evil.tests[0].total,evil.lessons[0].rate,evil.lessons[0].avg,evil.weak[0].state],["inc",null,0,0,null,null,"ok"],"bad values fall back safely");
+var big=S.clean({v:1,name:new Array(999).join("ក"),mo:"2026-12",weak:new Array(50).join(",").split(",").map(function(){return{lesson:"x"}}),tests:[null,5,{kind:"k"}],paper:"no"});
+eq([big.name.length,big.weak.length,big.tests.length,big.paper],[80,S.MAX.weak,1,[]],"lengths are capped and junk dropped");
+
+/* ---------- ការបង្ហាញ ---------- */
+var V=S.html(rec);
+ok(V.indexOf("href='practice.html#g=10&amp;l=11&amp;v=1&amp;p=3'")>=0&&V.indexOf("តែចំណុចនេះ")>=0,"mapped sub-topic button");
+ok(V.indexOf("href='practice.html#g=10&amp;l=22&amp;v=5'")>=0&&V.indexOf("ទាំងមេរៀន")>=0,"unmapped topic opens the whole lesson");
+ok(V.indexOf("មធ្យមថ្នាក់")>=0&&V.indexOf("ផ្នែក II")>=0&&V.indexOf("៦៣%")>=0&&V.indexOf("94.5/150")>=0,"score, class average and paper section shown");
+var empty=S.html(S.clean({v:1,name:"a",mo:"2026-12",band:"inc",status:"មិនទាន់ពេញលេញ"}));
+ok(empty.indexOf("<b>—</b>")>=0&&empty.indexOf("ប្រៀបធៀប")<0&&empty.indexOf("ប្រឡងលើក្រដាស")<0&&empty.indexOf("មិនទាន់មានលទ្ធផលតេស្ត")>=0,"month with no tests");
+
+/* ---------- សារ · ការបិទភ្ជាប់ ---------- */
+var url="https://example.org/app/student.html#r="+code,msg=S.message(rec,url);
+ok(msg.indexOf("សិស្ស គំរូ")>=0&&msg.indexOf("ខែធ្នូ ឆ្នាំ២០២៦")>=0&&msg.indexOf("10NGS-B")>=0&&msg.indexOf("\n"+url+"\n")>=0,"message has name, month, class and the link on its own line");
+eq([S.extract(msg),S.extract(url),S.extract("  "+code+"  "),S.extract(url+" thanks")],[code,code,code,code],"paste: whole message, link, bare code");
+eq([S.extract(""),S.extract("hello"),S.extract("https://example.org/student.html"),S.extract(null)],["","","",""],"paste without a result link");
+
+/* ---------- រក្សាទុកតាមខែ ---------- */
+function m(name,mo,pct){return S.clean({v:1,name:name,cls:"9A",mo:mo,pct:pct})}
+var L=S.merge([],m("a","2026-11",10));
+L=S.merge(L,m("a","2026-12",20));L=S.merge(L,m("a","2026-10",30));
+eq(L.map(function(r){return r.mo}),["2026-12","2026-11","2026-10"],"newest month first");
+L=S.merge(L,m("a","2026-11",99));
+eq([L.length,L[1].pct],[3,99],"a newer link replaces the same month");
+eq(S.merge(L,m("b","2026-11",1)).length,4,"another student on a shared phone is kept apart");
+var many=[];for(var i=1;i<=12;i++)many=S.merge(many,m("a","2025-"+(i<10?"0":"")+i,1));
+many=S.merge(many,m("a","2026-01",1));
+eq([many.length,many[0].mo,many[11].mo],[12,"2026-01","2025-02"],"keeps the 12 newest");
+
+print("stlink checks "+n+" bad "+bad);

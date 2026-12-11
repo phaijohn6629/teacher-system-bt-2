@@ -1,7 +1,7 @@
 {
  "analysis.js": {
-  "hash": "c5eb334994f96904ac53590aac328ee133411434",
-  "v": 8
+  "hash": "ad5fb2350f8b605bef57ba48a7005f05307865df",
+  "v": 9
  },
  "asc_pdf.js": {
   "hash": "1d38c581efe2d43f3a6f8a08de01c0ef52cac257",
@@ -283,13 +283,17 @@
   "hash": "9633a12ec2dc4486bf58dfd3559cbe021eb574c9",
   "v": 4
  },
+ "stlink.js": {
+  "hash": "7371503174314942a074a151275c9a5e3e805d57",
+  "v": 2
+ },
  "storeadm.js": {
   "hash": "e1d2293f87645a0ad5904da8ea1d5b77e9867517",
   "v": 7
  },
  "style.css": {
-  "hash": "6a48e5e0cca1cebef00a819429359d1222359a4b",
-  "v": 209
+  "hash": "f33d2ce3f810677b0cbafaaf14c11a87cb8b8a7b",
+  "v": 210
  },
  "teachmethods.js": {
   "hash": "f4b9fdc594ea48176273627c4d13f81d6d1da1b7",
