@@ -3305,7 +3305,6 @@ function curMK(){var m=new Date().getMonth()+1,i=[10,11,12,1,2,3,4,5,6,7,8].inde
 function ymNow(){var d=new Date();return d.getFullYear()+"-"+pad2(d.getMonth()+1)}
 function syStart(){var d=new Date(),y=d.getMonth()+1>=10?d.getFullYear():d.getFullYear()-1;return y+"-10-01"}
 function allCls(ids){var o=[];ids.forEach(function(id){(rs.c&&rs.c[id]||[]).forEach(function(c){o.push({c:c,o:id})})});return o}
-function dCard(num,lbl,col){return"<div class=modern-card><h3 class=dnum style='font-size:28px;color:"+col+"'>"+kn(num)+"</h3><p style='color:var(--text-muted)'>"+esc(lbl)+"</p></div>"}
 function dEmpty(t){return"<p class=note style='margin:0'>"+t+"</p>"}
 /* ===== 🚨 Security Alert លើ Dashboard (Admin) ===== */
 var SEC={list:[],on:false,open:false},SEC_MAX=30;   /* តាមដានតែ ៣០ ថ្មីបំផុត */
@@ -3345,22 +3344,9 @@ function renderDash(){
   $("wbName").innerHTML=esc(g[0])+", <span class=mu>"+esc(who.name)+"</span>! "+g[1];
   $("wbDate").textContent="ថ្ងៃ"+DAYF[now.getDay()]+" ទី"+kn(now.getDate())+" ខែ"+M[now.getMonth()]+" ឆ្នាំ"+kn(now.getFullYear());
   $("wbAvatar").innerHTML=avInner(me,who.name);
-  var ids=adm?data.map(function(t){return t.id}):[me],cls=allCls(ids),stu=cls.reduce(function(s,x){return s+x.c.st.length},0);
-  /* Admin៖ ថ្នាក់ដដែលដែលគ្រូច្រើននាក់បញ្ចូល (គ្រូមុខវិជ្ជា) រាប់តែម្ដង · សិស្ស = បញ្ជីវែងបំផុតនៃថ្នាក់នីមួយៗ (ដូច «📚 ថ្នាក់ទាំងអស់») */
-  var nCls=cls.length;if(adm){var G=pxGroups();nCls=G.length;stu=G.reduce(function(s,g){return s+g.tot},0)}
-  var mk=curMK(),tk=0;
-  if(mk>=0)ids.forEach(function(id){((gk(id).w[mk])||[]).forEach(function(r){tk+=sm(r||[])})});
+  var ids=adm?data.map(function(t){return t.id}):[me];
   var ym=ymNow(),wrOk=wrCan(),rep=wrOk?(wr.r[me]||[]).filter(function(e){return(e.d||"").slice(0,7)===ym}).length:0;   /* របាយការណ៍៖ តែរបស់ខ្លួន */
-  var s0=syStart(),ach=0;ids.forEach(function(id){ach+=(ah.r[id]||[]).filter(function(e){return(e.d||"")>=s0}).length});
-  var k=[];
-  if(adm){
-    k.push(dCard(pad2(data.length),"គ្រូបង្រៀនសរុប","#a855f7"),dCard(pad2(data.filter(function(t){return t.stt==="កំពុងបម្រើការងារ"}).length),"កំពុងបំពេញការងារ","#10b981"));
-  }
-  k.push(dCard(pad2(nCls),adm?"ថ្នាក់សរុប":"ថ្នាក់របស់ខ្ញុំ","#38bdf8"),dCard(stu,adm?"សិស្សសរុប":"សិស្សរបស់ខ្ញុំ","#f59e0b"),
-    dCard(tk,"កិច្ចតែងការខែនេះ","#ec4899"));
-  if(wrOk)k.push(dCard(rep,"សកម្មភាពរបាយការណ៍ខែនេះ","#8b5cf6"));
-  k.push(dCard(ach,"ស្នាដៃឆ្នាំសិក្សានេះ","#14b8a6"));
-  $("dKpi").innerHTML=k.join("");
+  if(window.DASH)DASH.render();   /* 📊 កាតស្ថិតិ · ក្រាហ្វិក · ឧបករណ៍ Admin តាមតួនាទី (dash.js) */
   /* ចូលរហ័ស */
   var qa=[["p5","📊","បញ្ចូលពិន្ទុសិស្ស","លទ្ធផលសិក្សា"],["p8","🧑‍🎓","សិស្ស និងអវត្តមាន","បញ្ជី · អវត្តមាន"],["p2","📋","កិច្ចតែងការ","ចំនួនប្រចាំខែ"],["p9","📝","របាយការណ៍ការងារ","ប្រចាំខែ"],["p10","🏆","ស្នាដៃរបស់ខ្ញុំ","កត់ត្រា · បោះពុម្ព"],["p11","📚","ឯកសារជំនួយ","កិច្ចតែងការ · ស្លាយ · វីដេអូ"],["p12","🗓️","កាលវិភាគបង្រៀន","តារាង ១១ ម៉ោង"],["p13","⏱️","Timesheet & Workplan","ប្រចាំខែ · ប្រតិទិនខ្មែរ"],["prof","👤","ប្រវត្តិរូបរបស់ខ្ញុំ","រូបថត · ព័ត៌មាន"]];
   if(!wrOk)qa=qa.filter(function(x){return x[0]!=="p9"});
@@ -3369,21 +3355,6 @@ function renderDash(){
   if(adm)$("dQa").insertAdjacentHTML("beforeend","<button type=button class=qa data-mts-slides><span class=qi aria-hidden=true>🎞️</span><b>ស្លាយបង្រៀន</b><span class=qs>Math Teaching Studio · ថ្នាក់ទី១០–១២</span></button>"); /* បង្ហាញតែ Admin សិន */
   $("dQa").insertAdjacentHTML("beforeend","<a class=qa href='https://phaijohnaa-netizen.github.io/math-geometry-lab/' target=_blank rel='noopener noreferrer'><span class=qi aria-hidden=true>📐</span><b>Math Geometry Lab</b><span class=qs>មន្ទីរពិសោធន៍ធរណីមាត្រ ↗</span></a>");
   $("dQa").insertAdjacentHTML("beforeend","<button type=button class=qa data-refresh><span class=qi aria-hidden=true>🔄</span><b>ទាញទិន្នន័យថ្មី</b><span class=qs>ពី Cloud ឥឡូវនេះ</span></button>");
-  /* លទ្ធផលសិក្សា (និទ្ទេស) */
-  var per=0,PN=["","ឆមាសទី១","ឆមាសទី២","ប្រចាំឆ្នាំ"];
-  [3,2,1].forEach(function(p){if(!per&&cls.some(function(x){var o=cnt(x.c,p);return o.A+o.B+o.C+o.D+o.E+o.F>0}))per=p});
-  var h="<h3>📊 លទ្ធផលសិក្សា"+(per?" — "+PN[per]:"")+"</h3>";
-  if(!per)h+=dEmpty("មិនទាន់មានទិន្នន័យពិន្ទុគ្រប់គ្រាន់ទេ។ សូមចូលទៅ «បញ្ចូលពិន្ទុសិស្ស»។");
-  else{
-    h+=lgd();
-    if(adm){
-      data.forEach(function(t){var o={A:0,B:0,C:0,D:0,E:0,F:0};allCls([t.id]).forEach(function(x){var q=cnt(x.c,per);for(var gg in q)o[gg]+=q[gg]});h+=stackBar(t.name,o)});
-    }else cls.forEach(function(x){h+=stackBar(x.c.n,cnt(x.c,per))});
-    var tot={A:0,B:0,C:0,D:0,E:0,F:0};cls.forEach(function(x){var q=cnt(x.c,per);for(var gg in q)tot[gg]+=q[gg]});
-    var n=tot.A+tot.B+tot.C+tot.D+tot.E+tot.F;
-    h+="<p class=note style='margin:8px 0 0'>អត្រាជាប់ (A–E)៖ <b>"+(n?((n-tot.F)/n*100).toFixed(1)+"%":"—")+"</b> · សិស្សមាននិទ្ទេស "+n+" នាក់</p>";
-  }
-  $("dRes").innerHTML=h;
   /* កាលវិភាគខាងមុខ */
   var t0=new Date();t0.setHours(0,0,0,0);var ev=[];
   ex.r.forEach(function(r,i){if(!adm&&r.t!==me)return;var d=xdate(i);if(d>=t0)ev.push({d:d,k:"🎓 ថ្នាក់និទស្សន៍",w:adm?tn(r.t):"",tm:r.tm,x:r.sc,go:"p4"})});
@@ -3437,12 +3408,12 @@ function renderDash(){
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!pn.hidden)close(true)});
 })();
 $("p0").addEventListener("click",function(e){
-  if(e.target.closest("[data-refresh]")){refreshOnce(true);notify("🔄 កំពុងទាញទិន្នន័យថ្មីពី Cloud…");return}
+  if(e.target.closest("[data-refresh]")){refreshOnce(true);if(window.DASH)DASH.refresh();notify("🔄 កំពុងទាញទិន្នន័យថ្មីពី Cloud…");return}
   var b=e.target.closest("[data-go]");if(!b)return;
   if(b.dataset.obs&&window.OBSAI)OBSAI.open(b.dataset.obs);else if(b.dataset.go==="prof")openProfile();else show(b.dataset.go);
 });
 $("p0").addEventListener("keydown",function(e){
-  if(e.key!=="Enter"&&e.key!==" ")return;var b=e.target.closest(".up-row[data-go]");if(b){e.preventDefault();show(b.dataset.go)}
+  if(e.key!=="Enter"&&e.key!==" ")return;var b=e.target.closest("[data-go][role=button]");if(b&&b===e.target){e.preventDefault();show(b.dataset.go)}
 });
 
 buildFnav();buildSnav();
@@ -3515,7 +3486,7 @@ function bkAsk(){
   });
 }
 function bkName(full){var d=new Date(),z=function(x){return("0"+x).slice(-2)};return"teacher-system-backup-"+(full?"full-":"")+d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+(full?"_"+z(d.getHours())+z(d.getMinutes()):"")+".json"}
-function bkMark(){try{localStorage.setItem("lastBk_"+who.id,String(Date.now()))}catch(x){}bkBtn()}
+function bkMark(){try{localStorage.setItem("lastBk_"+who.id,String(Date.now()))}catch(x){}bkBtn();if(window.DASH&&!$("p0").hidden)DASH.render()}
 function bkLast(){var t=0;try{t=+localStorage.getItem("lastBk_"+who.id)||0}catch(x){}return t}
 function bkBtn(){var b=$("btnBackupD");if(!b)return;b.hidden=!isAdm();var t=bkLast();b.title="ផ្ញើ Backup ពេញលេញទៅ Google Drive › «Backup ប្រព័ន្ធគ្រូ»"+(t?" · លើកចុងក្រោយ "+new Date(t).toLocaleString("en-GB"):" · មិនទាន់ធ្លាប់")}
 function bkRun(b,opt){
@@ -4361,7 +4332,7 @@ function srvReady(k){
   if(READY_KEYS.indexOf(k)<0)return;
   setTimeout(function(){refreshSoon();if(window.MONUI&&MONUI.apply){MONUI.apply();MONUI.sync()}},0);
 }
-function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.obsBase={};sy.obsDel={};OBSBY="";ocId="";sy.started=false;sy.profSub=0;sy.gen=(sy.gen||0)+1;if(window.OBSAI)OBSAI.stop();if(window.OBSAN&&OBSAN.stop)OBSAN.stop();if(window.SEC){SEC.on=false;SEC.list=[]}}
+function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.obsBase={};sy.obsDel={};OBSBY="";ocId="";sy.started=false;sy.profSub=0;sy.gen=(sy.gen||0)+1;if(window.OBSAI)OBSAI.stop();if(window.OBSAN&&OBSAN.stop)OBSAN.stop();if(window.DASH)DASH.stop();if(window.SEC){SEC.on=false;SEC.list=[]}}
 /* ⚡ ចាប់ផ្ដើម Sync (Stale-While-Revalidate + Lazy Subscribe តាមផ្ទាំង)
    ០) Session មិន «ចងចាំខ្ញុំ» (គ្មាន cache Firestore ក្នុងឧបករណ៍)៖ បង្ហាញ snapshot ចុងក្រោយពី sessionStorage ភ្លាម (snapLoad)
    ១) ទិន្នន័យចាំបាច់សម្រាប់ Dashboard (CRIT) មុនគេ · រង់ចាំ Promise.allSettled + Timeout ៣ វិនាទី

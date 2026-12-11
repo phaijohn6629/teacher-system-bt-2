@@ -83,8 +83,10 @@ function sameSlot(a,b){return a&&b&&a[2]===b[2]&&a[3]===b[3]&&a[4]===b[4]}
    ម៉ោងបង្រៀនផ្សេងទៀតតាមលំដាប់ ច័ន្ទ→សៅរ៍ · ១៨ ម៉ោងដំបូង = មូលដ្ឋាន · នៅសល់ = លើសក្នុង ·
    ម៉ោងប្រចាំការ (D) បំពេញមូលដ្ឋានដែលនៅខ្វះ (រហូតដល់ ១៨) · លើសពីនោះ → ជួរ «ប្រចាំការ» */
 var EVE=9;
-function splitSched(id,noDuty){
-  var a=schOf(id).slice().sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}),r={b:0,i:0,o:0,u:0,db:0,dn:0,per:[0,0,0,0,0,0],d:[]};
+function splitSched(id,noDuty){return splitSlots(schOf(id),noDuty)}
+/* គណនាពីបញ្ជីម៉ោងផ្ទាល់ (ទំព័រដើមប្រើ ដោយមិនបាច់ subscribe កាលវិភាគទាំងអស់) */
+function splitSlots(slots,noDuty){
+  var a=(slots||[]).slice().sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}),r={b:0,i:0,o:0,u:0,db:0,dn:0,per:[0,0,0,0,0,0],d:[]};
   for(var k=0;k<6;k++)r.d.push({b:0,i:0,o:0,u:0});
   a.forEach(function(s){
     if(s[4]==="D")return;
@@ -658,5 +660,5 @@ $("tsCsv").onclick=function(){
   for(var d=1;d<=n;d++){if(!inRange(rec,y,m,d))continue;var cd=curDay(rec,y,m,d);rows.push([iso(y,m,d),KhCal.WD[new Date(y,m-1,d).getDay()],khShort(y,m,d),cd.st].concat(HC.map(function(c){return cd.h[c[0]]||0})).concat([(cd.w||"").replace(/\r?\n/g," | ")]))}
   dlCSV(rows,"timesheet-"+tsT+"-"+tsMo+".csv");
 };
-window.SCHX={PT:PT,BRK:BRK,schOf:schOf,canEd:canEd,getSig:getSig,fontsOk:fontsOk,doPrintNow:doPrintNow,LOGO2:LOGO2,iso:iso,dim:dim,kh:kh,p2:p2,FIXHOL:FIXHOL,YHOL:YHOL,holOf:holOf,holLbl:holLbl,tsMo:function(){return tsMo}};
+window.SCHX={PT:PT,BRK:BRK,NORM:NORM,splitSlots:splitSlots,schOf:schOf,canEd:canEd,getSig:getSig,fontsOk:fontsOk,doPrintNow:doPrintNow,LOGO2:LOGO2,iso:iso,dim:dim,kh:kh,p2:p2,FIXHOL:FIXHOL,YHOL:YHOL,holOf:holOf,holLbl:holLbl,tsMo:function(){return tsMo}};
 })();

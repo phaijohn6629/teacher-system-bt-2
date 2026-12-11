@@ -91,7 +91,10 @@ ok((HTML.match(/data-go="p9"/g)||[]).length>=4&&/data-p="p9"/.test(HTML),"every 
 ok(/classList\.toggle\("wr-ok",wrCan\(\)\)/.test(S)&&/classList\.remove\("wr-ok"\)/.test(S)&&/\n    wrScope\(\);\n/.test(S),"class set at login, cleared at logout");
 var D=grab(S,"function renderDash(","/* ប៊ូតុង 🔔");
 ok(!/noRep/.test(S),"no list of other teachers' missing reports");
-ok(/rep=wrOk\?\(wr\.r\[me\]/.test(D)&&/if\(wrOk\)k\.push\(dCard\(rep/.test(D),"dashboard count = own, only with access");
+var DJ=read("dash.js");
+ok(/rep=wrOk\?\(wr\.r\[me\]/.test(D),"notification count = own, only with access");
+ok((DJ.match(/wr\.r\b/g)||[]).length===1&&/function reportCount\(\)\{[^\n]*wr\.r\[who\.id\]/.test(DJ),"dash.js reads only the own report");
+ok(/if\(wrCan\(\)\)\{var rep=reportCount\(\)/.test(DJ)&&/role==="head"&&wrCan\(\)\)\{\s*var r=reportCount\(\)/.test(DJ)&&(DJ.match(/reportCount\(\)/g)||[]).length===3,"dashboard cards built only with access");
 ok(/if\(!wrOk\)qa=qa\.filter\(function\(x\)\{return x\[0\]!=="p9"\}\)/.test(D),"quick button removed");
 ok((D.match(/"p9"\]\)/g)||[]).length===1&&/if\(wrOk&&!rep\)nt\.push/.test(D),"only one reminder: your own");
 
