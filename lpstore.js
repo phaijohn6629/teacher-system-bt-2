@@ -84,7 +84,7 @@ function paint(){
 }
 function fillClasses(){
   var d=$("lpKs");if(!d)return;var g=+$("lpG").value;
-  var v=((typeof rs!=="undefined"&&rs&&rs.c&&who&&rs.c[who.id])||[]).filter(function(c){return c&&parseInt(c.n,10)===g}).map(function(c){return"<option value='"+h(c.n)+"'>"}).join("");
+  var v=((typeof rs!=="undefined"&&rs&&rs.c&&who&&rs.c[who.id])||[]).filter(function(c){return c&&STID.grade(c.n)===g}).map(function(c){return"<option value='"+h(c.n)+"'>"}).join("");
   if(d.dataset.v!==v){d.dataset.v=v;d.innerHTML=v}
 }
 function xsig(){return JSON.stringify(lpXG())}

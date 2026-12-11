@@ -75,6 +75,7 @@
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
 ### ✅ p24 «វិភាគការសិក្សា និងបំប៉នសិស្ស» (2026-12-11, committed; `firestore.rules` published by the user) — `analysis.js` (new), `monthly.js` (🔍 column only), `tests/analysis.js`, `sw.js` v277
+- (2026-12-11, `analysis.js?v=3`, `sw.js` v278) Two dependent selects `#anG` → `#anC`: every view shows exactly one class. `ANX.gradeOf` reads Khmer or Latin digits. All grade-from-class-name reads (scores, results, reports, tests, exports) use `STID.grade()` (`stid.js`), so Khmer-digit names get the right maximum.
 - Tab next to ពិន្ទុប្រចាំខែ. Bands from `MSIO.calc` total: <50% · 50–79% · ≥80%; a student below 80% with any weighted part missing is «មិនទាន់ពេញលេញ» (listed apart). Filters: month, grade, format (all/standard/dip/bac/cam). No external AI.
 - Per-section scores: `exsc/{examId}` = `{o,cls,mo,fmt,pg,t,secs:[{ls,pts,nm}],r:{studentKey:{n,s}},rv,u}`, owner/Admin, transaction with `rv`. `exams/` is only read. Weak = <50% fail, 50–79% review; 🔥 = failed bac/dip section worth ≥15% of the exam. Button → `practice.html#g=&l=&v=` (fail 1, review 5).
 - `p18` `o` changes only via «Sync to o» (confirm; students with every section filled; scaled to `maxes(c).o`).
@@ -880,7 +881,7 @@
 2. **Monthly Exam & Quiz Scoring Rules (`exam.js`, `quiz.js`, `monthly.js`):**
    - Scoring code in production (`ngs-app-v64`) is correct: **do not change** the scoring in `exam.js` or `monthly.js` unless the user asks. Verify only; never add hard caps of 25 (grade 12) or 20 (grades 7–9) on your own.
    - `EXP.total(E)` (defined as `total(P)` in `expaper.js`, exported as `EXP.total`, used by `exam.js`) must stay the sum of each section's `pts` (`secs[].pts`, missing/non-numeric = 0), so the paper's total mark follows what the teacher sets.
-   - `maxes(c)` in `monthly.js` must stay `T = rs.mx[parseInt(c.n)] || 100` (the class's configured maximum; grade = `parseInt("12NGS-B")`), with `a/t/h/b/c/o = T × W.x` and `act = T × (W.a+W.t+W.h+W.b)`, where `W = cfg().w`. `scaleC()` must keep the divide-by-zero guard (full ≤ 0 or non-numeric → null).
+   - `maxes(c)` in `monthly.js` must stay `T = rs.mx[STID.grade(c.n)] || 100` (the class's configured maximum; `STID.grade` reads "12NGS-B" or "១២ B" as 12), with `a/t/h/b/c/o = T × W.x` and `act = T × (W.a+W.t+W.h+W.b)`, where `W = cfg().w`. `scaleC()` must keep the divide-by-zero guard (full ≤ 0 or non-numeric → null).
    - When auditing, report whether these two functions still match this description; report differences, do not fix them silently.
    - Preserve dual-version (A/B) seat map synchronization (`abMap`) and print layout CSS rules (`expaper.js`, `exgen.js`) to prevent page-break splitting.
 3. **Shared Local Math RAG Integration:**

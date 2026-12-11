@@ -57,6 +57,37 @@ eq(A.report([c],[doc],"2026-11","all",calcOf).weakest,null,"other month: no exam
 function f(m){return A.pickDocs([{mo:"m",fmt:"",cls:"9A"},{mo:"m",fmt:"cam",cls:"9A"},{mo:"m",fmt:"bac",cls:"9A"}],"m",m,["9A"]).map(function(d){return d.fmt})}
 eq([f("std"),f("cam"),f("all").length],[[""],["cam"],3],"standard and Cambridge filters");
 
+/* ---------- កម្រិតថ្នាក់ → ថ្នាក់ ---------- */
+[7,8,9,10,11,12].forEach(function(g){
+  var kh=String(g).replace(/\d/g,function(d){return"០១២៣៤៥៦៧៨៩"[+d]});
+  eq([g+"A",g+" NGSB",kh+" NGSB",kh+"C","ថ្នាក់ទី"+kh+" D"].map(A.gradeOf),[g,g,g,g,g],"grade "+g+" from Latin and Khmer digits");
+});
+eq(["","NGS","6A","13B","120A",null].map(A.gradeOf),[0,0,0,0,0,0],"no grade 7–12 in the name → 0");
+var all=["៨ NGSB","7NGSC","8C","៧ NGSB","12 O","៨ D"].map(function(x){return{n:x,st:[]}});
+function names(g){return A.classesOfGrade(all,g).map(function(x){return x.n})}
+eq([names(7),names(8),names(12),names(9)],[["7NGSC","៧ NGSB"],["៨ NGSB","8C","៨ D"],["12 O"],[]],"classes grouped by grade, teacher's order kept");
+eq(A.pickClass(all,7,"").n,"7NGSC","first class of the grade is auto-selected");
+eq(A.pickClass(all,8,"៨ D").n,"៨ D","chosen class is kept");
+eq(A.pickClass(all,7,"៨ D").n,"7NGSC","a class of another grade is replaced");
+eq(A.pickClass(all,9,"៨ D"),null,"grade without classes → none");
+
+/* ---------- ពិន្ទុអតិបរមា៖ ឈ្មោះថ្នាក់លេខខ្មែរ = លេខឡាតាំង ---------- */
+eq(["១០ A","១១ NGSB","១២C","ថ្នាក់ទី១២","10A","12NGS-B","៧ B"].map(function(x){return IO.maxes({n:x}).T}),[150,125,125,125,150,125,100],"grades 10–12 get 150/125 with Khmer or Latin digits");
+eq(["១២ B","12B","NGS",""].map(window.STID.grade),[12,12,0,0],"STID.grade");
+eq(window.MSCALE.maxC("១២ B",rs.mx,.2),25,"closed-exam column maximum follows the grade");
+["script.js","monthly.js","xclass.js","excerpt.js","lpstore.js","quiz.js"].forEach(function(f){
+  ok(!/parseInt\([^)]*(\.n\b|\bcls\b|\bnn\b|\bcn\b|\(n\))/.test(read(f)),f+" reads grades through STID.grade, not parseInt");
+});
+
+/* ---------- ថ្នាក់តែមួយ ---------- */
+var other={n:"9C",st:[{id:"1",n:"ច"},{id:"7",n:"ឆ"}],ms:{"2026-12":{f:{},r:{"i:1":full(.1),"i:7":full(.1)}}}};
+var otherDoc={id:"e2",o:"T1",cls:"9C",mo:"2026-12",fmt:"dip",pg:9,t:"9C",secs:[{ls:3,pts:10}],rv:1,r:{"i:1":{n:"ច",s:[0]},"i:7":{n:"ឆ",s:[0]}}};
+var one=A.report([A.pickClass([c,other],9,"9A")],[doc,otherDoc],"2026-12","all",calcOf);
+eq([one.n,one.exams.map(function(d){return d.id}),one.weakest.ls],[R.n,["e1"],8],"KPIs, exams and weakest lesson ignore the other class");
+ok(one.need.concat(one.inc).every(function(x){return x.cls==="9A"}),"only students of the selected class");
+var two=A.report([A.pickClass([c,other],9,"9C")],[doc,otherDoc],"2026-12","all",calcOf);
+eq([two.n,two.need.map(function(x){return x.name}),two.exams.map(function(d){return d.id})],[{fail:2,avg:0,good:0,inc:0},["ច","ឆ"],["e2"]],"switching class shows only that class");
+
 /* ---------- គន្លឹះចាស់ក្រោយកែ ID ---------- */
 var c2={n:"9B",st:[{id:"N1",n:"ក",pk:["i:OLD"]},{id:"N2",n:"ខ",pk:["i:N1"]}]};
 eq(A.entryOf(c2,c2.st[0],{"i:OLD":{s:[1]}}),{s:[1]},"old key still found after ID edit");
@@ -104,6 +135,8 @@ var html=read("index.html"),js=read("script.js"),rules=read("firestore.rules"),s
 ok(/<section id="p24" hidden>/.test(html)&&/analysis\.js\?v=\d+/.test(html),"page and script are in index.html");
 eq((html.match(/data-go="p24"/g)||[]).length,5,"tab sits next to the monthly sheet on all 5 tab bars");
 ok(/p==="p24"&&window\.renderAn/.test(js),"show() renders the page");
+ok(/id="anG"><\/select><\/span>\s*<span class="an-f"><label for="anC">/.test(html),"class dropdown sits beside the grade dropdown");
+ok(src.indexOf("មិនមានថ្នាក់ក្នុងកម្រិតនេះ")>=0&&/S\.g=gradeOf\(cls\);S\.cls=cls;/.test(src),"empty-grade placeholder · quick jump sets grade and class");
 ok(/match \/exsc\/\{id\}/.test(rules),"rules cover exsc");
 ok(/"exsc"/.test(js)&&/"exsc"/.test(read("storeadm.js")),"backup and storage panel include exsc");
 ok(!/(setDoc|updateDoc|deleteDoc|addDoc|writeBatch)\s*\(/.test(src),"no direct writes");

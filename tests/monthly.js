@@ -1,6 +1,7 @@
 /* 🧪 monthly.js ៖ បំប្លែងសមាមាត្រ «ប្រឡងបិទ» (scaleC) · ពិន្ទុអតិបរមាតាមថ្នាក់ · ការពារ ÷0 · បង្គត់ ២ ខ្ទង់ · ដំណើរការ៖ jsc tests/monthly.js */
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
-var S=read("monthly.js");
+var S=read("monthly.js"),window=this;
+load("stid.js");
 function blk(a,b){var i=S.indexOf(a),r=S.slice(i);return r.slice(0,r.indexOf(b))}
 eval(blk("function num(v)","/* អតិបរមានៃ")+blk("/* 📐 បំប្លែង","function factor"));
 function eq(a,b,m){ok(a===b,m+" got "+a+" want "+b)}
@@ -15,10 +16,10 @@ eq(scaleC(null,40,25),null,"no score");eq(scaleC("x",40,25),null,"NaN score");eq
 eq(scaleC(60,40,25),25,"over full → clamped to max");eq(scaleC(-2,40,25),0,"negative → 0");
 /* ពិន្ទុអតិបរមាតាមថ្នាក់ = rs.mx × W.c(០.២) ពី «12NGS-B» */
 var mx={7:100,8:100,9:100,10:150,11:125,12:125};
-function maxC(cn){return Math.round((mx[parseInt(cn)]||100)*0.2*100)/100}
-eq(maxC("12NGS-B"),25,"grade 12");eq(maxC("7A"),20,"grade 7");eq(maxC("9NGS-A"),20,"grade 9");eq(maxC("10B"),30,"grade 10");eq(maxC("11C"),25,"grade 11");
+function maxC(cn){return Math.round((mx[STID.grade(cn)]||100)*0.2*100)/100}
+eq(maxC("12NGS-B"),25,"grade 12");eq(maxC("7A"),20,"grade 7");eq(maxC("9NGS-A"),20,"grade 9");eq(maxC("10B"),30,"grade 10");eq(maxC("11C"),25,"grade 11");eq(maxC("១០ B"),30,"grade 10 in Khmer digits");eq(maxC("១២ NGSB"),25,"grade 12 in Khmer digits");
 ok(/scaleC\(v,xc\.n,Mc\)/.test(S),"syncTests uses scaleC");
-ok(/W\.c/.test(S)&&/rs\.mx\[parseInt\(c\.n\)\]/.test(S),"max from rs.mx[grade] × W.c");
+ok(/W\.c/.test(S)&&/rs\.mx\[STID\.grade\(c\.n\)\]/.test(S),"max from rs.mx[grade] × W.c");
 /* និទ្ទេស ៖ A≥90 B≥80 C≥70 D≥60 E≥50 (ស្តង់ដារតែមួយ ៧–១២ · ការពារ floating-point) */
 var rs={ms:{}};
 eval(blk("var DEF=","var mT=")+blk("function cfg()","function cls()")+blk("function grade(p)","function gbadge"));

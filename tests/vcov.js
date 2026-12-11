@@ -1,6 +1,7 @@
 /* 🧪 ក្រាហ្វិក និងវិភាគ៖ vcov/vagg/vrt/pcmp (ភាពពេញលេញ) · មិនប៉ះ gof — ដំណើរការ៖ jsc tests/vcov.js */
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
 var S=read("script.js"),window=this;
+load("stid.js");
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 var SM1=["តុលា","វិច្ឆិកា","ធ្នូ","មករា","កុម្ភៈ","ប្រឡងឆមាស"],SM2=["មីនា","មេសា","ឧសភា","មិថុនា","ប្រឡងឆមាស"];
 var rs={c:{},mx:{9:100},pc:[90,80,70,60,50]};

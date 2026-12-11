@@ -11,6 +11,8 @@
 "use strict";
 var MSC=["a","t1","t2","h","b","c","o"];
 function norm(v){return String(v==null?"":v).replace(/[​-‍﻿]/g,"").replace(/[០-៩]/g,function(d){return"០១២៣៤៥៦៧៨៩".indexOf(d)}).trim()}
+/* កម្រិតថ្នាក់ពីឈ្មោះថ្នាក់ · លេខខ្មែរ ឬឡាតាំង («12NGS-B» · «១២ NGSB» · «ថ្នាក់ទី១០») → លេខដំបូង · គ្មានលេខ = 0 */
+function grade(name){var m=norm(name).match(/^\D*?(\d+)/);return m?+m[1]:0}
 function nameKey(s){return String(s==null?"":s).replace(/[\s​-‍﻿]+/g,"")}
 /* ID ឡាតាំង/លេខ → ដូចទម្រង់ចាស់ (សញ្ញា ASCII → "_") · អក្សរមិនមែន ASCII → "u<កូដ>" ដើម្បីកុំឱ្យ ID ផ្សេងគ្នាក្លាយជា "___" ដូចគ្នា */
 function sid(s,i){return String(norm(s&&s.id)||("n"+(i+1))).replace(/[^A-Za-z0-9_-]/g,function(c){var n=c.charCodeAt(0);return n<128?"_":"u"+n.toString(16)}).slice(0,64)}
@@ -160,5 +162,5 @@ function renameAtt(d,list,st){
   })});
   return any;
 }
-root.STID={renameAtt:renameAtt,norm:norm,nameKey:nameKey,sid:sid,key:key,sameId:sameId,dups:dups,dupText:dupText,hasData:hasData,move:move,aliasMap:aliasMap,remapSeat:remapSeat,edit:edit,rosterPlan:rosterPlan,rosterApply:rosterApply};
+root.STID={grade:grade,renameAtt:renameAtt,norm:norm,nameKey:nameKey,sid:sid,key:key,sameId:sameId,dups:dups,dupText:dupText,hasData:hasData,move:move,aliasMap:aliasMap,remapSeat:remapSeat,edit:edit,rosterPlan:rosterPlan,rosterApply:rosterApply};
 })(this);

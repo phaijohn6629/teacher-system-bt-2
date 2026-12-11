@@ -30,10 +30,10 @@ function r2(x){return Math.round(x*100)/100}
 function fmt(x){return x==null?"":String(r2(x))}
 /* អតិបរមានៃផ្នែកនីមួយៗ */
 function maxes(c){
-  var W=cfg().w,T=rs.mx[parseInt(c.n)]||100;
+  var W=cfg().w,T=rs.mx[STID.grade(c.n)]||100;
   return{T:T,a:T*W.a,t:T*W.t,h:T*W.h,b:T*W.b,c:T*W.c,o:T*W.o,act:T*(W.a+W.t+W.h+W.b)};
 }
-/* 📐 បំប្លែងសមាមាត្រ «ប្រឡងបិទ» ៖ ពិន្ទុចូលតារាង = (ពិន្ទុសិស្ស ÷ ពិន្ទុពេញនៃតេស្ត) × ពិន្ទុអតិបរមាជួរបិទតាមថ្នាក់ (maxes(c).c = rs.mx[ថ្នាក់] × W.c · ថ្នាក់ពី parseInt("12NGS-B") = 12)
+/* 📐 បំប្លែងសមាមាត្រ «ប្រឡងបិទ» ៖ ពិន្ទុចូលតារាង = (ពិន្ទុសិស្ស ÷ ពិន្ទុពេញនៃតេស្ត) × ពិន្ទុអតិបរមាជួរបិទតាមថ្នាក់ (maxes(c).c = rs.mx[ថ្នាក់] × W.c · ថ្នាក់ពី STID.grade("12NGS-B" ឬ "១២ B") = 12)
    ពិន្ទុពេញតេស្ត = ចំនួនលំហាត់ (១ លំហាត់ = ១ ពិន្ទុ · ៤០/៤៥/៥០…) · ពេញ ≤ 0 ឬមិនមែនលេខ → null (មិនបញ្ចូល · គ្មាន ÷0) · កំណត់ក្នុង 0…អតិបរមា · បង្គត់ ២ ខ្ទង់ */
 function scaleC(got,full,max){
   var g=num(got),f=num(full),m=num(max);
@@ -324,7 +324,7 @@ function syncTests(c,manual){
     syncing=false;if(syncAgain){syncAgain=false;var c2=cls();if(c2&&canE())syncTests(c2)}});
 }
 window.renderMs=renderMs;
-window.MSCALE={scaleC:scaleC,maxC:function(cn,mx,w){return(mx[parseInt(cn)]||100)*(w==null?DEF.w.c:w)}};
+window.MSCALE={scaleC:scaleC,maxC:function(cn,mx,w){return(mx[STID.grade(cn)]||100)*(w==null?DEF.w.c:w)}};
 function summary(c){
   var R=rec(c,false),F=R.f||{},cnt={A:0,B:0,C:0,D:0,E:0,F:0},n=0;
   c.st.forEach(function(s){var o=calc(c,(R.r||{})[key(s)]||{},F);if(o.g){cnt[o.g]++;n++}});
@@ -470,7 +470,7 @@ function nk(s){return String(s||"").replace(/[\s\u200b-\u200d]/g,"")}
 function hdr(v){return String(v==null?"":v).toLowerCase().replace(/[\s.]/g,"")}
 /* ស្គាល់ទម្រង់៖ sheets = [{sn,rows}] → {ok:true,type,sn,hr,map} | {ok:false,error} */
 function detect(sheets,c,title){
-  var g=parseInt(c.n),X=maxes(c),i,j;
+  var g=STID.grade(c.n),X=maxes(c),i,j;
   for(i=0;i<sheets.length;i++){var A=sheets[i].rows,t=String(A[0]&&A[0][0]||"");
     if(t.indexOf("ពិន្ទុប្រចាំខែ ·")===0){
       if(t.indexOf("ថ្នាក់ "+c.n+" · ")<0||t.indexOf(title)<0)return{ok:false,error:"ឯកសារនេះមិនមែនសម្រាប់ថ្នាក់/ខែដែលកំពុងបើកទេ៖\n«"+t+"»\n\nកំពុងបើក៖ ថ្នាក់ "+c.n+" · "+title};
@@ -906,7 +906,7 @@ function oldKeys(c,s){var held={};c.st.forEach(function(q){held[key(q)]=1});retu
 function practiceRows(c,data,lessons,levels){
   if(STID.dups(c).length)return{error:"មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ — សូមកែ ID ជាមុន៖\n"+STID.dupText(c)};
   if(!lessons.length||!levels.length)return{error:"សូមជ្រើសមេរៀន និងកម្រិត"};
-  var g=parseInt(c.n),docs=data.docs||[],used=[],full=lessons.length*levels.length,rows=[["ID","Name","score","full"]];
+  var g=STID.grade(c.n),docs=data.docs||[],used=[],full=lessons.length*levels.length,rows=[["ID","Name","score","full"]];
   var cur=c.st.map(function(s,i){return STID.sid(s,i)}),listed={},none=[],zero=[],fresh=[],bad=[],wrongG=0;
   (data.links||[]).forEach(function(l){(l.names||[]).forEach(function(e){listed[e.k]=1})});
   c.st.forEach(function(s,i){
@@ -986,7 +986,7 @@ function prPickHtml(c,R,st,LS){
 }
 var prBusy=false;
 function pickPractice(c){
-  var g=parseInt(c.n),ct=mT,cn=c.n,cmo=mM;
+  var g=STID.grade(c.n),ct=mT,cn=c.n,cmo=mM;
   function here(){var cc=cls();if(cc&&canE()&&mT===ct&&cc.n===cn&&mM===cmo)return cc;alert("ថ្នាក់ ឬខែបានប្ដូរ — មិនបាននាំចូលទេ។ សូមសាកម្ដងទៀត។");return null}
   if(STID.dups(c).length){alert(practiceRows(c,{},[1],[1]).error);return}
   function open(){

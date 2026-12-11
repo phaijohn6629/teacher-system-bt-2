@@ -98,7 +98,7 @@ function cxFill(silent,from){   /* from = "YYYY-MM-DD" → បំពេញតែ
   cxSort(rec);saveCx();if(silent)return;renderCx();notify("បានបន្ថែម "+add+" ជួរតាមកាលវិភាគ");
 }
 /* ជ្រើសជំពូក/មេរៀនតាមជួរ៖ មេរៀនតាមកម្មវិធីសិក្សាសប្ដាហ៍នោះនៅខាងលើ បន្ទាប់មកមេរៀនទាំងអស់តាមជំពូក */
-function cxG(cls){var g=parseInt(cls);return window.CUR&&window.CUR[g]&&window.CUR[g].LS?g:0}
+function cxG(cls){var g=STID.grade(cls);return window.CUR&&window.CUR[g]&&window.CUR[g].LS?g:0}
 function cxLsName(g,n){var l=window.CUR[g].LS[n];return l?(l[3]?"ជំពូកទី"+kh(l[3])+" · មេរៀនទី"+kh(l[5])+" "+l[0]:"មេរៀនទី"+kh(+n)+" "+l[0]):""}
 function cxLsOpts(g,r){
   var LS=window.CUR[g].LS,sel=r.ls||"",o="<option value=''>— ជ្រើសជំពូក/មេរៀន —</option>",wk={};
@@ -241,7 +241,7 @@ window.CXDAYS=function(tid,ym){
     (rec.rows||[]).forEach(function(r){
       if((r.d||"").slice(0,7)!==ym)return;
       if(isNew(k)&&!cxOk(r,tid))return;
-      var cls=r.cls||rec.cls||"",g=parseInt(cls),t="";
+      var cls=r.cls||rec.cls||"",g=STID.grade(cls),t="";
       if(r.ls&&window.CUR&&window.CUR[g]&&window.CUR[g].LS[r.ls]){var l=window.CUR[g].LS[r.ls];t="មេរៀនទី"+kh(l[5]||r.ls)+" "+l[0]}
       else t=((r.c||"").split("\n").filter(Boolean)[0]||"").replace(/\s+—.*$/,"").replace(/^ជំពូកទី\S+\s.*?·\s*/,"");
       if(!t)return;var d=+r.d.slice(8,10),v=(cls?cls+"៖ ":"")+t,q=cxP(r.p);o[d]=o[d]||[];

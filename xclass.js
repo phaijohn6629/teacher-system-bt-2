@@ -15,9 +15,9 @@ function adm(){var w=me();return !!(w&&w.role==="admin")}
 /* ថ្នាក់ក្នុងទម្រង់ដូច rs.c (n, st) + isExternal */
 XC.shape=function(x){return{n:x.n,g:+x.g||0,kd:x.kd||"",isExternal:true,xid:x.id,st:(x.st||[]).map(function(s){return{id:s.id,n:s.n,g:s.s||""}})}};
 XC.of=function(tid){return XC.all.filter(function(x){return x.o===tid}).map(XC.shape)};
-XC.gc=function(c){return c&&c.isExternal?(+c.g||0):parseInt(c&&c.n)};            /* កម្រិតថ្នាក់ពី class object */
+XC.gc=function(c){return c&&c.isExternal?(+c.g||0):STID.grade(c&&c.n)};            /* កម្រិតថ្នាក់ពី class object */
 XC.byName=function(n){for(var i=0;i<XC.all.length;i++)if(XC.all[i].n===n)return XC.all[i];return null};
-XC.gn=function(n){var x=XC.byName(n);return x?(+x.g||0):(parseInt(n)||0)};        /* កម្រិតថ្នាក់ពីឈ្មោះ */
+XC.gn=function(n){var x=XC.byName(n);return x?(+x.g||0):STID.grade(n)};        /* កម្រិតថ្នាក់ពីឈ្មោះ */
 XC.tag=function(c){return c&&c.isExternal?" [ក្រៅប្រព័ន្ធ]":""};
 
 XC.load=function(force){

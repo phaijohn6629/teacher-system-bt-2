@@ -46,6 +46,17 @@ function entryOf(c,s,r){
   return old?r[old]:null;
 }
 function sharedKeys(c){var n={},o={};c.st.forEach(function(s){var k=keyOf(s);n[k]=(n[k]||0)+1});Object.keys(n).forEach(function(k){if(n[k]>1)o[k]=1});return o}
+/* កម្រិតថ្នាក់ពីឈ្មោះថ្នាក់ · លេខខ្មែរ ឬលេខអារ៉ាប់ («៧ NGSB» · «7NGSB» · «ថ្នាក់ទី៧ C») → 7–12 · ផ្សេងៗ = 0 */
+function gradeOf(name){
+  var g=window.STID.grade(name);
+  return g>=7&&g<=12?g:0;
+}
+function classesOfGrade(list,g){return(list||[]).filter(function(c){return gradeOf(c.n)===g})}
+/* ថ្នាក់តែមួយ៖ រក្សាថ្នាក់ដែលកំពុងជ្រើស បើនៅក្នុងកម្រិតនេះ · បើមិនដូច្នោះ យកថ្នាក់ទី១ · គ្មានថ្នាក់ = null */
+function pickClass(list,g,name){
+  var L=classesOfGrade(list,g);
+  return L.filter(function(c){return c.n===name})[0]||L[0]||null;
+}
 /* ឯកសារ exsc ដែលត្រូវនឹងតម្រង */
 function pickDocs(docs,mo,fmt,classNames){
   return(docs||[]).filter(function(d){return d.mo===mo&&(fmt==="all"||fmtKey(d.fmt)===fmt)&&classNames.indexOf(d.cls)>=0});
@@ -78,7 +89,7 @@ function weakest(list){
   L.sort(function(a,b){return(b.rate-a.rate)||(b.fail-a.fail)||(a.ls-b.ls)});
   return L[0]||null;
 }
-/* របាយការណ៍ពេញ · classes = ថ្នាក់ផ្លូវការនៃកម្រិតដែលជ្រើស · calcOf(c,s) → {o,T,W} */
+/* របាយការណ៍ពេញ · classes = ថ្នាក់ដែលជ្រើស (ផ្ទាំងបញ្ជូនតែមួយថ្នាក់) · calcOf(c,s) → {o,T,W} */
 function report(classes,docs,mo,fmt,calcOf){
   var used=pickDocs(docs,mo,fmt,classes.map(function(c){return c.n}));
   var out={n:{fail:0,avg:0,good:0,inc:0},need:[],inc:[],exams:used,weakest:null},W=[];
@@ -143,14 +154,14 @@ function reconcile(saved,secs){
   });
   return{same:same,r:r,lost:lost};
 }
-window.ANX={complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
+window.ANX={gradeOf:gradeOf,classesOfGrade:classesOfGrade,pickClass:pickClass,complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
 
 if(typeof document==="undefined"||!document.getElementById("anBody"))return;
 
 /* ===================== ផ្ទាំង ===================== */
 var FMTS=[["all","ទាំងអស់"],["std","ប្រឡងធម្មតា"],["dip","ទម្រង់ឌីប្លូម"],["bac","ទម្រង់បាក់ឌុប"],["cam","ទម្រង់ Cambridge"]];
 var BAND={fail:"ត្រូវបំប៉នបន្ទាន់",avg:"ត្រូវពង្រឹងបន្ថែម",good:"លទ្ធផលល្អ",inc:"មិនទាន់ពេញលេញ"};
-var S={tid:"",mo:(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)})(),g:0,fmt:"all",view:"an",
+var S={tid:"",mo:(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)})(),g:0,cls:"",fmt:"all",view:"an",
   data:{},busy:{},ex:"",drafts:{},opening:"",saving:false,focus:null,incOpen:false};
 function $(i){return document.getElementById(i)}
 function box(){return $("anBody")}
@@ -158,9 +169,11 @@ function r2s(x){return x==null?"—":String(r2(x))}
 function pctTx(p){return p==null?"—":kn(Math.floor(p*100+1e-6))+"%"}
 function canEdit(tid){return!!(who&&(isAdm()||who.id===tid))}
 function fmtName(f){var k=fmtKey(f);return(FMTS.filter(function(x){return x[0]===k})[0]||["",k])[1]}
-function grOf(c){return parseInt(c.n)||0}
+function grOf(c){return gradeOf(c.n)}
 function classesAll(){return(rs.c&&rs.c[S.tid])||[]}
-function classes(){return classesAll().filter(function(c){return grOf(c)===S.g})}
+/* ថ្នាក់ដែលជ្រើស (០ ឬ ១) · មិនដែលបញ្ចូលសិស្សពីថ្នាក់ផ្សេងគ្នារួមគ្នា */
+function classes(){var c=pickClass(classesAll(),S.g,S.cls);return c?[c]:[]}
+function noClass(){return"<p class=note>គ្រូនេះមិនមានថ្នាក់ទី"+kn(S.g)+"ទេ។ សូមជ្រើសកម្រិតថ្នាក់ផ្សេង។</p>"}
 function lsName(pg,ls,saved){
   var G=window.PRACT&&PRACT.GR&&PRACT.GR[pg],t="";
   if(G)(G.les||[]).forEach(function(c){c[1].forEach(function(x){if(+x[0]===+ls)t=x[1]})});
@@ -205,6 +218,11 @@ function filters(){
   var G=$("anG"),gh=[7,8,9,10,11,12].map(function(g){return"<option value="+g+">ថ្នាក់ទី"+kn(g)+"</option>"}).join("");
   if(G._h!==gh){G._h=gh;G.innerHTML=gh}
   G.value=String(S.g);
+  var L=classesOfGrade(classesAll(),S.g),cur=pickClass(L,S.g,S.cls),C=$("anC");
+  S.cls=cur?cur.n:"";
+  var ch=L.length?L.map(function(c){return"<option value='"+esc(c.n)+"'>"+esc(c.n)+"</option>"}).join(""):"<option value=''>មិនមានថ្នាក់ក្នុងកម្រិតនេះ</option>";
+  if(C._h!==ch){C._h=ch;C.innerHTML=ch}
+  C.value=S.cls;C.disabled=!L.length;
   var Fm=$("anF"),fh=FMTS.map(function(x){return"<option value="+x[0]+">"+x[1]+"</option>"}).join("");
   if(Fm._h!==fh){Fm._h=fh;Fm.innerHTML=fh}
   Fm.value=S.fmt;
@@ -236,7 +254,7 @@ function rowHtml(row,i){
 function tableHtml(rows){return"<div class='wrap an-wrap'><table class=an-tb><thead><tr><th>ល.រ</th><th>សិស្ស</th><th>ពិន្ទុប្រចាំខែ</th><th>ស្ថានភាព</th><th>មេរៀន/រ៉ូម៉ាំងត្រូវបំប៉ន</th></tr></thead><tbody>"+rows.map(rowHtml).join("")+"</tbody></table></div>"}
 function analysisHtml(){
   var cl=classes(),D=S.data[S.tid];
-  if(!cl.length)return"<p class=note>គ្រូនេះមិនមានថ្នាក់ទី"+kn(S.g)+"ទេ។ សូមជ្រើសកម្រិតថ្នាក់ផ្សេង។</p>";
+  if(!cl.length)return noClass();
   var R=report(cl,D?D.sc:[],S.mo,S.fmt,calcOf),w=R.weakest;
   var h="<div class=an-kpis>"+
     kpi("fail","🔴 ត្រូវបំប៉នបន្ទាន់",kn(R.n.fail)+" នាក់","ពិន្ទុក្រោម ៥០%")+
@@ -258,7 +276,7 @@ function analysisHtml(){
 }
 
 /* ---------- ផ្ទាំងបញ្ចូលពិន្ទុតាមរ៉ូម៉ាំង ---------- */
-/* បញ្ជីវិញ្ញាសា៖ កម្រិត + ទម្រង់ដែលជ្រើស · ថ្នាក់ផ្លូវការតែប៉ុណ្ណោះ · រួមពិន្ទុដែលវិញ្ញាសាដើមត្រូវបានលុប */
+/* បញ្ជីវិញ្ញាសា៖ ថ្នាក់ + ទម្រង់ដែលជ្រើស · ថ្នាក់ផ្លូវការតែប៉ុណ្ណោះ · រួមពិន្ទុដែលវិញ្ញាសាដើមត្រូវបានលុប */
 function examChoices(){
   var D=S.data[S.tid];if(!D)return[];
   var names=classes().map(function(c){return c.n}),by={},out=[];
@@ -330,11 +348,12 @@ function gridHtml(d){
 function stateText(d){return S.saving?"⏳ កំពុងរក្សាទុក…":d.dirty?"✏️ មានការកែមិនទាន់រក្សាទុក":d.rv?"✅ បានរក្សាទុក":""}
 function entryViewHtml(){
   var D=S.data[S.tid];
+  if(!classes().length)return noClass();
   if(!D)return"<p class=note>⏳ កំពុងទាញបញ្ជីវិញ្ញាសា…</p>";
   var L=examChoices();
   if(S.ex&&!L.some(function(x){return x.id===S.ex}))S.ex="";
   var h=D.err?"<p class=cxwarn>⚠️ "+esc(D.err)+"</p>":"";
-  if(!L.length)return h+"<p class=note>មិនមានវិញ្ញាសា «ប្រឡងទម្រង់បើក» សម្រាប់ថ្នាក់ទី"+kn(S.g)+" និងទម្រង់ដែលជ្រើសទេ។ សូមបង្កើតនៅផ្ទាំង «📝 តេស្ត › ប្រឡងទម្រង់បើក» ជាមុន។</p>";
+  if(!L.length)return h+"<p class=note>មិនមានវិញ្ញាសា «ប្រឡងទម្រង់បើក» សម្រាប់ថ្នាក់ «"+esc(S.cls)+"» និងទម្រង់ដែលជ្រើសទេ។ សូមបង្កើតនៅផ្ទាំង «📝 តេស្ត › ប្រឡងទម្រង់បើក» ជាមុន។</p>";
   h+="<div class=bar><label for=anEx>វិញ្ញាសា៖</label><select id=anEx style='flex:1;min-width:220px'><option value=''>— ជ្រើសវិញ្ញាសា —</option>"+
     L.map(function(x){return"<option value='"+esc(x.id)+"'"+(x.id===S.ex?" selected":"")+">"+esc(x.cls+" · "+x.t+(x.saved?" · ✅ មានពិន្ទុ ("+x.saved.mo+")":" · "+String(x.u).slice(0,10))+(x.gone?" · វិញ្ញាសាត្រូវបានលុប":""))+"</option>"}).join("")+"</select></div>";
   if(S.opening&&S.opening===S.ex)return h+"<p class=note>⏳ កំពុងបើកវិញ្ញាសា…</p>";
@@ -403,9 +422,10 @@ function sync(){
 }
 
 /* ---------- ព្រឹត្តិការណ៍ ---------- */
-$("anT").onchange=function(){S.tid=this.value;S.ex="";S.g=0;S.focus=null;render()};
+$("anT").onchange=function(){S.tid=this.value;S.ex="";S.g=0;S.cls="";S.focus=null;render()};
 $("anM").onchange=function(){S.mo=this.value||S.mo;S.focus=null;render()};
-$("anG").onchange=function(){S.g=+this.value;S.ex="";S.focus=null;render()};
+$("anG").onchange=function(){S.g=+this.value;S.cls="";S.ex="";S.focus=null;render()};
+$("anC").onchange=function(){S.cls=this.value;S.ex="";S.focus=null;render()};
 $("anF").onchange=function(){S.fmt=this.value;S.ex="";render()};
 $("anR").onclick=function(){delete S.data[S.tid];render()};
 $("anV").onclick=function(e){var b=e.target.closest("button[data-anv]");if(b){S.view=b.dataset.anv;render()}};
@@ -441,7 +461,7 @@ window.addEventListener("beforeunload",function(e){
 });
 /* ពីតារាងពិន្ទុប្រចាំខែ (ប៊ូតុង «🔍 វិភាគ») */
 window.ANALYSIS={open:function(tid,cls,si,mo){
-  S.tid=tid;S.mo=mo;S.g=grOf({n:cls});S.fmt="all";S.view="an";S.focus={cls:cls,si:si};box()._h="";
+  S.tid=tid;S.mo=mo;S.g=gradeOf(cls);S.cls=cls;S.ex="";S.fmt="all";S.view="an";S.focus={cls:cls,si:si};box()._h="";
   show("p24");
 }};
 })();

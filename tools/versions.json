@@ -1,7 +1,7 @@
 {
  "analysis.js": {
-  "hash": "815a5161b637471a5d325bd296b99ef3c6cf1304",
-  "v": 2
+  "hash": "f43edb461c09fc4cce3f41e772c3794f5f455445",
+  "v": 4
  },
  "asc_pdf.js": {
   "hash": "1d38c581efe2d43f3a6f8a08de01c0ef52cac257",
@@ -68,8 +68,8 @@
   "v": 149
  },
  "excerpt.js": {
-  "hash": "f894145fe4cd8e06463bce74b5fc5b6049d3e3a4",
-  "v": 27
+  "hash": "78edbe0ad129ca59919824442d511972203c93c7",
+  "v": 28
  },
  "exgen.js": {
   "hash": "1208abbbd120f67fc83860133c2cbbf3d0f556a3",
@@ -152,8 +152,8 @@
   "v": 9
  },
  "lpstore.js": {
-  "hash": "7220e164bf5c478931ec3a6fc0251b827ff9accc",
-  "v": 4
+  "hash": "6d87d4b77dfd23bc892fd17e52c21c4f3a296de5",
+  "v": 5
  },
  "lsguard.js": {
   "hash": "35c285186489024c5ec07bcaaf90c9561b03cc51",
@@ -172,8 +172,8 @@
   "v": 14
  },
  "monthly.js": {
-  "hash": "5ba4a53c4411790985c8040a5b2bc7a54b4aab50",
-  "v": 22
+  "hash": "b5885873160928f1288c4a647b87bea0d7f608cc",
+  "v": 23
  },
  "obsai.js": {
   "hash": "b7508d7becbeca3ebceb7fd5313ca350911c6b68",
@@ -256,16 +256,16 @@
   "v": 2
  },
  "quiz.js": {
-  "hash": "cdeacf86e508ca0481517a2c28377b727800098c",
-  "v": 63
+  "hash": "c4bfd679c468f1b7007673b19d3af3525f4ff6e2",
+  "v": 64
  },
  "sched.js": {
   "hash": "04495823ad8c344bd0c8f4f470e53de7e51ae98b",
   "v": 32
  },
  "script.js": {
-  "hash": "c383d0e71f85e4af291b0da2bb3311dc7260ebc2",
-  "v": 331
+  "hash": "b8926393aa192da425d06d2053634a9322e272d2",
+  "v": 332
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -276,8 +276,8 @@
   "v": 5
  },
  "stid.js": {
-  "hash": "99f074999629954111310861a8178a35fb74fb4f",
-  "v": 3
+  "hash": "9633a12ec2dc4486bf58dfd3559cbe021eb574c9",
+  "v": 4
  },
  "storeadm.js": {
   "hash": "e1d2293f87645a0ad5904da8ea1d5b77e9867517",
@@ -308,7 +308,7 @@
   "v": 3
  },
  "xclass.js": {
-  "hash": "244f5d36f17dc12cfcf4dc6bb8b32a15da6f7eab",
-  "v": 2
+  "hash": "ff6b518b44bdde5b6f8606e3cc1841b7f592a403",
+  "v": 3
  }
 }
