@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 [vars]
 FIREBASE_PROJECT_ID = "math-teacher-system-bt"
 ALLOWED_ORIGINS = "https://phaijohn6629.github.io"
-GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_MODEL = "gemini-2.5-flash"
 
 [observability]
 enabled = true

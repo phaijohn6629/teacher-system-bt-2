@@ -255,7 +255,7 @@ const SCHEMA2 = {
 
 async function gemini(env, parts, schema, system = SYSTEM, temperature = 0.2) {
   if (!env.GEMINI_API_KEY) throw new HttpError(500, "gemini_key_missing");
-  const model = env.GEMINI_MODEL || "gemini-3.8-flash";
+  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
   const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
