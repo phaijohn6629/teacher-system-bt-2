@@ -274,7 +274,7 @@ var S={st:"idle",err:"",cloud:{},y:"",d:null,r:0,dirty:false,saving:false,tab:"p
    (មិនស្គាល់ @page pgp · ≈168×255mm) → រាល់សន្លឹកនៅសល់កន្លែង ចំនួនទំព័រមិនប្រែ (Safari ធ្លាប់បាត់ទំព័រហត្ថលេខា) */
 var PLAN_MM=242,PLAN_TALL_MM=256,LOG_MM=254;   /* កំណត់ត្រា ១ គោលដៅ ត្រូវល្ម ១ ទំព័រ → ទុកកន្លែងសល់តិចជាង */
 function el(){return document.getElementById("p23")}
-function adm(){return typeof isAdm==="function"&&isAdm()}
+function adm(){return typeof isAdm==="function"&&isAdm()&&!!who&&who.id==="T001"}   /* ផែនការផ្ទាល់ខ្លួន៖ T001 តែប៉ុណ្ណោះ */
 function F(){return root.FB}
 function me(){return who.id}
 function nowY(){return String(typeof syStart==="function"?parseInt(syStart(),10):new Date().getFullYear())}
@@ -326,7 +326,7 @@ function load(){
 /* ហៅពី show()/refreshView() រាល់ snapshot → មិនគូរឡើងវិញ បើផ្ទាំងបានបង្ហាញរួច */
 function render(){
   var b=el();if(!b)return;
-  if(!adm()){if(root.PGPL&&typeof canK==="function"&&canK())return;b.innerHTML="";return}
+  if(!adm()){if(root.PGPL)PGPL.shell();else b.innerHTML="";return}
   if(S.st==="idle")return load();
   if(!b.firstChild)paint();else if(isLeadTab())PGPL.sync();
 }

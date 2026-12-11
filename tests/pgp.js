@@ -106,11 +106,13 @@ ok(lg.cont.indexOf("pgp-logo")<0&&planHtml(s,"2026",{}).indexOf("pgp-logo")<0&&p
 ok(P.indexOf('LOGO_URL="logo-moeys.jpg"')>0&&/var w=\[prepLogo\(\)/.test(P),"print waits for logo");
 /* ការតភ្ជាប់ · សិទ្ធិ · ឯកជនភាព */
 ok(H.indexOf('<section id="p23" hidden></section>')>0&&H.indexOf('data-p="p23"')<0&&H.indexOf("pgp.js")<0,"index: empty section, no static menu or script");
-ok(/function pgpMount\(\)\{[\s\S]{0,120}if\(!canK\(\)\)\{/.test(S)&&S.indexOf('LAZY.pgp=isAdm()?["pgplead.js?v=')>0&&/:\["pgplead\.js\?v=\d+"\];/.test(S),"mount: leads only get pgplead.js, own plan Admin only");
+ok(/function pgpMount\(\)\{[\s\S]{0,120}if\(!careerUser\(\)\)\{/.test(S)&&/LAZY\.pgp=careerOwn\(\)\?\["pgplead\.js\?v=\d+","pgp\.js\?v=\d+"\]:\["pgplead\.js\?v=\d+"\];/.test(S),"mount: every teacher gets pgplead.js, personal plan file only for the owner");
+ok(S.indexOf('var CAREER_HEAD="T001";')>0&&S.indexOf('function careerOwn(){return careerUser()&&isAdm()&&who.id===CAREER_HEAD}')>0&&S.indexOf('function careerUser(){return !!(who&&who.role!=="monitor")}')>0,"personal plan: T001 only · monitors excluded");
+ok(P.indexOf('function adm(){return typeof isAdm==="function"&&isAdm()&&!!who&&who.id==="T001"}')>0,"pgp.js refuses to paint for anyone but T001");
 ok(!/var LAZY=\{[^\n]*pgp/.test(S)&&!/var SNG=[^\n]*p23/.test(S)&&!/var FN=[^\n]*p23/.test(S),"not in static lists");
-ok(S.indexOf('if(p==="p23"&&!canK())p="p0"')>0,"show() guard");
+ok(S.indexOf('if(p==="p23"&&!careerUser())p="p0"')>0,"show() guard");
 ok(!/var BKC=\[[^\]]*"pgp"/.test(S)&&S.indexOf('F.collection(window.db,"pgp"),F.where("o","==",who.id)')>0,"backup uses owner query");
-var rb=R.slice(R.indexOf("match /pgp/{id}"),R.indexOf("function pgpLead()"));
+var rb=R.slice(R.indexOf("match /pgp/{id}"),R.indexOf("function careerHead()"));
 var al=rb.match(/allow [^;]+;/g)||[];
 ok(al.length===5&&al.every(function(a){return a.indexOf("isAdmin()")>0&&a.indexOf("myId()")>0}),"every pgp rule: Admin + own");
 ok(G.indexOf("rean-pgp-*.json")>=0,"export files ignored by git");
@@ -125,7 +127,15 @@ ok(cr.s1===""&&cr.s2===""&&cr.d1===""&&cr.d2==="2026-12-05"&&cr.note.length===MA
 var rw=listRows([{id:"T1",name:"ក"},{id:"T2",name:"ខ"}],{T2:{s1:"ok"},x_abcd:{nm:"គ",s1:"rev"}});
 ok(rw.map(function(x){return x.nm}).join()==="ក,ខ,គ"&&rw[2].man&&!rw[0].man,"teacher list first, added names after");
 var sm=summary(rw);ok(sm.all===3&&sm.ok===1&&sm.rev===1&&sm.none===1,"summary");
-ok(state(cleanRow({s1:"rev",s2:"ok"}))==="ok"&&match(rw[2],"គ","rev")&&!match(rw[2],"ក",""),"state and filter");
+ok(state(cleanRow({s1:"rev",s2:"ok"}))==="ok"&&match(rw[2],"គ","")&&!match(rw[2],"ក",""),"state and search");
+ok(JSON.stringify(cleanLg(null))==='{"s":"","n":0,"d":"","note":""}'&&cleanLg('{"s":"ok","n":500,"d":"2026-12-01"}').n===99&&cleanLg({s:"zz",n:-3,d:"x"}).s===""&&cleanLg({n:-3}).n===0,"lg cleaned");
+var fr=listRows([{id:"T1",name:"ក"},{id:"T2",name:"ខ"},{id:"T3",name:"គ"}],{T1:{s1:"ok"},T2:{s1:"rev"},summary:{},hidden:{}},{T1:{s:"ok"},T2:{s:"more"}},conCounts([{t:"T1",date:"2026-11-01"},{t:"T1",date:"2026-12-01"}]));
+ok(fr.length===3&&fr[0].con.n===2&&fr[0].con.last==="2026-12-01","summary doc is never a row · consultations counted from records");
+var pick=function(f){return fr.filter(function(x){return match(x,"",f)}).map(function(x){return x.t}).join()};
+ok(pick("")==="T1,T2,T3"&&pick("noplan")==="T3"&&pick("norec")==="T3"&&pick("nocon")==="T2,T3"&&pick("done")==="T1","filters");
+ok(JSON.stringify(stats(fr))==='{"all":3,"plan":{"ok":1,"rev":1,"none":1},"rec":{"ok":1,"more":1,"none":1},"con":{"done":1,"times":2}}'&&JSON.stringify(cleanStats(JSON.stringify(stats(fr))))===JSON.stringify(stats(fr))&&cleanStats("x")===null,"totals");
+var pe={row:cleanRow({note:"n"}),lg:cleanLg({s:"ok"}),dj:false,dl:true},meta={r:2,u:"u",ub:"T001"};
+ok(Object.keys(patchDoc(true,pe,{},meta)).sort().join()==="lg,r,u,ub"&&Object.keys(patchDoc(false,pe,{y:"2026",t:"T1"},meta)).sort().join()==="j,lg,r,t,u,ub,y","patch: existing doc gets only changed fields");
 ok(addPhrase("","A",9).v==="A"&&addPhrase("x \n\n","A",9).v==="x\nA"&&addPhrase("A","A",9).s==="dup"&&addPhrase("12345678","AB",9).s==="full","phrase append");
 ok(cleanHide(null).join()==="T009,T011"&&cleanHide({ids:[]}).length===0&&cleanHide({ids:["T1","T1",5,""]}).join()==="T1","hidden list: default, restorable, cleaned");
 ok(setHide(["T009"],"T2",true).join()==="T009,T2"&&setHide(["T009","T2"],"T009",false).join()==="T2","hide and restore");
@@ -143,12 +153,136 @@ var a=ch.indexOf(L_MGMT),b2=ch.indexOf(L_TEACHER),c2=ch.indexOf("<div class='rb 
 ok(a>0&&a<b2&&b2<c2&&(ch.match(/class='rc rc/g)||[]).length===3&&ch.indexOf("--pgl-fs:9pt")>0&&ch.indexOf("លើកទី ២")>0,"3 signature blocks, round, font size");
 })();
 ["pgpsub","pgpcon"].forEach(function(k){
-  var i=R.indexOf("match /"+k+"/{id}"),blk=R.slice(i,R.indexOf("\n    }",i)),al=blk.match(/allow [^;]+;/g)||[];
-  ok(i>0&&al.length>=3&&al.every(function(x){return x.indexOf("pgpLead()")>0}),k+" rules: leads only");
   ok(S.indexOf('"'+k+'"')>0&&read("storeadm.js").indexOf('"'+k+'"')>0,k+" in backup and storage panel");
 });
 var tc=(read("style.css").match(/\.pg\.pgl table\.ct\.pgl-t :is\(th,td\),[^{]*\{[^}]*\}/)||[""])[0].replace(/\/\*[\s\S]*?\*\//g,"");
 ok(tc.indexOf("overflow-wrap:anywhere")>0&&tc.indexOf("break-word")<0&&tc.indexOf("break-all")<0&&tc.indexOf("letter-spacing:0")>0,"report cells keep Khmer clusters in PDF download (no break-word)");
-ok(R.indexOf("function pgpLead() { return isAdmin() || isObsLead(); }")>0,"lead = Admin or klead");
 ok(H.indexOf("pgplead.js")<0&&Q.indexOf('collection(root.db,"pgp")')<0&&Q.indexOf('"pgp",')<0,"lead file never reads the private plan");
+
+/* ===== 🔒 firestore.rules៖ ដំណើរការលក្ខខណ្ឌ allow ពិតនៃ pgpsub/pgpcon (ក្លែងធ្វើក្នុង JS · មិនមែន Emulator) ===== */
+String.prototype.matches=function(re){return new RegExp("^(?:"+re+")$").test(this)};
+Array.prototype.hasOnly=function(a){return this.every(function(x){return a.indexOf(x)>=0})};
+var RC=R.replace(/\/\/[^\n]*/g,"");
+var headSrc=(RC.match(/function careerHead\(\) \{ return ([^;]+);/)||[])[1];
+ok(headSrc==="active() && myId() == 'T001'","careerHead = active teacher T001 only (no Admin or klead bypass)");
+function allows(col){
+  var i=RC.indexOf("match /"+col+"/{id}"),blk=RC.slice(i,RC.indexOf("\n    }",i)),out=[],re=/allow ([a-z, ]+): if ([\s\S]*?);/g,m;
+  while((m=re.exec(blk)))out.push({ops:m[1].split(/,\s*/),src:m[2]});
+  return out;
+}
+/* who = {id,role,monitor} · op = get|list|create|update|delete · ទម្រង់ទិន្នន័យចាត់ទុកថាត្រឹមត្រូវ ដើម្បីសាកតែអត្តសញ្ញាណ */
+function can(who,col,op,id,old,neu){
+  var data=neu||old||{},rd={};Object.keys(data).forEach(function(k){rd[k]=data[k]});
+  rd.keys=function(){return Object.keys(data)};rd.get=function(k,d){return k in data?data[k]:d};
+  var request={resource:{data:rd}},resource=old?{data:old}:null;
+  var active=function(){return !who.monitor},myId=function(){return who.id},yes=function(){return true};
+  var careerHead=function(){return eval(headSrc)};
+  var pgpRec=yes,pgpLg=yes,changedOnly=yes,isAdmin=function(){return who.role==="admin"},isObsLead=function(){return true};
+  return allows(col).some(function(a){
+    var ops=a.ops.indexOf("read")>=0?a.ops.concat(["get","list"]):a.ops;
+    if(ops.indexOf(op)<0)return false;
+    try{return !!eval(a.src)}catch(e){return false}
+  });
+}
+var T1={id:"T001",role:"admin"},T2={id:"T002",role:"member"},T5={id:"T005",role:"member"},ADM={id:"T099",role:"admin"},MON={id:"T005",monitor:true};
+var subOld={y:"2026",t:"T005",j:"{}",r:1,u:"x",ub:"T001"},subNew={y:"2026",t:"T005",j:"{}",r:2,u:"y",ub:"T001",lg:"{}"},subCr={y:"2026",t:"T005",j:"{}",r:1,u:"y",ub:"T001"};
+var conOld={y:"2026",t:"T005",j:"{}",r:1,u:"x",ub:"T001",o:"T002"},conNew={y:"2026",t:"T005",j:"{}",r:2,u:"y",ub:"T001",o:"T002"};
+function writes(w){
+  var cr=function(){var o={y:"2026",t:"T005",j:"{}",r:1,u:"y",ub:w.id,o:w.id};return o};
+  return[can(w,"pgpsub","create","2026_T005",null,subCr),can(w,"pgpsub","update","2026_T005",subOld,subNew),can(w,"pgpsub","delete","2026_T005",subOld),
+    can(w,"pgpcon","create","c1",null,cr()),can(w,"pgpcon","update","c1",conOld,conNew),can(w,"pgpcon","delete","c1",conOld)].map(Number).join("");
+}
+ok(writes(T1)==="111111","rules: T001 creates, updates, deletes in pgpsub and pgpcon");
+ok(writes(T2)==="000000","rules: deputy T002 cannot write (even records T002 created)");
+ok(writes(T5)==="000000","rules: regular teacher cannot write, not even own record");
+ok(writes(ADM)==="000000"&&writes(MON)==="000000","rules: another Admin and class monitors cannot write");
+var sum={y:"2026",t:"summary",j:"{}",r:1};
+[T2,T5].forEach(function(w){
+  ok(can(w,"pgpsub","get","2026_"+w.id,null)&&can(w,"pgpsub","get","2026_summary",sum),"rules: "+w.id+" reads own record (even missing) and the summary");
+  ok(!can(w,"pgpsub","get","2026_T001",subOld)&&!can(w,"pgpsub","get","2026_T003",subOld)&&!can(w,"pgpsub","list","2026_"+w.id,subOld)&&!can(w,"pgpsub","get","2000_hidden",sum),"rules: "+w.id+" cannot read others, list, or the hidden list");
+  ok(can(w,"pgpcon","list","c1",{t:w.id})&&can(w,"pgpcon","get","c1",{t:w.id})&&!can(w,"pgpcon","get","c2",{t:"T003"})&&!can(w,"pgpcon","list","c2",{t:"T003"}),"rules: "+w.id+" reads only own consultations");
+});
+ok(can(T1,"pgpsub","list","x",subOld)&&can(T1,"pgpsub","get","2026_T005",subOld)&&can(T1,"pgpcon","list","c1",conOld),"rules: T001 reads everything");
+ok(!can(MON,"pgpsub","get","2026_T005",subOld)&&!can(MON,"pgpsub","get","2026_summary",sum)&&!can(MON,"pgpcon","get","c1",conOld),"rules: monitors read nothing");
+ok(/changedOnly\(\['j','r','u','ub','lg'\]\)/.test(RC)&&/hasOnly\(\['y','t','j','r','u','ub','lg'\]\)/.test(RC),"rules accept the lg field");
+
+/* ===== ដំណើរការ pgplead.js ពិត ជាមួយ Firestore ក្លែងក្លាយ ដែលអនុវត្ត rules ខាងលើ ===== */
+function app(user,store){
+  var log=[],alerts=[];
+  var box={innerHTML:"",isConnected:true,addEventListener:function(){},querySelector:function(){return null},querySelectorAll:function(){return[]}};
+  var ui={lastChild:box,getAttribute:function(){return""},querySelector:function(){return{addEventListener:function(){}}}};
+  var p23={innerHTML:"",firstChild:ui,contains:function(){return false},querySelector:function(){return null}};
+  function snap(path){var v=store[path];return{id:path.split("/")[1],exists:function(){return !!v},data:function(){return v&&JSON.parse(JSON.stringify(v))}}}
+  function deny(c){var e={code:"permission-denied"};log.push("DENIED "+c);return Promise.reject(e)}
+  var FB={
+    doc:function(db,c,id){return{c:c,id:id,path:c+"/"+id}},collection:function(db,c){return c},where:function(k,o,v){return{k:k,v:v}},query:function(c,w){return{c:c,w:w}},
+    getDoc:function(r){log.push("get "+r.path);return can(user,r.c,"get",r.id,store[r.path])?Promise.resolve(snap(r.path)):deny(r.path)},
+    getDocs:function(q){
+      log.push("query "+q.c+" "+q.w.k+"="+q.w.v);
+      var hit=Object.keys(store).filter(function(p){return p.indexOf(q.c+"/")===0&&store[p][q.w.k]===q.w.v});
+      var proto={};proto[q.w.k]=q.w.v;
+      if(!can(user,q.c,"list","x",proto)||!hit.every(function(p){return can(user,q.c,"list",p.split("/")[1],store[p])}))return deny(q.c);
+      return Promise.resolve({forEach:function(f){hit.forEach(function(p){f(snap(p))})}});
+    },
+    runTransaction:function(db,fn){
+      var ops=[];
+      return fn({get:function(r){return Promise.resolve(snap(r.path))},set:function(r,d){ops.push(["set",r,d])},update:function(r,d){ops.push(["update",r,d])}}).then(function(res){
+        for(var i=0;i<ops.length;i++){
+          var o=ops[i],r=o[1],old=store[r.path],neu=JSON.parse(JSON.stringify(o[0]==="update"?Object.assign({},old,o[2]):o[2]));
+          if(!can(user,r.c,old?"update":"create",r.id,old,neu))return deny(r.path);
+          log.push(o[0]+" "+r.path+" "+Object.keys(o[2]).sort().join(","));store[r.path]=neu;
+        }
+        return res;
+      });
+    },
+    deleteDoc:function(r){log.push("delete "+r.path);return Promise.resolve()}
+  };
+  var win={FB:FB,db:{},scrollY:0,scrollTo:function(){}};
+  var teachers=[{id:"T001",name:"គ្រូ ប្រធាន"},{id:"T002",name:"គ្រូ អនុ"},{id:"T003",name:"គ្រូ ផ្សេង"}];
+  new Function("window","who","data","document","sessionStorage","notify","alert","confirm","setTimeout","clearTimeout","console",Q)(
+    win,{id:user.id,name:"ខ្ញុំ "+user.id,role:user.role},teachers,{getElementById:function(){return p23}},
+    {getItem:function(){return null},setItem:function(){},removeItem:function(){}},function(){},function(m){alerts.push(m)},function(){return false},function(){return 0},function(){},{error:function(){},log:function(){}});
+  win.PGPL._state.y="2026";
+  return{P:win.PGPL,box:box,p23:p23,log:log,alerts:alerts};
+}
+function mkStore(){
+  var row=function(t,note,lg){var d={y:"2026",t:t,j:JSON.stringify({nm:"",d1:"2026-11-02",s1:"ok",d2:"",s2:"",note:note}),r:3,u:"2026-11-02T00:00:00Z",ub:"T002"};if(lg)d.lg=JSON.stringify(lg);return d};
+  var con=function(t,fb){return{y:"2026",t:t,o:"T002",r:1,u:"x",ub:"T002",j:JSON.stringify({tnm:t,date:"2026-11-10",rd:"1",goals:[{title:"g",fb:fb}],concl:""})}};
+  return{"pgpsub/2026_T002":row("T002","NOTE-OWN",{s:"more",n:1,d:"2026-11-20",note:"LG-OWN"}),"pgpsub/2026_T003":row("T003","NOTE-OTHER",{s:"ok",n:4,d:"2026-11-21",note:"LG-OTHER"}),
+    "pgpcon/a":con("T002","FB-OWN"),"pgpcon/b":con("T003","FB-OTHER")};
+}
+/* ក) រក្សា field ដែលមានស្រាប់ ពេលកែ lg */
+var db=mkStore();db["pgpsub/2026_T003"]=Object.assign(db["pgpsub/2026_T003"],{keep:"UNTOUCHED"});delete db["pgpsub/2026_T003"].lg;
+var before=JSON.parse(JSON.stringify(db["pgpsub/2026_T003"]));
+var A=app(T1,db);A.P.shell();drainMicrotasks();
+ok(A.P._state.log.st==="ready"&&A.box.innerHTML.indexOf("cp-list")>0&&A.box.innerHTML.indexOf("data-la=savelog")>0,"head view: list and save button");
+A.P._edit("T003","s","ok","lg");A.P._edit("T003","n","2","lg");A.P._edit("T003","d","2026-12-01","lg");A.P.save();drainMicrotasks();
+var after=db["pgpsub/2026_T003"],lgv=JSON.parse(after.lg||"{}");
+ok(A.log.indexOf("update pgpsub/2026_T003 lg,r,u,ub")>=0,"record-only save sends lg without the plan field j");
+ok(after.j===before.j&&after.y==="2026"&&after.t==="T003"&&after.keep==="UNTOUCHED"&&after.r===4,"existing plan data and other fields preserved");
+ok(lgv.s==="ok"&&lgv.n===2&&lgv.d==="2026-12-01","lg stored");
+A.P._edit("T003","note","new note");A.P.save();drainMicrotasks();
+ok(db["pgpsub/2026_T003"].lg===after.lg&&JSON.parse(db["pgpsub/2026_T003"].j).note==="new note"&&JSON.parse(db["pgpsub/2026_T003"].j).d1==="2026-11-02","plan save leaves lg alone");
+var sj=JSON.parse((db["pgpsub/2026_summary"]||{}).j||"{}");
+ok(sj.all===3&&sj.plan.ok===2&&sj.plan.none===1&&sj.rec.ok===1&&sj.rec.more===1&&sj.rec.none===1&&sj.con.done===2&&sj.con.times===2,"summary totals written");
+ok(!/T00|គ្រូ|NOTE|LG-|FB-/.test(db["pgpsub/2026_summary"].j),"summary has no names, IDs or text");
+ok(db["pgpcon/a"].o==="T002"&&Object.keys(db).length===5,"existing consultations kept, only the summary doc added");
+ok(A.alerts.length===0&&!A.log.some(function(x){return x.indexOf("DENIED")===0}),"head: nothing denied");
+var cnt=A.log.length;A.P.shell();A.P._state.log.st="idle";A.P.shell();drainMicrotasks();
+ok(!A.log.slice(cnt).some(function(x){return/^(set|update) /.test(x)}),"reopening does not rewrite an unchanged summary");
+/* ខ) គ្រូ និងអនុប្រធាន៖ មើលតែប៉ុណ្ណោះ */
+[T2,{id:"T002",role:"admin"}].forEach(function(w){
+  var V=app(w,JSON.parse(JSON.stringify(db)));V.P.shell();drainMicrotasks();var H1=V.box.innerHTML;
+  ok(V.log.slice().sort().join("|")==="get pgpsub/2026_T002|get pgpsub/2026_summary|query pgpcon t=T002",w.role+" T002 reads only own record, summary and own consultations");
+  ok(H1.indexOf("cp-me")>0&&H1.indexOf("NOTE-OWN")>0&&H1.indexOf("LG-OWN")>0&&H1.indexOf("FB-OWN")>0&&H1.indexOf("cp-kpis")>0&&H1.indexOf("៣ នាក់")>0,"staff view: own card, own history, school totals");
+  ok(!/NOTE-OTHER|LG-OTHER|FB-OTHER|new note|គ្រូ ផ្សេង|T003/.test(H1+V.p23.innerHTML),"staff view leaks nothing about other teachers");
+  ok(!/<(input|select|textarea|form)\b|type=checkbox|data-la=(save|del|edit|hide|addname|consult|chip|newrec|filter)|data-ltab/.test(H1+V.p23.innerHTML),"staff view: no inputs, save, delete or edit controls");
+  V.P._edit("T002","s","ok","lg");V.P.save();drainMicrotasks();
+  ok(!V.log.some(function(x){return/^(set|update|delete|DENIED) /.test(x)}),"staff cannot save even by calling save()");
+});
+var E=app(T5,{});E.P.shell();drainMicrotasks();
+ok(E.box.innerHTML.indexOf("cp-me")>0&&E.box.innerHTML.indexOf("cp-kpis")<0&&E.box.innerHTML.indexOf("មិនទាន់ដាក់")>0,"teacher with no data and no summary yet");
+var mb2=app(T5,{"pgpsub/2026_T005":{y:"2026",t:"T005",j:JSON.stringify({note:"<img src=x onerror=1>"}),lg:"{bad",r:1}});mb2.P.shell();drainMicrotasks();
+ok(mb2.box.innerHTML.indexOf("<img")<0&&mb2.box.innerHTML.indexOf("cp-me")>0,"staff view escapes text, survives a broken lg");
+
 print("pgp: checks "+n+" bad "+bad);

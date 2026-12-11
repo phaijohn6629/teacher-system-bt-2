@@ -2130,7 +2130,7 @@ function lazy(g){
 }
 setTimeout(function(){var go=function(){Object.keys(LAZY).forEach(function(g){lazy(g).catch(function(){})})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});else go()},2500);
 function show(p){
-  if(p==="p23"&&!canK())p="p0";   /* 🧭 Admin · ប្រធាន · អនុប្រធាន */
+  if(p==="p23"&&!careerUser())p="p0";   /* 🧭 គ្រូទាំងអស់ · មិនរាប់ប្រធានថ្នាក់ */
   if(p!=="p6"&&window.OBSAI)OBSAI.micStop();   /* 🎤 ចេញពីផ្ទាំងសង្កេត → បិទ Microphone */
   liveFor(p);   /* ✏️ ផ្ទាំងកែទិន្នន័យ → ប្ដូរពីអានម្ដង ទៅ live (មុន phase2 កុំអានពីរដង) */
   if(p!=="p0"&&sy.started&&!sy.ph2)phase2();   /* ⚡ បើកផ្ទាំងផ្សេង → ទាញទិន្នន័យដំណាក់កាលទី២ ភ្លាម */
@@ -3108,20 +3108,23 @@ document.addEventListener("click",function(e){var g=e.target.closest(".gseg butt
 $("fnav").onclick=function(e){
   if(e.target.closest("#fnMore")){$("allMenu").hidden=false;return}
   var b=e.target.closest("button[data-p]");if(b)show(b.dataset.p)};
-/* 🧭 ផ្ទាំង p23៖ Admin (ផែនការផ្ទាល់ខ្លួន pgp.js + ផ្ទាំងក្រុម) · ប្រធាន/អនុប្រធាន (តែផ្ទាំងក្រុម pgplead.js)
-   ម៉ឺនុយ និងការផ្ទុកកូដ បង្កើតតែពេលមានសិទ្ធិ → គ្រូធម្មតា/ប្រធានថ្នាក់ មិនឃើញ និងមិនទាញឯកសារ · ការការពារពិតប្រាកដនៅក្នុង firestore.rules */
+/* 🧭 ផ្ទាំង p23៖ គ្រូទាំងអស់ (មិនរាប់ប្រធានថ្នាក់) · T001 = កែបាន + ផែនការផ្ទាល់ខ្លួន (pgp.js) · អ្នកផ្សេង = មើលតែប៉ុណ្ណោះ (pgplead.js)
+   ការការពារពិតប្រាកដនៅក្នុង firestore.rules */
+var CAREER_HEAD="T001";
+function careerUser(){return !!(who&&who.role!=="monitor")}
+function careerOwn(){return careerUser()&&isAdm()&&who.id===CAREER_HEAD}
 function pgpMount(){
   var old=document.querySelectorAll("[data-pgpm]");
-  if(!canK()){   /* តួនាទីត្រូវបានដក */
+  if(!careerUser()){
     if(old.length){[].forEach.call(old,function(x){x.remove()});if(!$("p23").hidden)show("p0")}
     return;
   }
   if(old.length)return;
-  if(!LAZY.pgp)LAZY.pgp=isAdm()?["pgplead.js?v=3","pgp.js?v=14"]:["pgplead.js?v=3"];
+  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=4","pgp.js?v=15"]:["pgplead.js?v=4"];
   NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.dataset.pgpm="";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
-  $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g data-pgpm><div class=sn-h>"+(isAdm()?"🛡️ Admin":"👥 ក្រុមបច្ចេកទេស")+"</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");
+  $("snList").lastElementChild.insertAdjacentHTML("beforebegin","<div class=sn-g data-pgpm><div class=sn-h>"+(careerOwn()?"🛡️ Admin":"🧭 គន្លងអាជីព")+"</div><button type=button class=sn-i data-p=p23><span aria-hidden=true>🧭</span><em>"+t+"</em></button></div>");
   var g=document.querySelector("#allMenu .am-lab");if(g)g.insertAdjacentHTML("beforebegin","<button type=button data-p=p23 data-pgpm><span aria-hidden=true>🧭</span><em>"+t+"</em></button>");
 }
 /* ម៉ឺនុយចំហៀងខាងឆ្វេង (អេក្រង់ធំ ≥1200px)៖ ស្លាយចេញ/ចូល · ចងចាំស្ថានភាពក្នុង localStorage */

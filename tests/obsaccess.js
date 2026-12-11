@@ -91,7 +91,7 @@ ME="T002";
 ok(rule("update",byDep,Object.assign({},byDep,{o:"T001"}))===0,"rules: deputy cannot hand a record to someone else");
 ok(rule("update",byHead,Object.assign({},byHead,{o:"T002"}))===0,"rules: deputy cannot claim the head's record");
 ok(rule("update",onDep,Object.assign({},onDep,{g:["x","","","","",""]}))===1&&rule("update",onDep,Object.assign({},onDep,{sc:[5]}))===0,"rules: when observed, deputy edits notes only");
-ok(/match \/exrpt\/\{id\} \{\s*allow read: if isAdmin\(\) \|\| isObsLead\(\)/.test(R)&&/function pgpLead\(\) \{ return isAdmin\(\) \|\| isObsLead\(\); \}/.test(R),"demonstration reports and p23 rules unchanged");
+ok(/match \/exrpt\/\{id\} \{\s*allow read: if isAdmin\(\) \|\| isObsLead\(\)/.test(R),"demonstration report rules unchanged");
 
 /* ---------- ៥) Worker ៖ ដំណើរការ authorize() ពិត ---------- */
 var au=grab(W,"export async function authorize","/* ---------- ឯកជនភាព");

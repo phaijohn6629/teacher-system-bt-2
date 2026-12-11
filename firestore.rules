@@ -692,8 +692,9 @@ service cloud.firestore {
       allow delete: if isAdmin() && resource.data.o == myId();
     }
     // ===================== 📥💬 គន្លងអាជីព៖ ការដាក់/ពិនិត្យ + ការប្រឹក្សា (pgplead.js) =====================
-    // ចែករំលែករវាង Admin · ប្រធាន · អនុប្រធាន (cfg/klead) · គ្រូផ្សេង និងប្រធានថ្នាក់ អាន/សរសេរមិនបាន
-    function pgpLead() { return isAdmin() || isObsLead(); }
+    // សរសេរ/លុប៖ ប្រធានក្រុម (T001) តែម្នាក់គត់ · គ្រូផ្សេង (រួមទាំងអនុប្រធាន) អានបានតែឯកសាររបស់ខ្លួន
+    // និងចំនួនសរុបគ្មានឈ្មោះ pgpsub/{ឆ្នាំ}_summary · ប្រធានថ្នាក់អានមិនបាន (active() មិនរាប់)
+    function careerHead() { return active() && myId() == 'T001'; }
     function pgpRec() {
       return request.resource.data.y is string && request.resource.data.y.matches('20[0-9]{2}')
         && request.resource.data.t is string && request.resource.data.t.size() <= 40
@@ -702,26 +703,33 @@ service cloud.firestore {
         && request.resource.data.u is string && request.resource.data.u.size() < 40
         && request.resource.data.ub == myId();
     }
-    match /pgpsub/{id} {   // doc ID = "<ឆ្នាំ>_<ID គ្រូ>"
-      allow read, delete: if pgpLead();
-      allow create: if pgpLead() && pgpRec()
-        && request.resource.data.keys().hasOnly(['y','t','j','r','u','ub'])
+    function pgpLg() {   // កំណត់ត្រាគន្លងអាជីព (មិនចាំបាច់មាន)
+      return request.resource.data.get('lg', '') is string && request.resource.data.get('lg', '').size() < 2000;
+    }
+    match /pgpsub/{id} {   // doc ID = "<ឆ្នាំ>_<ID គ្រូ>" · "<ឆ្នាំ>_summary" = ចំនួនសរុប
+      // get ផ្អែកលើ ID (ឯកសារមិនទាន់មានក៏អានបាន)
+      allow get: if careerHead()
+        || (active() && (id.matches('20[0-9]{2}_' + myId()) || id.matches('20[0-9]{2}_summary')));
+      allow list: if careerHead();
+      allow delete: if careerHead();
+      allow create: if careerHead() && pgpRec() && pgpLg()
+        && request.resource.data.keys().hasOnly(['y','t','j','r','u','ub','lg'])
         && id == request.resource.data.y + '_' + request.resource.data.t
         && request.resource.data.r == 1;
-      allow update: if pgpLead() && pgpRec()
-        && changedOnly(['j','r','u','ub'])
+      allow update: if careerHead() && pgpRec() && pgpLg()
+        && changedOnly(['j','r','u','ub','lg'])
         && request.resource.data.r == resource.data.r + 1;
     }
-    match /pgpcon/{id} {   // កំណត់ត្រាប្រឹក្សា · o = អ្នកបង្កើត (មិនប្ដូរ)
-      allow read: if pgpLead();
-      allow create: if pgpLead() && pgpRec()
+    match /pgpcon/{id} {   // កំណត់ត្រាប្រឹក្សា · o = អ្នកបង្កើត (មិនប្ដូរ) · t = គ្រូដែលទទួលប្រឹក្សា (អានរបស់ខ្លួនបាន)
+      allow read: if careerHead() || (active() && resource.data.t == myId());
+      allow create: if careerHead() && pgpRec()
         && request.resource.data.keys().hasOnly(['y','t','j','r','u','ub','o'])
         && request.resource.data.o == myId()
         && request.resource.data.r == 1;
-      allow update: if pgpLead() && pgpRec()
+      allow update: if careerHead() && pgpRec()
         && changedOnly(['y','j','r','u','ub'])
         && request.resource.data.r == resource.data.r + 1;
-      allow delete: if isAdmin() || (pgpLead() && resource.data.o == myId());
+      allow delete: if careerHead();
     }
     // ===================== lpsaved/{id} — កិច្ចតែងការដែលបានរក្សាទុក (p21) =====================
     // គ្រូសកម្មទាំងអស់អាន (អ្នកសង្កេតត្រូវផ្ទៀងផ្ទាត់ជាមួយកិច្ចតែងការ · ប្រធានថ្នាក់អានមិនបាន)

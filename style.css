@@ -1605,13 +1605,6 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 /* ===== 📥💬 គន្លងអាជីព៖ ផ្ទាំងក្រុមបច្ចេកទេស (pgplead.js) ===== */
 .pgp-tabs{flex-wrap:wrap}
 .pgp-tools input[type=search]{flex:1 1 180px;width:auto;margin:0}
-.pgp-ui table.pgl-tbl{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;background:var(--panel)}
-.pgp-ui .pgl-tbl th,.pgp-ui .pgl-tbl td{border:1px solid var(--line);padding:6px;vertical-align:top;text-align:left;white-space:normal;position:static;overflow-wrap:anywhere}
-.pgl-tbl th:nth-child(1){width:6%}.pgl-tbl th:nth-child(2){width:20%}.pgl-tbl th:nth-child(3),.pgl-tbl th:nth-child(4){width:26%}
-.pgl-tbl input,.pgl-tbl select,.pgl-tbl textarea{margin:0 0 4px;min-width:0;max-width:100%}
-.pgl-tbl select[data-s=ok]{border-color:var(--brand);color:var(--brand);font-weight:700}
-.pgl-tbl select[data-s=rev]{border-color:var(--accent);color:var(--accent);font-weight:700}
-.pgl-nm{font-weight:700}
 .pgp-ui button.pgl-x{float:right;min-width:30px;min-height:30px;padding:0 8px;margin:0 0 2px 4px;line-height:1;font-size:1.15rem;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--mute);box-shadow:none}
 .pgp-ui button.pgl-x:hover,.pgp-ui button.pgl-x:focus-visible{color:#c62828;border-color:#c62828}
 .pgl-hidden{margin:8px 0;color:var(--mute);font-size:.9rem}.pgl-hidden summary{cursor:pointer}
@@ -1629,13 +1622,6 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .pgl-his li.on{background:var(--soft);border-radius:8px}
 .pgl-his small{display:block;color:var(--mute)}.pgl-hb{display:flex;gap:6px}
 @media (max-width:700px){
-  .pgp-ui table.pgl-tbl,.pgl-tbl tbody,.pgp-ui .pgl-tbl tr,.pgp-ui .pgl-tbl td{display:block;width:auto}
-  .pgl-tbl thead{display:none}
-  .pgp-ui .pgl-tbl tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:8px 10px}
-  .pgp-ui .pgl-tbl tr[hidden]{display:none}
-  .pgp-ui .pgl-tbl td{border:0;padding:2px 0}
-  .pgp-ui .pgl-tbl td.pgl-no{display:none}
-  .pgl-tbl td[data-h]::before{content:attr(data-h);display:block;font-size:.8rem;color:var(--mute)}
   .pgp-ui input,.pgp-ui select,.pgp-ui textarea{font-size:16px}   /* iPhone Safari មិនពង្រីកពេលចុច */
   .pgp-ui input[type=date]{min-height:40px;-webkit-appearance:none;appearance:none}
 }
@@ -2026,3 +2012,56 @@ dialog#anDlg[open]{animation:anUp .25s ease}
 :root[data-theme="light"] #p6 .obs-by{--an-sh1:0 1px 2px rgba(15,23,42,.07),0 6px 18px rgba(30,58,138,.10)}
 #p6 .obs-by .an-pill{margin:0;color:var(--ink)}
 #p6 .obs-by .an-pill[aria-pressed="true"]{color:#fff}
+
+/* 🧭 p23 គន្លងអាជីព៖ ផ្ទាំងកាតអណ្តែត (pgplead.js) · ប្រើ .an-card / .an-pill រួមជាមួយ p24 */
+#p23{--an-ind:#6366f1;--an-sh1:0 1px 2px rgba(0,0,0,.30),0 6px 18px rgba(0,0,0,.28)}
+:root[data-theme="light"] #p23{--an-sh1:0 1px 2px rgba(15,23,42,.07),0 6px 18px rgba(30,58,138,.10)}
+#p23 .cp-ok{--cp:#16a34a}#p23 .cp-mid{--cp:#eab308}#p23 .cp-no{--cp:#94a3b8}
+#p23 .cp-p{--cp:#6366f1}#p23 .cp-r{--cp:#0ea5e9}#p23 .cp-c{--cp:#a855f7}#p23 .cp-n{--cp:#14b8a6}
+#p23 .cp-me{margin:10px 0 14px;border-top:4px solid var(--an-ind)}
+#p23 .cp-me h3{margin:0 0 10px;font-size:1.02rem;line-height:1.9;overflow-wrap:anywhere}#p23 .cp-me h3 small{font-weight:400;color:var(--mute);font-size:.8rem;margin-left:6px}
+.cp-mine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cp-box{border:1px solid var(--line);border-left:5px solid var(--cp);border-radius:12px;padding:8px 12px;min-width:0;line-height:1.8}
+.cp-box>b{display:block;font-size:.82rem;color:var(--mute)}.cp-box em{display:block;font-style:normal;font-weight:700;font-size:1.05rem}
+.cp-box p{margin:4px 0 0;font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.cp-ln{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:.82rem}.cp-ln span{color:var(--mute)}
+.cp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+#p23 .cp-kpi{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-top:4px solid var(--cp);line-height:1.7}
+.cp-kt{font-size:.88rem}.cp-kpi small{color:var(--mute)}.cp-big{font-size:3rem;font-weight:700;line-height:96px}
+.cp-ring{width:96px;height:96px}
+.cp-ring circle{fill:none;stroke-width:13}.cp-track{stroke:var(--soft)}.cp-val{stroke:var(--cp);stroke-linecap:round}
+.cp-ring text{fill:var(--ink);font-size:23px;font-weight:700;text-anchor:middle}
+.cp-bars{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.cp-bar>b{display:block;font-size:.88rem;line-height:1.8}
+.cp-stack{display:flex;height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:2px 0 4px}
+.cp-stack i{display:block;height:100%;background:var(--cp)}
+.cp-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem}
+.cp-leg b{margin-left:5px}
+.cp-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--cp);margin-right:5px}
+.cp-leg span,.pgp-ui .cp-leg button{display:inline-flex;align-items:center;line-height:1.8}
+.pgp-ui .cp-leg button{margin:0;padding:0 8px;font-size:.8rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px}
+.cp-find{margin-bottom:8px}
+.cp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:12px;margin:12px 0;align-items:start}
+#p23 .cp-t{display:flex;flex-direction:column;gap:8px;border-left:5px solid var(--line)}
+#p23 .cp-t.cp-full{border-left-color:#16a34a}
+#p23 .cp-t[hidden]{display:none}
+.cp-th{display:flex;align-items:center;gap:8px}
+.cp-th b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.8}
+.cp-idx{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:999px;background:var(--soft);font-size:.78rem}
+.cp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cp-chip{border:1px solid var(--cp);border-radius:999px;padding:1px 10px;font-size:.78rem;line-height:1.9}
+.cp-chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--cp);margin-right:6px}
+.cp-t>small{color:var(--mute)}
+.cp-acts{display:flex;gap:8px}.pgp-ui .cp-acts button{margin:0;border-radius:999px;font-size:.85rem}
+.cp-edit{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
+.cp-edit fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;margin:0;min-width:0}
+.cp-edit legend{font-size:.82rem;font-weight:700;padding:0 4px}
+.cp-edit .cp-lg{border-color:#0ea5e9}
+.cp-edit input,.cp-edit select,.cp-edit textarea{width:100%;min-width:0;margin:0}
+.cp-edit .pgp-f{margin:0;min-width:0}
+.cp-years{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.cp-h{margin:16px 0 10px;font-size:1rem}
+.cp-con{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin-bottom:8px;box-shadow:var(--an-sh1)}
+.cp-con summary{cursor:pointer;line-height:1.9}
+.cp-goal{margin:8px 0 0;line-height:1.8}.cp-goal p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:760px){.cp-mine{grid-template-columns:minmax(0,1fr)}.cp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

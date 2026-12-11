@@ -1,8 +1,11 @@
 /* ========================================================================
-   📥💬 គន្លងអាជីព៖ ផ្ទាំងរបស់ក្រុមបច្ចេកទេស (p23) — Admin · ប្រធាន · អនុប្រធាន
-   ១. កំណត់ត្រាការដាក់ និងពិនិត្យផែនការ (លើកទី ១/២)  · Firestore pgpsub/{ឆ្នាំ}_{ID គ្រូ} = {y,t,j,r,u,ub}
-   ២. កំណត់ត្រាការប្រឹក្សាលើគោលដៅ ៣                · Firestore pgpcon/{id} = {y,t,j,r,u,ub,o}
-   - Admin៖ ផ្ទាំងទាំង ២ ស្ថិតក្នុង pgp.js (ផែនការផ្ទាល់ខ្លួននៅតែឯកជន) · ប្រធាន/អនុប្រធាន៖ ផ្ទុកតែឯកសារនេះ
+   🧭 គន្លងអាជីព (p23)៖ ផ្ទាំងសង្ខេប · ការដាក់ផែនការ/កំណត់ត្រា · ការប្រឹក្សា
+   - ប្រធានក្រុម (T001) តែម្នាក់គត់ បញ្ចូល/កែ/លុបបាន
+   - គ្រូផ្សេង (រួមទាំងអនុប្រធាន)៖ មើលតែប៉ុណ្ណោះ → កាតផ្ទាល់ខ្លួន + ចំនួនសរុបគ្មានឈ្មោះ + ប្រវត្តិប្រឹក្សារបស់ខ្លួន
+   Firestore៖
+   pgpsub/{ឆ្នាំ}_{ID គ្រូ}  = {y,t,j,r,u,ub,lg?}  · j = ផែនការ · lg = កំណត់ត្រាគន្លងអាជីព (field ដាច់ពី j ដើម្បីកុំឱ្យកំណែចាស់លុប)
+   pgpsub/{ឆ្នាំ}_summary    = ចំនួនសរុបគ្មានឈ្មោះ (គ្រូទាំងអស់អានបាន)
+   pgpcon/{id}              = {y,t,j,r,u,ub,o}
    - ❗ repo សាធារណៈ៖ ហាមសរសេរទិន្នន័យគ្រូក្នុងកូដ
    ======================================================================== */
 (function(root){
@@ -11,7 +14,9 @@
 var TABS=[["sub","📥 ការដាក់ និងពិនិត្យ"],["con","💬 ការប្រឹក្សា ៣ គោលដៅ"]];
 var ST1=[["","មិនទាន់ដាក់"],["rev","ពិនិត្យរួច-ស្នើកែសម្រួល"],["ok","សម្រេចឯកភាព"]];
 var ST2=[["","មិនទាន់កែ"],["ok","កែសម្រួលរួច-ឯកភាព"]];
-var FILTERS=[["","ទាំងអស់"],["none","មិនទាន់ដាក់"],["rev","រង់ចាំកែសម្រួល"],["ok","ឯកភាពរួច"]];
+var LGS=[["","មិនទាន់ដាក់"],["more","បានដាក់-ត្រូវបំពេញបន្ថែម"],["ok","ឯកភាពរួច"]];
+var FILTERS=[["","ទាំងអស់"],["noplan","មិនទាន់ដាក់ផែនការ"],["norec","មិនទាន់ដាក់កំណត់ត្រា"],["nocon","មិនទាន់ប្រឹក្សា"],["done","រួចរាល់ទាំង ៣"]];
+var HEAD_ID="T001",SUMT="summary",LGMAX=99;
 var CHIPS=[
   ["str","ចំណុចខ្លាំង",["គោលដៅមានភាពច្បាស់លាស់ និងឆ្លើយតបនឹងតម្រូវការជាក់ស្ដែងក្នុងថ្នាក់រៀន។","សកម្មភាពអនុវត្តមានលំដាប់លំដោយ និងអាចអនុវត្តបានជាក់ស្ដែង។"]],
   ["imp","អនុសាសន៍កែលម្អ (SMART)",["គួរបញ្ជាក់សូចនាករវាស់វែង (ជាភាគរយ ឬចំនួនសិស្ស) ឱ្យកាន់តែច្បាស់លាស់។","គួរកំណត់ពេលវេលាសម្រេចគោលដៅ (កាលបរិច្ឆេទចាប់ផ្ដើម និងបញ្ចប់) ឱ្យជាក់លាក់។","គួរបន្ថែមភស្តុតាងគាំទ្រ (កិច្ចតែងការ រូបភាពសកម្មភាព ឬលទ្ធផលតេស្តសិស្ស)។","គួរភ្ជាប់គោលដៅទៅនឹងការប្រើប្រាស់វិធីសាស្ត្របង្រៀនសកម្ម ឬបច្ចេកវិទ្យា (ICT)។"]],
@@ -34,16 +39,49 @@ function stName(v,list){return list.filter(function(x){return x[0]===okSt(v,list
 function manual(t){return/^x_[a-z0-9]{4,20}$/.test(t)}
 /* ---------- ការដាក់ និងពិនិត្យ ---------- */
 function cleanRow(o){o=o&&typeof o==="object"?o:{};return{nm:str(o.nm,MAX.nm),d1:okDate(o.d1),s1:okSt(o.s1,ST1),d2:okDate(o.d2),s2:okSt(o.s2,ST2),note:str(o.note,MAX.note)}}
-/* ជួរបង្ហាញ = បញ្ជីគ្រូ (តាមលំដាប់) + ឈ្មោះបន្ថែមដោយដៃ · recs = {ID:row} */
-function listRows(teachers,recs){
-  var seen={},out=[];
-  (teachers||[]).forEach(function(t){if(!t||!t.id||seen[t.id])return;seen[t.id]=1;out.push({t:t.id,nm:t.name||t.id,man:false,row:cleanRow(recs[t.id])})});
-  Object.keys(recs||{}).filter(function(k){return!seen[k]}).sort().forEach(function(k){var r=cleanRow(recs[k]);out.push({t:k,nm:r.nm||k,man:true,row:r})});
+/* កំណត់ត្រាគន្លងអាជីព (lg)៖ ទទួល object ឬ JSON string · n = ចំនួនដងបានទទួល · d = ថ្ងៃទទួលចុងក្រោយ */
+function cleanLg(o){
+  if(typeof o==="string"){try{o=JSON.parse(o)}catch(e){o=null}}
+  o=o&&typeof o==="object"?o:{};var n=Math.floor(+o.n);
+  return{s:okSt(o.s,LGS),n:n>0?Math.min(n,LGMAX):0,d:okDate(o.d),note:str(o.note,MAX.note)};
+}
+/* ចំនួនដងប្រឹក្សា គិតពីកំណត់ត្រាប្រឹក្សាពិត · list = [{t,date}] → {ID:{n,last}} */
+function conCounts(list){var m={};(list||[]).forEach(function(c){var x=m[c.t]||(m[c.t]={n:0,last:""});x.n++;if(okDate(c.date)>x.last)x.last=c.date});return m}
+/* ជួរបង្ហាញ = បញ្ជីគ្រូ (តាមលំដាប់) + ឈ្មោះបន្ថែមដោយដៃ · recs = {ID:row} · lgs = {ID:lg} · cons = conCounts() */
+function listRows(teachers,recs,lgs,cons){
+  var seen={},out=[];recs=recs||{};lgs=lgs||{};cons=cons||{};
+  function add(t,nm,man){var r=cleanRow(recs[t]);out.push({t:t,nm:nm||r.nm||t,man:man,row:r,lg:cleanLg(lgs[t]),con:cons[t]||{n:0,last:""}})}
+  (teachers||[]).forEach(function(t){if(!t||!t.id||seen[t.id])return;seen[t.id]=1;add(t.id,t.name||t.id,false)});
+  Object.keys(recs).filter(function(k){return!seen[k]&&k!==SUMT&&k!=="hidden"}).sort().forEach(function(k){add(k,"",true)});
   return out;
 }
 function agreed(r){return r.s1==="ok"||r.s2==="ok"}
 function state(r){return agreed(r)?"ok":r.s1==="rev"?"rev":"none"}
-function match(x,q,f){return(!q||x.nm.toLowerCase().indexOf(q.trim().toLowerCase())>=0)&&(!f||state(x.row)===f)}
+function complete(x){return state(x.row)==="ok"&&x.lg.s==="ok"&&x.con.n>0}
+function match(x,q,f){
+  if(q&&x.nm.toLowerCase().indexOf(q.trim().toLowerCase())<0)return false;
+  return f==="noplan"?state(x.row)==="none":f==="norec"?!x.lg.s:f==="nocon"?!x.con.n:f==="done"?complete(x):true;
+}
+/* ចំនួនសរុបគ្មានឈ្មោះ (រក្សាក្នុង {ឆ្នាំ}_summary) */
+function stats(rows){
+  var s={all:rows.length,plan:{ok:0,rev:0,none:0},rec:{ok:0,more:0,none:0},con:{done:0,times:0}};
+  rows.forEach(function(x){s.plan[state(x.row)]++;s.rec[x.lg.s||"none"]++;if(x.con.n){s.con.done++;s.con.times+=x.con.n}});
+  return s;
+}
+function cleanStats(o){
+  if(typeof o==="string"){try{o=JSON.parse(o)}catch(e){return null}}
+  if(!o||!o.plan||!o.rec||!o.con)return null;
+  var n=function(v){v=Math.floor(+v);return v>0?Math.min(v,9999):0};
+  return{all:n(o.all),plan:{ok:n(o.plan.ok),rev:n(o.plan.rev),none:n(o.plan.none)},rec:{ok:n(o.rec.ok),more:n(o.rec.more),none:n(o.rec.none)},con:{done:n(o.con.done),times:n(o.con.times)}};
+}
+/* ទិន្នន័យត្រូវសរសេរ៖ ឯកសារមានស្រាប់ → តែ field ដែលបានកែ (j · lg ផ្សេងទៀតនៅដដែល) · e = {row,lg,dj,dl} */
+function patchDoc(exists,e,key,meta){
+  var d={r:meta.r,u:meta.u,ub:meta.ub};
+  if(!exists){d.y=key.y;d.t=key.t}
+  if(!exists||e.dj)d.j=JSON.stringify(e.row);
+  if(e.dl)d.lg=JSON.stringify(e.lg);
+  return d;
+}
 /* គ្រូដែលដកចេញពីគន្លងអាជីព (បញ្ជីគ្រូមេ និងកំណត់ត្រាចាស់ មិនត្រូវបានលុប) · ids = បញ្ជីក្នុង Cloud (គ្មាន → លំនាំដើម) */
 var DEF_HIDE=["T009","T011"],HY="2000",HT="hidden",HID=HY+"_"+HT;   /* pgpsub/2000_hidden = ការកំណត់រួមគ្រប់ឆ្នាំ (ស្ថិតក្នុង rules ស្រាប់) */
 function cleanHide(o){
@@ -99,14 +137,76 @@ function conHtml(c,y,o){
     c.goals.map(function(g,i){return"<div class=pgl-goal><div class=pgl-gh><span class=moul>គោលដៅទី"+kh(i+1)+"</span>"+(g.title?" ៖ <b>"+h(g.title)+"</b>":"")+"</div>"+textBox(g.fb,o.compact)+"</div>"}).join("")+
     "<div class=pgl-goal><div class=pgl-gh><span class=moul>"+L_CONCL+"</span></div>"+textBox(c.concl,o.compact)+"</div>"+conFoot(c,o)+"</div>";
 }
+/* ---------- ផ្ទាំងសង្ខេប (Dynamic Look) ---------- */
+function pc(a,b){return b?Math.round(a*100/b):0}
+function ring(p,label){
+  return"<svg class=cp-ring viewBox='0 0 120 120' role=img aria-label='"+h(label+" "+kh(p)+"%")+"'><circle class=cp-track cx=60 cy=60 r=48 />"+
+    (p>0?"<circle class=cp-val cx=60 cy=60 r=48 pathLength=100 stroke-dasharray='"+Math.min(p,100)+" 100' transform='rotate(-90 60 60)' />":"")+
+    "<text x=60 y=68>"+kh(p)+"%</text></svg>";
+}
+function kpi(cls,title,done,all,sub){return"<div class='an-card cp-kpi "+cls+"'><b class=cp-kt>"+title+"</b>"+ring(pc(done,all),title)+"<strong>"+kh(done)+" / "+kh(all)+" នាក់</strong><small>"+sub+"</small></div>"}
+/* click = true (ប្រធាន)៖ ផ្នែករបារជាប៊ូតុងច្រោះបញ្ជី · false (គ្រូ)៖ មើលតែប៉ុណ្ណោះ */
+function barRow(title,segs,all,click){
+  return"<div class=cp-bar><b>"+title+"</b><div class=cp-stack>"+segs.filter(function(g){return g[1]}).map(function(g){return"<i class=cp-"+g[0]+" style='width:"+(g[1]*100/(all||1)).toFixed(2)+"%'></i>"}).join("")+"</div><div class=cp-leg>"+
+    segs.map(function(g){var t="<i class=cp-"+g[0]+"></i>"+g[2]+" <b>"+kh(g[1])+"</b>";return click&&g[3]?"<button type=button data-la=filter data-f="+g[3]+">"+t+"</button>":"<span>"+t+"</span>"}).join("")+"</div></div>";
+}
+function dashHtml(s,click){
+  return"<div class=cp-kpis><div class='an-card cp-kpi cp-n'><b class=cp-kt>លោកគ្រូ-អ្នកគ្រូ</b><span class=cp-big>"+kh(s.all)+"</span><small>នាក់ក្នុងបញ្ជី</small></div>"+
+    kpi("cp-p","📥 ផែនការ",s.plan.ok+s.plan.rev,s.all,"ឯកភាពរួច "+kh(s.plan.ok)+" នាក់")+
+    kpi("cp-r","📒 កំណត់ត្រា",s.rec.ok+s.rec.more,s.all,"ឯកភាពរួច "+kh(s.rec.ok)+" នាក់")+
+    kpi("cp-c","💬 ការប្រឹក្សា",s.con.done,s.all,"សរុប "+kh(s.con.times)+" ដង")+"</div>"+
+    "<div class='an-card cp-bars'>"+
+    barRow("ផែនការគន្លងអាជីព",[["ok",s.plan.ok,"ឯកភាពរួច"],["mid",s.plan.rev,"រង់ចាំកែសម្រួល"],["no",s.plan.none,"មិនទាន់ដាក់","noplan"]],s.all,click)+
+    barRow("កំណត់ត្រាគន្លងអាជីព",[["ok",s.rec.ok,"ឯកភាពរួច"],["mid",s.rec.more,"ត្រូវបំពេញបន្ថែម"],["no",s.rec.none,"មិនទាន់ដាក់","norec"]],s.all,click)+
+    barRow("ការពិនិត្យ/ប្រឹក្សា",[["ok",s.con.done,"បានប្រឹក្សា"],["no",s.all-s.con.done,"មិនទាន់ប្រឹក្សា","nocon"]],s.all,click)+"</div>";
+}
+var TONE={ok:"ok",rev:"mid",more:"mid"};
+function chip(tone,text){return"<span class='cp-chip cp-"+(tone||"no")+"'>"+text+"</span>"}
+function chipsOf(x){
+  var p=state(x.row);
+  return chip(TONE[p],"ផែនការ៖ "+(p==="ok"?"ឯកភាពរួច":p==="rev"?"រង់ចាំកែសម្រួល":"មិនទាន់ដាក់"))+
+    chip(TONE[x.lg.s],"កំណត់ត្រា៖ "+stName(x.lg.s,LGS))+
+    chip(x.con.n?"ok":"","ប្រឹក្សា "+kh(x.con.n)+" ដង");
+}
+function line2(k,v){return v?"<div class=cp-ln><span>"+k+"</span><b>"+v+"</b></div>":""}
+/* កាតផ្ទាល់ខ្លួន៖ x = {nm,row,lg,con} */
+function myCard(x,y){
+  var r=x.row,g=x.lg,p=state(r);
+  return"<section class='an-card cp-me'><h3>🪪 "+h(x.nm)+" <small>ឆ្នាំសិក្សា "+yearLabel(y)+"</small></h3><div class=cp-mine>"+
+    "<div class='cp-box cp-"+(TONE[p]||"no")+"'><b>📥 ផែនការគន្លងអាជីព</b><em>"+(p==="ok"?"✅ ឯកភាពរួច":p==="rev"?"🟡 រង់ចាំកែសម្រួល":"⚪ មិនទាន់ដាក់")+"</em>"+
+      line2("លើកទី ១",(dmy(r.d1)?dmy(r.d1)+" · ":"")+(r.s1||r.d1?stName(r.s1,ST1):""))+line2("លើកទី ២",(dmy(r.d2)?dmy(r.d2)+" · ":"")+(r.s2||r.d2?stName(r.s2,ST2):""))+(r.note?"<p>"+h(r.note)+"</p>":"")+"</div>"+
+    "<div class='cp-box cp-"+(TONE[g.s]||"no")+"'><b>📒 កំណត់ត្រាគន្លងអាជីព</b><em>"+(g.s==="ok"?"✅ ":g.s?"🟡 ":"⚪ ")+stName(g.s,LGS)+"</em>"+
+      line2("បានទទួល",g.n?kh(g.n)+" ដង":"")+line2("ចុងក្រោយ",dmy(g.d))+(g.note?"<p>"+h(g.note)+"</p>":"")+"</div>"+
+    "<div class='cp-box cp-"+(x.con.n?"ok":"no")+"'><b>💬 ការពិនិត្យ/ប្រឹក្សា</b><em>"+kh(x.con.n)+" ដង</em>"+line2("ចុងក្រោយ",dmy(x.con.last))+"</div></div></section>";
+}
+/* ប្រវត្តិប្រឹក្សារបស់ខ្លួន (មើលតែប៉ុណ្ណោះ) · list = [{j}] */
+function historyRO(list){
+  if(!list.length)return"<p class=note>មិនទាន់មានកំណត់ត្រាប្រឹក្សាក្នុងឆ្នាំសិក្សានេះទេ</p>";
+  return list.map(function(x){var c=cleanCon(x.j);
+    return"<details class=cp-con><summary><b>"+(dateTxt(c.date)||"—")+"</b> · លើកទី "+kh(c.rd)+"</summary>"+
+      c.goals.map(function(g,i){return g.title||g.fb?"<div class=cp-goal><b>គោលដៅទី"+kh(i+1)+(g.title?" ៖ "+h(g.title):"")+"</b><p>"+h(g.fb)+"</p></div>":""}).join("")+
+      (c.concl?"<div class=cp-goal><b>"+L_CONCL+"</b><p>"+h(c.concl)+"</p></div>":"")+"</details>"}).join("");
+}
+/* ផ្ទាំងរបស់គ្រូ (គ្មានប្រអប់បញ្ចូល គ្មានប៊ូតុងរក្សាទុក/លុប) · m = {nm,y,years,row,lg,cons,stats} · cons = កំណត់ត្រាប្រឹក្សារបស់ខ្លួន ឆ្នាំ y */
+function staffHtml(m){
+  var cc=conCounts(m.cons.map(function(x){return{t:"me",date:cleanCon(x.j).date}})).me||{n:0,last:""},s=cleanStats(m.stats);
+  return"<div class=cp-years>"+m.years.map(function(y){return"<button type=button class=an-pill data-la=year data-y="+y+" aria-pressed="+(y===m.y)+">"+yearLabel(y)+"</button>"}).join("")+
+      "<button type=button class=an-pill data-la=reloadme>↻ ទាញពី Cloud</button></div>"+
+    "<p class=note>👁 មើលតែប៉ុណ្ណោះ · ការបញ្ចូល និងកែប្រែ ធ្វើដោយប្រធានក្រុមបច្ចេកទេស · បើឃើញខុស សូមប្រាប់ប្រធានក្រុម</p>"+
+    myCard({nm:m.nm,row:cleanRow(m.row),lg:cleanLg(m.lg),con:cc},m.y)+
+    "<h3 class=cp-h>📊 ស្ថានភាពរួមក្នុងក្រុម</h3>"+(s?dashHtml(s,false):"<p class=note>ប្រធានក្រុមមិនទាន់ធ្វើបច្ចុប្បន្នភាពចំនួនសរុបសម្រាប់ឆ្នាំនេះទេ</p>")+
+    "<h3 class=cp-h>💬 ប្រវត្តិការប្រឹក្សារបស់ខ្ញុំ</h3>"+historyRO(m.cons);
+}
 /*@END*/
 
 /* ======================== Browser ======================== */
 var S={tab:"sub",box:null,y:"",saving:false,sig:"",hide:DEF_HIDE.slice(),hopen:false,hbusy:false,
-  log:{y:"",st:"idle",err:"",cloud:{},ed:{},q:"",f:""},
+  log:{y:"",st:"idle",err:"",cloud:{},cons:[],ed:{},open:{},q:"",f:""},
+  me:{y:"",st:"idle",err:"",row:null,lg:null,stats:null,cons:[]},
   con:{t:"",st:"idle",err:"",list:[],cur:null},chips:{}};
 function el(){return document.getElementById("p23")}
-function lead(){return typeof canK==="function"&&canK()}
+function member(){return!!(who&&who.role!=="monitor")}
+function lead(){return member()&&who.id===HEAD_ID}   /* អ្នកកែបានតែម្នាក់ · ការការពារពិតនៅ firestore.rules */
 function me(){return who.id}
 function F(){return root.FB}
 function nowY(){return String(typeof syStart==="function"?parseInt(syStart(),10):new Date().getFullYear())}
@@ -117,7 +217,7 @@ function tsig(){return teachers().map(function(t){return t.id+":"+t.name+":"+t.r
 function say(m){if(typeof notify==="function")notify(m)}
 function errText(e){
   var c=e&&e.code||"";
-  if(/permission-denied/.test(c))return"Cloud បដិសេធ (permission-denied)៖ Admin ត្រូវ Publish «firestore.rules» ថ្មីក្នុង Firebase Console ហើយបើកកម្មវិធីម្ដង (ដើម្បីកត់បញ្ជីប្រធាន/អនុប្រធាន)";
+  if(/permission-denied/.test(c))return"Cloud បដិសេធ (permission-denied)៖ Admin ត្រូវ Publish «firestore.rules» ថ្មីក្នុង Firebase Console";
   if(/unavailable|offline|network/.test(c))return"មិនអាចភ្ជាប់ Cloud បានទេ · សូមពិនិត្យអ៊ីនធឺណិត";
   return"កំហុស Cloud៖ "+(c||e&&e.message||e);
 }
@@ -136,23 +236,52 @@ function draftSet(){
 }
 function draftSoon(){clearTimeout(dT);dT=setTimeout(draftSet,400)}
 function draftLoad(){
-  if(restored)return;restored=true;
+  if(restored||!lead())return;restored=true;
   try{
     var o=JSON.parse(sessionStorage.getItem(dkey()));if(!o)return;
-    Object.keys(o.ed||{}).forEach(function(y){if(!okYear(y))return;Object.keys(o.ed[y]).forEach(function(t){var e=o.ed[y][t];(S.log.ed[y]||(S.log.ed[y]={}))[t]={row:cleanRow(e.row),base:e.base|0}})});
+    Object.keys(o.ed||{}).forEach(function(y){if(!okYear(y))return;Object.keys(o.ed[y]).forEach(function(t){var e=o.ed[y][t];(S.log.ed[y]||(S.log.ed[y]={}))[t]={row:cleanRow(e.row),lg:cleanLg(e.lg),dj:e.dj!==false,dl:e.dl===true,base:e.base|0}})});
     if(o.cur&&o.cur.t&&okYear(o.cur.y)){S.con.cur={id:o.cur.id||"",t:String(o.cur.t),y:String(o.cur.y),r:o.cur.r|0,rec:cleanCon(o.cur.rec),dirty:true};S.con.t=S.con.cur.t}
   }catch(e){}
 }
 /* ---------- Cloud ---------- */
 function query(col,k,v){var f=F();if(!f||!root.db)return Promise.reject({code:"offline"});return f.getDocs(f.query(f.collection(root.db,col),f.where(k,"==",v)))}
 function parse(d){var v=d.data(),j;if(!v||!okYear(v.y))return null;try{j=JSON.parse(v.j)}catch(e){console.error("pgpl parse",d.id);return null}return{id:d.id,t:String(v.t),y:v.y,r:v.r|0,u:v.u||"",ub:v.ub||"",o:v.o||"",j:j}}
+/* res = [pgpsub ឆ្នាំ y, pgpsub ការកំណត់, pgpcon ឆ្នាំ y] */
+function readYear(y){return Promise.all([query("pgpsub","y",y),query("pgpsub","y",HY),query("pgpcon","y",y)])}
+function unpack(res,y){
+  var o={cloud:{},cons:[],hide:null,sum:null};
+  res[0].forEach(function(d){var v=d.data();if(d.id===y+"_"+SUMT){o.sum=v&&v.j||null;return}var x=parse(d);if(x&&d.id!==HID)o.cloud[x.t]={r:x.r,row:cleanRow(x.j),lg:cleanLg(v.lg)}});
+  var hc=null;res[1].forEach(function(d){if(d.id===HID){var x=parse(d);if(x)hc=x.j}});o.hide=cleanHide(hc);
+  res[2].forEach(function(d){var x=parse(d);if(x)o.cons.push({t:x.t,date:cleanCon(x.j).date})});
+  return o;
+}
 function loadLog(){
-  var L=S.log,y=S.y;L.y=y;L.st="loading";L.err="";L.cloud={};paint();
-  return Promise.all([query("pgpsub","y",y),query("pgpsub","y",HY)]).then(function(res){
-    var m={},hc=null;res[0].forEach(function(d){var x=parse(d);if(x&&d.id!==HID)m[x.t]={r:x.r,row:cleanRow(x.j)}});
-    res[1].forEach(function(d){if(d.id===HID){var x=parse(d);if(x)hc=x.j}});
-    if(L.y!==y)return;L.cloud=m;L.st="ready";applyHide(cleanHide(hc));paint();
+  var L=S.log,y=S.y;L.y=y;L.st="loading";L.err="";L.cloud={};L.cons=[];paint();
+  return readYear(y).then(function(res){
+    var o=unpack(res,y);
+    if(L.y!==y)return;L.cloud=o.cloud;L.cons=o.cons;L.st="ready";applyHide(o.hide);paint();
+    putSummary(y,o);
   },function(e){if(L.y!==y)return;console.error("pgpsub load",e&&e.code);L.err=errText(e);L.st="error";paint()});
+}
+/* ចំនួនសរុបគ្មានឈ្មោះ សម្រាប់គ្រូ · គិតពីទិន្នន័យក្នុង Cloud ប៉ុណ្ណោះ · សរសេរតែពេលប្ដូរ */
+function teachersOk(){return(typeof sy==="undefined"||!!sy.teachersReady)&&teachers().length>0}
+function putSummary(y,o){
+  if(!lead()||!teachersOk())return Promise.resolve();
+  var m={},g={};Object.keys(o.cloud).forEach(function(t){m[t]=o.cloud[t].row;g[t]=o.cloud[t].lg});
+  var j=JSON.stringify(stats(active(listRows(teachers(),m,g,conCounts(o.cons)),o.hide)));
+  if(j===o.sum||(!o.sum&&!Object.keys(o.cloud).length&&!o.cons.length))return Promise.resolve();
+  var f=F(),ref=f.doc(root.db,"pgpsub",y+"_"+SUMT);
+  return f.runTransaction(root.db,function(tx){
+    return tx.get(ref).then(function(sn){
+      if(sn.exists()&&sn.data().j===j)return;
+      var doc={j:j,r:(sn.exists()?sn.data().r|0:0)+1,u:new Date().toISOString(),ub:me()};
+      if(sn.exists())tx.update(ref,doc);else{doc.y=y;doc.t=SUMT;tx.set(ref,doc)}
+    });
+  }).catch(function(e){console.error("pgpsub summary",e&&e.code);say("⚠️ មិនអាចធ្វើបច្ចុប្បន្នភាពចំនួនសរុបសម្រាប់គ្រូបានទេ")});
+}
+function syncSummary(y){
+  if(!lead())return Promise.resolve();
+  return readYear(y).then(function(res){var o=unpack(res,y);if(S.log.y===y&&S.log.st==="ready")S.log.cons=o.cons;return putSummary(y,o)},function(e){console.error("pgpsub summary",e&&e.code)});
 }
 function loadCon(){
   var C=S.con,t=C.t;if(!t)return;C.st="loading";C.err="";C.list=[];paint();
@@ -163,7 +292,7 @@ function loadCon(){
 }
 function sortCon(a){return a.sort(function(p,q){return(q.j.date||"").localeCompare(p.j.date||"")||q.u.localeCompare(p.u)})}
 /* សរសេរក្នុង transaction ដែលពិនិត្យលេខកំណែ (r) · ឯកសារមានស្រាប់ → tx.update */
-function write(col,id,fixed,j,base,force){
+function write(col,id,fixed,j,base,force){   /* ប្រើសម្រាប់ pgpcon */
   var f=F();if(!f||!root.db)return Promise.reject({code:"offline"});
   var ref=f.doc(root.db,col,id);
   return f.runTransaction(root.db,function(tx){
@@ -172,21 +301,35 @@ function write(col,id,fixed,j,base,force){
       if(!force&&cur!==base)throw{pgplConflict:true,r:cur};
       var doc={j:j,r:cur+1,u:new Date().toISOString(),ub:me()};
       if(fixed.y)doc.y=fixed.y;
-      if(sn.exists())tx.update(ref,doc);else{doc.t=fixed.t;if(col==="pgpcon")doc.o=me();tx.set(ref,doc)}
+      if(sn.exists())tx.update(ref,doc);else{doc.t=fixed.t;doc.o=me();tx.set(ref,doc)}
       return{r:cur+1,u:doc.u};
     });
   });
 }
 function remove(col,id){var f=F();return f.deleteDoc(f.doc(root.db,col,id))}
+/* ជួរ pgpsub៖ សរសេរតែ field ដែលបានកែ */
+function writeRow(y,t,e,force){
+  var f=F();if(!f||!root.db)return Promise.reject({code:"offline"});
+  var ref=f.doc(root.db,"pgpsub",y+"_"+t),snap={row:cleanRow(e.row),lg:cleanLg(e.lg),dj:e.dj,dl:e.dl};
+  return f.runTransaction(root.db,function(tx){
+    return tx.get(ref).then(function(sn){
+      var cur=sn.exists()?sn.data().r|0:0;
+      if(!force&&cur!==e.base)throw{pgplConflict:true,r:cur};
+      var doc=patchDoc(sn.exists(),snap,{y:y,t:t},{r:cur+1,u:new Date().toISOString(),ub:me()});
+      if(sn.exists())tx.update(ref,doc);else tx.set(ref,doc);
+      var old=sn.exists()?sn.data():{},oj=null;try{oj=JSON.parse(doc.j||old.j)}catch(x){}
+      return{r:cur+1,row:cleanRow(oj),lg:cleanLg(doc.lg||old.lg)};
+    });
+  });
+}
 
 /* ---------- ការដាក់ និងពិនិត្យ ---------- */
-function recs(){
-  var m={},ed=S.log.ed[S.y]||{};
-  Object.keys(S.log.cloud).forEach(function(t){m[t]=S.log.cloud[t].row});
-  Object.keys(ed).forEach(function(t){m[t]=ed[t].row});
-  return m;
+function allRows(){
+  var m={},g={},ed=S.log.ed[S.y]||{};
+  Object.keys(S.log.cloud).forEach(function(t){m[t]=S.log.cloud[t].row;g[t]=S.log.cloud[t].lg});
+  Object.keys(ed).forEach(function(t){m[t]=ed[t].row;g[t]=ed[t].lg});
+  return listRows(teachers(),m,g,conCounts(S.log.cons));
 }
-function allRows(){return listRows(teachers(),recs())}
 function rows(){return active(allRows(),S.hide)}
 /* ដកចេញ / ស្ដារវិញ */
 function applyHide(ids){
@@ -206,17 +349,19 @@ function writeHide(t,on){
   });
 }
 function hideTeacher(t,on){
-  if(S.hbusy)return;
+  if(S.hbusy||!lead())return;
   var x=allRows().filter(function(r){return r.t===t})[0];
   if(on&&!confirm("ដក «"+(x?x.nm:t)+"» ចេញពីផែនការគន្លងអាជីព (គ្រប់ឆ្នាំសិក្សា)?\n\nបញ្ជីគ្រូ និងកំណត់ត្រាដែលបានរក្សាទុក មិនត្រូវបានលុបទេ · អាចស្ដារវិញបាននៅខាងក្រោមតារាង"))return;
   S.hbusy=true;
-  writeHide(t,on).then(function(ids){S.hbusy=false;applyHide(ids);draftSet();paint();say(on?"បានដកចេញពីបញ្ជី":"↩ បានស្ដារវិញ")},
+  writeHide(t,on).then(function(ids){S.hbusy=false;applyHide(ids);draftSet();paint();say(on?"បានដកចេញពីបញ្ជី":"↩ បានស្ដារវិញ");syncSummary(S.y)},
     function(e){S.hbusy=false;console.error("pgpsub hide",e&&e.code);alert("មិនអាចរក្សាទុកបានទេ\n\n"+errText(e))});
 }
-function editRow(t,k,v){
+/* part = "row" (ផែនការ) ឬ "lg" (កំណត់ត្រាគន្លងអាជីព) */
+function editRow(t,k,v,part){
   var all=S.log.ed[S.y]||(S.log.ed[S.y]={}),e=all[t];
-  if(!e){var c=S.log.cloud[t];e=all[t]={row:cleanRow(c&&c.row),base:c?c.r:0}}
-  e.row[k]=v;draftSoon();paintStatus();
+  if(!e){var c=S.log.cloud[t];e=all[t]={row:cleanRow(c&&c.row),lg:cleanLg(c&&c.lg),dj:false,dl:false,base:c?c.r:0}}
+  if(part==="lg"){e.lg[k]=k==="n"?Math.max(0,Math.min(LGMAX,Math.floor(+v)||0)):v;e.dl=true}else{e.row[k]=v;e.dj=true}
+  draftSoon();paintStatus();
 }
 function addName(){
   var n=prompt("ឈ្មោះលោកគ្រូ-អ្នកគ្រូ (ដែលមិនទាន់មានក្នុងបញ្ជីគ្រូ)៖");if(n===null)return;
@@ -224,27 +369,28 @@ function addName(){
   var dup=allRows().filter(function(x){return x.nm===n})[0];
   if(dup){alert(S.hide.indexOf(dup.t)>=0?"ឈ្មោះនេះត្រូវបានដកចេញ · សូមស្ដារវិញនៅខាងក្រោមតារាង":"ឈ្មោះនេះមានក្នុងតារាងរួចហើយ");return}
   var t="x_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  S.log.q="";S.log.f="";editRow(t,"nm",n);paint();
+  S.log.q="";S.log.f="";S.log.open[t]=true;editRow(t,"nm",n);paint();
 }
 function delName(t){
   var c=S.log.cloud[t],y=S.y;
   if(!confirm("លុបជួរឈ្មោះនេះចេញពីឆ្នាំសិក្សា "+yearLabel(y)+"?"))return;
-  var done=function(){delete S.log.cloud[t];if(S.log.ed[y])delete S.log.ed[y][t];draftSet();paint()};
+  var done=function(){delete S.log.cloud[t];if(S.log.ed[y])delete S.log.ed[y][t];draftSet();paint();if(c)syncSummary(y)};
   if(c)remove("pgpsub",y+"_"+t).then(done,function(e){alert("មិនអាចលុបបានទេ\n\n"+errText(e))});else done();
 }
 function saveLog(force){
   var y=S.y,ed=S.log.ed[y]||{},ids=Object.keys(ed);
-  if(S.saving||!ids.length)return;
+  if(S.saving||!ids.length||!lead())return;
   S.saving=true;paintStatus();
   var conflicts=[],fail=null,done=0;
   ids.reduce(function(p,t){return p.then(function(){
-    var e=ed[t],j=JSON.stringify(e.row);
-    return write("pgpsub",y+"_"+t,{y:y,t:t},j,e.base,force).then(function(res){
-      done++;if(S.log.y===y)S.log.cloud[t]={r:res.r,row:cleanRow(JSON.parse(j))};
-      if(JSON.stringify(e.row)===j)delete ed[t];else e.base=res.r;
+    var e=ed[t],sent=JSON.stringify(e);
+    return writeRow(y,t,e,force).then(function(res){
+      done++;if(S.log.y===y)S.log.cloud[t]=res;
+      if(JSON.stringify(e)===sent)delete ed[t];else e.base=res.r;
     },function(x){if(x&&x.pgplConflict)conflicts.push(t);else fail=x});
   })},Promise.resolve()).then(function(){
-    S.saving=false;draftSet();paintStatus();
+    S.saving=false;draftSet();paint();
+    if(done)syncSummary(y);
     if(fail){alert("រក្សាទុកបាន "+kh(done)+"/"+kh(ids.length)+" ជួរ · សេចក្ដីព្រាងនៅដដែល\n\n"+errText(fail));return}
     if(conflicts.length){
       var names=allRows().filter(function(x){return conflicts.indexOf(x.t)>=0}).map(function(x){return"• "+x.nm}).join("\n");
@@ -276,7 +422,7 @@ function openRec(id){
 function newRec(){if(!keep())return;S.con.cur=blankCur(S.con.t);draftSet();paint()}
 function conTouch(){var c=S.con.cur;c.dirty=true;draftSoon();paintStatus()}
 function saveCon(force){
-  var c=S.con.cur;if(S.saving||!c)return;
+  var c=S.con.cur;if(S.saving||!c||!lead())return;
   if(!c.rec.date){alert("សូមបញ្ចូលកាលបរិច្ឆេទប្រឹក្សា");return}
   if(conEmpty(c.rec)){alert("សូមសរសេរមតិប្រឹក្សាយ៉ាងតិចមួយប្រអប់");return}
   c.rec.tnm=tName(c.t)||c.rec.tnm;
@@ -288,6 +434,7 @@ function saveCon(force){
     c.id=id;c.r=res.r;if(JSON.stringify(c.rec)===j&&c.y===y)c.dirty=false;
     if(S.con.t===c.t)S.con.list=sortCon(S.con.list.filter(function(r){return r.id!==id}).concat([{id:id,t:c.t,y:y,r:res.r,u:res.u,ub:me(),o:old?old.o:me(),j:cleanCon(JSON.parse(j))}]));
     draftSet();paintHistory();paintStatus();say("✅ បានរក្សាទុកកំណត់ត្រាប្រឹក្សា");
+    syncSummary(y);if(old&&old.y!==y)syncSummary(old.y);
   },function(e){
     S.saving=false;paintStatus();draftSet();
     if(e&&e.pgplConflict){
@@ -297,14 +444,14 @@ function saveCon(force){
     alert("មិនបានរក្សាទុកទេ (សេចក្ដីព្រាងនៅដដែល)\n\n"+errText(e));
   });
 }
-function canDelRec(x){return(typeof isAdm==="function"&&isAdm())||x.o===me()}
+function canDelRec(){return lead()}
 function delRec(id){
-  var x=S.con.list.filter(function(r){return r.id===id})[0];if(!x||!canDelRec(x))return;
+  var x=S.con.list.filter(function(r){return r.id===id})[0];if(!x||!canDelRec())return;
   if(!confirm("លុបកំណត់ត្រាប្រឹក្សា "+(dateTxt(x.j.date)||"")+" (លើកទី "+kh(x.j.rd)+") ជាអចិន្ត្រៃយ៍?"))return;
   remove("pgpcon",id).then(function(){
     S.con.list=S.con.list.filter(function(r){return r.id!==id});
     if(S.con.cur&&S.con.cur.id===id)S.con.cur=blankCur(S.con.t);
-    draftSet();paint();say("🗑️ បានលុប");
+    draftSet();paint();say("🗑️ បានលុប");syncSummary(x.y);
   },function(e){alert("មិនអាចលុបបានទេ\n\n"+errText(e))});
 }
 
@@ -352,14 +499,24 @@ function opts(list,v){return list.map(function(x){return"<option value='"+h(x[0]
 function years(){var m={},c=+nowY();[c-1,c,c+1,S.y,S.log.y,S.con.cur&&S.con.cur.y].concat(Object.keys(S.log.ed),S.con.list.map(function(x){return x.y})).forEach(function(y){if(okYear(y))m[y]=1});return Object.keys(m).sort()}
 function yearOpts(v){return opts(years().map(function(y){return[y,yearLabel(y)]}),v)}
 function errBox(e,btn){return"<div class=pgp-err role=alert>⚠️ "+h(e)+"</div><button type=button data-la="+btn+">↻ ព្យាយាមម្ដងទៀត</button>"}
+function fieldE(label,html){return"<label class=pgp-f><span>"+label+"</span>"+html+"</label>"}
+function editE(x){
+  var r=x.row,g=x.lg,k=function(n){return"data-lr='"+h(x.t)+"' data-lk="+n},q=function(n){return"data-gr='"+h(x.t)+"' data-gk="+n};
+  var sel=function(attr,list,v){return"<select "+attr+">"+opts(list,v)+"</select>"};
+  return"<div class=cp-edit><fieldset><legend>📥 ផែនការ · លើកទី ១</legend>"+fieldE("ថ្ងៃដាក់","<input type=date "+k("d1")+" value='"+r.d1+"'>")+fieldE("ស្ថានភាព",sel(k("s1"),ST1,r.s1))+"</fieldset>"+
+    "<fieldset><legend>📥 ផែនការ · លើកទី ២</legend>"+fieldE("ថ្ងៃកែ","<input type=date "+k("d2")+" value='"+r.d2+"'>")+fieldE("ស្ថានភាព",sel(k("s2"),ST2,r.s2))+"</fieldset>"+
+    fieldE("កំណត់សម្គាល់ផែនការ (គ្រូអានឃើញ)","<textarea "+k("note")+" rows=2 maxlength="+MAX.note+">"+h(r.note)+"</textarea>")+
+    "<fieldset class=cp-lg><legend>📒 កំណត់ត្រាគន្លងអាជីព</legend>"+fieldE("ស្ថានភាព",sel(q("s"),LGS,g.s))+fieldE("ចំនួនដងបានទទួល","<input type=number min=0 max="+LGMAX+" inputmode=numeric "+q("n")+" value='"+g.n+"'>")+fieldE("ថ្ងៃទទួលចុងក្រោយ","<input type=date "+q("d")+" value='"+g.d+"'>")+"</fieldset>"+
+    fieldE("កំណត់សម្គាល់កំណត់ត្រា (គ្រូអានឃើញ)","<textarea "+q("note")+" rows=2 maxlength="+MAX.note+">"+h(g.note)+"</textarea>")+"</div>";
+}
 function rowE(x,i){
-  var r=x.row,k=function(n){return"data-lr='"+h(x.t)+"' data-lk="+n},hide=match(x,S.log.q,S.log.f)?"":" hidden";
-  var st=function(n,list,v,label){return"<select "+k(n)+" data-s='"+v+"' aria-label='"+label+"'>"+opts(list,v)+"</select>"};
-  return"<tr data-row='"+h(x.t)+"'"+hide+"><td class=pgl-no>"+kh(i+1)+"</td><td class=pgl-nm>"+h(x.nm)+(x.man?" <button type=button class='danger sm-btn' data-la=delname data-id='"+h(x.t)+"' aria-label='លុបជួរ'>🗑️</button>":"")+
-    " <button type=button class=pgl-x data-la=hide data-id='"+h(x.t)+"' title='ដកចេញពីបញ្ជី' aria-label='ដក "+h(x.nm)+" ចេញពីបញ្ជី'>×</button></td>"+
-    "<td data-h='លើកទី ១'><input type=date "+k("d1")+" value='"+r.d1+"' aria-label='កាលបរិច្ឆេទដាក់ លើកទី ១'>"+st("s1",ST1,r.s1,"ស្ថានភាព លើកទី ១")+"</td>"+
-    "<td data-h='លើកទី ២'><input type=date "+k("d2")+" value='"+r.d2+"' aria-label='កាលបរិច្ឆេទកែ លើកទី ២'>"+st("s2",ST2,r.s2,"ស្ថានភាព លើកទី ២")+"</td>"+
-    "<td data-h='កំណត់សម្គាល់'><textarea "+k("note")+" rows=2 maxlength="+MAX.note+" aria-label='កំណត់សម្គាល់'>"+h(r.note)+"</textarea></td></tr>";
+  var open=!!S.log.open[x.t],id="data-id='"+h(x.t)+"'";
+  return"<article class='an-card cp-t"+(complete(x)?" cp-full":"")+"' data-row='"+h(x.t)+"'"+(match(x,S.log.q,S.log.f)?"":" hidden")+"><div class=cp-th><span class=cp-idx>"+kh(i+1)+"</span><b>"+h(x.nm)+"</b>"+
+    (x.man?"<button type=button class='danger sm-btn' data-la=delname "+id+" aria-label='លុបជួរ'>🗑️</button>":"")+
+    "<button type=button class=pgl-x data-la=hide "+id+" title='ដកចេញពីបញ្ជី' aria-label='ដក "+h(x.nm)+" ចេញពីបញ្ជី'>×</button></div>"+
+    "<div class=cp-chips data-chips>"+chipsOf(x)+"</div>"+(x.con.last?"<small>ប្រឹក្សាចុងក្រោយ "+dmy(x.con.last)+"</small>":"")+
+    "<div class=cp-acts><button type=button data-la=edit "+id+" aria-expanded="+open+">"+(open?"▲ បិទ":"✏️ កែ")+"</button><button type=button data-la=consult "+id+">💬 ប្រឹក្សា</button></div>"+
+    (open?editE(x):"")+"</article>";
 }
 function hiddenE(){
   var a=allRows().filter(function(x){return S.hide.indexOf(x.t)>=0});
@@ -371,12 +528,13 @@ function subE(){
   var L=S.log;
   var bar="<div class=pgp-tools><label>ឆ្នាំសិក្សា <select data-ly>"+yearOpts(S.y)+"</select></label>";
   if(L.st!=="ready")return bar+"</div>"+(L.st==="error"?errBox(L.err,"reloadlog"):"<p class=note>⏳ កំពុងផ្ទុក…</p>");
-  var list=rows();
+  var list=rows(),mine=allRows().filter(function(x){return x.t===me()})[0];
   return bar+"<button type=button class=primary data-la=savelog>💾 រក្សាទុក</button><button type=button data-la=printlog>🖨️ របាយការណ៍សង្ខេប</button><button type=button data-la=reloadlog>↻ ទាញពី Cloud</button><span class=pgp-status data-lst></span></div>"+
-    "<div class=pgp-tools><input type=search data-lq placeholder='🔎 ស្វែងរកឈ្មោះ' value='"+h(L.q)+"'><select data-lf aria-label='ត្រងតាមស្ថានភាព'>"+opts(FILTERS,L.f)+"</select><button type=button data-la=addname>＋ បន្ថែមឈ្មោះ</button></div>"+
-    "<p class=note data-lsum>"+sumText(summary(list))+"</p>"+
-    "<table class=pgl-tbl><thead><tr><th>ល.រ</th><th>ឈ្មោះលោកគ្រូ-អ្នកគ្រូ</th><th>លើកទី ១</th><th>លើកទី ២</th><th>កំណត់សម្គាល់</th></tr></thead><tbody>"+list.map(rowE).join("")+"</tbody></table>"+
-    (list.length?"":"<p class=note>មិនទាន់មានគ្រូក្នុងបញ្ជីទេ</p>")+hiddenE()+"<p class=note>របាយការណ៍បោះពុម្ពរាប់បញ្ចូលគ្រូទាំងអស់ក្នុងតារាង (មិនគិតការស្វែងរក/ត្រង · មិនរាប់អ្នកដែលបានដកចេញ)</p>";
+    (mine?myCard(mine,S.y):"")+"<div data-dash>"+dashHtml(stats(list),true)+"</div>"+
+    "<div class='pgp-tools cp-find'><input type=search data-lq placeholder='🔎 ស្វែងរកឈ្មោះ' value='"+h(L.q)+"'><button type=button data-la=addname>＋ បន្ថែមឈ្មោះ</button></div>"+
+    "<div class=an-pills>"+FILTERS.map(function(f){return"<button type=button class=an-pill data-la=filter data-f='"+f[0]+"' aria-pressed="+(L.f===f[0])+">"+f[1]+" <span>"+kh(list.filter(function(x){return match(x,"",f[0])}).length)+"</span></button>"}).join("")+"</div>"+
+    "<div class=cp-list>"+list.map(rowE).join("")+"</div>"+
+    (list.length?"":"<p class=note>មិនទាន់មានគ្រូក្នុងបញ្ជីទេ</p>")+hiddenE()+"<p class=note>របាយការណ៍បោះពុម្ពរាប់បញ្ចូលគ្រូទាំងអស់ក្នុងបញ្ជី (មិនគិតការស្វែងរក/ត្រង · មិនរាប់អ្នកដែលបានដកចេញ)</p>";
 }
 function chipsE(i){
   var open=S.chips[i]===undefined?!(root.matchMedia&&root.matchMedia("(max-width:700px)").matches):S.chips[i];
@@ -401,7 +559,7 @@ function historyE(){
   if(C.st==="error")return errBox(C.err,"reloadcon");
   if(!C.list.length)return"<p class=note>មិនទាន់មានកំណត់ត្រាប្រឹក្សាដែលបានរក្សាទុកទេ</p>";
   return"<ul class=pgl-his>"+C.list.map(function(x){var on=C.cur&&C.cur.id===x.id;
-    return"<li"+(on?" class=on":"")+"><span><b>"+(dateTxt(x.j.date)||"—")+"</b><small>លើកទី "+kh(x.j.rd)+" · ឆ្នាំ "+yearLabel(x.y)+"</small></span><span class=pgl-hb><button type=button data-la=open data-id='"+h(x.id)+"'>✏️ បើក</button><button type=button data-la=printrec data-id='"+h(x.id)+"' aria-label='បោះពុម្ព'>🖨️</button>"+(canDelRec(x)?"<button type=button class=danger data-la=delrec data-id='"+h(x.id)+"' aria-label='លុប'>🗑️</button>":"")+"</span></li>"}).join("")+"</ul>";
+    return"<li"+(on?" class=on":"")+"><span><b>"+(dateTxt(x.j.date)||"—")+"</b><small>លើកទី "+kh(x.j.rd)+" · ឆ្នាំ "+yearLabel(x.y)+"</small></span><span class=pgl-hb><button type=button data-la=open data-id='"+h(x.id)+"'>✏️ បើក</button><button type=button data-la=printrec data-id='"+h(x.id)+"' aria-label='បោះពុម្ព'>🖨️</button>"+(canDelRec()?"<button type=button class=danger data-la=delrec data-id='"+h(x.id)+"' aria-label='លុប'>🗑️</button>":"")+"</span></li>"}).join("")+"</ul>";
 }
 function conE(){
   var C=S.con,L=rows();
@@ -417,7 +575,7 @@ function status(){
   return c.dirty?["● មិនទាន់រក្សាទុក",true]:c.id?["✅ បានរក្សាទុកក្នុង Cloud",false]:["ថ្មី (មិនទាន់មានក្នុង Cloud)",false];
 }
 function paintStatus(){
-  var b=S.box;if(!b)return;var s=status();
+  var b=S.box;if(!b||!lead())return;var s=status();
   [].forEach.call(b.querySelectorAll("[data-lst]"),function(e){e.textContent=s[0];e.className="pgp-status"+(s[1]?" dirty":"")});
   [].forEach.call(b.querySelectorAll("[data-la^=save]"),function(e){e.disabled=S.saving});
 }
@@ -426,37 +584,71 @@ function paint(){
   var b=S.box;if(!b||!lead())return;
   var y=root.scrollY;
   S.sig=tsig();
-  b.innerHTML="<p class=note>👥 ចែករំលែករវាង Admin · ប្រធាន · អនុប្រធានក្រុមបច្ចេកទេស · គ្រូផ្សេងមើលមិនឃើញ</p>"+(S.tab==="sub"?subE():conE());
+  b.innerHTML="<p class=note>🛡️ អ្នកតែម្នាក់គត់ដែលកែបាន · គ្រូម្នាក់ៗមើលបានតែទិន្នន័យរបស់ខ្លួន និងចំនួនសរុបគ្មានឈ្មោះ</p>"+(S.tab==="sub"?subE():conE());
   root.scrollTo(0,y);
   paintStatus();
+}
+
+/* ---------- ផ្ទាំងរបស់គ្រូ (មើលតែប៉ុណ្ណោះ) ---------- */
+function read1(id){var f=F();if(!f||!root.db)return Promise.reject({code:"offline"});return f.getDoc(f.doc(root.db,"pgpsub",id)).then(function(sn){return sn.exists()?sn.data():null})}
+function loadMe(){
+  var M=S.me,y=S.y,id=me();M.y=y;M.who=id;M.st="loading";M.err="";paintMe();
+  /* អានតែ៖ ឯកសាររបស់ខ្លួន · ចំនួនសរុប · ការប្រឹក្សារបស់ខ្លួន */
+  return Promise.all([read1(y+"_"+id),read1(y+"_"+SUMT),query("pgpcon","t",id)]).then(function(res){
+    if(M.y!==y||M.who!==id)return;
+    var row=null;if(res[0])try{row=JSON.parse(res[0].j)}catch(e){}
+    var cons=[];res[2].forEach(function(d){var x=parse(d);if(x&&x.t===id){x.j=cleanCon(x.j);cons.push(x)}});
+    M.row=row;M.lg=res[0]&&res[0].lg||null;M.stats=res[1]&&res[1].j||null;M.cons=sortCon(cons);M.st="ready";paintMe();
+  },function(e){if(M.y!==y)return;console.error("pgp me",e&&e.code);M.err=errText(e);M.st="error";paintMe()});
+}
+function paintMe(){
+  var b=S.box,M=S.me;if(!b||lead()||!member())return;
+  var c=+nowY(),ys={};[c-1,c,M.y].concat(M.cons.map(function(x){return x.y})).forEach(function(y){if(okYear(y))ys[y]=1});
+  b.innerHTML=M.st==="ready"?staffHtml({nm:who.name||who.id,y:M.y,years:Object.keys(ys).sort(),row:M.row,lg:M.lg,stats:M.stats,cons:M.cons.filter(function(x){return x.y===M.y})}):
+    M.st==="error"?errBox(M.err,"reloadme"):"<p class=note>⏳ កំពុងផ្ទុក…</p>";
 }
 
 /* ---------- ព្រឹត្តិការណ៍ ---------- */
 function refilter(){
   var list=rows(),b=S.box;
-  list.forEach(function(x){var tr=b.querySelector("[data-row='"+x.t+"']");if(tr)tr.hidden=!match(x,S.log.q,S.log.f)});
+  list.forEach(function(x){var c=b.querySelector("[data-row='"+x.t+"']");if(c)c.hidden=!match(x,S.log.q,S.log.f)});
+}
+/* ក្រោយកែ៖ ធ្វើបច្ចុប្បន្នភាពស្លាក និងក្រាហ្វ ដោយមិនគូរប្រអប់ឡើងវិញ (មិនបាត់ cursor) */
+function repaintStats(t){
+  var list=rows(),b=S.box,x=list.filter(function(r){return r.t===t})[0];
+  var c=x&&b.querySelector("[data-row='"+t+"'] [data-chips]");if(c)c.innerHTML=chipsOf(x);
+  var d=b.querySelector("[data-dash]");if(d)d.innerHTML=dashHtml(stats(list),true);
 }
 function onInput(e){
   var t=e.target,d=t.dataset,c=S.con.cur;
+  if(!lead())return;
   if(t.hasAttribute("data-lq")){S.log.q=t.value;refilter();return}
-  if(d.lr){editRow(d.lr,d.lk,t.value);if(t.tagName==="SELECT"){t.dataset.s=t.value;var s=S.box.querySelector("[data-lsum]");if(s)s.textContent=sumText(summary(rows()))}return}
+  if(d.lr){editRow(d.lr,d.lk,t.value);if(t.tagName==="SELECT")repaintStats(d.lr);return}
+  if(d.gr){editRow(d.gr,d.gk,t.value,"lg");if(t.tagName==="SELECT")repaintStats(d.gr);return}
   if(!c)return;
   if(d.lg!==undefined){c.rec.goals[+d.lg][d.lk]=t.value;conTouch();return}
   if(d.lm){if(d.lm==="y"){if(okYear(t.value))c.y=t.value}else c.rec[d.lm]=t.value;conTouch()}
 }
 function onChange(e){
   var t=e.target;
+  if(!lead())return;
   if(t.hasAttribute("data-ly")){S.y=t.value;loadLog();return}
-  if(t.hasAttribute("data-lf")){S.log.f=t.value;refilter();return}
   if(t.hasAttribute("data-lt")){pickTeacher(t.value);return}
-  if(t.dataset.lr||t.dataset.lm||t.dataset.lg!==undefined)onInput(e);
+  if(t.dataset.lr||t.dataset.gr||t.dataset.lm||t.dataset.lg!==undefined)onInput(e);
 }
 function onClick(e){
   var s=e.target.closest("summary");
   if(s){var det=s.parentNode;if(det.className==="pgl-hidden")S.hopen=!det.open;if(det.dataset.lc!==undefined)S.chips[det.dataset.lc]=!det.open;return}
   var b=e.target.closest("button[data-la]");if(!b)return;
   var id=b.dataset.id,c=S.con.cur;
+  if(!lead()){   /* គ្រូ៖ ប្ដូរឆ្នាំ និងទាញឡើងវិញ ប៉ុណ្ណោះ */
+    if(b.dataset.la==="year"){S.y=b.dataset.y;loadMe()}else if(b.dataset.la==="reloadme")loadMe();
+    return;
+  }
   switch(b.dataset.la){
+    case"edit":S.log.open[id]=!S.log.open[id];paint();break;
+    case"filter":S.log.f=b.dataset.f;paint();break;
+    case"consult":toConsult(id);break;
     case"savelog":saveLog();break;
     case"printlog":printLog();break;
     case"reloadlog":reloadLog();break;
@@ -478,27 +670,40 @@ function onClick(e){
     case"reloadcon":loadCon();break;
   }
 }
-/* បើកផ្ទាំង tab ក្នុង box (pgp.js ឬស៊ុមខាងក្រោម) */
+function listen(box){
+  if(S.box===box)return;
+  S.box=box;box.addEventListener("input",onInput);box.addEventListener("change",onChange);box.addEventListener("click",onClick);
+}
+/* បើកផ្ទាំង tab ក្នុង box (pgp.js ឬស៊ុមខាងក្រោម) · សម្រាប់ប្រធានក្រុមប៉ុណ្ណោះ */
 function mount(box,tab){
   if(!lead()){box.innerHTML="";return}
   draftLoad();
   if(!S.y)S.y=nowY();
   S.tab=tab==="con"?"con":"sub";
-  if(S.box!==box){S.box=box;box.addEventListener("input",onInput);box.addEventListener("change",onChange);box.addEventListener("click",onClick)}
+  listen(box);
   if(S.log.y!==S.y||S.log.st==="idle"||S.log.st==="error")loadLog();   /* ផ្ទាំងប្រឹក្សាក៏ត្រូវការឈ្មោះដែលបន្ថែមដោយដៃ */
   else paint();
   if(S.tab==="con"&&S.con.t&&(S.con.st==="idle"||S.con.st==="error"))loadCon();
 }
 /* បញ្ជីគ្រូប្ដូរពី Cloud → គូរឡើងវិញ (តែពេលប្ដូរ ដើម្បីកុំបិទ select ដែលកំពុងបើក) */
-function sync(){if(S.box&&S.box.isConnected&&S.sig!==tsig())paint()}
-/* ស៊ុមផ្ទាំងសម្រាប់ប្រធាន/អនុប្រធាន (មិនមែន Admin → មិនផ្ទុក pgp.js) */
+function sync(){if(lead()&&S.box&&S.box.isConnected&&S.sig!==tsig()){paint();if(S.log.st==="ready")syncSummary(S.log.y)}}
+/* «💬 ប្រឹក្សា» លើកាតគ្រូ → ផ្ទាំងប្រឹក្សា */
+function toConsult(t){
+  var tab=(el()||S.box).querySelector("[data-ltab=con],[data-tab=con]");
+  if(tab)tab.click();
+  if(S.con.t!==t)pickTeacher(t);
+}
+/* ស៊ុមផ្ទាំង (ពេលមិនផ្ទុក pgp.js) · គ្រូ = មើលតែប៉ុណ្ណោះ · ប្រធានក្រុម = ផ្ទាំងក្រុម */
 var own="sub";
 function shell(){
   var b=el();if(!b)return;
-  if(!lead()){b.innerHTML="";S.box=null;return}
-  if(S.box&&b.contains(S.box)){sync();return}
-  b.innerHTML="<div class=pgp-ui><h2>🧭 ផែនការគន្លងអាជីព · ក្រុមបច្ចេកទេស</h2><div class=pgp-tabs role=tablist>"+TABS.map(function(x){return"<button type=button role=tab data-ltab="+x[0]+" aria-selected="+(own===x[0])+">"+x[1]+"</button>"}).join("")+"</div><div></div></div>";
+  if(!member()){b.innerHTML="";S.box=null;return}
+  var kind=who.id+(lead()?":head":":view");
+  if(S.box&&b.contains(S.box)&&b.firstChild.getAttribute("data-kind")===kind){sync();return}
+  S.box=null;
+  b.innerHTML="<div class=pgp-ui data-kind='"+h(kind)+"'><h2>🧭 ផែនការ និងកំណត់ត្រាគន្លងអាជីព</h2>"+(lead()?"<div class=pgp-tabs role=tablist>"+TABS.map(function(x){return"<button type=button role=tab data-ltab="+x[0]+" aria-selected="+(own===x[0])+">"+x[1]+"</button>"}).join("")+"</div>":"")+"<div></div></div>";
   var ui=b.firstChild;
+  if(!lead()){listen(ui.lastChild);if(!S.y)S.y=nowY();loadMe();return}
   ui.querySelector(".pgp-tabs").addEventListener("click",function(e){var t=e.target.closest("button[data-ltab]");if(!t)return;own=t.dataset.ltab;
     [].forEach.call(this.children,function(x){x.setAttribute("aria-selected",x===t)});mount(ui.lastChild,own)});
   mount(ui.lastChild,own);
@@ -508,5 +713,5 @@ if(root.document&&root.addEventListener){
   root.addEventListener("beforeunload",function(e){if(who&&dirty()){draftSet();e.preventDefault();e.returnValue=""}});
   if(!root.renderPgp)root.renderPgp=shell;
 }
-root.PGPL={tabs:TABS,mount:mount,sync:sync,_state:S,_fit:fitCon};
+root.PGPL={tabs:TABS,mount:mount,sync:sync,shell:shell,save:saveLog,_state:S,_fit:fitCon,_edit:editRow};
 })(typeof window!=="undefined"?window:this);

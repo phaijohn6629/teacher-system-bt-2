@@ -75,6 +75,13 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p23 career path dashboard + «កំណត់ត្រាគន្លងអាជីព» tracking (2026-12-11, committed; `firestore.rules` published by the user) — `pgplead.js`, `pgp.js`, `script.js`, `style.css`, `tests/pgp.js`, `sw.js` v287
+- Supersedes the p23 access notes below. **Only T001 writes** `pgpsub`/`pgpcon` (`careerHead()` in rules; deputy and other Admins cannot). Personal plan/log (`pgp.js`) = T001 + Admin only. Every teacher (not monitors) has the p23 menu.
+- Others are read-only: `get` of `pgpsub/{y}_{ownId}` and `pgpsub/{y}_summary`, and `pgpcon` where `t` = own id. The staff view must never contain inputs or read other teachers' docs (tested).
+- Record tracking = top-level field `lg` (JSON string `{s:""|"more"|"ok",n,d,note}`) on `pgpsub`, outside `j` so older cached code cannot erase it. Saves send only the changed field (`patchDoc`).
+- `{y}_summary` = names-free totals, rewritten by T001's app after load/save only when changed. Never put names or text in it. Counseling count is derived from `pgpcon`.
+- The Worker has no p23 route (nothing to enforce there). The printed summary report has no record column. Guide book not updated.
+
 ### ✅ p6 observation data safety + head/deputy scoping (2026-12-11, committed; `firestore.rules` published and Worker deployed by the user) — `script.js`, `obsan.js`, `obsai.js`, `firestore.rules`, `worker/worker.js`, `tests/obssync.js`, `sw.js` v286
 - **Never delete an `obsrows` document implicitly.** Only `obsRemove()` (🗑 button) adds to `sy.obsDel`. `load()` keeps every document: `r00`–`r35` are schedule slots, any other id is an extra row keeping that id.
 - Saving sends only changed fields (`sy.obsBase` = state at load). The open form is tracked by document id (`ocId`, `data-rec`), never by array index.
