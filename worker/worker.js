@@ -154,6 +154,9 @@ async function fsGet(env, token, path) {
 
 /* 🔒 អ្នកអាចប្រើ AI សង្កេតថ្នាក់៖ ផៃ ចន · ម៉េត បញ្ញារិទ្ធ — ត្រូវដូច OBSUP ក្នុង script.js និង isObsSup() ក្នុង firestore.rules */
 export const OBSUP = ["T001", "T002"];
+/* OBSHEAD ប្រើ AI លើជួរណាក៏បាន · អ្នកសង្កេតម្នាក់ទៀត តែជួរដែល o ជាខ្លួន (ត្រូវដូច OBSALT ក្នុង script.js) */
+export const OBSHEAD = "T001";
+export const OBSALT = { T002: ["T002", "ម៉េត បញ្ញារិទ្ធ", "មេត បញ្ញារិទ្ធ", "ម៉េតបញ្ញារិទ្ធ", "មេតបញ្ញារិទ្ធ"] };
 
 /* គណនីគ្រូសកម្ម (មិនរាប់ប្រធានថ្នាក់) ហើយស្ថិតក្នុង OBSUP */
 export async function authorize(env, token, uid, obsId) {
@@ -163,6 +166,7 @@ export async function authorize(env, token, uid, obsId) {
   if (typeof obsId !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(obsId)) throw new HttpError(400, "bad_obs_id");
   const row = await fsGet(env, token, "obsrows/" + obsId);
   if (!row) throw new HttpError(404, "observation_not_found");
+  if (me.id !== OBSHEAD && !(OBSALT[me.id] || []).includes(row.o)) throw new HttpError(403, "not_observer");
   return row;
 }
 

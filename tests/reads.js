@@ -31,7 +31,7 @@ var db={};G.FB=FB;G.db=db;G.FBIDB=true;
 var data=[],tasks={},rs={c:{}},ex={r:[]},ob={r:[]},wr={r:{}},ah={r:{}},lib={i:[]},rt="",rc=0,unsubs=[],usersById={},profs={};
 var prof={uid:"u1",id:"T001"},who={id:"T001",name:"ក",role:"admin",rl:""};
 $("appSection").hidden=false;
-function isAdm(){return true}function obsLead(){return true}function canK(){return true}function render(){}function renderDash(){}function updateUserInfo(){}function bkRemind(){}
+function isAdm(){return true}function obsLead(){return true}function obsAll(){return true}function obsOwnList(){return[]}function canK(){return true}function render(){}function renderDash(){}function updateUserInfo(){}function bkRemind(){}
 var PAGE="p0";function curPage(){return PAGE}function applyProfNames(){}
 var AUTOCLOSE={sweep:function(){}};
 eval.call(G,grab("var TTL_MS=","/* ឈ្មោះដែលគ្រូកែខ្លួនឯង (profiles.nm)"));

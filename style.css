@@ -2021,3 +2021,8 @@ dialog#anDlg[open]{animation:anUp .25s ease}
 .pg.anr table.ct.anr-t.obr-tr :is(th,td),:where(#prt) .pg.anr:not(.land) table.ct.anr-t.obr-tr :is(th,td){font-size:8.5pt;padding:2px 3px}
 .pg.anr .cxf.anr-f.obr-3{display:grid;grid-template-columns:1.2fr .8fr 1.25fr;gap:3mm;align-items:start}
 .pg.anr .cxf.anr-f.obr-3 .cxr{min-width:0}
+/* 👤 p6 ប៊ូតុងច្រោះអ្នកសង្កេត (ផ្ទាំង «សង្ខេប» និង «វិភាគ») · កាតអណ្តែតដូច .an-filter */
+#p6 .obs-by{--an-sh1:0 1px 2px rgba(0,0,0,.30),0 6px 18px rgba(0,0,0,.28);display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 14px;box-shadow:var(--an-sh1)}
+:root[data-theme="light"] #p6 .obs-by{--an-sh1:0 1px 2px rgba(15,23,42,.07),0 6px 18px rgba(30,58,138,.10)}
+#p6 .obs-by .an-pill{margin:0;color:var(--ink)}
+#p6 .obs-by .an-pill[aria-pressed="true"]{color:#fff}

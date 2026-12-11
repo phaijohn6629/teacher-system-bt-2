@@ -75,6 +75,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p6 observation data safety + head/deputy scoping (2026-12-11, committed; `firestore.rules` published and Worker deployed by the user) — `script.js`, `obsan.js`, `obsai.js`, `firestore.rules`, `worker/worker.js`, `tests/obssync.js`, `sw.js` v286
+- **Never delete an `obsrows` document implicitly.** Only `obsRemove()` (🗑 button) adds to `sy.obsDel`. `load()` keeps every document: `r00`–`r35` are schedule slots, any other id is an extra row keeping that id.
+- Saving sends only changed fields (`sy.obsBase` = state at load). The open form is tracked by document id (`ocId`, `data-rec`), never by array index.
+- `obsTid()` maps legacy names in `t`/`o` to teacher ids for display only. `normObsRow` reads text-encoded `sc`/`cm`/`g`.
+- Access: `OBSHEAD` T001 = everything + observer pills (`OBSBY`). T002 = rows whose `o` is in `OBSALT.T002` (exact strings) plus rows where `t` = T002 (notes only). `OBSALT` must match `obsOwn()` in rules and `OBSALT` in the Worker (`tests/obsaccess.js`).
+
 ### ✅ p6 «📈 វិភាគ និងបង្វឹក» observation analytics (2026-12-11) — `obsan.js` (new), `tests/obsan.js`, `teachmethods.js` (`TMLIB.open`), `index.html`, `script.js`, `style.css`, `sw.js` v284
 - Read-only over `ob` (`obsrows`): no extra reads or writes, no rules change. `exrpt` (demonstration classes) is not counted.
 - Averages use only scored indicators: < 3.0 weak · 3.0–3.9 needs work · ≥ 4.0 strong.

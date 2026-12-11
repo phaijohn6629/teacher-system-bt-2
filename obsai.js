@@ -347,12 +347,13 @@ function bind(){
 function unwatch(){W.un.forEach(function(f){try{f()}catch(e){}});W.un=[];W.key="";W.parts=[];W.rows={}}
 function watch(){
   if(!who||who.role==="monitor"||!root.FB||!FB.onSnapshot||!root.db)return;
-  var lead=obsLead(),key=who.id+"|"+lead;
+  var lead=obsLead(),all=obsAll(),key=who.id+"|"+all+"|"+lead;
   if(W.key===key)return;
   unwatch();W.key=key;
   var col=FB.collection(db,"obsrows"),st=FB.where("status","==",PENDING);
-  /* គ្រូផ្សេងពី OBSUP៖ Rules អនុញ្ញាតតែ query ដែលកំណត់ t ជាខ្លួនឯង */
-  var qs=lead?[FB.query(col,st)]:[FB.query(col,FB.where("t","==",who.id),st)];
+  /* Rules៖ មានតែ ផៃ ចន query ទាំងអស់បាន · អ្នកសង្កេតទី២ = t ឬ o របស់ខ្លួន · គ្រូផ្សេង = t របស់ខ្លួន */
+  var qs=all?[FB.query(col,st)]:[FB.query(col,FB.where("t","==",who.id),st)];
+  if(!all&&lead)qs.push(FB.query(col,FB.where("o","in",obsOwnList()),st));
   qs.forEach(function(q,n){
     W.un.push(FB.onSnapshot(q,function(sn){
       if(W.key!==key)return;
@@ -369,7 +370,7 @@ function watch(){
 function notes(){return who?noteItems(W.rows,who.id,tn):[]}
 /* ចុចការជូនដំណឹង → បើកទម្រង់សង្កេតនោះ */
 function open(id){want=id;ov=2;show("p6")}
-function pick(){if(!want)return;var i=findRow(want);if(i>=0&&obsVis(ob.r[i])){oc=i;want=""}}
+function pick(){if(!want)return;var i=findRow(want);if(i>=0&&obsVis(ob.r[i])){obsOpen(i);want=""}}
 function stop(){micStop(true);unwatch();W.known={};ST={};shown="";want="";var b=$("oai");if(b){b.innerHTML="";b.dataset.sig=""}}
 
 bind();

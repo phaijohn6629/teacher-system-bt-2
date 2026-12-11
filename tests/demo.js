@@ -70,7 +70,7 @@ var d={t:"T5",o:"T6"};
 ok(canWrite("exrpt/x",d,false)&&canWrite("exrpt/x",{t:"T1",o:"T5"},false)&&!canWrite("exrpt/x",{t:"T1",o:"T2"},false)&&!canWrite("exrpt/x",d,true),"member: own rows update only");
 ok(!canDel("exrpt/x",d)&&!canWrite("cfg/exrpt",{},false),"member: no delete / no cfg");
 LEAD=true;ok(canWrite("exrpt/x",d,true)&&canDel("exrpt/x",d),"lead: create + delete");
-ok(/\^\(obsrows\|exrpt\)/.test(SC),"member writes use field patch (updateDoc) for exrpt");
+ok(/\^exrpt\\\/\/\.test\(op\.p\)&&subMode\("exrpt"\)==="own"[\s\S]{0,200}updateDoc\(ref,px\)/.test(SC),"member writes use field patch (updateDoc) for exrpt");
 /* --- subscribe · backup · rules · UI --- */
 eval(grab(SC,"var TAB_SUB=","function ensureSub"));
 ok(["ex","exrpt","sched","sig"].every(function(k){return TAB_SUB.p4.indexOf(k)>=0}),"p4 subscribes ex+exrpt+sched+sig");

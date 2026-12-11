@@ -253,6 +253,15 @@ service cloud.firestore {
     function isObsSup() {
       return active() && myId() in ['T001', 'T002'];
     }
+    // ផៃ ចន (T001) ឃើញ និងកែទាំងអស់ · ម៉េត បញ្ញារិទ្ធ (T002) តែជួរដែល o ជាខ្លួន (រួមទាំងជួរចាស់ដែល o ជាឈ្មោះ)
+    // ❗ បញ្ជីការសរសេរត្រូវដូច OBSALT ក្នុង script.js និង worker/worker.js
+    function isObsHead() {
+      return isObsSup() && myId() == 'T001';
+    }
+    function obsOwn(o) {
+      return isObsSup() && myId() == 'T002'
+        && o in ['T002', 'ម៉េត បញ្ញារិទ្ធ', 'មេត បញ្ញារិទ្ធ', 'ម៉េតបញ្ញារិទ្ធ', 'មេតបញ្ញារិទ្ធ'];
+    }
     function teacherNotesOnly() {
       return request.resource.data.g is list
         && request.resource.data.g.size() == 6
@@ -276,10 +285,11 @@ service cloud.firestore {
                 && request.resource.data.g[3] == ''));
     }
     match /obsrows/{id} {
-      allow read: if isObsSup() || isOwner(resource.data.t);
-      allow create: if isObsSup() && obsStatusOk();
-      allow delete: if isObsSup();
-      allow update: if obsStatusOk() && (isObsSup()
+      allow read: if isObsHead() || obsOwn(resource.data.o) || isOwner(resource.data.t);
+      allow create: if (isObsHead() || obsOwn(request.resource.data.o)) && obsStatusOk();
+      allow delete: if isObsHead() || obsOwn(resource.data.o);
+      allow update: if obsStatusOk() && (isObsHead()
+        || (obsOwn(resource.data.o) && obsOwn(request.resource.data.o))
         || (isOwner(resource.data.t)
             && changedOnly(['sub','rm','n','ab','ch','ls','ct','g'])
             && teacherNotesOnly()));

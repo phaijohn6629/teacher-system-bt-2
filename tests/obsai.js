@@ -24,7 +24,7 @@ ok(A.indexOf("getIdToken()")>0&&A.indexOf('"Bearer "+tok')>0,"ID token sent");
 ["/ai/observe","/ai/consult","/notion/alert","/notion/resolve"].forEach(function(r){ok(WK.indexOf('"'+r+'"')>0,"worker has "+r)});
 ok(H.indexOf(API)>0&&H.indexOf('id="oai"')>0&&H.indexOf("obsai.js?v=")>H.indexOf("script.js?v="),"CSP host, panel and script order");
 ok(/var OBO=\[[^\]]*"status"\]/.test(S)&&!/var OBT=\[[^\]]*"status"/.test(S),"observer may write status, teacher may not");
-ok(/allow update: if obsStatusOk\(\) && \(isObsSup\(\)/.test(R)&&!/changedOnly\(\[[^\]]*'status'/.test(R),"rules: only supervisors change status");
+ok(/allow update: if obsStatusOk\(\) && \(isObsHead\(\)/.test(R)&&!/changedOnly\(\[[^\]]*'status'/.test(R),"rules: only supervisors change status");
 /* 🎤 ថតសំឡេង → /ai/transcribe */
 ok(A.indexOf("SpeechRecognition")<0&&A.indexOf("MediaRecorder")>0&&A.indexOf('call("/ai/transcribe",{obsId:id,mime:a.mime,audio:a.audio})')>0,"mic records and uses the worker");
 ok(pickMime(function(){return true})==="audio/webm;codecs=opus"&&pickMime(function(t){return t==="audio/mp4"})==="audio/mp4"&&pickMime(function(){return false})==="","Chrome webm, Safari mp4");
