@@ -224,4 +224,33 @@ ok(!/(setDoc|updateDoc|deleteDoc|addDoc|writeBatch)\s*\(/.test(src),"no direct w
 eq((src.match(/F\.doc\(window\.db,"[a-z]+"[^)]*\)/g)||[]).map(function(x){return x.match(/"([a-z]+)"/)[1]}).sort(),["exams","exsc"],"documents touched: exams (read) and exsc");
 ok(/ref=F\.doc\(window\.db,"exsc",id\)/.test(src)&&(src.match(/tx\.(set|update)\(ref,/g)||[]).length===2&&(src.match(/tx\.(set|update|delete)\(/g)||[]).length===2,"transaction writes only to exsc");
 ok(!/fetch\(|XMLHttpRequest|https?:\/\//.test(src),"no external calls");
+
+/* ---------- 🖨️ របាយការណ៍ A4 ---------- */
+var realEsc=esc;
+esc=function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;").replace(/"/g,"&quot;")};
+var safeSrc=function(u){return/^data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+$/.test(u)?u:""};
+var base={school:"សាលាសាកល្បង",year:"២០២៦-២០២៧",logo:"",subject:"គណិតវិទ្យា",teacher:"គ្រូ <b>x</b>",cls:"9A",month:"ខែធ្នូ",foot:{teacher:"គ្រូ <b>x</b>",sig:"data:image/png;base64,AAAA",lunar:"",date:"ថ្ងៃទី ១"}};
+function topicRow(i){return{lesson:"មេរៀន"+i,point:"ចំណុច"+i,right:1,total:4,rate:"25%",weakN:2}}
+var topics=[];for(var i=0;i<13;i++)topics.push(topicRow(i));
+var cr=A.classReportHtml(Object.assign({},base,{total:3,counts:[{label:"បន្ទាន់",n:1,pct:"33%"}],sources:["តេស្តទី១ «<i>»"],hasTests:true,topics:topics,paper:"",
+  need:[{name:"<img src=x onerror=alert(1)>",score:"30%",status:"បន្ទាន់",weak:["<script>"]}],inc:["<u>ង</u>"]}));
+var sr=A.studentReportHtml(Object.assign({},base,{name:"<img src=x>",id:"<1>",score:"30%",status:"បន្ទាន់",
+  tests:[{kind:"តេស្តទី១",title:"<i>t</i>",right:1,total:4}],lessons:[{lesson:"<a>",right:1,total:4,rate:"25%",avg:"50%"}],
+  weak:[{lesson:"<a>",point:"<p1>",right:1,total:4,state:"fail"}],paper:[{title:"<e>",items:[{rn:"II",lesson:"<l>",score:"1/10",state:"review"}]}]}));
+[["class",cr],["student",sr]].forEach(function(x){var nm=x[0],h=x[1];
+  ok(h.indexOf("ព្រះរាជាណាចក្រកម្ពុជា")>=0&&h.indexOf("ជាតិ សាសនា ព្រះមហាក្សត្រ")>=0&&h.indexOf("សាលាសាកល្បង")>=0&&h.indexOf("កម្មវិធីសាលារៀនជំនាន់ថ្មី")>=0&&h.indexOf("២០២៦-២០២៧")>=0,nm+" report: official header");
+  ok(h.indexOf("បានឃើញ និងឯកភាព<br>ជ.គណៈគ្រប់គ្រងសាលារៀនជំនាន់ថ្មី")>=0&&h.indexOf("គ្រូបង្រៀនមុខវិជ្ជា")>=0&&h.indexOf("src='data:image/png;base64,AAAA'")>=0,nm+" report: both signature blocks and the signature image");
+  ok(!/<(img src=x|script|i>|u>|a>|e>|l>|p1>|1>|b>x)/.test(h),nm+" report: user text is escaped");
+  eq([(h.match(/<div/g)||[]).length,(h.match(/<table/g)||[]).length],[(h.match(/<\/div>/g)||[]).length,(h.match(/<\/table>/g)||[]).length],nm+" report: balanced tags");
+  eq((h.match(/<div class='pg anr/g)||[]).length,nm==="class"?2:1,nm+" report: pages (class = overview + student list)");
+});
+eq((cr.match(/>ចំណុច\d+</g)||[]).length,10,"class report lists the 10 weakest topics");
+ok(cr.indexOf("13")>=0,"…and says how many there are");
+ok(A.studentReportHtml(Object.assign({},base,{name:"ក",id:"",score:"—",status:"x",tests:[],lessons:[],weak:[],paper:[],foot:{teacher:"ក",sig:"x' onerror='1",lunar:"",date:""}})).indexOf("onerror")<0,"unsafe signature source is dropped");
+esc=realEsc;
+ok(/id="anPr"/.test(html)&&/\$\("anPr"\)\.onclick=printClass/.test(src),"class report button is wired");
+ok(src.indexOf("DLG.close();   /*")<src.indexOf("  printDoc(h);\n}")&&src.indexOf("DLG.close();   /*")>0,"student dialog closes before printing");
+var css=read("style.css"),anr=css.slice(css.indexOf("p24 របាយការណ៍ផ្លូវការ"));
+ok(anr.replace(/\/\*[\s\S]*?\*\//g,"").replace(/^[^\n]*\*\//,"").indexOf("break-word")<0,"report CSS never uses break-word");
+ok(/Khmer OS Battambang/.test(anr)&&/Khmer OS Muol Light/.test(anr),"report fonts are explicit");
 print("analysis "+n+" bad "+bad);

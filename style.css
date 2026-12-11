@@ -1838,3 +1838,30 @@ dialog#anDlg[open]{animation:anUp .25s ease}
   .an-hb .an-hl{grid-column:1/-1}
   dialog#anDlg{width:96vw;max-height:92vh}.an-mh,.an-mb,.an-mf{padding-left:12px;padding-right:12px}
 }
+/* 🖨️ p24 របាយការណ៍ផ្លូវការ A4 (.pg.anr) · ហ្វុងកំណត់ផ្ទាល់ ព្រោះប្រអប់ PDF (.pdfw) នៅក្រៅ #prt · ហាមប្រើ overflow-wrap:break-word (html2canvas គូរអក្សរខ្មែរបែក) */
+.pg.anr,.pg.anr :is(div,p,td,th,span,b,small){font-family:"Khmer OS Battambang","Battambang",serif;color:#000;overflow-wrap:normal;word-break:normal;letter-spacing:0}
+.pg.anr{font-size:10.5pt;line-height:1.75;box-sizing:border-box;max-width:100%}
+.pg.anr .moul,.pg.anr h2.moul,.pg.anr h3.moul,.pg.anr .hl .anr-sch b,.pg.anr .cxf .moul{font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;color:#000;line-height:1.9}
+.pg.anr :is(.moul,.anr-sch b) *{font-family:inherit}
+.pg.anr h2.moul{text-align:center;font-size:12.5pt;margin:4px 0 0}
+.pg.anr h3.moul{text-align:left;font-size:10.5pt;margin:10px 0 4px;break-after:avoid;page-break-after:avoid}
+.pg.anr p{margin:3px 0}
+.pg.anr .anr-sch{display:flex;align-items:center;gap:10px}.pg.anr .anr-sch .logo{border-radius:50%;width:18mm;height:18mm}.pg.anr .anr-yr{text-align:right}
+.pg.anr .anr-sub{text-align:center;margin:0 0 4px}.pg.anr .anr-score{text-align:center}
+.pg.anr .anr-src{font-size:9.5pt}
+.pg.anr table.ct.anr-t{table-layout:fixed;width:99.4%;min-width:0;margin:2px 0}
+.pg.anr table.ct.anr-t :is(th,td),:where(#prt) .pg.anr:not(.land) table.ct.anr-t :is(th,td){font-size:9.5pt;line-height:1.6;padding:2px 5px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;height:auto}
+.pg.anr table.ct.anr-t td.l{text-align:left}
+.pg.anr .anr-cm{margin-top:8px;break-inside:avoid;page-break-inside:avoid}.pg.anr .anr-ln{border-bottom:1px dotted #000;height:7mm;margin:0}
+.pg.anr .cxf.anr-f{margin:5mm 2mm 0;gap:6mm;text-align:center}
+.pg.anr .cxf.anr-f>.moul{font-size:10pt}
+.pg.anr .anr-f .sb{min-height:18mm}.pg.anr .anr-f .anr-tn{font-size:10.5pt;text-align:center}
+/* របាយការណ៍សិស្ស៖ ស្ដើងជាង ដើម្បីឱ្យល្មម A4 មួយទំព័រ */
+.pg.anr.anr-st{font-size:10pt;line-height:1.6}
+.pg.anr.anr-st h3.moul{font-size:9.5pt;margin:4px 0 2px}
+.pg.anr.anr-st p{margin:1px 0}.pg.anr.anr-st .hl{margin:2px 0}.pg.anr.anr-st .anr-sch .logo{width:15mm;height:15mm}
+.pg.anr.anr-st table.ct.anr-t :is(th,td),:where(#prt) .pg.anr.anr-st:not(.land) table.ct.anr-t :is(th,td){font-size:9pt;line-height:1.45;padding:1px 5px}
+.pg.anr.anr-st .anr-cm{margin-top:4px}.pg.anr.anr-st .anr-ln{height:6mm}
+.pg.anr.anr-st .cxf.anr-f{margin-top:3mm}.pg.anr.anr-st .anr-f .sb{min-height:14mm}
+/* html2canvas គូរអក្សរខ្មែរទាបបន្តិច → រុញឡើងក្នុងក្រឡា (តែ «ទាញយក PDF») */
+.pdfw .pg.anr table.ct.anr-t :is(th,td),.pdfw .pg.anr.anr-st table.ct.anr-t :is(th,td){padding-top:0;padding-bottom:5px}

@@ -6,6 +6,7 @@
        ត្រូវ < ៥០% = ធ្លាក់ · ៥០–៧៩% = ត្រូវរំលឹក · មិនឆ្លើយ = ខុស · &p= (ptmap.js) បើកលំហាត់តែចំណុចនោះ
    - ពិន្ទុតាមរ៉ូម៉ាំង (តែប្រឡងបើកលើក្រដាស) = Firestore exsc/{ID វិញ្ញាសា} = {o, cls, mo, fmt, pg, t, secs:[{ls,pts,nm}], r:{គន្លឹះសិស្ស:{n,s:[ពិន្ទុ|null]}}, rv, u}
    - អាន exams/ តែប៉ុណ្ណោះ (មិនសរសេរ) · ពិន្ទុ «ប្រឡងបើក» ប្រចាំខែ (o) ប្ដូរតែពេលគ្រូចុច «Sync to o» ហើយបញ្ជាក់
+   - 🖨️ របាយការណ៍ផ្លូវការ A4 ពីរ (ថ្នាក់ · សិស្សម្នាក់) → doPrint (PDF ឬបោះពុម្ព) · ស្ទីល .pg.anr ក្នុង style.css
    តេស្ត៖ tests/analysis.js
    ======================================================================== */
 (function(){
@@ -258,7 +259,77 @@ function reconcile(saved,secs){
   });
   return{same:same,r:r,lost:lost};
 }
-window.ANX={topicBars:topicBars,lessonCompare:lessonCompare,donutSegs:donutSegs,matchRow:matchRow,feedbackText:feedbackText,testRefs:testRefs,studentTests:studentTests,tally:tally,weakTopics:weakTopics,diagnose:diagnose,gradeOf:gradeOf,classesOfGrade:classesOfGrade,pickClass:pickClass,complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
+/* ===================== 🖨️ របាយការណ៍ផ្លូវការ A4 (ថ្នាក់ · សិស្សម្នាក់) =====================
+   បង្កើតតែ HTML (មិនប៉ះ DOM) → doPrint() · អត្ថបទគ្រប់កន្លែងឆ្លងកាត់ esc() · ក្រុមជួរ = tbody មួយជួរ ដើម្បីឱ្យ PDF កាត់ទំព័រត្រង់ចន្លោះជួរ */
+var RPT_TOPICS=10,RPT_WEAK=8;
+function rptTable(cls,widths,head,rows){
+  return"<table class='ct anr-t "+cls+"'><colgroup>"+widths.map(function(w){return"<col style='width:"+w+"%'>"}).join("")+"</colgroup><thead><tr>"+head.map(function(h){return"<th>"+h+"</th>"}).join("")+"</tr></thead>"+
+    rows.map(function(r){return"<tbody><tr>"+r.join("")+"</tr></tbody>"}).join("")+"</table>";
+}
+function td(v,cls){return"<td"+(cls?" class="+cls:"")+">"+v+"</td>"}
+function rptHead(o,title){
+  return"<div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
+    "<div class=hl><div class=anr-sch>"+(o.logo?"<img src='"+esc(o.logo)+"' class=logo alt=''>":"")+"<div><b>"+esc(o.school)+"</b><br>កម្មវិធីសាលារៀនជំនាន់ថ្មី</div></div><div class=anr-yr>ឆ្នាំសិក្សា៖ <b>"+esc(o.year)+"</b></div></div>"+
+    "<h2 class=moul>"+title+"</h2>";
+}
+/* ជើងហត្ថលេខា៖ ឆ្វេង = គណៈគ្រប់គ្រង · ស្ដាំ = ថ្ងៃខែ + គ្រូបង្រៀនមុខវិជ្ជា + ហត្ថលេខា + ឈ្មោះ */
+function rptFoot(f){
+  var img=f.sig?safeSrc(f.sig):"";
+  return"<div class='cxf anr-f'><div class=moul>បានឃើញ និងឯកភាព<br>ជ.គណៈគ្រប់គ្រងសាលារៀនជំនាន់ថ្មី</div>"+
+    "<div class=cxr>"+(f.lunar?"<div class=lu>"+esc(f.lunar)+"</div>":"")+"<div class=gd>រាជធានីភ្នំពេញ "+esc(f.date)+"</div><div class=sn>គ្រូបង្រៀនមុខវិជ្ជា</div>"+
+    "<div class=sb>"+(img?"<img src='"+img+"' class=sgi alt=''>":"")+"</div><div class='moul anr-tn'>"+esc(f.teacher)+"</div></div></div>";
+}
+function stateWord(st){return st==="fail"?"ធ្លាក់":st==="review"?"ត្រូវរំលឹក":"ល្អ"}
+function classReportHtml(o){
+  var h="<div class='pg anr'>"+rptHead(o,"របាយការណ៍វិភាគការសិក្សា និងបំប៉នសិស្ស")+
+    "<p class=anr-sub>ថ្នាក់ <b>"+esc(o.cls)+"</b> · មុខវិជ្ជា <b>"+esc(o.subject)+"</b> · "+esc(o.month)+" · គ្រូ៖ <b>"+esc(o.teacher)+"</b></p>";
+  h+="<h3 class=moul>១. សង្ខេបកម្រិតសិស្ស</h3>"+rptTable("anr-sum",[55,22,23],["កម្រិត","ចំនួនសិស្ស","ភាគរយ"],
+    o.counts.map(function(c){return[td(esc(c.label),"l"),td(kn(c.n)+" នាក់"),td(esc(c.pct))]}).concat([[td("<b>សរុប</b>","l"),td("<b>"+kn(o.total)+" នាក់</b>"),td("")]]));
+  h+="<h3 class=moul>២. មេរៀន/ចំណុចដែលថ្នាក់ត្រូវពង្រឹង</h3>";
+  if(o.sources.length)h+="<p class=anr-src>ប្រភព៖ "+o.sources.map(esc).join(" · ")+"</p>";
+  var T=o.topics.slice(0,RPT_TOPICS);
+  h+=T.length?rptTable("anr-top",[7,33,32,15,13],["ល.រ","មេរៀន","ចំណុច","ឆ្លើយត្រូវ","សិស្សក្រោម ៨០%"],
+    T.map(function(t,i){return[td(kn(i+1)),td(esc(t.lesson),"l"),td(esc(t.point),"l"),td(esc(t.rate)+"<br><small>("+kn(t.right)+"/"+kn(t.total)+")</small>"),td(kn(t.weakN)+" នាក់")]}))
+    :"<p>"+(o.hasTests?"គ្មានចំណុចណាក្រោម ៨០% ក្នុងតេស្តទាំងនេះ។":"មិនទាន់មានលទ្ធផលតេស្តសម្រាប់ថ្នាក់ និងខែនេះ។")+"</p>";
+  if(o.topics.length>T.length)h+="<p class=anr-src>បង្ហាញតែចំណុចខ្សោយជាងគេ "+kn(T.length)+" ក្នុងចំណោម "+kn(o.topics.length)+"។</p>";
+  if(o.paper)h+="<p>ប្រឡងទម្រង់បើក (ក្រដាស) · ផ្នែកខ្សោយជាងគេ៖ <b>"+esc(o.paper)+"</b></p>";
+  /* បញ្ជីសិស្សចាប់ផ្ដើមទំព័រថ្មី (.pg ទី២) → ក្បាលតារាងមិនដាច់ពីជួរនៅចុងទំព័រ ទាំង PDF និងបោះពុម្ព */
+  if(o.need.length)h+="</div><div class='pg anr'><p class=anr-sub>ថ្នាក់ <b>"+esc(o.cls)+"</b> · "+esc(o.month)+" · គ្រូ៖ <b>"+esc(o.teacher)+"</b></p>";
+  h+="<h3 class=moul>៣. បញ្ជីសិស្សត្រូវបំប៉ន ("+kn(o.need.length)+" នាក់)</h3>";
+  /* ដាក់មុនតារាង → ជើងហត្ថលេខានៅជាប់ជួរសិស្ស មិននៅតែឯង */
+  if(o.inc.length)h+="<p class=anr-inc><b>សិស្សមានពិន្ទុមិនទាន់ពេញលេញ ("+kn(o.inc.length)+" នាក់)៖</b> "+o.inc.map(esc).join(" · ")+"</p>";
+  h+=o.need.length?rptTable("anr-need",[7,22,10,17,44],["ល.រ","ឈ្មោះសិស្ស","ពិន្ទុ","ស្ថានភាព","ចំណុចត្រូវបំប៉ន"],
+    o.need.map(function(s,i){return[td(kn(i+1)),td(esc(s.name),"l"),td(esc(s.score)),td(esc(s.status)),td(s.weak.length?s.weak.map(function(w){return"<div>- "+esc(w)+"</div>"}).join(""):"—","l")]}))
+    :"<p>មិនមានសិស្សក្រោម ៨០% ដែលមានពិន្ទុពេញលេញក្នុងខែនេះទេ។</p>";
+  return h+rptFoot(o.foot)+"</div>";
+}
+function studentReportHtml(o){
+  var h="<div class='pg anr anr-st'>"+rptHead(o,"របាយការណ៍លទ្ធផលសិក្សារបស់សិស្ស")+
+    "<p class=anr-sub>ឈ្មោះ <b>"+esc(o.name)+"</b>"+(o.id?" · អត្តលេខ <b>"+esc(o.id)+"</b>":"")+" · ថ្នាក់ <b>"+esc(o.cls)+"</b><br>មុខវិជ្ជា <b>"+esc(o.subject)+"</b> · "+esc(o.month)+" · គ្រូ៖ <b>"+esc(o.teacher)+"</b></p>"+
+    "<p class=anr-score>ពិន្ទុប្រចាំខែ៖ <b>"+esc(o.score)+"</b> · ស្ថានភាព៖ <b>"+esc(o.status)+"</b></p>";
+  var n=0;function sec(t){return"<h3 class=moul>"+kn(++n)+". "+t+"</h3>"}
+  h+=sec("លទ្ធផលតេស្ត");
+  h+=o.tests.length?rptTable("anr-tst",[22,58,20],["ប្រភេទ","ចំណងជើង","ចំនួនត្រូវ"],o.tests.map(function(t){return[td(esc(t.kind)),td(esc(t.title),"l"),td(kn(t.right)+"/"+kn(t.total))]}))
+    :"<p>គ្មានលទ្ធផលតេស្ត (ទី១ · ទី២ · ប្រឡងបិទ) ក្នុងខែនេះ។</p>";
+  if(o.lessons.length)h+=sec("ប្រៀបធៀបនឹងមធ្យមថ្នាក់ តាមមេរៀន")+rptTable("anr-cmp",[54,14,16,16],["មេរៀន","ចំនួនត្រូវ","សិស្ស","មធ្យមថ្នាក់"],
+    o.lessons.map(function(x){return[td(esc(x.lesson),"l"),td(kn(x.right)+"/"+kn(x.total)),td(esc(x.rate)),td(esc(x.avg))]}));
+  var W=o.weak.slice(0,RPT_WEAK);
+  if(W.length){
+    h+=sec("ចំណុចត្រូវហ្វឹកហាត់បន្ថែម")+rptTable("anr-wk",[37,37,12,14],["មេរៀន","ចំណុច","ចំនួនត្រូវ","កម្រិត"],
+      W.map(function(w){return[td(esc(w.lesson),"l"),td(esc(w.point),"l"),td(kn(w.right)+"/"+kn(w.total)),td(stateWord(w.state))]}));
+    if(o.weak.length>W.length)h+="<p class=anr-src>បង្ហាញតែចំណុចខ្សោយជាងគេ "+kn(W.length)+" ក្នុងចំណោម "+kn(o.weak.length)+"។</p>";
+  }else if(o.tests.length)h+="<p>គ្មានចំណុចណាក្រោម ៨០% ក្នុងតេស្ត។</p>";
+  if(o.paper.length){
+    h+=sec("ប្រឡងទម្រង់បើក (ក្រដាស)");
+    o.paper.forEach(function(x){
+      h+="<p class=anr-src><b>"+esc(x.title)+"</b></p>"+(x.items.length?rptTable("anr-pp",[12,58,14,16],["ផ្នែក","មេរៀន","ពិន្ទុ","កម្រិត"],
+        x.items.map(function(w){return[td(esc(w.rn)),td(esc(w.lesson),"l"),td(esc(w.score)),td(stateWord(w.state))]})):"<p>គ្មានផ្នែកក្រោម ៨០%។</p>");
+    });
+  }
+  h+="<div class=anr-cm><p><b>មតិយោបល់របស់គ្រូ៖</b></p><p class=anr-ln></p><p class=anr-ln></p></div>";
+  return h+rptFoot(o.foot)+"</div>";
+}
+window.ANX={classReportHtml:classReportHtml,studentReportHtml:studentReportHtml,topicBars:topicBars,lessonCompare:lessonCompare,donutSegs:donutSegs,matchRow:matchRow,feedbackText:feedbackText,testRefs:testRefs,studentTests:studentTests,tally:tally,weakTopics:weakTopics,diagnose:diagnose,gradeOf:gradeOf,classesOfGrade:classesOfGrade,pickClass:pickClass,complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
 
 if(typeof document==="undefined"||!document.getElementById("anBody"))return;
 
@@ -472,7 +543,7 @@ function analysisHtml(){
   var G=Q&&Q.data?diagnose(cl[0],S.mo,Q.data.tests,MSIO.match):null;
   var rows={};
   R.need.concat(R.inc).forEach(function(x){x.diag=G?G.per[x.si]:null;x.loading=loading&&!G;rows[x.si]=x});
-  S.ctx={rows:rows,G:G,cls:cl[0].n};
+  S.ctx={rows:rows,G:G,R:R,cls:cl[0].n,total:cl[0].st.length};
   if(G&&S.topic&&!topicBars(G).some(function(b){return b.key===S.topic}))S.topic="";
   var total=R.n.fail+R.n.avg+R.n.good+R.n.inc;
   function share(n){return total?n/total:0}
@@ -531,7 +602,7 @@ function modalHtml(row){
     "<h4>ប្រៀបធៀបនឹងមធ្យមថ្នាក់ តាមមេរៀន</h4>"+compareHtml(row)+
     "<h4>តេស្ត និងចំណុចត្រូវបំប៉ន</h4>"+testHtml(row.diag,row.loading)+
     (row.exams.length?"<h4>📄 ប្រឡងទម្រង់បើក (លើក្រដាស)</h4>"+row.exams.map(weakHtml).join(""):"")+"</div>"+
-    "<div class=an-mf><button type=button class=primary data-ancopy>📋 ចម្លងមតិកែលម្អ</button><button type=button data-anclose>បិទ</button></div>";
+    "<div class=an-mf><button type=button class=primary data-ancopy>📋 ចម្លងមតិកែលម្អ</button><button type=button data-anprint>🖨️ របាយការណ៍សិស្ស (A4)</button><button type=button data-anclose>បិទ</button></div>";
 }
 function feedbackOf(row){
   var d=row.diag,weak=[];
@@ -542,6 +613,63 @@ function feedbackOf(row){
     score:row.band==="inc"||row.pct==null?"":pctTx(row.pct)+" ("+r2s(row.tot)+"/"+r2s(row.T)+")",status:BAND[row.band],
     tests:((d&&d.tests)||[]).map(function(t){return TK[t.kind]+" "+kn(t.right)+"/"+kn(t.total)}),weak:weak});
 }
+/* ---------- 🖨️ របាយការណ៍ផ្លូវការ A4 ---------- */
+function teacherName(){var t=data.filter(function(x){return x.id===S.tid})[0];return t?t.name:(who&&who.name)||""}
+function rptBase(){
+  var I=inf(),d=new Date();
+  return{school:I.school,year:I.year,logo:typeof LOGOBT==="function"?LOGOBT():"",subject:"គណិតវិទ្យា",teacher:teacherName(),cls:S.ctx.cls,month:monthName(S.mo),
+    foot:{teacher:teacherName(),sig:window.SCHX?SCHX.getSig(S.tid):"",lunar:window.KhCal?KhCal.fmt(d.getFullYear(),d.getMonth()+1,d.getDate()):"",
+      date:"ថ្ងៃទី "+kn(d.getDate())+" ខែ "+M[d.getMonth()]+" ឆ្នាំ"+kn(d.getFullYear())}};
+}
+function scoreText(row){return row.pct==null?"—":pctTx(row.pct)+(row.band==="inc"?" (បណ្ដោះអាសន្ន)":"")}
+function weakLabels(row){
+  var L=((row.diag&&row.diag.weak)||[]).slice(0,3).map(function(w){return lsName(w.g,w.ls,"")+(w.pt?" — "+ptLabel(w.g,w.ls,w.pt):"")});
+  row.exams.forEach(function(x){x.weak.slice(0,2).forEach(function(w){L.push("ក្រដាស "+w.rn+" · "+lsName(x.doc.pg,w.ls,w.nm))})});
+  return L;
+}
+function classData(){
+  var X=S.ctx,R=X.R,G=X.G,total=R.n.fail+R.n.avg+R.n.good+R.n.inc,w=R.weakest;
+  return Object.assign(rptBase(),{total:total,
+    counts:["fail","avg","good","inc"].map(function(k){return{label:BAND[k],n:R.n[k],pct:pctTx(total?R.n[k]/total:0)}}),
+    sources:((G&&G.used)||[]).map(function(t){return TK[t.kind]+" «"+t.title+"»"}),hasTests:!!(G&&G.took),
+    topics:topicBars(G).filter(function(b){return b.state!=="ok"}).map(function(b){return{lesson:lsName(b.g,b.ls,""),point:ptLabel(b.g,b.ls,b.pt),right:b.right,total:b.total,rate:pctTx(b.rate),weakN:b.weakN}}),
+    paper:w?"រ៉ូម៉ាំង "+w.rns.join(", ")+" · "+lsName(w.pg,w.ls,w.nm)+" · ធ្លាក់ "+kn(w.fail)+"/"+kn(w.n):"",
+    need:R.need.map(function(r){return{name:r.name,score:scoreText(r),status:BAND[r.band],weak:weakLabels(r)}}),
+    inc:R.inc.map(function(r){return r.name})});
+}
+function studentData(row){
+  var c=classes()[0],s=c&&c.st[row.si],d=row.diag;
+  return Object.assign(rptBase(),{name:row.name,id:(s&&s.id)||"",status:BAND[row.band],
+    score:row.pct==null?"មិនទាន់មានពិន្ទុ":scoreText(row)+" · "+r2s(row.tot)+"/"+r2s(row.T),
+    tests:((d&&d.tests)||[]).map(function(t){return{kind:TK[t.kind],title:t.title,right:t.right,total:t.total}}),
+    lessons:lessonCompare(d&&d.all,S.ctx.G&&S.ctx.G.topics).map(function(x){return{lesson:lsName(x.g,x.ls,""),right:x.right,total:x.total,rate:pctTx(x.rate),avg:pctTx(x.avg)}}),
+    weak:((d&&d.weak)||[]).map(function(w){return{lesson:lsName(w.g,w.ls,""),point:ptLabel(w.g,w.ls,w.pt),right:w.right,total:w.total,state:w.state}}),
+    paper:row.exams.map(function(x){return{title:x.doc.t||"វិញ្ញាសា",items:x.weak.map(function(w){return{rn:w.rn,lesson:lsName(x.doc.pg,w.ls,w.nm),score:r2s(w.v)+"/"+r2s(w.pts),state:w.state}})}})});
+}
+/* លទ្ធផលតេស្ត/ពិន្ទុក្រដាសមិនទាន់មកដល់ ឬអានមិនបាន → កុំបោះពុម្ពរបាយការណ៍ខ្វះដោយស្ងាត់ */
+function rptReady(){
+  var Q=S.tq[tqKey()],D=S.data[S.tid];
+  if(!D||!Q||(Q.busy&&!Q.data)){alert("កំពុងទាញទិន្នន័យ… សូមរង់ចាំបន្តិច រួចចុចម្ដងទៀត។");return false}
+  var err=Q.err||D.err;
+  return!err||confirm("⚠️ "+err+"\n\nរបាយការណ៍អាចខ្វះទិន្នន័យ។ បន្តបោះពុម្ពទេ?");
+}
+/* ហ្វុងរួចរាល់ → ហៅភ្លាមក្នុង click (Safari) · មិនទាន់ → រង់ចាំហ្វុង */
+function printDoc(h){
+  hideTip();
+  if(typeof FONTS_READY!=="undefined"&&FONTS_READY||!window.SCHX)doPrint(h);
+  else SCHX.fontsOk().then(function(){doPrint(h)});
+}
+function printClass(){
+  if(!S.ctx||S.view!=="an"){alert("សូមជ្រើសថ្នាក់ដែលមានសិស្សជាមុន។");return}
+  if(!S.ctx.total){alert("ថ្នាក់នេះមិនទាន់មានសិស្សទេ។");return}
+  if(rptReady())printDoc(classReportHtml(classData()));
+}
+function printStudent(){
+  var row=openRow();if(!row||!rptReady())return;
+  var h=studentReportHtml(studentData(row));
+  DLG.close();   /* <dialog> modal នៅស្រទាប់លើបង្អស់ → បាំងផ្ទាំងជ្រើស PDF/បោះពុម្ព */
+  printDoc(h);
+}
 var DLG=null;
 function openRow(){var o=S.open;return o&&S.ctx&&S.ctx.cls===o.cls?S.ctx.rows[o.si]||null:null}
 function dialog(){
@@ -549,6 +677,7 @@ function dialog(){
   DLG=document.createElement("dialog");DLG.id="anDlg";DLG.setAttribute("aria-labelledby","anDlgT");document.body.appendChild(DLG);
   DLG.addEventListener("click",function(e){
     if(e.target===DLG||e.target.closest("[data-anclose]")){DLG.close();return}
+    if(e.target.closest("[data-anprint]")){printStudent();return}
     var b=e.target.closest("[data-ancopy]"),row=b&&openRow();if(!row)return;
     var t=feedbackOf(row);
     function done(){b.textContent="✅ បានចម្លងរួច"}
@@ -676,6 +805,7 @@ function html(){return S.view==="in"?PAPER+entryViewHtml():analysisHtml()}
 function render(){
   if(!who||who.role==="monitor")return;
   filters();load(false);loadTests();
+  $("anPr").hidden=S.view!=="an"||!classes().length;
   var el=box(),h=html();
   if(el._h===h){syncModal();return}
   var w=el.querySelector(".an-wrap"),sl=w?w.scrollLeft:0;
@@ -751,6 +881,7 @@ $("anM").onchange=function(){S.mo=this.value||S.mo;S.focus=null;resetFilter();re
 $("anG").onchange=function(){S.g=+this.value;S.cls="";S.ex="";S.focus=null;resetFilter();render()};
 $("anC").onchange=function(){S.cls=this.value;S.ex="";S.focus=null;resetFilter();render()};
 $("anF").onchange=function(){S.fmt=this.value;S.ex="";render()};
+$("anPr").onclick=printClass;
 $("anR").onclick=function(){delete S.data[S.tid];S.tq={};render()};
 $("anV").onclick=function(e){var b=e.target.closest("button[data-anv]");if(b){S.view=b.dataset.anv;render()}};
 box().addEventListener("change",function(e){

@@ -74,6 +74,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ p24 official A4 reports (2026-12-11) — `analysis.js`, `style.css`, `index.html`, `tests/analysis.js`, `sw.js` v281
+- «🖨️ របាយការណ៍ថ្នាក់ (A4)» (`#anPr`; page 1 overview, page 2+ student list) and «🖨️ របាយការណ៍សិស្ស (A4)» in the student dialog (1 page; the dialog closes before `doPrint`). Pure builders `ANX.classReportHtml` / `studentReportHtml`; signature right = `SCHX.getSig` of the selected teacher, left has no name.
+- Styles `.pg.anr`: fonts set explicitly, children of `.moul` must inherit (`khSeg` wraps words in spans). No `break-word`.
+- Verified in headless Chrome (extracted print stack, fake data), PDF download and print. Not tested: Safari, real phone, live site. Guide book not updated.
+
 ### ✅ p24 «វិភាគការសិក្សា និងបំប៉នសិស្ស» (2026-12-11, committed; `firestore.rules` published by the user) — `analysis.js` (new), `monthly.js` (🔍 column only), `tests/analysis.js`, `sw.js` v277
 - (2026-12-11, `analysis.js?v=3`, `sw.js` v278) Two dependent selects `#anG` → `#anC`: every view shows exactly one class. `ANX.gradeOf` reads Khmer or Latin digits. All grade-from-class-name reads (scores, results, reports, tests, exports) use `STID.grade()` (`stid.js`), so Khmer-digit names get the right maximum.
 - Tab next to ពិន្ទុប្រចាំខែ. Bands from `MSIO.calc` total: <50% · 50–79% · ≥80%; a student below 80% with any weighted part missing is «មិនទាន់ពេញលេញ» (listed apart). Filters: month, grade, format (all/standard/dip/bac/cam). No external AI.
