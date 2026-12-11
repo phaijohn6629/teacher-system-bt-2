@@ -13,6 +13,8 @@ var HEAD="T001",DEPUTY="T002";
 function roleOf(id){return id===HEAD?"head":id===DEPUTY?"deputy":"staff"}
 function pc(a,b){return b?Math.max(0,Math.min(100,Math.round(a*100/b))):null}
 function K(v){return kn(v)}
+/* ១៥៥៤ → ១,៥៥៤ · dec = ចំនួនខ្ទង់ក្រោយក្បៀស */
+function fmt(v,dec){var s=(+v).toFixed(dec||0).split(".");s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");return K(s.join("."))}
 
 /* ---------- ទិន្នន័យពី Cloud (អានតែ) ---------- */
 function json(s){if(typeof s!=="string")return s&&typeof s==="object"?s:null;try{var o=JSON.parse(s);return o&&typeof o==="object"?o:null}catch(e){return null}}
@@ -32,9 +34,13 @@ function myCareer(d,cons,y,me){
 
 /* ---------- SVG ---------- */
 function ring(p,label,small){
-  return"<svg class='dh-ring"+(small?" dh-sm":"")+"' viewBox='0 0 120 120' role=img aria-label='"+esc(label+" "+(p==null?"គ្មានទិន្នន័យ":K(p)+"%"))+"'><circle class=dh-track cx=60 cy=60 r=48 />"+
-    (p>0?"<circle class=dh-val cx=60 cy=60 r=48 pathLength=100 stroke-dasharray='"+p+" 100' transform='rotate(-90 60 60)' />":"")+
-    "<text x=60 y=69>"+(p==null?"—":K(p)+"%")+"</text></svg>";
+  var txt=p==null?"—":K(p)+"%";
+  /* កាតធំ (មិនមែន small)៖ អក្សរពណ៌ gradient + ស្រមោល 3D · dh-gid ត្រូវបានប្ដូរជា id តាមពណ៌កាតក្នុង kpi() */
+  var num=small?"<text x=60 y=69>"+txt+"</text>":
+    "<defs><linearGradient id=dh-gid x1=0 y1=0 x2=0 y2=1><stop class=dh-s1 offset=0.2 /><stop class=dh-s2 offset=0.55 /><stop class=dh-s3 offset=0.85 /></linearGradient></defs>"+
+    "<text class=dh-tsh x=60 y=70.5 aria-hidden=true>"+txt+"</text><text class=dh-tx x=60 y=69 style='fill:url(#dh-gid)'>"+txt+"</text>";
+  return"<svg class='dh-ring"+(small?" dh-sm":"")+"'"+(small||p==null?"":" data-v="+p)+" viewBox='0 0 120 120' role=img aria-label='"+esc(label+" "+(p==null?"គ្មានទិន្នន័យ":K(p)+"%"))+"'><circle class=dh-track cx=60 cy=60 r=48 />"+
+    (p>0?"<circle class=dh-val cx=60 cy=60 r=48 pathLength=100 stroke-dasharray='"+p+" 100' transform='rotate(-90 60 60)' />":"")+num+"</svg>";
 }
 var BN={good:"ល្អ",mid:"ត្រូវពង្រឹង",weak:"ខ្សោយ",none:"គ្មានពិន្ទុ"};
 function donut(segs,center,sub){
@@ -52,8 +58,12 @@ function chip(tone,text){return"<span class='dh-chip dh-"+tone+"'>"+text+"</span
 function note(t){return"<p class='note dh-note'>"+t+"</p>"}
 /* go = "" → កាតមិនអាចចុច */
 function link(go){return go?" data-go="+go+" role=button tabindex=0":""}
-function kpi(go,tone,title,visual,sub){return"<div class='an-card dh-kpi dh-t-"+tone+"'"+link(go)+"><b class=dh-kt>"+title+"</b>"+visual+"<small>"+sub+"</small></div>"}
-function big(v,u){return"<span class=dh-big>"+v+(u?" <em>"+u+"</em>":"")+"</span>"}
+function kpi(go,tone,title,visual,sub){return"<div class='an-card dh-kpi dh-t-"+tone+"' data-k="+tone+link(go)+"><b class=dh-kt>"+title+"</b>"+visual.replace(/dh-gid/g,"dhg-"+tone)+"<small>"+sub+"</small></div>"}
+/* v = លេខ (រត់ពី ០) ឬ អក្សរ «…» «—» · data-final រក្សាទទឹងថេរពេលលេខកំពុងរត់ */
+function big(v,u){
+  var n=typeof v==="number",t=n?fmt(v):v;
+  return"<span class=dh-big><span class=dh-num"+(n?" data-v="+v:"")+" data-final='"+t+"'><span class=dh-fill>"+t+"</span></span>"+(u?" <em>"+u+"</em>":"")+"</span>";
+}
 function card(id,go,title,body,wide){return"<div class='an-card dh-card"+(wide?" dh-wide":"")+"' data-card="+id+link(go)+"><h3 class=an-ct>"+title+(go?"<span class=dh-go aria-hidden=true>›</span>":"")+"</h3>"+body+"</div>"}
 function chipBtn(go,v,label){return"<button type=button class=dh-stat data-go="+go+"><b>"+v+"</b> "+label+"</button>"}
 
@@ -241,7 +251,7 @@ function build(){
   var plansTxt=!ready("tasks")?"…":plans==null?"—":K(plans);
   if(role==="head"){
     var T=classTotals(true),all=obsStats("all"),sb=sumBody();
-    kp.push(kpi("p8","sky","🧑‍🎓 សិស្ស និងថ្នាក់",big(ready("rs")?K(T.stu):"…","សិស្ស"),K(T.cls)+" ថ្នាក់ទូទាំងក្រុម"));
+    kp.push(kpi("p8","sky","🧑‍🎓 សិស្ស និងថ្នាក់",big(ready("rs")?T.stu:"…","សិស្ស"),K(T.cls)+" ថ្នាក់ទូទាំងក្រុម"));
     kp.push(kpi("p6","indigo","🔍 សង្កេតថ្នាក់",ring(all.p,"មធ្យមសង្កេតថ្នាក់"),!ready("obs")?"កំពុងផ្ទុក…":all.n?"មធ្យមពី "+K(all.n)+" ដង":"មិនទាន់មានពិន្ទុ"));
     kp.push(kpi("p23","violet","🧭 ផែនការគន្លងអាជីព",ring(sb.ok?pc(sb.s.plan.ok+sb.s.plan.rev,sb.s.all):null,"ផែនការបានដាក់"),sb.ok?"បានដាក់ "+K(sb.s.plan.ok+sb.s.plan.rev)+" / "+K(sb.s.all)+" នាក់":sb.empty?"👉 ចុចដើម្បីបង្កើត":got("sum")==="err"?"មិនអាចទាញបាន":"កំពុងផ្ទុក…"));
     var done=mk<0?0:ids.filter(function(id){return planCount(id,mk)>0}).length;
@@ -256,17 +266,17 @@ function build(){
     var own=classTotals(false),ofMe=obsStats("me");
     if(role==="deputy"){
       var did=obsStats("mine");
-      kp.push(kpi("p6","indigo","🔍 ការសង្កេតដែលខ្ញុំបានធ្វើ",big(ready("obs")?K(did.n):"…","ដង"),did.pending?"រង់ចាំពិគ្រោះ "+K(did.pending):"ឆ្នាំសិក្សានេះ"));
+      kp.push(kpi("p6","indigo","🔍 ការសង្កេតដែលខ្ញុំបានធ្វើ",big(ready("obs")?did.n:"…","ដង"),did.pending?"រង់ចាំពិគ្រោះ "+K(did.pending):"ឆ្នាំសិក្សានេះ"));
       kp.push(kpi("p6","sky","⭐ មធ្យមពិន្ទុដែលខ្ញុំបានដាក់",ring(did.p,"មធ្យមការសង្កេតដែលខ្ញុំធ្វើ"),did.n?"ពីការសង្កេត "+K(did.n)+" ដង":"មិនទាន់មានពិន្ទុ"));
       kp.push(myCareerKpi());
       stats.push(chipBtn("p8",K(own.cls),"ថ្នាក់របស់ខ្ញុំ"),chipBtn("p8",K(own.stu),"សិស្សរបស់ខ្ញុំ"),chipBtn("p2",plansTxt,"កិច្ចតែងការខែនេះ"));
     }else{
-      kp.push(kpi("p8","sky","🧑‍🎓 សិស្សរបស់ខ្ញុំ",big(ready("rs")?K(own.stu):"…","សិស្ស"),K(own.cls)+" ថ្នាក់"));
-      kp.push(kpi("p2","pink","📋 កិច្ចតែងការខែនេះ",big(plansTxt),mk<0?"ខែនេះនៅក្រៅឆ្នាំសិក្សា":"របស់ខ្ញុំ"));
+      kp.push(kpi("p8","sky","🧑‍🎓 សិស្សរបស់ខ្ញុំ",big(ready("rs")?own.stu:"…","សិស្ស"),K(own.cls)+" ថ្នាក់"));
+      kp.push(kpi("p2","pink","📋 កិច្ចតែងការខែនេះ",big(!ready("tasks")?"…":plans==null?"—":plans),mk<0?"ខែនេះនៅក្រៅឆ្នាំសិក្សា":"របស់ខ្ញុំ"));
       kp.push(myCareerKpi());
       kp.push(kpi("p6","indigo","🔍 ការសង្កេតលើខ្ញុំ",ring(ofMe.p,"មធ្យមការសង្កេតលើខ្ញុំ"),!ready("obs")?"កំពុងផ្ទុក…":ofMe.n?"មធ្យមពី "+K(ofMe.n)+" ដង":"មិនទាន់មានពិន្ទុ"));
     }
-    if(wrCan()){var rep=reportCount();kp.push(kpi("p9","teal","📝 របាយការណ៍ការងាររបស់ខ្ញុំ",big(ready("wr")?K(rep):"…","សកម្មភាព"),!ready("wr")?"កំពុងផ្ទុក…":rep?"ក្នុងខែនេះ":"⚠️ មិនទាន់មានក្នុងខែនេះ"))}
+    if(wrCan()){var rep=reportCount();kp.push(kpi("p9","teal","📝 របាយការណ៍ការងាររបស់ខ្ញុំ",big(ready("wr")?rep:"…","សកម្មភាព"),!ready("wr")?"កំពុងផ្ទុក…":rep?"ក្នុងខែនេះ":"⚠️ មិនទាន់មានក្នុងខែនេះ"))}
     if(adm){teacherStats();var sch=classTotals(true);stats.push(chipBtn("p8",K(sch.cls),"ថ្នាក់ទូទាំងក្រុម"),chipBtn("p8",K(sch.stu),"សិស្សទូទាំងក្រុម"))}
     stats.push(chipBtn("p10",K(achCount([who.id])),"ស្នាដៃរបស់ខ្ញុំ"));
     var sm=sumBody(),mineCard=card("mycareer","p23","🧭 គន្លងអាជីពរបស់ខ្ញុំ",myCareerBody()),sumCard=card("career",sm.ok||sm.empty?"p23":"","📊 គន្លងអាជីពរួមក្នុងក្រុម",sm.h);
@@ -286,6 +296,38 @@ function toolsHtml(){
   return"<div class='an-card dh-tools'><div><h3 class=an-ct>💾 ការបម្រុងទុកទិន្នន័យ (Admin)</h3><p class=dh-note>"+chip(late?"mid":"ok",!t?"មិនទាន់ធ្លាប់ Backup ពីឧបករណ៍នេះ":days?"Backup ចុងក្រោយ "+K(days)+" ថ្ងៃមុន":"បាន Backup ថ្ងៃនេះ")+"</p></div>"+
     "<div class=dh-acts><button type=button class=dh-btn data-dh=backup>💾 Backup</button><button type=button class=dh-btn data-dh=drive>☁️ Backup ទៅ Drive</button></div></div>";
 }
+/* ---------- 🔢 លេខរត់ (តែជួរកាតខាងលើ) ---------- */
+/* AN[ពណ៌កាត] = {from,to,cur,t0} · refreshView គូរឡើងវិញក៏មិនរត់ពីដើមទេ បើលេខដដែល · លេខប្ដូរ → រត់ពីតម្លៃកំពុងបង្ហាញ */
+var AN={},RAF=0,DUR=850;
+function ease(t){return 1-Math.pow(1-t,3)}
+function still(){
+  if(!root.requestAnimationFrame||document.hidden)return true;
+  if(document.documentElement.classList.contains("no-motion"))return true;
+  return!!(root.matchMedia&&root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function drawNum(e,v,done){
+  var to=e.getAttribute("data-v"),dec=(to.split(".")[1]||"").length;
+  if(e.nodeName.toLowerCase()!=="svg"){e.firstChild.textContent=fmt(done?+to:v,dec);return}
+  var t=K(Math.round(done?+to:v))+"%",c=e.querySelector(".dh-val");
+  Array.prototype.forEach.call(e.querySelectorAll("text"),function(x){x.textContent=t});
+  if(c){c.setAttribute("stroke-dasharray",(done?+to:v).toFixed(2)+" 100");c.style.opacity=!done&&v<.5?"0":""}   /* ០ → មិនបង្ហាញចំណុចមូល */
+}
+function tick(){
+  if(RAF){root.cancelAnimationFrame(RAF);RAF=0}
+  var box=$("dKpi");if(!box||!box.querySelectorAll)return;
+  var now=Date.now(),off=still(),more=false;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-v]"),function(e){
+    var k=e.closest("[data-k]").getAttribute("data-k"),to=+e.getAttribute("data-v"),s=AN[k];
+    if(!s)s=AN[k]={from:0,to:to,cur:0,t0:now};
+    else if(s.to!==to){s.from=s.cur;s.to=to;s.t0=now}
+    var t=off?1:Math.min(1,(now-s.t0)/DUR);
+    s.cur=s.from+(to-s.from)*ease(t);
+    if(t<1)more=true;
+    drawNum(e,s.cur,t>=1);
+  });
+  if(more)RAF=root.requestAnimationFrame(tick);
+}
+function replay(){AN={};tick()}
 /* គូរតែពេលខ្លឹមសារប្ដូរ (refreshView ហៅញឹកញាប់) */
 function set(id,h){var e=$(id);if(!e||e._h===h)return;e._h=h;e.innerHTML=h}
 function paint(){
@@ -294,10 +336,11 @@ function paint(){
   var m=build();
   var box=$("p0");if(box.dataset)box.dataset.role=m.role;
   set("dKpi",m.kpi);set("dStats",m.stats);set("dViz",m.viz);set("dTools",m.tools);
+  tick();
 }
 function render(){load(false);paint()}
-function refresh(){if(!visible())return;load(true);paint()}
-function stop(){D={key:"",v:{}};["dKpi","dStats","dViz","dTools"].forEach(function(id){set(id,"")})}
+function refresh(){if(!visible())return;AN={};load(true);paint()}
+function stop(){D={key:"",v:{}};AN={};["dKpi","dStats","dViz","dTools"].forEach(function(id){set(id,"")})}
 
 if(typeof document!=="undefined"&&document.getElementById&&$("p0"))$("p0").addEventListener("click",function(e){
   var b=e.target.closest("[data-dh]");if(!b)return;
@@ -306,6 +349,9 @@ if(typeof document!=="undefined"&&document.getElementById&&$("p0"))$("p0").addEv
   else if(a==="backup")$("btnBackup").click();
   else if(a==="drive")$("btnBackupD").click();
 });
+
+/* បើកទំព័រដើមម្ដងទៀត → លេខរត់ពី ០ */
+if(root.MutationObserver&&$("p0"))new root.MutationObserver(function(){if(!$("p0").hidden)replay()}).observe($("p0"),{attributes:true,attributeFilter:["hidden"]});
 
 root.DASH={render:render,refresh:refresh,stop:stop,build:build,roleOf:roleOf,cleanSum:cleanSum,myCareer:myCareer,todayList:todayList,pc:pc};
 })(window);

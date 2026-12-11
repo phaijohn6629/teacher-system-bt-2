@@ -109,6 +109,7 @@ function html(){return["dKpi","dStats","dViz","dTools"].map(function(i){return $
 function cardOf(id){var h=$("dViz").innerHTML,i=h.indexOf("data-card="+id);if(i<0)return"";var j=h.indexOf("data-card=",i+10);return h.slice(i,j<0?h.length:j)}
 function kpis(){return $("dKpi").innerHTML.split("<div class='an-card dh-kpi").slice(1)}
 function kpiBy(t){return kpis().filter(function(k){return k.indexOf(t)>=0})[0]||""}
+function bigIs(t,v){var k=kpiBy(t);return k.indexOf("data-v="+v+" ")>0&&k.indexOf("<span class=dh-fill>"+v+"</span>")>0}
 function cards(){return($("dViz").innerHTML.match(/data-card=\w+/g)||[]).map(function(x){return x.slice(10)})}
 function clean(who_){var h=html();ok(!/NaN|undefined|Infinity|\[object/.test(h),who_+": no NaN/undefined")}
 var SUMID="pgpsub/"+Y+"_summary";
@@ -136,6 +137,14 @@ ok($("dTools").innerHTML.indexOf("មិនទាន់ធ្លាប់ Backup
 BK=NOW-9*864e5;go();ok($("dTools").innerHTML.indexOf("9 ថ្ងៃមុន")>0,"days since backup");BK=0;
 clean("T001");
 
+/* ===== លេខធំ ===== */
+login("T001","admin");rs.c.T005=[mkClass("ថ្នាក់-ធំ",1444)];go();
+ok(kpiBy("សិស្ស និងថ្នាក់").indexOf("data-v=1554 data-final='1,554'")>0,"thousands separator on the student total");
+ok(kpiBy("ផែនការគន្លងអាជីព").indexOf("data-v=60 ")>0&&kpiBy("ផែនការគន្លងអាជីព").indexOf("url(#dhg-violet)")>0,"ring carries its target and its own gradient");
+ok(html().indexOf("dh-gid")<0,"every gradient id is made unique per card");
+ok((cardOf("day").match(/data-v=|linearGradient/g)||[]).length===0,"small ring in the day card is not animated");
+delete rs.c.T005;login("T001","admin");go();
+
 /* ===== TTL ===== */
 reads=[];go();go();eq(reads,[],"repeat renders read nothing");
 NOW+=31*60000;go();eq(reads.slice().sort(),[SUMID,"sched/T001"],"after TTL → 2 reads again");
@@ -152,10 +161,10 @@ eq(denied,[],"T002 no permission errors");
 eq($("p0").dataset.role,"deputy","T002 role");
 eq(cards(),["obs","mycareer","obsme","career","day","grade"],"T002 cards");
 eq(kpis().length,4,"T002 has 4 KPI cards");
-ok(kpiBy("ដែលខ្ញុំបានធ្វើ").indexOf(">3 <em>")>0,"T002 conducted 3 (own o incl. name spelling)");
+ok(bigIs("ដែលខ្ញុំបានធ្វើ",3),"T002 conducted 3 (own o incl. name spelling)");
 ok(cardOf("obs").indexOf("ការសង្កេតមានពិន្ទុ 3 ដង")>0&&cardOf("obsme").indexOf("ការសង្កេតមានពិន្ទុ 1 ដង")>0,"conducted and observed-of-me are separate");
 ok(kpiBy("មធ្យមពិន្ទុ").indexOf("46%")>0,"average of own conducted = 2.33/5");
-ok(kpiBy("របាយការណ៍ការងារ").indexOf(">8 <em>")>0,"T002 sees own report count");
+ok(bigIs("របាយការណ៍ការងារ",8),"T002 sees own report count");
 ok(html().indexOf("3 សកម្មភាព")<0,"T002 never sees T001's report count");
 ok(cardOf("mycareer").indexOf("ផែនការ៖ ឯកភាពរួច")>0&&cardOf("mycareer").indexOf("ត្រូវបំពេញបន្ថែម")>0&&cardOf("mycareer").indexOf("ប្រឹក្សា 1 ដង")>0,"own career status");
 ok(cardOf("grade").indexOf("ថ្នាក់-២")>0&&cardOf("grade").indexOf("ថ្នាក់-៣")<0,"own classes only");
@@ -175,7 +184,7 @@ ok(!/p9\b|របាយការណ៍|data-card=report/.test(html()),"teacher: n
 ok(reads.join().indexOf("wr/")<0,"teacher: no wr query");
 ok(cardOf("obsme").indexOf("ការសង្កេតមានពិន្ទុ 2 ដង")>0,"only observations of me");
 Object.keys(NAMES).filter(function(i){return i!=="T003"}).forEach(function(id){ok(html().indexOf(NAMES[id])<0&&html().indexOf("C-"+id)<0,"teacher sees nothing of "+id)});
-ok(kpiBy("សិស្សរបស់ខ្ញុំ").indexOf(">33 <em>")>0&&kpiBy("កិច្ចតែងការ").indexOf(">7<")>0,"own students and lesson plans");
+ok(bigIs("សិស្សរបស់ខ្ញុំ",33)&&bigIs("កិច្ចតែងការ",7),"own students and lesson plans");
 ok($("dTools").innerHTML===""&&$("dStats").innerHTML.indexOf("data-go=p1 ")<0&&!/data-go=p1>/.test($("dStats").innerHTML),"no admin tools or teacher stats");
 clean("teacher");
 login("T005","admin");go();
