@@ -83,6 +83,23 @@ ok(/doPrint\(schoolReportHtml\(o\)\)/.test(F)&&/doPrint\(teacherReportHtml\(o\)\
 var rules=CSS.slice(CSS.indexOf("/* 🖨️ របាយការណ៍ A4 (.pg.anr.obr)"));
 ok(rules.length>50&&!/break-word|break-all/.test(rules),"no break-word in report CSS");
 
+/* ---------- ទិន្នន័យក្រាហ្វិក ---------- */
+var bs=bandSegs(A);
+eq(bs.map(function(s){return s.n}),[1,1,2,29],"donut: indicators per band");
+ok(bs.reduce(function(a,s){return a+s.n},0)===33&&Math.abs(bs[3].off+bs[3].pct-100)<1e-9,"donut covers all 33 indicators");
+eq(bandSegs(empty).map(function(s){return s.n}),[0,0,0,33],"no data → all unscored");
+eq(pickItems(A,"weak",-1).map(function(x){return x.k}),[6],"filter by band");
+eq(pickItems(A,"good",-1).map(function(x){return x.k}),[27,10],"strong: highest first");
+var g1=pickItems(A,"",1);
+ok(g1.length===13&&g1[0].k===6&&g1[1].k===4&&g1[2].k===10&&g1[12].avg===null,"filter by group: lowest first, unscored last");
+eq(pickItems(A,"none",0).length,4,"band + group");
+var mo=monthly(R,sizes);
+eq(mo.map(function(p){return[p.m,p.obs,p.teachers]}),[["2026-10",1,1],["2026-11",1,1],["2027-03",1,1]],"monthly trend oldest → newest");
+ok(Math.abs(mo[0].avg-13/4)<1e-9&&mo[0].g.length===6&&mo[0].g[0]===null,"monthly averages ignore unscored");
+eq(monthly([],sizes),[],"no rows → no points");
+ok(/data-oab=/.test(F)&&/data-oag=/.test(F)&&/data-oas=/.test(F)&&/class=oa-hit/.test(F),"clickable donut, bars, trend series and tap targets");
+ok(/pointerType==="touch"/.test(F)&&/tipAt\(t\)/.test(F),"tap shows the tooltip on touch devices");
+
 /* ---------- តំណទៅឃ្លាំងវិធីសាស្ត្រ ---------- */
 HELP.forEach(function(h,k){h[1].forEach(function(id){ok(!!MN[id],"indicator "+(k+1)+" method has a name: "+id)})});
 Object.keys(MN).forEach(function(id){

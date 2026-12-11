@@ -55,7 +55,7 @@ function pendingPatch(r){var g=six(r.g);g[1]="";g[3]="";return{status:PENDING,g:
 function donePatch(r,box){var g=six(r.g);[1,3,5].forEach(function(j){g[j]=String(box["b"+j]||"").slice(0,7900)});return{status:DONE,g:g}}
 var ERR={
   missing_token:"សូមចូលគណនីម្ដងទៀត",invalid_token:"សម័យចូលផុតកំណត់ · សូម Refresh ឬចូលម្ដងទៀត",
-  not_active_teacher:"គណនីនេះគ្មានសិទ្ធិប្រើ AI",not_observer:"មានតែអ្នកសង្កេត · ប្រធាន · អនុប្រធាន · Admin ប៉ុណ្ណោះ",
+  not_active_teacher:"គណនីនេះគ្មានសិទ្ធិប្រើ AI",not_observer:"មានតែ ផៃ ចន និង ម៉េត បញ្ញារិទ្ធ ប៉ុណ្ណោះ",
   forbidden:"Cloud បដិសេធ · Admin ត្រូវ Publish «firestore.rules» ថ្មី",
   "permission-denied":"Cloud បដិសេធ (permission-denied) · Admin ត្រូវ Publish «firestore.rules» ថ្មី",
   observation_not_found:"ជួរសង្កេតនេះមិនទាន់មានក្នុង Cloud ទេ",not_pending:"ជួរនេះមិនស្ថិតក្នុងស្ថានភាពរង់ចាំពិគ្រោះទេ",
@@ -351,8 +351,8 @@ function watch(){
   if(W.key===key)return;
   unwatch();W.key=key;
   var col=FB.collection(db,"obsrows"),st=FB.where("status","==",PENDING);
-  /* គ្រូធម្មតា៖ Rules អនុញ្ញាតតែ query ដែលកំណត់ t ឬ o ជាខ្លួនឯង */
-  var qs=lead?[FB.query(col,st)]:[FB.query(col,FB.where("t","==",who.id),st),FB.query(col,FB.where("o","==",who.id),st)];
+  /* គ្រូផ្សេងពី OBSUP៖ Rules អនុញ្ញាតតែ query ដែលកំណត់ t ជាខ្លួនឯង */
+  var qs=lead?[FB.query(col,st)]:[FB.query(col,FB.where("t","==",who.id),st)];
   qs.forEach(function(q,n){
     W.un.push(FB.onSnapshot(q,function(sn){
       if(W.key!==key)return;

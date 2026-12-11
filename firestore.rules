@@ -244,12 +244,15 @@ service cloud.firestore {
     }
 
     // ===================== សង្កេតថ្នាក់រៀន =====================
-    // ឯកជនភាព (read)៖ Admin · ប្រធាន · អនុប្រធាន (cfg/klead.ids) អានបានទាំងអស់ · គ្រូធម្មតាអានបានតែជួរដែលខ្លួនជា
-    //   គ្រូត្រូវសង្កេត (t) ឬ អ្នកសង្កេត (o) ប៉ុណ្ណោះ → client ត្រូវ query where t==ខ្លួន និង where o==ខ្លួន (script.js subsFor)
-    // Admin ៖ គ្រប់យ៉ាង (t = គ្រូត្រូវសង្កេត, o = អ្នកសង្កេត, dt = ថ្ងៃ)
-    // អ្នកសង្កេត (o) ៖ កែពិន្ទុ កំណត់ត្រា និងព័ត៌មានផ្សេងៗ លើកលែង t, o, dt
+    // 🔒 តែគ្រូ ២ នាក់ (ផៃ ចន · ម៉េត បញ្ញារិទ្ធ) អាន/បន្ថែម/កែ/លុបបានគ្រប់ជួរ · Admin និងប្រធាន/អនុប្រធានផ្សេង គ្មានសិទ្ធិពិសេស
+    //   គ្រូផ្សេងអានបានតែជួរដែលខ្លួនជាគ្រូត្រូវសង្កេត (t) → client ត្រូវ query where t==ខ្លួន (script.js subsFor)
+    //   វាល o (អ្នកសង្កេត) មិនផ្ដល់សិទ្ធិអ្វីទេ · t = គ្រូត្រូវសង្កេត, dt = ថ្ងៃ
+    // ❗ បញ្ជីលេខសម្គាល់ត្រូវដូច OBSUP ក្នុង script.js និង worker/worker.js
     // គ្រូត្រូវសង្កេត (t) ៖ កែបានតែផ្នែកទី១ (sub rm n ab ch ls ct) និងផ្នែកទី៣ ទាំង ៦ ប្រអប់ (g[0..5]) ·
     //   មិនអាចកែ sc (ពិន្ទុ ៣៣ ចំណុច) cm t o dt cl tm ទេ
+    function isObsSup() {
+      return active() && myId() in ['T001', 'T002'];
+    }
     function teacherNotesOnly() {
       return request.resource.data.g is list
         && request.resource.data.g.size() == 6
@@ -273,21 +276,17 @@ service cloud.firestore {
                 && request.resource.data.g[3] == ''));
     }
     match /obsrows/{id} {
-      allow read: if isAdmin() || isObsLead()
-        || isOwner(resource.data.t) || isOwner(resource.data.o);
-      // Admin · ប្រធាន · អនុប្រធាន (cfg/klead.ids) បន្ថែម/កែ/លុបបានគ្រប់ជួរ
-      allow create: if (isAdmin() || isObsLead()) && obsStatusOk();
-      allow delete: if isAdmin() || isObsLead();
-      allow update: if obsStatusOk() && (isAdmin() || isObsLead()
-        || (isOwner(resource.data.o)
-            && changedOnly(['sub','cl','tm','rm','n','ab','ch','ls','ct','sc','cm','g','status']))
+      allow read: if isObsSup() || isOwner(resource.data.t);
+      allow create: if isObsSup() && obsStatusOk();
+      allow delete: if isObsSup();
+      allow update: if obsStatusOk() && (isObsSup()
         || (isOwner(resource.data.t)
             && changedOnly(['sub','rm','n','ab','ch','ls','ct','g'])
             && teacherNotesOnly()));
     }
 
     // ===================== របាយការណ៍ថ្នាក់និទស្សន៍ (ដាច់ពីសង្កេតថ្នាក់) =====================
-    // doc ID = {YYYY-MM}_{លេខគ្រូ} · t = គ្រូបង្រៀននិទស្សន៍ · o = អ្នកសង្កេត · សិទ្ធិដូច obsrows
+    // doc ID = {YYYY-MM}_{លេខគ្រូ} · t = គ្រូបង្រៀននិទស្សន៍ · o = អ្នកសង្កេត · Admin · ប្រធាន · អនុប្រធាន (cfg/klead) គ្រប់គ្រង
     // ឯកជនភាព៖ គ្រូធម្មតា query តាម t ឬ o របស់ខ្លួនប៉ុណ្ណោះ
     match /exrpt/{id} {
       allow read: if isAdmin() || isObsLead()

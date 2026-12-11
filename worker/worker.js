@@ -152,17 +152,17 @@ async function fsGet(env, token, path) {
   return fsFields((await r.json()).fields);
 }
 
-/* គណនីគ្រូសកម្ម (មិនរាប់ប្រធានថ្នាក់) ហើយជាអ្នកសង្កេតនៃជួរនេះ · ប្រធាន/អនុប្រធាន · Admin */
-async function authorize(env, token, uid, obsId) {
+/* 🔒 អ្នកអាចប្រើ AI សង្កេតថ្នាក់៖ ផៃ ចន · ម៉េត បញ្ញារិទ្ធ — ត្រូវដូច OBSUP ក្នុង script.js និង isObsSup() ក្នុង firestore.rules */
+export const OBSUP = ["T001", "T002"];
+
+/* គណនីគ្រូសកម្ម (មិនរាប់ប្រធានថ្នាក់) ហើយស្ថិតក្នុង OBSUP */
+export async function authorize(env, token, uid, obsId) {
   const me = await fsGet(env, token, "users/" + uid);
   if (!me || me.enabled !== true || me.role === "monitor") throw new HttpError(403, "not_active_teacher");
+  if (!OBSUP.includes(me.id)) throw new HttpError(403, "not_observer");
   if (typeof obsId !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(obsId)) throw new HttpError(400, "bad_obs_id");
   const row = await fsGet(env, token, "obsrows/" + obsId);
   if (!row) throw new HttpError(404, "observation_not_found");
-  if (me.role !== "admin" && row.o !== me.id) {
-    const lead = await fsGet(env, token, "cfg/klead");
-    if (!lead || !Array.isArray(lead.ids) || !lead.ids.includes(me.id)) throw new HttpError(403, "not_observer");
-  }
   return row;
 }
 

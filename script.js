@@ -3370,10 +3370,11 @@ function renderDash(){
   /* កាលវិភាគខាងមុខ */
   var t0=new Date();t0.setHours(0,0,0,0);var ev=[];
   ex.r.forEach(function(r,i){if(!adm&&r.t!==me)return;var d=xdate(i);if(d>=t0)ev.push({d:d,k:"🎓 ថ្នាក់និទស្សន៍",w:adm?tn(r.t):"",tm:r.tm,x:r.sc,go:"p4"})});
+  var ol=obsLead();
   ob.r.forEach(function(r,i){
-    if(!adm&&r.t!==me&&r.o!==me)return;var d=odt(i);if(!(d>=t0))return;
-    var k=adm?"🔍 សង្កេតថ្នាក់":(r.t===me?"🔍 ត្រូវគេមកសង្កេតថ្នាក់អ្នក":"🔍 ត្រូវទៅសង្កេតថ្នាក់");
-    ev.push({d:d,k:k,w:adm?(tn(r.o)+" → "+tn(r.t)):(r.t===me?"អ្នកសង្កេត៖ "+tn(r.o):"គ្រូ៖ "+tn(r.t)),tm:r.tm,x:r.cl,go:"p6"});
+    if(!obsVis(r))return;var d=odt(i);if(!(d>=t0))return;
+    var k=ol?"🔍 សង្កេតថ្នាក់":"🔍 ត្រូវគេមកសង្កេតថ្នាក់អ្នក";
+    ev.push({d:d,k:k,w:ol?(tn(r.o)+" → "+tn(r.t)):"អ្នកសង្កេត៖ "+tn(r.o),tm:r.tm,x:r.cl,go:"p6"});
   });
   ev.sort(function(a,b){return a.d-b.d});ev=ev.slice(0,6);
   $("dUp").innerHTML="<h3>🗓️ កាលវិភាគខាងមុខ</h3>"+(ev.length?ev.map(function(e){
@@ -3663,24 +3664,29 @@ function loadO() {
 }
 function saveO() { try { sessionStorage.setItem(KEY_OBS, JSON.stringify(ob)); push("obs"); } catch (e) { } }
 function omn(i){var r=ob.r[i];if(r&&r.x){var d=odt(i);return d.getMonth()+1}return XM[Math.floor(i/4)]}
-/* សិទ្ធិសង្កេតថ្នាក់៖ Admin · ប្រធាន · អនុប្រធាន មានសិទ្ធិស្មើគ្នា (បន្ថែម · កែ · កំណត់ពេល) */
-function obsLead(){return canK()}
-function obsEdit(r){return obsLead()||!!(who&&r&&who.id===r.o)}
-/* 🔒 ឯកជនភាព៖ គ្រូធម្មតាឃើញតែទម្រង់ដែលខ្លួនជា «គ្រូត្រូវសង្កេត» (t) ឬ «អ្នកសង្កេត» (o) · Admin/ប្រធាន/អនុប្រធាន ឃើញទាំងអស់
+/* 🔒 សិទ្ធិសង្កេតថ្នាក់៖ តែគ្រូ ២ នាក់ (ផៃ ចន · ម៉េត បញ្ញារិទ្ធ) សង្កេតគ្រូផ្សេង និងមើលទូទាំងសាលា · កំណត់តាមលេខសម្គាល់គ្រូ (មិនមែនឈ្មោះ ឬតួនាទី)
+   ❗ បញ្ជីនេះត្រូវដូចគ្នាក្នុង ៣ កន្លែង៖ script.js · firestore.rules (isObsSup) · worker/worker.js (tests/obsaccess.js ពិនិត្យ)
+   មិនប៉ះ canK() (កិច្ចតែងការ · ថ្នាក់និទស្សន៍ · p23 នៅដដែល) */
+var OBSUP=["T001","T002"];
+function obsSup(id){return OBSUP.indexOf(id)>=0}
+function obsLead(){return !!who&&who.role!=="monitor"&&obsSup(who.id)}
+function obsEdit(r){return !!r&&obsLead()}
+/* 🔒 ឯកជនភាព៖ គ្រូផ្សេងឃើញតែទម្រង់ដែលខ្លួនជា «គ្រូត្រូវសង្កេត» (t) ប៉ុណ្ណោះ (ធ្លាប់ជាអ្នកសង្កេតក៏មើលមិនបាន · ទិន្នន័យចាស់នៅដដែល)
    r.hid = ជួរទទេក្នុង memory ជំនួសជួរដែលមិនមានសិទ្ធិអាន (មិនដែលសរសេរទៅ Cloud) */
-function obsVis(r){return !!r&&(obsLead()||(!r.hid&&!!who&&(r.t===who.id||r.o===who.id)))}
+function obsVis(r){return !!r&&(obsLead()||(!r.hid&&!!who&&r.t===who.id))}
 function obsVisIdx(){var a=[];ob.r.forEach(function(r,i){if(obsVis(r))a.push(i)});return a}
 /* ផ្នែកទី១ ដែលគ្រូត្រូវសង្កេតកែបានដោយខ្លួនឯង (ត្រូវនឹង firestore.rules ៖ sub rm n ab ch ls ct) · ថ្នាក់/ម៉ោង/ថ្ងៃ/ពិន្ទុ/គ្រូ/អ្នកសង្កេត = បិទ */
 var OBT=["sub","rm","n","ab","ch","ls","ct"];
 function obsTF(r,f){return !!who&&!!r&&r.t===who.id&&OBT.indexOf(f)>=0}
 /* status៖ "" → pending_consultation → completed (obsai.js) · t កែមិនបាន */
-/* 🔐 ការសរសេរទៅ Cloud របស់គ្រូធម្មតា (មិនមែន Admin/ប្រធាន/អនុប្រធាន)៖ ផ្ញើតែវាលដែលប្ដូរ និងមានសិទ្ធិ (ត្រូវនឹង firestore.rules) ដោយ updateDoc
+/* 🔐 ការសរសេរទៅ Cloud របស់គ្រូដែលមិនមានសិទ្ធិពេញ៖ ផ្ញើតែវាលដែលប្ដូរ និងមានសិទ្ធិ (ត្រូវនឹង firestore.rules) ដោយ updateDoc
    — មុននេះ setDoc ផ្ញើទាំងជួរ (មានវាលលំនាំដើមដែល normObsRow បន្ថែមលើជួរចាស់) → Rules បដិសេធ «គ្មានសិទ្ធិ» ទោះគ្រូមានសិទ្ធិកែ g ក៏ដោយ
-   អ្នកសង្កេត (o)៖ sub cl tm rm n ab ch ls ct sc cm g · គ្រូត្រូវសង្កេត (t)៖ sub rm n ab ch ls ct g · គ្រូផ្សេង៖ គ្មាន (បញ្ជីទទេ) */
+   គ្រូត្រូវសង្កេត (t)៖ sub rm n ab ch ls ct g · អ្នកសង្កេត (o · តែថ្នាក់និទស្សន៍ exrpt)៖ sub cl tm rm n ab ch ls ct sc cm g · គ្រូផ្សេង៖ គ្មាន (បញ្ជីទទេ)
+   tOnly = សង្កេតថ្នាក់ (obsrows) ដែលសិទ្ធិ «អ្នកសង្កេត» ផ្អែកលើ OBSUP មិនមែនវាល o */
 var OBO=["sub","cl","tm","rm","n","ab","ch","ls","ct","sc","cm","g","status"];
-function obsAllowed(old,me){var a=[];if(old&&me){if(old.o===me)a=a.concat(OBO);if(old.t===me)a=a.concat(OBT.concat(["g"]))}return a}
+function obsAllowed(old,me,tOnly){var a=[];if(old&&me){if(!tOnly&&old.o===me)a=a.concat(OBO);if(old.t===me)a=a.concat(OBT.concat(["g"]))}return a}
 function obsEmptyV(v){return v==null||v===""||(Array.isArray(v)&&v.every(function(x){return x==null||x===""}))}
-function obsPatch(nw,old,me){var p={};obsAllowed(old,me).forEach(function(k){
+function obsPatch(nw,old,me,tOnly){var p={};obsAllowed(old,me,tOnly).forEach(function(k){
   if(sj(nw[k])===sj(old[k]))return;
   if(old[k]===undefined&&obsEmptyV(nw[k]))return;   /* ជួរចាស់គ្មានវាលនេះ ហើយតម្លៃថ្មីជាលំនាំដើមទទេ → មិនផ្ញើ */
   p[k]=nw[k]});return p}
@@ -3691,7 +3697,10 @@ function gs(i,g){var r=ob.r[i]; if(!r||!Array.isArray(r.sc)){r=ob.r[i]=normObsRo
 function gt(i){var s=0,n=0;OC.forEach(function(_,g){var v=gs(i,g);if(v!==""){s+=v;n++}});return n?s:""}
 function lvl(p){return p>=ob.th[0]/100?OL[0]:p>=ob.th[1]/100?OL[1]:p>=ob.th[2]/100?OL[2]:OL[3]}
 function tots(i){var T=gt(i);return T===""?"សរុប៖ —":"សរុប៖ <b>"+T+" / 165</b> ("+(T/165*100).toFixed(1)+"%) · <b>"+lvl(T/165)+"</b>"}
-function oopt(sel){return(obsLead()?data:data.filter(function(t){return t.id===sel})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>"}).join("")}
+function oopts(list,sel){return list.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>"}).join("")}
+function oopt(sel){return oopts(obsLead()?data:data.filter(function(t){return t.id===sel}),sel)}
+/* អ្នកសង្កេត៖ ជ្រើសបានតែក្នុង OBSUP · អ្នកសង្កេតចាស់នៅតែបង្ហាញលើជួរដើម */
+function oobs(sel){return oopts(data.filter(function(t){return t.id===sel||(obsLead()&&obsSup(t.id))}),sel)}
 function renderO(){[1,2,3,4].forEach(function(n){$("ov"+n).hidden=n!==ov});
 [].forEach.call(document.querySelectorAll("#oseg button"),function(b){b.setAttribute("aria-selected",+b.dataset.ov===ov)});
 $("od").innerHTML=DY.map(function(d,i){return"<option value="+i+(i===ob.d?" selected":"")+">"+d+"</option>"}).join("");
@@ -3705,7 +3714,7 @@ ob.r.forEach(function(r,i){var mi=r.x?XM.indexOf(omn(i)):Math.floor(i/4);if(om!=
 var isAdmin = obsLead();
 var canEditObs = obsEdit(r);
 if(r.x&&!xh){xh=1;b+="<tr class=tr><td colspan=9>ការសង្កេតបន្ថែម (ច័ន្ទ–សុក្រ)</td></tr>"}
-b+=(!r.x&&mi!==hm?(hm=mi,"<tr class=tr><td colspan=9>"+M[omn(i)-1]+" "+(ob.y+(omn(i)>=11?0:1))+"</td></tr>"):"")+"<tr><td>"+(i+1)+"</td><td>"+(r.x?"ថ្ងៃ"+DY[(odt(i).getDay()+6)%7]:"សប្ដាហ៍ទី"+"១២៣៤"[i%4])+"</td><td><input type=date data-o='"+i+"|dt' value='"+iso(odt(i))+"' "+(isAdmin?"":"readonly")+"></td><td><select data-o='"+i+"|t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select></td><td><select data-o='"+i+"|o' "+(canEditObs?"":"disabled")+">"+oopt(r.o)+"</select></td><td><select data-o='"+i+"|cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select></td><td><select data-o='"+i+"|tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select></td><td>"+(t===""?"—":t+"/165 · <b>"+lvl(t/165)+"</b>")+(r.status==="pending_consultation"?" <span class=oai-tag title='រង់ចាំពិគ្រោះយោបល់'>⏳ រង់ចាំពិគ្រោះ</span>":"")+"</td><td><button data-of='"+i+"'>បើកទម្រង់</button>"+(r.x&&obsLead()?" <button data-odel='"+i+"' title='លុបការសង្កេតបន្ថែមនេះ'>🗑</button>":"")+"</td></tr>"});
+b+=(!r.x&&mi!==hm?(hm=mi,"<tr class=tr><td colspan=9>"+M[omn(i)-1]+" "+(ob.y+(omn(i)>=11?0:1))+"</td></tr>"):"")+"<tr><td>"+(i+1)+"</td><td>"+(r.x?"ថ្ងៃ"+DY[(odt(i).getDay()+6)%7]:"សប្ដាហ៍ទី"+"១២៣៤"[i%4])+"</td><td><input type=date data-o='"+i+"|dt' value='"+iso(odt(i))+"' "+(isAdmin?"":"readonly")+"></td><td><select data-o='"+i+"|t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select></td><td><select data-o='"+i+"|o' "+(canEditObs?"":"disabled")+">"+oobs(r.o)+"</select></td><td><select data-o='"+i+"|cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select></td><td><select data-o='"+i+"|tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select></td><td>"+(t===""?"—":t+"/165 · <b>"+lvl(t/165)+"</b>")+(r.status==="pending_consultation"?" <span class=oai-tag title='រង់ចាំពិគ្រោះយោបល់'>⏳ រង់ចាំពិគ្រោះ</span>":"")+"</td><td><button data-of='"+i+"'>បើកទម្រង់</button>"+(r.x&&obsLead()?" <button data-odel='"+i+"' title='លុបការសង្កេតបន្ថែមនេះ'>🗑</button>":"")+"</td></tr>"});
 var ad=$("oadd");if(!ad){ad=document.createElement("div");ad.id="oadd";ad.style.margin="6px 0";$("ov1t").parentNode.insertBefore(ad,$("ov1t"))}
 var adH=obsLead()?"<button type=button data-oadd=1>➕ បន្ថែមការសង្កេតថ្មី (ច័ន្ទ–សុក្រ)</button>":"";if(ad.innerHTML!==adH)ad.innerHTML=adH;
 $("ov1t").innerHTML="<thead><tr><th>ល.រ</th><th>សប្ដាហ៍</th><th>កាលបរិច្ឆេទ</th><th>គ្រូត្រូវសង្កេត</th><th>អ្នកសង្កេត</th><th>ថ្នាក់</th><th>ម៉ោង</th><th>លទ្ធផល</th><th></th></tr></thead><tbody>"+b+"</tbody>"}
@@ -3727,7 +3736,7 @@ function renderO2(){
 
     function F(l,x){return"<div><label>"+l+"</label>"+x+"</div>"}
     function I(f,ty){return"<input "+(ty?"type="+ty+" ":"")+"data-f='"+f+"' value='"+esc(r[f])+"' "+((canEditObs||obsTF(r,f))?"":"readonly")+">"}
-    h+="<div class=card><h3>ផ្នែកទី១ ៖ សាវតាទូទៅ</h3><div class=fg>"+F("គ្រូត្រូវសង្កេត","<select data-f='t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select>")+F("អ្នកសង្កេត","<select data-f='o' "+(isAdmin?"":"disabled")+">"+oopt(r.o)+"</select>")+F("មុខវិជ្ជា",I("sub"))+F("ថ្នាក់","<select data-f='cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select>")+F("កាលបរិច្ឆេទ","<input type=date data-f='dt' value='"+iso(odt(i))+"' "+(canEditObs?"":"readonly")+">")+F("ម៉ោង","<select data-f='tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select>")+F("បន្ទប់",I("rm"))+F("សិស្សសរុប (នាក់)",I("n","number"))+F("អវត្តមាន (នាក់)",I("ab","number"))+F("ជំពូកទី",I("ch"))+F("មេរៀនទី",I("ls"))+F("ខ្លឹមសារ",I("ct"))+"</div></div>";
+    h+="<div class=card><h3>ផ្នែកទី១ ៖ សាវតាទូទៅ</h3><div class=fg>"+F("គ្រូត្រូវសង្កេត","<select data-f='t' "+(isAdmin?"":"disabled")+">"+oopt(r.t)+"</select>")+F("អ្នកសង្កេត","<select data-f='o' "+(isAdmin?"":"disabled")+">"+oobs(r.o)+"</select>")+F("មុខវិជ្ជា",I("sub"))+F("ថ្នាក់","<select data-f='cl' "+(canEditObs?"":"disabled")+">"+sop(r.cl)+"</select>")+F("កាលបរិច្ឆេទ","<input type=date data-f='dt' value='"+iso(odt(i))+"' "+(canEditObs?"":"readonly")+">")+F("ម៉ោង","<select data-f='tm' "+(canEditObs?"":"disabled")+">"+tmop(r.tm)+"</select>")+F("បន្ទប់",I("rm"))+F("សិស្សសរុប (នាក់)",I("n","number"))+F("អវត្តមាន (នាក់)",I("ab","number"))+F("ជំពូកទី",I("ch"))+F("មេរៀនទី",I("ls"))+F("ខ្លឹមសារ",I("ct"))+"</div></div>";
     h+="<div class=card><h3>ផ្នែកទី២ ៖ លក្ខណៈវិនិច្ឆ័យការសង្កេត</h3><p class=note style='margin:0 0 8px'>០ = គ្មាន · ១ = មិនទាន់បានល្អ · ២–៤ = មធ្យម · ៥ = បានល្អប្រសើរ</p>";
     var k0=0;
     OC.forEach(function(g,gi){var s=gs(i,gi);h+="<details open><summary><b>"+(gi+1)+". "+esc(g.t)+"</b> <span class=sub id=gs"+gi+">"+(s===""?"—":s)+" / "+g.max+"</span></summary>";
@@ -3750,7 +3759,7 @@ function renderO2(){
 function upd(){OC.forEach(function(g,gi){var s=gs(oc,gi);$("gs"+gi).textContent=(s===""?"—":s)+" / "+g.max});$("otot").innerHTML=tots(oc)}
 function renderO3(){var cols=[[],[],[],[],[],[],[]],c1=0,c2=0,c3=0,b="";
 (obsLead()?data:data.filter(function(t){return !!who&&t.id===who.id})).forEach(function(t){var ix=[];ob.r.forEach(function(r,i){if(r.t===t.id)ix.push(i)});
-var by=ob.r.filter(function(r){return r.o===t.id}).length,sc=ix.filter(function(i){return gt(i)>0}).length;c1+=ix.length;c2+=by;c3+=sc;
+var by=ob.r.filter(function(r){return r.o===t.id&&obsVis(r)}).length,sc=ix.filter(function(i){return gt(i)>0}).length;c1+=ix.length;c2+=by;c3+=sc;
 var av=OC.map(function(g,gi){var v=ix.map(function(i){return gs(i,gi)}).filter(function(x){return x!==""});return v.length?ss(v)/v.length:""});
 var tv=ix.map(function(i){return gt(i)}).filter(function(x){return x!==""}),ta=tv.length?ss(tv)/tv.length:"";
 av.push(ta);av.forEach(function(v,k){if(v!=="")cols[k].push(v)});
@@ -3829,14 +3838,14 @@ $("of").oninput=function(e){var t=e.target,r=ob.r[oc],d=t.dataset;
 var isAdmin = obsLead();
 var canEditObs = obsEdit(r);
 if(d.f){
-  if((d.f==="t"||d.f==="o")&&!isAdmin){alert("មានតែ Admin · ប្រធាន · អនុប្រធាន ទេដែលអាចប្ដូរគ្រូ ឬអ្នកសង្កេត!");renderO2();return}
+  if((d.f==="t"||d.f==="o")&&!isAdmin){alert("មានតែ ផៃ ចន និង ម៉េត បញ្ញារិទ្ធ ទេដែលអាចប្ដូរគ្រូ ឬអ្នកសង្កេត!");renderO2();return}
   if(d.f==="dt"&&t.value&&!wkday(t.value)){alert("សូមជ្រើសថ្ងៃច័ន្ទ ដល់ថ្ងៃសុក្រ ប៉ុណ្ណោះ!");renderO2();return}
   var isTeacherNote = (d.f==="sub"||d.f==="rm"||d.f==="n"||d.f==="ab"||d.f==="ch"||d.f==="ls"||d.f==="ct");
   if(!canEditObs && !(isTeacherNote && who.id === r.t)) { alert("អ្នកមិនមានសិទ្ធិកែប្រែទិន្នន័យនេះទេ!"); renderO2(); return; }
   r[d.f]=t.value;saveO();if(t.tagName==="SELECT"||t.type==="date")renderO2();return;
 }
 if(d.cm!=null){
-  if(!canEditObs) { alert("មានតែអ្នកសង្កេតការណ៍ ឬ Admin ទេដែលអាចកែប្រែកំណត់ត្រាយោបល់!"); renderO2(); return; }
+  if(!canEditObs) { alert("មានតែ ផៃ ចន និង ម៉េត បញ្ញារិទ្ធ ទេដែលអាចកែប្រែកំណត់ត្រាយោបល់!"); renderO2(); return; }
   r.cm[+d.cm]=t.value;
 }else if(d.g!=null){
   if(!canEditObs && !(who && who.id === r.t)) { alert("អ្នកមិនមានសិទ្ធិកែប្រែចំណាំនេះទេ!"); renderO2(); return; }
@@ -3849,7 +3858,7 @@ $("of").onclick=function(e){
   var r=ob.r[oc];
   var isAdmin = obsLead();
   var canEditObs = obsEdit(r);
-  if(!canEditObs) { alert("មានតែអ្នកសង្កេតការណ៍ ឬ Admin · ប្រធាន · អនុប្រធាន ទេដែលអាចដាក់ពិន្ទុសង្កេតថ្នាក់បាន!"); return; }
+  if(!canEditObs) { alert("មានតែ ផៃ ចន និង ម៉េត បញ្ញារិទ្ធ ទេដែលអាចដាក់ពិន្ទុសង្កេតថ្នាក់បាន!"); return; }
   var a=b.dataset.sc.split("|"),k=+a[0],n=+a[1];
   r.sc[k]=r.sc[k]===n?null:n;[].forEach.call(b.parentNode.children,function(x){x.className=""});if(r.sc[k]===n)b.className="on";saveO();upd()
 };
@@ -3935,10 +3944,13 @@ var LEG={
 
 function subsFor(k){
   return({teachers:[{doc:"app/teachers"}],tasks:[{col:"tasks"}],rs:[{col:"rs"},{doc:"cfg/rs"}],ex:[{col:"exrows"},{doc:"cfg/ex"}],
-    obs:(obsLead()?[{col:"obsrows"},{doc:"cfg/obs"}]:[{col:"obsrows",w:"t"},{col:"obsrows",w:"o"},{doc:"cfg/obs"}]),exrpt:(obsLead()?[{col:"exrpt"},{doc:"cfg/exrpt"}]:[{col:"exrpt",w:"t"},{col:"exrpt",w:"o"},{doc:"cfg/exrpt"}]),wr:[{col:"wr",own:1}],ah:[{col:"ah",own:1}],lib:[{col:"lib"}],sched:[{col:"sched"}],ts:[{col:"ts",own:1}],sig:[{col:"sig",own:1}],cx:[{col:"cx",own:1}],
+    obs:(obsLead()?[{col:"obsrows"},{doc:"cfg/obs"}]:[{col:"obsrows",w:"t"},{doc:"cfg/obs"}]),exrpt:(canK()?[{col:"exrpt"},{doc:"cfg/exrpt"}]:[{col:"exrpt",w:"t"},{col:"exrpt",w:"o"},{doc:"cfg/exrpt"}]),wr:[{col:"wr",own:1}],ah:[{col:"ah",own:1}],lib:[{col:"lib"}],sched:[{col:"sched"}],ts:[{col:"ts",own:1}],sig:[{col:"sig",own:1}],cx:[{col:"cx",own:1}],
     mc:who&&who.role==="monitor"?[{doc:"mc/"+who.mk}]:[{col:"mc",own:1}]})[k];
 }
+/* "all" = អានគ្រប់ជួរ · "own" = query តែជួររបស់ខ្លួន (សង្កេតថ្នាក់ = OBSUP · ថ្នាក់និទស្សន៍ = ប្រធាន/អនុប្រធាន) */
+function subMode(k){return(k==="obs"?obsLead():canK())?"all":"own"}
 function canWrite(p,d,isNew){
+  if(p.indexOf("obsrows/")===0)return obsLead()||(!isNew&&!!who&&!!d&&d.t===who.id);   /* 🔒 Admin ក៏មិនរំលងបាន */
   if(isAdm())return true;
   var m=p.split("/"),c=m[0],id=m[1],me=who.id;
   if(c==="tasks")return canK();   /* ប្រធាន/អនុប្រធាន៖ គ្រប់គ្រូ · សមាជិក៖ មើលតែប៉ុណ្ណោះ */
@@ -3949,12 +3961,13 @@ function canWrite(p,d,isNew){
   if(c==="ts"||c==="cx")return String(id).split("_")[0]===me;
   if(c==="lib")return !!d&&d.o===me;
   if(c==="exrows")return !isNew&&!!d&&d.t===me;
-  if(c==="obsrows"||c==="exrpt")return canK()||(!isNew&&!!d&&(d.o===me||d.t===me));
+  if(c==="exrpt")return canK()||(!isNew&&!!d&&(d.o===me||d.t===me));
   return false;
 }
 function canDel(p,old){
+  if(p.indexOf("obsrows/")===0)return obsLead();
   if(isAdm())return true;
-  if(p.indexOf("obsrows/")===0||p.indexOf("exrpt/")===0)return canK();
+  if(p.indexOf("exrpt/")===0)return canK();
   return p.indexOf("lib/")===0&&!!old&&old.o===who.id;
 }
 
@@ -3999,8 +4012,8 @@ async function flush(k){
       try{
         var ref=window.FB.doc.apply(null,[window.db].concat(op.p.split("/")));
         if(op.del){await window.FB.deleteDoc(ref);delete syn[op.p]}
-        else if(/^(obsrows|exrpt)\//.test(op.p)&&!canK()&&cache[op.p]&&who){
-          var pt=obsPatch(op.d,cache[op.p],who.id);
+        else if(/^(obsrows|exrpt)\//.test(op.p)&&subMode(op.p.indexOf("obsrows/")===0?"obs":"exrpt")==="own"&&cache[op.p]&&who){
+          var pt=obsPatch(op.d,cache[op.p],who.id,op.p.indexOf("obsrows/")===0);
           if(Object.keys(pt).length)await window.FB.updateDoc(ref,pt);
           syn[op.p]=op.j}
         else{await window.FB.setDoc(ref,op.d);syn[op.p]=op.j}
@@ -4076,7 +4089,7 @@ function afterTeachers(){
   if(sy.first.obs)trySeed("obs");
   if(sy.ph2&&window.OBSAI)OBSAI.watch();   /* តួនាទីប្ដូរ → query ថ្មី */
   ["obs","exrpt"].forEach(function(k){   /* តួនាទីទើបដឹង (ប្រធាន/អនុប្រធាន) → subscribe ឡើងវិញ ដើម្បីអានគ្រប់ជួរ */
-    if(sy.subd&&sy.subd[k]&&sy.mode&&sy.mode[k]&&sy.mode[k]!==(obsLead()?"all":"own")){
+    if(sy.subd&&sy.subd[k]&&sy.mode&&sy.mode[k]&&sy.mode[k]!==subMode(k)){
       ((sy.unK&&sy.unK[k])||[]).forEach(function(f){try{f()}catch(e){}});subscribe(k)}});
 }
 function migrateRs(){   /* លំនាំដើមថ្នាក់ទី ១១ ត្រូវជា ១២៥ (ម្ដងគត់) */
@@ -4138,7 +4151,7 @@ function refFor(s){
 function subTtlId(s){return s.doc||s.col+"?"+(s.w||(s.own&&!isAdm()?"o":""))}
 function fetchOnce(k,force){
   sy.subd[k]=1;var subs=subsFor(k),gen=sy.gen,tk=sy.ticket[k]=(sy.ticket[k]||0)+1;
-  if(k==="obs"||k==="exrpt")(sy.mode||(sy.mode={}))[k]=obsLead()?"all":"own";
+  if(k==="obs"||k==="exrpt")(sy.mode||(sy.mode={}))[k]=subMode(k);
   sy.onceAt[k]=Date.now();
   var stale=function(){return gen!==sy.gen||tk!==sy.ticket[k]||sy.live[k]};
   Promise.all(subs.map(function(s){return ttlGet(subTtlId(s),refFor(s),!!s.doc,force)})).then(function(res){
@@ -4182,7 +4195,7 @@ function subscribe(k){
   if(sy.live&&ONCE_TABS[k]&&!sy.live[k])return fetchOnce(k,false);
   sy.subd[k]=1;var subs=subsFor(k);
   (sy.unK||(sy.unK={}))[k]=[];sy.qd=sy.qd||{};Object.keys(sy.qd).forEach(function(e){if(e.indexOf(k+"|")===0)delete sy.qd[e]});
-  if(k==="obs"||k==="exrpt")(sy.mode||(sy.mode={}))[k]=obsLead()?"all":"own";   /* គ្រូធម្មតា៖ query តាម t និង o របស់ខ្លួនតែប៉ុណ្ណោះ (ត្រូវនឹង rules) */
+  if(k==="obs"||k==="exrpt")(sy.mode||(sy.mode={}))[k]=subMode(k);   /* គ្រូធម្មតា៖ query តាម t និង o របស់ខ្លួនតែប៉ុណ្ណោះ (ត្រូវនឹង rules) */
   sy.need[k]=subs.length;sy.got[k]={};
   if(!(sy.live&&sy.live[k]&&sy.cache[k]))sy.cache[k]={};   /* ប្ដូរពីអានម្ដង → រក្សាទិន្នន័យចាស់រហូត snapshot មកដល់ */
   subs.forEach(function(s,si){

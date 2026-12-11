@@ -34,7 +34,7 @@ var db={};G.FB=FB;G.db=db;
 var data=[],tasks={},rs={c:{}},ex={r:[]},ob={r:[]},wr={r:{}},ah={r:{}},lib={i:[]},rt="",rc=0,unsubs=[],usersById={};
 var prof={uid:"u1",id:"T001-10NGS-A-H",role:"monitor"},who={id:"T001",name:"ក",role:"monitor",rl:"ប្រធានថ្នាក់",mk:"T001_10NGS-A",mc:"10NGS-A",mr:"h",msn:"ក"};
 $("appSection").hidden=false;
-function isAdm(){return false}function obsLead(){return false}function render(){}function updateUserInfo(){}function show(){}function bkRemind(){}
+function isAdm(){return false}function obsLead(){return false}function canK(){return false}function render(){}function updateUserInfo(){}function show(){}function bkRemind(){}
 eval.call(G,grab("var sy={","/* Admin ម្នាក់ដំបូង")+line("function lsGet("));
 var shown=0;refreshView=function(){shown++};
 eval.call(G,MO);
