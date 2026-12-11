@@ -13,6 +13,7 @@
 | `classorg.js` | Class structure & seat plan | រចនាសម្ព័ន្ធថ្នាក់ · ប្លង់តុ · វិញ្ញាសា ក/ខ តាមកៅអី · ចាប់ក្រុម 3D · ចាប់រើសតុ/សិស្ស |
 | `stid.js` | Student ID integrity | អត្តលេខសិស្ស៖ ផ្គូផ្គង · រារាំង ID ជាន់ · ផ្ទេរគន្លឹះពេលកែ (ផ្ទុកមុន `script.js`) |
 | `monthly.js` | Monthly scores | ពិន្ទុប្រចាំខែ (តេស្ត ១/២ ស្វ័យប្រវត្តិ + វាយដោយដៃ) |
+| `analysis.js` | Academic analysis & remediation (p24) | វិភាគការសិក្សា និងបំប៉នសិស្ស · ពិន្ទុតាមរ៉ូម៉ាំង (`exsc`) |
 | `quiz.js` | Quiz builder (teacher side) | បង្កើតតេស្ត · ធនាគារលំហាត់ · លទ្ធផលតេស្ត |
 | `test.html` | Quiz page (student side) | ទំព័រសិស្សធ្វើតេស្ត (ជ្រើសចម្លើយ · ផ្ញើ) |
 | `exam.js` | Exam builder (teacher side) | បង្កើតវិញ្ញាសាប្រឡង · វិញ្ញាសា ក/ខ · បើកប្រឡងអនឡាញ |
@@ -72,6 +73,12 @@
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
+
+### ✅ p24 «វិភាគការសិក្សា និងបំប៉នសិស្ស» (2026-12-11, committed; `firestore.rules` published by the user) — `analysis.js` (new), `monthly.js` (🔍 column only), `tests/analysis.js`, `sw.js` v277
+- Tab next to ពិន្ទុប្រចាំខែ. Bands from `MSIO.calc` total: <50% · 50–79% · ≥80%; a student below 80% with any weighted part missing is «មិនទាន់ពេញលេញ» (listed apart). Filters: month, grade, format (all/standard/dip/bac/cam). No external AI.
+- Per-section scores: `exsc/{examId}` = `{o,cls,mo,fmt,pg,t,secs:[{ls,pts,nm}],r:{studentKey:{n,s}},rv,u}`, owner/Admin, transaction with `rv`. `exams/` is only read. Weak = <50% fail, 50–79% review; 🔥 = failed bac/dip section worth ≥15% of the exam. Button → `practice.html#g=&l=&v=` (fail 1, review 5).
+- `p18` `o` changes only via «Sync to o» (confirm; students with every section filled; scaled to `maxes(c).o`).
+- Verified: tests `bad 0`; headless Chrome with fake Firebase (desktop, 390 px) and the real `index.html` shell. Rules not tested against real Firebase. Guide book not updated.
 
 ### ✅ 🎤 in p6 AI panel: recording → Gemini transcription (2026-12-11, committed; Worker deployed) — `obsai.js?v=3`, `worker/worker.js`, `tests/obsai.js`, `sw.js` v274
 - Replaces Web Speech `km-KH` (it returned foreign scripts). `MediaRecorder` (`audio/webm`, Safari `audio/mp4`), ≤ 3 min / 5 MB, new `POST /ai/transcribe` `{obsId,mime,audio}` → `{text}` (same token, observer check and CORS). The Worker sends mp4 to Gemini as `audio/m4a`, removes non-Khmer script (`khmerOnly`, maths letters kept) and redacts teacher names; the browser redacts again. The audio itself cannot be redacted (the panel says so). **Deploy the Worker before pushing the app.**

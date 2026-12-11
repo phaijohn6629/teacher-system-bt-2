@@ -1,0 +1,113 @@
+/* 🧪 វិភាគការសិក្សា និងបំប៉នសិស្ស ៖ analysis.js + stid.js + monthly.js (កូដពិត) · ដំណើរការ៖ jsc tests/analysis.js */
+var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
+function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
+var window=this;window.window=this;
+load("stid.js");
+var els={};function $(i){return els[i]||(els[i]={addEventListener:function(){},style:{},dataset:{},querySelector:function(){return null},querySelectorAll:function(){return[]},innerHTML:""})}
+var rs={mx:{7:100,8:100,9:100,10:150,11:125,12:125},c:{},ms:{}},who={id:"T1"},data=[{id:"T1",name:"x"}],M=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+function isAdm(){return false}function esc(s){return String(s)}function kn(s){return String(s)}function savR(){}function notify(){}function alert(){}
+var QUIZ={nmKey:function(s){return String(s||"").replace(/\s+/g,"")}};
+eval(read("monthly.js"));
+load("analysis.js");
+var A=window.ANX,IO=window.MSIO;
+
+/* ---------- ក្រុមពិន្ទុ (ថ្នាក់ទី៩ · អតិបរមា ១០០ · ១៥/១៥/១៥/១៥/២០/២០) ---------- */
+var c={n:"9A",st:[{id:"1",n:"ក"},{id:"2",n:"ខ"},{id:"3",n:"គ"},{id:"4",n:"ឃ"},{id:"5",n:"ង"}],ms:{}};
+var X=IO.maxes(c),F={};
+function full(p){return{a:X.a*p,t1:X.t*p,h:X.h*p,b:X.b*p,c:X.c*p,o:X.o*p}}
+function bandOf(e){return A.band(IO.calc(c,e,F),X.T,X)}
+eq(bandOf(full(.3)),"fail","30% fails");
+eq(bandOf(full(.499)),"fail","49.9% fails");
+eq(bandOf(full(.5)),"avg","50% is average");
+eq(bandOf(full(.79)),"avg","79% is average");
+eq(bandOf(full(.8)),"good","80% is good");
+eq(bandOf({}),"inc","no scores → incomplete");
+eq(bandOf({a:X.a,h:X.h}),"inc","early month → incomplete, not failing");
+var noO=full(1);delete noO.o;eq(bandOf(noO),"good","already ≥80% with a part missing → good");
+var oneTest=full(.6);ok(oneTest.t2===undefined&&bandOf(oneTest)==="avg","one test is enough for completeness");
+ok(A.complete({a:1,t:1,h:null,b:1,c:1,o:1},{a:15,t:15,h:0,b:15,c:20,o:20}),"a part with 0 weight is not required");
+
+/* ---------- ផ្នែកវិញ្ញាសា ---------- */
+eq([A.secState(0,10),A.secState(4.9,10),A.secState(5,10),A.secState(7.9,10),A.secState(8,10),A.secState(null,10),A.secState("",10),A.secState(3,0)],["fail","fail","review","review","ok",null,null,null],"section states");
+ok(A.isCore("bac",20,125)&&A.isCore("bac",30,125)&&!A.isCore("bac",15,125),"BacII: 20 and 30 of 125 are core, 15 is not");
+ok(A.isCore("dip",15,100)&&A.isCore("dip",30,100)&&!A.isCore("dip",10,100),"Diploma: ≥15 of 100 is core");
+ok(!A.isCore("",50,100)&&!A.isCore("cam",50,100),"standard and Cambridge have no core flag");
+ok(/បាក់ឌុប/.test(A.coreLabel("bac"))&&/ឌីប្លូម/.test(A.coreLabel("dip"))&&A.coreLabel("")==="","core labels");
+eq([A.examMonth({mo:"2026-11",date:"2026-01-01"}),A.examMonth({mo:"",date:"2026-12-03"}),A.examMonth({})],["2026-11","2026-12",""],"exam month: mo, else date");
+
+/* ---------- របាយការណ៍ ---------- */
+c.ms["2026-12"]={f:{},r:{"i:1":full(.4),"i:2":full(.2),"i:3":full(.7),"i:4":full(.9),"i:5":{a:5}}};
+var secs=[{ls:1,pts:10,nm:"រ៉ាឌីកាល់"},{ls:8,pts:10,nm:"ប្រូបាប"},{ls:12,pts:30,nm:"រង្វង់"}];
+var doc={id:"e1",o:"T1",cls:"9A",mo:"2026-12",fmt:"dip",pg:9,t:"ឌីប្លូម",secs:secs,rv:1,r:{
+  "i:1":{n:"ក",s:[9,3,10]},"i:2":{n:"ខ",s:[2,4,20]},"i:3":{n:"គ",s:[10,6,28]},"i:4":{n:"ឃ",s:[1,10,30]},"i:5":{n:"ង",s:[null,2,null]}}};
+function calcOf(cc,s){var R=cc.ms["2026-12"];return{o:IO.calc(cc,A.entryOf(cc,s,R.r)||{},R.f),T:IO.maxes(cc).T,W:IO.maxes(cc)}}
+var R=A.report([c],[doc],"2026-12","all",calcOf);
+eq(R.n,{fail:2,avg:1,good:1,inc:1},"band counts");
+eq(R.need.map(function(x){return x.name}),["ខ","ក","គ"],"failing first (lowest first), then average · good excluded");
+eq(R.inc.map(function(x){return x.name}),["ង"],"incomplete listed apart");
+var w1=R.need[1].exams[0].weak;
+eq(w1.map(function(w){return[w.rn,w.state,w.core]}),[["II","fail",true],["III","fail",true]],"both ≥15% of 50 → core, weakest ratio first");
+eq(A.weakOf({fmt:"dip",secs:[{ls:1,pts:10},{ls:2,pts:30},{ls:3,pts:60}]},{s:[1,12,60]}).map(function(w){return[w.rn,w.core]}),[["II",true],["I",false]],"core failure outranks a weaker non-core one");
+eq(R.need[2].exams[0].weak.map(function(w){return[w.rn,w.state]}),[["II","review"]],"60% section = review");
+/* ផ្នែកធ្លាក់៖ I = ខ,ឃ (2/4) · II = ក,ខ,ង (3/5) · III = ក (1/4) */
+eq([R.weakest.ls,R.weakest.fail,R.weakest.n,R.weakest.rns],[8,3,5,["II"]],"weakest lesson = highest failure rate");
+eq(A.report([c],[doc],"2026-12","bac",calcOf).exams.length,0,"format filter");
+eq(A.report([c],[doc],"2026-12","dip",calcOf).exams.length,1,"diploma filter");
+eq(A.report([c],[doc],"2026-11","all",calcOf).weakest,null,"other month: no exam data");
+function f(m){return A.pickDocs([{mo:"m",fmt:"",cls:"9A"},{mo:"m",fmt:"cam",cls:"9A"},{mo:"m",fmt:"bac",cls:"9A"}],"m",m,["9A"]).map(function(d){return d.fmt})}
+eq([f("std"),f("cam"),f("all").length],[[""],["cam"],3],"standard and Cambridge filters");
+
+/* ---------- គន្លឹះចាស់ក្រោយកែ ID ---------- */
+var c2={n:"9B",st:[{id:"N1",n:"ក",pk:["i:OLD"]},{id:"N2",n:"ខ",pk:["i:N1"]}]};
+eq(A.entryOf(c2,c2.st[0],{"i:OLD":{s:[1]}}),{s:[1]},"old key still found after ID edit");
+eq(A.entryOf(c2,c2.st[1],{"i:N1":{s:[2]}}),null,"an old key now held by another student is not reused");
+
+/* ---------- តំណលំហាត់ ---------- */
+eq(A.practiceUrl(12,22,"fail"),"practice.html#g=12&l=22&v=1","failed → level 1");
+eq(A.practiceUrl(9,8,"review"),"practice.html#g=9&l=8&v=5","review → level 2 (key 5)");
+eq(A.practiceUrl("9\"><x",8,"fail"),"practice.html#g=0&l=8&v=1","non-numeric input cannot reach the URL");
+
+/* ---------- Sync to o ---------- */
+var sc=window.MSCALE.scaleC,P=A.syncPlan(c,doc,X.o,sc);
+eq(P.total,50,"exam total");
+eq(P.items.map(function(x){return[x.name,x.got,x.v,x.kind]}),[["ក",22,8.8,"change"],["ខ",26,10.4,"change"],["គ",44,17.6,"change"],["ឃ",41,16.4,"change"]],"scaled to the open-exam maximum (/20)");
+eq(P.partial,["ង"],"partial scores are skipped");
+var before=JSON.stringify(c.ms["2026-12"].r["i:1"]);
+A.syncPlan(c,doc,X.o,sc);eq(JSON.stringify(c.ms["2026-12"].r["i:1"]),before,"planning writes nothing");
+var copy=JSON.parse(JSON.stringify(c));eq(A.applySync(copy,"2026-12",P),4,"4 written");
+var e1=copy.ms["2026-12"].r["i:1"];eq(e1.o,8.8,"o written");
+delete e1.o;var b1=JSON.parse(before);delete b1.o;eq(e1,b1,"only o changed");
+eq(copy.ms["2026-12"].r["i:5"],c.ms["2026-12"].r["i:5"],"skipped student untouched");
+eq(A.applySync(copy,"2026-12",A.syncPlan(copy,doc,X.o,sc)),1,"re-run rewrites only the one that was removed above");
+eq(A.syncPlan(copy,doc,X.o,sc).items.filter(function(x){return x.kind!=="same"}).length,0,"then nothing to change");
+var fresh={n:"9A",st:c.st};eq(A.applySync(fresh,"2027-01",A.syncPlan(fresh,{mo:"2027-01",secs:secs,r:doc.r},20,sc)),4,"creates the month when missing");
+var dup={n:"9A",st:[{id:"1",n:"ក"},{id:"1",n:"ក២"}]};eq(A.syncPlan(dup,doc,20,sc).items.length,0,"shared ID is never written");
+var c12={n:"12A",st:[{id:"1",n:"ក"}]};
+eq(A.syncPlan(c12,{mo:"m",secs:[{ls:1,pts:125}],r:{"i:1":{s:[100]}}},IO.maxes(c12).o,sc).items[0].v,20,"BacII 100/125 → 20/25");
+
+/* ---------- ការបញ្ចូលពិន្ទុ ---------- */
+eq([A.readScore("7.5",10),A.readScore("៧,៥",10),A.readScore("",10),A.readScore("0",10)],[{ok:true,v:7.5},{ok:true,v:7.5},{ok:true,v:null},{ok:true,v:0}],"valid input");
+eq(["11","-1","abc","1e1","5x"].map(function(t){return A.readScore(t,10).ok}),[false,false,false,false,false],"invalid input rejected");
+
+/* ---------- វិញ្ញាសាត្រូវបានកែ ---------- */
+var same=A.reconcile(doc,secs);ok(same.same&&same.lost===0,"unchanged exam");
+var ch=A.reconcile(doc,[secs[0],{ls:4,pts:10},secs[2]]);
+eq([ch.same,ch.r["i:1"].s,ch.lost],[false,[9,null,10],5],"changed section drops only its scores");
+
+/* ---------- តារាងប្រចាំខែ ---------- */
+rs.c={T1:[c]};
+var scr=window.MSPRINT.screen(c,true);
+ok(typeof scr==="string"&&scr.indexOf("data-an")>=0,"monthly table has the analysis column");
+
+/* ---------- ភ្ជាប់ក្នុងកម្មវិធី ---------- */
+var html=read("index.html"),js=read("script.js"),rules=read("firestore.rules"),src=read("analysis.js");
+ok(/<section id="p24" hidden>/.test(html)&&/analysis\.js\?v=\d+/.test(html),"page and script are in index.html");
+eq((html.match(/data-go="p24"/g)||[]).length,5,"tab sits next to the monthly sheet on all 5 tab bars");
+ok(/p==="p24"&&window\.renderAn/.test(js),"show() renders the page");
+ok(/match \/exsc\/\{id\}/.test(rules),"rules cover exsc");
+ok(/"exsc"/.test(js)&&/"exsc"/.test(read("storeadm.js")),"backup and storage panel include exsc");
+ok(!/(setDoc|updateDoc|deleteDoc|addDoc|writeBatch)\s*\(/.test(src),"no direct writes");
+eq((src.match(/F\.doc\(window\.db,"[a-z]+"[^)]*\)/g)||[]).map(function(x){return x.match(/"([a-z]+)"/)[1]}).sort(),["exams","exsc"],"documents touched: exams (read) and exsc");
+ok(/ref=F\.doc\(window\.db,"exsc",id\)/.test(src)&&(src.match(/tx\.(set|update)\(ref,/g)||[]).length===2&&(src.match(/tx\.(set|update|delete)\(/g)||[]).length===2,"transaction writes only to exsc");
+ok(!/fetch\(|XMLHttpRequest|https?:\/\//.test(src),"no external calls");
+print("analysis "+n+" bad "+bad);

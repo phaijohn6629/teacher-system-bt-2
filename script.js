@@ -2121,7 +2121,7 @@ $("lbG").onclick=function(e){
 /* មុខងារប្ដូរផ្ទាំង (Tabs) */
 /* ទាញយក JavaScript តែពេលបើកផ្ទាំងដែលត្រូវការ (Lazy Loading) · បន្ទាប់ពីទំព័រទំនេរ ទាញទុកជាមុនដើម្បីប្ដូរផ្ទាំងបានលឿន */
 var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=10"],lps:["lpstore.js?v=4"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
-var NEED={p21:["cur","tm","lps"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
+var NEED={p21:["cur","tm","lps"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p24:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
 function lazy(g){
   if(lzP[g])return lzP[g];
   lzP[g]=LAZY[g].reduce(function(pr,src){return pr.then(function(){return new Promise(function(ok,no){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)})})},Promise.resolve())
@@ -2137,13 +2137,13 @@ function show(p){
   if(sy.started)ensureSub(TAB_SUB[p]);   /* ⚡ Lazy Subscribe៖ ទាញ collection តែពេលបើកផ្ទាំងនោះ */
   var need=(NEED[p]||[]).filter(function(g){return!lzD[g]});
   if(need.length){
-    ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].forEach(function(x){$(x).hidden=x!==p});
+    ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23","p24"].forEach(function(x){$(x).hidden=x!==p});
     syncNav(p);show.want=p;
     Promise.all(need.map(lazy)).then(function(){if(show.want===p&&!$(p).hidden)show(p)},function(){notify("⚠️ មិនអាចទាញយកផ្ទាំងនេះបានទេ · សូមពិនិត្យអ៊ីនធឺណិត ហើយចុចម្ដងទៀត")});
     return;
   }
   show.want=p;
-  ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].forEach(function(x){$(x).hidden=x!==p});
+  ["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23","p24"].forEach(function(x){$(x).hidden=x!==p});
   [].forEach.call(document.querySelectorAll("#tabs button"),function(b){b.setAttribute("aria-selected",b.dataset.p===p)});
   if(p==="p1")render();
   if(p==="p2"){renderK();renderS()}
@@ -2162,6 +2162,7 @@ function show(p){
   if(p==="p16"&&window.renderOrg)renderOrg();
   if(p==="p17"&&window.renderQuiz)renderQuiz(true);
   if(p==="p18"&&window.renderMs)renderMs();
+  if(p==="p24"&&window.renderAn)renderAn();
   if(p==="p19"&&window.renderMt)renderMt();
   if(p==="p20"&&window.renderLs)renderLs();
   if(p==="p21")renderLp();
@@ -3086,10 +3087,10 @@ function renderLp(){
 
 
 /* ===== Dashboard ទំនើប៖ បដាស្វាគមន៍ + កាតស្ថិតិ (Bento) + ម៉ឺនុយអណ្ដែត (modern.css) ===== */
-var FN=[["p0","🏠","ទំព័រដើម"],["p1","👥","គ្រូ"],["p2","📋","កិច្ចការ"],["p4","🎓","និទស្សន៍"],["p5","📊","លទ្ធផល"],["p6","🔍","សង្កេត"],["p7","📈","ក្រាហ្វិក"],["p8","🧑‍🎓","សិស្ស"],["p9","📝","របាយការណ៍"],["p10","🏆","ស្នាដៃ"],["p11","📚","ឯកសារ"],["p12","🗓️","កាលវិភាគ"],["p13","⏱️","Timesheet"],["p14","📖","សម្រង់អត្ថបទ"],["p15","📘","កម្មវិធីសិក្សា"],["p16","🏛️","រចនាសម្ព័ន្ធថ្នាក់"],["p17","📝","តេស្ត"],["p18","🗓️","ពិន្ទុប្រចាំខែ"],["p19","🤝","កំណត់ហេតុប្រជុំ"],["p20","📖","មេរៀនសង្ខេប"],["p21","🧩","កិច្ចតែងការបង្រៀន"],["p22","🧰","ឃ្លាំងវិធីសាស្ត្រ"]];
+var FN=[["p0","🏠","ទំព័រដើម"],["p1","👥","គ្រូ"],["p2","📋","កិច្ចការ"],["p4","🎓","និទស្សន៍"],["p5","📊","លទ្ធផល"],["p6","🔍","សង្កេត"],["p7","📈","ក្រាហ្វិក"],["p8","🧑‍🎓","សិស្ស"],["p9","📝","របាយការណ៍"],["p10","🏆","ស្នាដៃ"],["p11","📚","ឯកសារ"],["p12","🗓️","កាលវិភាគ"],["p13","⏱️","Timesheet"],["p14","📖","សម្រង់អត្ថបទ"],["p15","📘","កម្មវិធីសិក្សា"],["p16","🏛️","រចនាសម្ព័ន្ធថ្នាក់"],["p17","📝","តេស្ត"],["p18","🗓️","ពិន្ទុប្រចាំខែ"],["p24","🔍","វិភាគ និងបំប៉នសិស្ស"],["p19","🤝","កំណត់ហេតុប្រជុំ"],["p20","📖","មេរៀនសង្ខេប"],["p21","🧩","កិច្ចតែងការបង្រៀន"],["p22","🧰","ឃ្លាំងវិធីសាស្ត្រ"]];
 function buildFnav(){
   var full={};[].forEach.call(document.querySelectorAll("#tabs button"),function(b){full[b.dataset.p]=b.textContent});
-  $("fnav").innerHTML=FN.filter(function(x){return x[0]!=="p6"&&x[0]!=="p7"&&x[0]!=="p9"&&x[0]!=="p11"&&x[0]!=="p13"&&x[0]!=="p14"&&x[0]!=="p15"&&x[0]!=="p16"&&x[0]!=="p17"&&x[0]!=="p18"&&x[0]!=="p19"&&x[0]!=="p20"&&x[0]!=="p21"&&x[0]!=="p22"}).map(function(x){
+  $("fnav").innerHTML=FN.filter(function(x){return x[0]!=="p6"&&x[0]!=="p7"&&x[0]!=="p9"&&x[0]!=="p11"&&x[0]!=="p13"&&x[0]!=="p14"&&x[0]!=="p15"&&x[0]!=="p16"&&x[0]!=="p17"&&x[0]!=="p18"&&x[0]!=="p24"&&x[0]!=="p19"&&x[0]!=="p20"&&x[0]!=="p21"&&x[0]!=="p22"}).map(function(x){
     if(x[0]==="p4")x=["p4","🎓","និទស្សន៍·សង្កេត"];
     if(x[0]==="p5")x=["p5","📊","លទ្ធផលសិក្សា"];
     if(x[0]==="p2")x=["p2","📋","ការងាររដ្ឋបាល"];
@@ -3124,7 +3125,7 @@ function pgpMount(){
   var g=document.querySelector("#allMenu .am-lab");if(g)g.insertAdjacentHTML("beforebegin","<button type=button data-p=p23 data-pgpm><span aria-hidden=true>🧭</span><em>"+t+"</em></button>");
 }
 /* ម៉ឺនុយចំហៀងខាងឆ្វេង (អេក្រង់ធំ ≥1200px)៖ ស្លាយចេញ/ចូល · ចងចាំស្ថានភាពក្នុង localStorage */
-var SNG=[["ទូទៅ",["p0","p1"]],["ការងាររដ្ឋបាល",["p2","p9","p13","p19"]],["មេរៀន · កិច្ចតែងការ",["p20","p21","p22"]],["និទស្សន៍ · សង្កេត",["p4","p6"]],["លទ្ធផលសិក្សា",["p5","p7","p17","p18","p8"]],["គ្រប់គ្រងថ្នាក់រៀន",["p12","p14","p15","p16"]],["ឯកសារ",["p10","p11"]]];
+var SNG=[["ទូទៅ",["p0","p1"]],["ការងាររដ្ឋបាល",["p2","p9","p13","p19"]],["មេរៀន · កិច្ចតែងការ",["p20","p21","p22"]],["និទស្សន៍ · សង្កេត",["p4","p6"]],["លទ្ធផលសិក្សា",["p5","p7","p17","p18","p24","p8"]],["គ្រប់គ្រងថ្នាក់រៀន",["p12","p14","p15","p16"]],["ឯកសារ",["p10","p11"]]];
 function buildSnav(){
   var ic={},full={};FN.forEach(function(x){ic[x[0]]=x[1]});
   [].forEach.call(document.querySelectorAll("#tabs button"),function(b){full[b.dataset.p]=b.textContent.replace(/^[០-៩]+\.\s*/,"")});
@@ -3145,7 +3146,7 @@ function syncNav(p){
   snTop();
   [].forEach.call(document.querySelectorAll("#snList button"),function(b){var on=b.dataset.p===p;b.classList.toggle("active",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   [].forEach.call(document.querySelectorAll("#fnav button"),function(b){
-    var on=b.dataset.p===p||(b.dataset.p==="p4"&&p==="p6")||(b.dataset.p==="p5"&&(p==="p7"||p==="p17"||p==="p18"))||(b.dataset.p==="p2"&&(p==="p9"||p==="p13"||p==="p19"))||(b.dataset.p==="p10"&&p==="p11")||(b.dataset.p==="p12"&&(p==="p14"||p==="p15"||p==="p16"));b.classList.toggle("active",on);
+    var on=b.dataset.p===p||(b.dataset.p==="p4"&&p==="p6")||(b.dataset.p==="p5"&&(p==="p7"||p==="p17"||p==="p18"||p==="p24"))||(b.dataset.p==="p2"&&(p==="p9"||p==="p13"||p==="p19"))||(b.dataset.p==="p10"&&p==="p11")||(b.dataset.p==="p12"&&(p==="p14"||p==="p15"||p==="p16"));b.classList.toggle("active",on);
     if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
   });
 }
@@ -3169,7 +3170,7 @@ function avHtml(id,name,sz){
   if(p&&okPhoto(p.photo))return"<img class=av src='"+p.photo+"' alt='' width="+s+" height="+s+" style='width:"+s+"px;height:"+s+"px'>";
   return"<span class=av-i style='width:"+s+"px;height:"+s+"px;font-size:"+Math.round(s*.48)+"px'>"+esc(Array.from(String(name||id).trim())[0]||"?")+"</span>";
 }
-function curPage(){return["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].filter(function(x){return !$(x).hidden})[0]||"p0"}
+function curPage(){return["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23","p24"].filter(function(x){return !$(x).hidden})[0]||"p0"}
 /* 🗃️ អានម្ដង + TTL ៣០ នាទី (ជំនួស onSnapshot សម្រាប់ទិន្នន័យកម្រប្ដូរ)៖ ក្នុង TTL អានពី cache ក្នុងឧបករណ៍ (០ read)
    ttl_{uid}_{id} = {t: ពេលទាញពី Server, n: ចំនួនឯកសារ} · cache ខ្វះជាង n → ទាញពី Server ម្ដងទៀត · force = ប៊ូតុង «ទាញទិន្នន័យថ្មី» */
 var TTL_MS=30*60000;
@@ -3438,7 +3439,7 @@ function validBackup(o){
   return objs.every(function(k){return o[k]==null||typeof o[k]==="object"});
 }
 /* Backup៖ ទិន្នន័យក្នុង memory (ទម្រង់ចាស់ · Restore បាន) + Admin៖ គ្រប់ collection ពី Cloud (cloud.{collection}.{id}) */
-var BKC=["app","cfg","users","tasks","rs","wr","ah","sched","ts","cx","mc","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","pgpsub","pgpcon","lpsaved"];
+var BKC=["app","cfg","users","tasks","rs","wr","ah","sched","ts","cx","mc","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved"];
 /* 📦 ទិន្នន័យធំៗ (រាប់ពាន់ឯកសារ) · មិនរួមក្នុង Backup លំនាំដើម → ត្រូវធីកជាជម្រើស (ការពារកូតាអាន Firestore) */
 var BKB=["qbq","qimg","timg","subs","prt","mclog","att"];
 function bkCloud(bulk){
@@ -4036,7 +4037,7 @@ document.addEventListener("focusout",function(e){
 function refreshView(){
   if($("appSection").hidden)return;
   if(pickerBusy()){rvWait=true;return}
-  var c=["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23"].filter(function(x){return !$(x).hidden})[0]||"p0";
+  var c=["p0","p1","p2","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22","p23","p24"].filter(function(x){return !$(x).hidden})[0]||"p0";
   keepFocus(function(){show(c)});
   if(window.DEMO)DEMO.later();   /* ថ្នាក់និទស្សន៍៖ តាមកាលវិភាគបង្រៀនថ្មី */
 }

@@ -90,12 +90,12 @@ function renderMs(){
 function msHtml(c,ed){
   var X=maxes(c),R=rec(c,false),F=R.f||{},W=cfg().w,pc=function(x){return Math.round(x*100)+"%"};
   var h="<div class='wrap ms-wrap'><table class=ms-tb><thead>"+
-    "<tr><th rowspan=2>ល.រ</th><th rowspan=2>ឈ្មោះសិស្ស</th><th rowspan=2>ភេទ</th><th colspan=5 class=ms-in>ពិន្ទុដើមដែលបញ្ចូល</th><th colspan=5 class=ms-auto>ពិន្ទុសកម្មភាព "+pc(W.a+W.t+W.h+W.b)+" (ស្វ័យប្រវត្តិ)</th><th colspan=2 class=ms-in>ប្រឡង "+pc(W.c+W.o)+"</th><th rowspan=2>សរុប<br><small>/"+fmt(X.T)+"</small></th><th rowspan=2>និទ្ទេស</th></tr>"+
+    "<tr><th rowspan=2>ល.រ</th><th rowspan=2>ឈ្មោះសិស្ស</th><th rowspan=2>ភេទ</th><th colspan=5 class=ms-in>ពិន្ទុដើមដែលបញ្ចូល</th><th colspan=5 class=ms-auto>ពិន្ទុសកម្មភាព "+pc(W.a+W.t+W.h+W.b)+" (ស្វ័យប្រវត្តិ)</th><th colspan=2 class=ms-in>ប្រឡង "+pc(W.c+W.o)+"</th><th rowspan=2>សរុប<br><small>/"+fmt(X.T)+"</small></th><th rowspan=2>និទ្ទេស</th><th rowspan=2 class=ms-an>វិភាគ</th></tr>"+
     "<tr>"+COL.map(function(x){var q=x[0]==="t1"||x[0]==="t2";return"<th class="+(q?"ms-tqh":"ms-in")+">"+x[1].replace("\n","<br>")+(q?"<br><small>📝 ពីតេស្ត</small>":"")+"</th>"}).join("")+
       "<th class=ms-auto>សកម្មភាព<br><small>/"+fmt(X.a)+"</small></th><th class=ms-auto>តេស្ត (មធ្យម)<br><small>/"+fmt(X.t)+"</small></th><th class=ms-auto>ស្រាវជ្រាវ<br><small>/"+fmt(X.h)+"</small></th><th class=ms-auto>សៀវភៅ<br><small>/"+fmt(X.b)+"</small></th><th class=ms-auto>សរុបសកម្មភាព<br><small>/"+fmt(X.act)+"</small></th>"+
       "<th class=ms-in>បិទ<br><small>/"+fmt(X.c)+"</small></th><th class=ms-in>បើក<br><small>/"+fmt(X.o)+"</small></th></tr>"+
     "<tr class=ms-full><td colspan=3>ពិន្ទុពេញ <small>(ទុកទទេ = អតិបរមា)</small></td>"+COL.map(function(x){var M=x[0][0]==="t"?X.t:X[x[0]];
-      if(x[0]==="t1"||x[0]==="t2"){var fm=R.fm&&R.fm[x[0]];return"<td class=ms-tq><input data-mf="+x[0]+" value='"+esc(F[x[0]]==null?"":F[x[0]])+"' placeholder='"+fmt(M)+"' inputmode=decimal "+(ed?"":"readonly")+tqAttr(fm,R.src&&R.src[x[0]])+"></td>"}return"<td><input data-mf="+x[0]+" value='"+esc(F[x[0]]==null?"":F[x[0]])+"' placeholder='"+fmt(M)+"' inputmode=decimal "+(ed?"":"readonly")+"><small data-fnote="+x[0]+" style='display:block;font-size:.68rem;color:#b45309'>"+fullNote(F,x[0],M)+"</small></td>"}).join("")+"<td colspan=9></td></tr>"+
+      if(x[0]==="t1"||x[0]==="t2"){var fm=R.fm&&R.fm[x[0]];return"<td class=ms-tq><input data-mf="+x[0]+" value='"+esc(F[x[0]]==null?"":F[x[0]])+"' placeholder='"+fmt(M)+"' inputmode=decimal "+(ed?"":"readonly")+tqAttr(fm,R.src&&R.src[x[0]])+"></td>"}return"<td><input data-mf="+x[0]+" value='"+esc(F[x[0]]==null?"":F[x[0]])+"' placeholder='"+fmt(M)+"' inputmode=decimal "+(ed?"":"readonly")+"><small data-fnote="+x[0]+" style='display:block;font-size:.68rem;color:#b45309'>"+fullNote(F,x[0],M)+"</small></td>"}).join("")+"<td colspan=10></td></tr>"+
     "</thead><tbody>"+c.st.map(function(s,i){
       var r=(R.r||{})[key(s)]||{},o=calc(c,r,F);
       return"<tr data-mi="+i+"><td>"+kn(i+1)+"</td><td class=nm>"+esc(s.n)+"</td><td>"+esc((s.g||"").slice(0,1))+"</td>"+
@@ -103,8 +103,13 @@ function msHtml(c,ed){
           return"<td class=ms-in><input data-r="+i+" data-mk="+x[0]+" value='"+esc(r[x[0]]==null?"":r[x[0]])+"' inputmode=decimal "+(ed?"":"readonly")+">"+ofTx(r,F,x[0],X[x[0]])+"</td>"}).join("")+
         "<td class=ms-auto data-o=a>"+fmt(o.a)+"</td><td class=ms-auto data-o=t>"+fmt(o.t)+"</td><td class=ms-auto data-o=h>"+fmt(o.h)+"</td><td class=ms-auto data-o=b>"+fmt(o.b)+"</td><td class='ms-auto ms-b' data-o=act>"+fmt(o.act)+"</td>"+
         "<td class=ms-in><input data-r="+i+" data-mk=c value='"+esc(r.c==null?"":r.c)+"' inputmode=decimal "+(ed?"":"readonly")+(r.cs!=null&&r.c!=null&&+r.c===+r.cs?" class=ms-auto-in title='📝 ពីប្រឡងទម្រង់បិទ (កែបាន)'":"")+"></td><td class=ms-in><input data-r="+i+" data-mk=o value='"+esc(r.o==null?"":r.o)+"' inputmode=decimal "+(ed?"":"readonly")+"></td>"+
-        "<td class=ms-b data-o=tot>"+fmt(o.tot)+"</td><td data-o=g>"+gbadge(o.g)+"</td></tr>"}).join("")+"</tbody></table></div>";
+        "<td class=ms-b data-o=tot>"+fmt(o.tot)+"</td><td data-o=g>"+gbadge(o.g)+"</td><td class=ms-an data-an>"+anBtn(c,o,i)+"</td></tr>"}).join("")+"</tbody></table></div>";
   return "<div class=ms-subj><b>📘 មុខវិជ្ជា៖ "+esc(SUBJ)+"</b> · ថ្នាក់ "+esc(c.n)+" · "+moTxt()+"</div>"+dupInfo(c)+testInfo(R,c)+h+summary(c)+settingsHtml();
+}
+/* 🔍 តំណទៅផ្ទាំងវិភាគ (analysis.js) · តែសិស្សធ្លាក់ ឬមធ្យម (ក្រោម ៨០% ហើយពិន្ទុពេញលេញ) */
+function anBtn(c,o,i){
+  if(!window.ANX)return"";var X=maxes(c),b=ANX.band(o,X.T,X);
+  return b==="fail"||b==="avg"?"<button type=button class='ms-anb "+b+"' data-man="+i+" title='វិភាគការសិក្សា និងបំប៉នសិស្ស'>🔍 វិភាគ</button>":"";
 }
 function msMark(c){$("msBody")._h=msHtml(c,canE())}   /* បន្ទាប់ពីកែក្នុងកន្លែង (in-place) → កត់ត្រា HTML ថ្មី ដូច្នេះ Sync ពី Cloud មិនបង្កើតតារាងឡើងវិញ */
 /* ប្រអប់តេស្ត៖ ✏️ ដោយដៃ (ស្វ័យប្រវត្តិមិនជាន់) · 📝 ពីតេស្ត (ស្វ័យប្រវត្តិ · កែបាន) */
@@ -417,7 +422,7 @@ $("msBody").addEventListener("input",function(e){
     msMark(c);
   }
 });
-function refreshRow(c,tr,r,F){var o=calc(c,r,F);["a","t","h","b","act","tot"].forEach(function(k){var td=tr.querySelector("[data-o="+k+"]");if(td)td.textContent=fmt(o[k])});tr.querySelector("[data-o=g]").innerHTML=gbadge(o.g)}
+function refreshRow(c,tr,r,F){var o=calc(c,r,F);["a","t","h","b","act","tot"].forEach(function(k){var td=tr.querySelector("[data-o="+k+"]");if(td)td.textContent=fmt(o[k])});tr.querySelector("[data-o=g]").innerHTML=gbadge(o.g);var an=tr.querySelector("[data-an]");if(an)an.innerHTML=anBtn(c,o,+tr.dataset.mi)}
 function refreshAll(c){var R=rec(c,false);[].forEach.call($("msBody").querySelectorAll("tr[data-mi]"),function(tr){refreshRow(c,tr,(R.r||{})[key(c.st[+tr.dataset.mi])]||{},R.f||{})});var sm=$("msBody").querySelector(".ms-sum");if(sm)sm.outerHTML=summary(c)}
 $("msBody").addEventListener("change",function(e){
   var el=e.target,tk=el.dataset.mk||el.dataset.mf;
@@ -431,6 +436,7 @@ $("msBody").addEventListener("change",function(e){
   savR();renderMs();notify("បានរក្សាទុកការកំណត់");
 });
 $("msBody").addEventListener("click",function(e){
+  var ab=e.target.closest("[data-man]");if(ab){var ac=cls();if(ac&&window.ANALYSIS)ANALYSIS.open(mT,ac.n,+ab.dataset.man,mM);return}
   if(e.target.closest("[data-msync]")){var c=cls();if(c&&canE())syncTests(c,true);return}
   var mb=e.target.closest("[data-mmerge]");if(mb){mergeDlg(mb.dataset.mmerge);return}
   var b=e.target.closest("[data-msame]");if(!b)return;

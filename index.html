@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=202">
+<link rel="stylesheet" href="style.css?v=205">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=8">
@@ -121,6 +121,7 @@
   <button data-p="p20" aria-selected="false">១៩. មេរៀនសង្ខេប</button>
   <button data-p="p21" aria-selected="false">២០. កិច្ចតែងការបង្រៀន</button>
   <button data-p="p22" aria-selected="false">២១. ឃ្លាំងវិធីសាស្ត្របង្រៀន</button>
+  <button data-p="p24" aria-selected="false">២៣. វិភាគការសិក្សា និងបំប៉នសិស្ស</button>
 </nav>
 
 <!-- ផ្ទាំងទី ១៖ ទិន្នន័យគ្រូ -->
@@ -228,7 +229,7 @@
 
 <!-- ផ្ទាំងទី ៤៖ លទ្ធផលសិក្សា -->
 <section id="p5" hidden>
-<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="true">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button></div>
+<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="true">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button><button type="button" data-go="p24" aria-selected="false">🔍 វិភាគការសិក្សា និងបំប៉នសិស្ស</button></div>
   <div class="bar">
     <label for="rt">គ្រូ៖</label><select id="rt"></select>
     <label for="rc">ថ្នាក់៖</label><select id="rc"></select>
@@ -273,7 +274,7 @@
 </section>
 
 <section id="p7" hidden>
-<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="true">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button></div>
+<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="true">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button><button type="button" data-go="p24" aria-selected="false">🔍 វិភាគការសិក្សា និងបំប៉នសិស្ស</button></div>
   <div class="bar">
     <label for="vt">គ្រូ៖</label><select id="vt"></select>
     <label for="vc">ថ្នាក់៖</label><select id="vc"></select>
@@ -286,13 +287,13 @@
 </section>
 
 <section id="p17" hidden>
-<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="true">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button></div>
+<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="true">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button><button type="button" data-go="p24" aria-selected="false">🔍 វិភាគការសិក្សា និងបំប៉នសិស្ស</button></div>
   <div class="seg" id="qzSeg"><button type="button" data-qv="bank" aria-selected="true">📚 ធនាគារលំហាត់</button><button type="button" data-qv="make" aria-selected="false">🧪 បង្កើតតេស្ត</button><button type="button" data-qv="res" aria-selected="false">📊 លទ្ធផលតេស្ត</button><button type="button" data-qv="exam" aria-selected="false">📝 ប្រឡងបើក</button><button type="button" data-qv="prac" aria-selected="false">🏆 កំណត់ត្រាហ្វឹកហាត់</button><a href="practice.html" target="_blank" rel="noopener" class="qz-prac" title="ទំព័រហ្វឹកហាត់បន្ថែមសម្រាប់សិស្ស (គ្មាន Login) · បង្កើតលំហាត់ដោយស្វ័យប្រវត្តិ">🧮 ហ្វឹកហាត់បន្ថែម (សិស្ស)</a><button type="button" id="qzDrive" class="qz-drive">🔗 ភ្ជាប់ Google Drive</button></div>
   <div id="qzBody"></div>
 </section>
 
 <section id="p18" hidden>
-<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="true">🗓️ ពិន្ទុប្រចាំខែ</button></div>
+<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="true">🗓️ ពិន្ទុប្រចាំខែ</button><button type="button" data-go="p24" aria-selected="false">🔍 វិភាគការសិក្សា និងបំប៉នសិស្ស</button></div>
   <div class="bar">
     <label for="msT">គ្រូ៖</label><select id="msT"></select>
     <label for="msC">ថ្នាក់៖</label><select id="msC"></select>
@@ -304,6 +305,18 @@
     <button class="primary" id="msPr">🖨️ បោះពុម្ព</button>
   </div>
   <div id="msBody"></div>
+</section>
+<section id="p24" hidden>
+<div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button><button type="button" data-go="p24" aria-selected="true">🔍 វិភាគការសិក្សា និងបំប៉នសិស្ស</button></div>
+  <div class="bar">
+    <span id="anTw" class="an-f"><label for="anT">គ្រូ៖</label><select id="anT"></select></span>
+    <span class="an-f"><label for="anM">ខែ៖</label><input type="month" id="anM"></span>
+    <span class="an-f"><label for="anG">កម្រិតថ្នាក់៖</label><select id="anG"></select></span>
+    <span class="an-f"><label for="anF">ប្រភេទទម្រង់ប្រឡង៖</label><select id="anF"></select></span>
+    <button type="button" id="anR">🔄 ទាញទិន្នន័យថ្មី</button>
+  </div>
+  <div class="seg" id="anV" role="tablist" aria-label="ការវិភាគ"><button type="button" data-anv="an" aria-selected="true">📊 លទ្ធផលវិភាគ</button><button type="button" data-anv="in" aria-selected="false">✍️ បញ្ចូលពិន្ទុតាមរ៉ូម៉ាំង</button></div>
+  <div id="anBody"></div>
 </section>
 <section id="p19" hidden>
 <div class="seg gseg" role="tablist" aria-label="ការងាររដ្ឋបាល"><button type="button" data-go="p2" aria-selected="false">📋 កិច្ចតែងការ</button><button type="button" data-go="p9" aria-selected="false">📝 របាយការណ៍ការងារ</button><button type="button" data-go="p13" aria-selected="false">⏱️ Timesheet &amp; Workplan</button><button type="button" data-go="p19" aria-selected="true">🤝 កំណត់ហេតុប្រជុំ</button></div>
@@ -729,14 +742,14 @@
 <script>/* រូបឡូហ្គោ៖ ទាញជាឯកសារ (cache បាន) រួចបម្លែងជា data URI សម្រាប់ផ្ទាំងបោះពុម្ព */
 [].forEach.call(document.querySelectorAll("img[data-inl]"),function(im){try{fetch(im.getAttribute("src")).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onload=function(){im.src=f.result;if(im.id==="ngsLogo"&&"LOGO" in window)window.LOGO=f.result};f.readAsDataURL(b)}).catch(function(){})}catch(e){}});</script>
 <script src="lsguard.js?v=2"></script>
-<script src="storeadm.js?v=6"></script>
+<script src="storeadm.js?v=7"></script>
 <script src="khcal.js?v=1"></script>
 <script src="asc_pdf.js?v=2"></script>
 <script src="lessonplans.js?v=8"></script>
 <script src="khseg.js?v=5"></script>
 <script src="stid.js?v=3"></script>
 <script src="curtree.js?v=2"></script>
-<script src="script.js?v=330"></script>
+<script src="script.js?v=331"></script>
 <script src="gauth.js?v=2"></script>
 <script src="obsai.js?v=3"></script>
 <script src="colmap.js?v=2"></script>
@@ -749,7 +762,8 @@
 <script src="ptauto.js?v=2"></script>
 <script src="expaper.js?v=27"></script>
 <script src="exam.js?v=149"></script>
-<script src="monthly.js?v=21"></script>
+<script src="monthly.js?v=22"></script>
+<script src="analysis.js?v=2"></script>
 <script src="classorg.js?v=19"></script>
 <script src="timer.js?v=1"></script>
 <script src="wheel.js?v=3"></script>
