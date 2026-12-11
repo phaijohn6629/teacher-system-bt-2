@@ -130,6 +130,64 @@ rs.c={T1:[c]};
 var scr=window.MSPRINT.screen(c,true);
 ok(typeof scr==="string"&&scr.indexOf("data-an")>=0,"monthly table has the analysis column");
 
+/* ---------- 📝 វិភាគពីតេស្ត t1 · t2 · c (ផ្គូផ្គងដោយ MSIO.match ពិត) ---------- */
+var tc={n:"10A",st:[{id:"1",n:"ក"},{id:"2",n:"ខ"},{id:"3",n:"គ"}],ms:{"2026-12":{f:{},r:{"i:3":{t1:1,t1i:"old1/3"}}}}};
+var qs=[{id:"q1",ls:11,pt:1},{id:"q2",ls:11,pt:1},{id:"q3",ls:11,pt:3},{id:"q4",ls:11,pt:3},{id:"q5",ls:12,pt:0},{id:"q6",ls:0,pt:0}];
+function mkT(id,kind,cur,ans,q){var names=[{k:"1",n:"ក"},{k:"2",n:"ខ"},{k:"3",n:"គ"}],by={},bn={};Object.keys(ans).forEach(function(k){by[k]=ans[k].split("1").length-1});names.forEach(function(e){if(ans[e.k]!=null)bn[e.n]=e.k});return{id:id,kind:kind,cur:cur,title:id,g:10,qs:q||qs,ans:ans,x:{n:(q||qs).length,by:by,bn:bn,names:names}}}
+var T1=mkT("new1","t1",true,{"1":"110001","2":"001111"});
+var Told=mkT("old1","t1",false,{"3":"000000","2":"000000"});
+var TC=mkT("c1","c",true,{"1":"11"},[{id:"q7",ls:11,pt:3},{id:"q8",ls:11,pt:3}]);
+eq(A.testRefs(tc,"2026-12"),[{id:"old1",kind:"t1"}],"older test still referenced by a monthly score");
+eq(A.testRefs(tc,"2026-11"),[],"no record → no references");
+var per=A.studentTests(tc,"2026-12",[T1,Told,TC],IO.match);
+eq(per.map(function(a){return a.map(function(z){return z.test.id})}),[["new1","c1"],["new1"],["old1"]],"current test wins · make-up replaced test: student keeps the old one · others unaffected");
+eq(per[2][0].bits,"000000","old answers are read for the referenced student only");
+var DG=A.diagnose(tc,"2026-12",[T1,Told,TC],IO.match);
+eq(DG.per[0].weak.map(function(w){return[w.ls,w.pt,w.right,w.total,w.state]}),[[12,0,0,1,"fail"],[11,3,2,4,"review"]],"student 1: weakest first · 100% topic hidden · t1 and c added together · unknown lesson ignored");
+eq(DG.per[1].weak.map(function(w){return[w.ls,w.pt,w.state]}),[[11,1,"fail"]],"student 2 fails only sub-topic 1");
+eq(DG.per[0].tests.map(function(t){return[t.kind,t.right,t.total]}),[["t1",3,6],["c",2,2]],"per-test score chips count every question, like the real score");
+eq([DG.took,DG.noPt,DG.noLs],[3,1,1],"students counted · questions without sub-topic / without lesson");
+eq([DG.topic.ls,DG.topic.pt,DG.topic.right,DG.topic.total],[11,1,2,6],"class weakest sub-topic (untagged questions excluded)");
+eq([DG.lesson.ls,DG.lesson.right,DG.lesson.total],[12,1,3],"class weakest lesson: 1/3 is below lesson 11 (6/14)");
+var DE=A.diagnose(tc,"2026-12",[],IO.match);
+ok(DE.took===0&&DE.topic===null&&DE.lesson===null&&DE.per.length===3,"no tests → empty diagnosis");
+var dupC={n:"10A",st:[{id:"3",n:"គ"},{id:"3",n:"គគ"}],ms:tc.ms};
+eq(A.studentTests(dupC,"2026-12",[Told],IO.match).map(function(a){return a.length}),[0,0],"shared student key → old reference not attributed to anyone");
+
+/* ---------- 🎯 ptmap.js ↔ កម្មវិធីសិក្សា ↔ ម៉ាស៊ីនលំហាត់ ---------- */
+eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1","table not loaded → whole lesson");
+load("ptmap.js");
+eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1&p=3","mapped sub-topic → &p=");
+eq(A.practiceUrl(10,11,"review",0),"practice.html#g=10&l=11&v=5","no sub-topic → whole lesson");
+eq(A.practiceUrl(12,22,"fail",1),"practice.html#g=12&l=22&v=1","unmapped lesson → whole lesson");
+eq(A.practiceUrl(10,11,"fail",9),"practice.html#g=10&l=11&v=1","unknown sub-topic → whole lesson");
+load("khcal.js");[7,8,9,10].forEach(function(g){load("curriculum"+g+".js")});
+var ex=read("exam.js");eval(ex.slice(ex.indexOf("var PTK="),ex.indexOf("function ptSet")));
+function curPts(g,l){var o={};(CUR[g].W||[]).forEach(function(w){(w.x||[]).forEach(function(s){if(s.t!=="L"||+s.n!==l)return;(s.s||[]).forEach(function(t){var m=/^\s*(\d+)\s*[.)]\s*(.+)$/.exec(t);if(m&&!o[m[1]])o[m[1]]=m[2].trim()})})});return o}
+eq(Object.keys(PTMAP.T).sort(),Object.keys(PTK).sort(),"same lessons as the exam form map");
+Object.keys(PTMAP.T).forEach(function(key){
+  var g=+key.split("|")[0],l=+key.split("|")[1],M0=PTMAP.T[key],C=curPts(g,l),mine=[],theirs=[];
+  eq(Object.keys(M0),Object.keys(C),key+" numbered like the curriculum (and q.pt)");
+  Object.keys(M0).forEach(function(p){eq(M0[p].n,C[p],key+"#"+p+" name matches curriculum");mine=mine.concat(M0[p].k.split(" "))});
+  Object.keys(PTK[key]).forEach(function(p){theirs=theirs.concat(PTK[key][p].k)});
+  eq(mine.slice().sort(),theirs.slice().sort(),key+" every form listed once, none invented");
+});
+this.document={getElementById:function(){return null},addEventListener:function(){}};
+this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
+load("practice.js");load("practice10.js");
+Object.keys(PTMAP.T).forEach(function(key){
+  var l=+key.split("|")[1],GL=PRACT.GR[10].G[l];
+  Object.keys(PTMAP.T[key]).forEach(function(p){
+    var set=PTMAP.set(10,l,+p),found=[1,5,2,6,3].some(function(v){for(var i=0;i<300;i++){var q=GL[v]();if(q.kd&&set[q.kd])return true}return false});
+    ok(found,key+"#"+p+" has real exercises on the practice page");
+  });
+});
+var pj=read("practice.js"),qz=read("quiz.js"),ph=read("practice.html");
+ok(/if\(S\.ptOn\)draw\(\);else\{setProg\(S\.l,S\.v\);trophy\(\)\}/.test(pj),"a one-sub-topic set never awards the lesson trophy");
+ok(ph.indexOf("ptmap.js?v=")>=0&&ph.indexOf("ptmap.js")<ph.indexOf("src=\"practice.js"),"practice.html loads the table first");
+ok(/m:JSON\.stringify\(tags\)/.test(qz)&&/"tkeys",id\),kd\)/.test(qz),"new tests save lesson/sub-topic tags in the teacher-only key doc");
+ok(read("test.html").indexOf("ptmap")<0,"student test page untouched");
+
 /* ---------- ភ្ជាប់ក្នុងកម្មវិធី ---------- */
 var html=read("index.html"),js=read("script.js"),rules=read("firestore.rules"),src=read("analysis.js");
 ok(/<section id="p24" hidden>/.test(html)&&/analysis\.js\?v=\d+/.test(html),"page and script are in index.html");

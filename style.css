@@ -1718,6 +1718,11 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .an-core{font-style:normal;font-size:.75rem;background:#ffedd5;color:#9a3412;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .an-go{flex:0 0 auto;font-size:.78rem;border:1px solid #6366f1;border-radius:999px;padding:3px 10px;text-decoration:none;color:inherit;white-space:nowrap}
 .an-go:hover{background:#6366f1;color:#fff}
+.an-go{text-align:center;line-height:1.5}.an-go small{display:block;font-size:.68rem;opacity:.75}
+.an-go.one{border-width:2px}
+.an-pt{display:block;font-size:.85rem}
+.an-more{margin-top:6px}.an-more summary{cursor:pointer;font-size:.8rem;margin-bottom:6px}
+.an-paper{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}.an-src{font-size:.78rem;color:var(--mute);margin-bottom:4px}
 .an-warn{font-size:.8rem;color:#b45309;margin:6px 0 0}
 .an-inc{margin-top:14px}.an-inc summary{cursor:pointer;margin-bottom:8px}
 .an-grid{width:auto;min-width:100%}.an-grid th,.an-grid td{text-align:center;padding:4px 5px;vertical-align:middle}

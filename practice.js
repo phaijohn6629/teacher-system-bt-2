@@ -1050,11 +1050,32 @@ function pexGo(auto){
 function cupHtml(l){var p=prog()[l]||{};return lvls(l).map(function(v){return"<i class='cup"+(p[v]?" on":"")+" l"+v+"' title='"+lv(v)[0]+"'>🏆</i>"}).join("")}
 
 /* =================== បង្ហាញ =================== */
-var S={g:12,l:0,v:1,qs:[],done:false};
+var S={g:12,l:0,v:1,qs:[],done:false,pt:null,ptOn:false};
+/* 🎯 ហាត់តែចំណុចរងមួយ (#…&p=N · តារាងក្នុង ptmap.js) · S.pt={g,l,p} · S.ptOn = កម្រិតនេះមានទម្រង់របស់ចំណុចនោះ
+   ❗ ឈុតតែមួយចំណុច មិនផ្ដល់ពានរង្វាន់មេរៀនទេ (ពានរង្វាន់ចូលពិន្ទុប្រចាំខែ) */
+var PTHAS={};
+function ptSet(l){return S.pt&&S.pt.g===S.g&&S.pt.l===l&&window.PTMAP?PTMAP.set(S.g,l,S.pt.p):null}
+function ptGen(f,set){for(var i=0;i<120;i++){var q=f();if(q&&q.kd&&set[q.kd])return q}return null}
+function ptHas(l,v,set){var k=S.g+"|"+l+"|"+v+"|"+S.pt.p;if(PTHAS[k]==null){var f=GR[S.g].G[l]&&GR[S.g].G[l][v];PTHAS[k]=!!(f&&ptGen(f,set))}return PTHAS[k]}
+/* កម្រិតដែលចង់បានគ្មានទម្រង់ → យកកម្រិតជិតបំផុតតាមលំដាប់ LVO */
+function ptLevel(l,v){
+  var set=ptSet(l);if(!set||ptHas(l,v,set))return v;
+  var at=LVO.indexOf(v),L=LVO.filter(function(k){return k!==4&&ptHas(l,k,set)});
+  L.sort(function(a,b){return Math.abs(LVO.indexOf(a)-at)-Math.abs(LVO.indexOf(b)-at)});
+  return L.length?L[0]:v;
+}
+function ptBar(l){
+  if(!ptSet(l))return"";
+  var o=PTMAP.get(S.g,l,S.pt.p);
+  return"<div class=ptbar style='border:2px solid #6366f1;border-radius:12px;padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between'><span>"+
+    (S.ptOn?"🎯 កំពុងហាត់តែចំណុច៖ <b>"+kn(S.pt.p)+". "+esc(o.n)+"</b>"+(S.done?"<br>✅ ត្រូវទាំងអស់! ចង់បានពានរង្វាន់ 🏆 សូមហាត់ទាំងមេរៀន":""):
+      "⚠️ កម្រិតនេះគ្មានលំហាត់សម្រាប់ចំណុច «"+esc(o.n)+"» ទេ · កំពុងបង្ហាញ<b>ទាំងមេរៀន</b>")+
+    "</span><button type=button data-a=ptall>📘 ហាត់ទាំងមេរៀន</button></div>";
+}
 function grades(){return Object.keys(GR).map(Number).sort(function(a,b){return a-b})}
 function math(el){if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}catch(e){}}
 function home(){
-  S.l=0;location.hash=HS("g="+S.g);document.documentElement.lang=T("km","en");
+  S.l=0;S.pt=null;S.ptOn=false;location.hash=HS("g="+S.g);document.documentElement.lang=T("km","en");
   var tot=0,got=0,p=prog();
   var h="<div class=hero><h1>"+T("🧮 ហ្វឹកហាត់បន្ថែម គណិតវិទ្យា ថ្នាក់ទី"+kn(S.g),"🧮 Mathematics Practice · "+esc(GR[S.g].title||""))+"</h1><p>"+T("ជ្រើសមេរៀន · ជ្រើសកម្រិត · ដោះស្រាយ · ចុច «ពិនិត្យ» · ឆ្លើយត្រូវទាំងអស់ ទទួលបានពានរង្វាន់ 🏆","Choose a topic · choose a level · solve · press «Check» · get everything right to win a trophy 🏆")+"</p>"+
     (CL.me?"<div class=gtabs><span class=me>👤 "+esc(CL.me.n)+" · "+T("ថ្នាក់ ","Class ")+esc(CL.cls.cls)+"</span><button type=button data-a=chme>"+T("ប្ដូរឈ្មោះ","Change name")+"</button></div>":
@@ -1073,9 +1094,11 @@ function open(l,v){
   var seen={};
   var kind={};   /* ទម្រង់ដូចគ្នា៖ ព្យាយាមកុំឱ្យជាន់ (១) · បើទម្រង់មិនគ្រប់ អនុញ្ញាត ២ */
   if(!GR[S.g].G[l][S.v])S.v=1;var nq=S.v===4||(GR[S.g].en&&l>30)?NQ4:NQ;   /* exam-style (មេរៀន ៣១+) = ៤ សំណួរ */
-  for(var i=0,tries=0;i<nq&&tries<80;tries++){var q=GR[S.g].G[l][S.v]();var k=q.q,t=q.kd?"kd:"+q.kd:k.replace(/\$[^$]*\$/g,"").slice(0,24)+(q.q.match(/\\(ln|sin|cos|sqrt|log)|e\^/)||[""])[0];
+  if(S.pt&&(S.pt.g!==S.g||S.pt.l!==l))S.pt=null;
+  var PS=ptSet(l);S.ptOn=!!(PS&&ptHas(l,S.v,PS));
+  for(var i=0,tries=0;i<nq&&tries<80;tries++){var q=S.ptOn?ptGen(GR[S.g].G[l][S.v],PS):GR[S.g].G[l][S.v]();if(!q)continue;var k=q.q,t=q.kd?"kd:"+q.kd:k.replace(/\$[^$]*\$/g,"").slice(0,24)+(q.q.match(/\\(ln|sin|cos|sqrt|log)|e\^/)||[""])[0];
     if(seen[k]||(kind[t]>=(tries<40?1:2)&&tries<60))continue;seen[k]=1;kind[t]=(kind[t]||0)+1;q.tries=0;S.qs.push(q);i++}
-  location.hash=HS("g="+S.g+"&l="+l+"&v="+S.v);
+  location.hash=HS("g="+S.g+"&l="+l+"&v="+S.v+(S.pt?"&p="+S.pt.p:""));
   draw();window.scrollTo(0,0);
 }
 /* ⏱ ដំណោះស្រាយបើកតែក្រោយ៖ (១) ព្យាយាមឆ្លើយយ៉ាងតិច ១ ដង និង (២) គិតលើលំហាត់នោះគ្រប់រយៈពេលតាមកម្រិត
@@ -1093,7 +1116,7 @@ function draw(){
   var l=S.l,v=S.v;
   var h=document.documentElement.lang=T("km","en");
   var h="<div class=bar><button type=button data-a=home>‹ "+T("មេរៀនទាំងអស់","All topics")+"</button><h1>"+esc(lname(l))+"</h1><span class=cups>"+cupHtml(l)+"</span><button type=button data-a=qr title='"+T("តំណ/QR សម្រាប់ចែករំលែក","Link / QR code")+"'>📱</button>"+exBtn(l)+"</div>"+
-    "<div class=lv style='--n:"+lvls(l).length+"'>"+lvls(l).map(function(k){return"<button type=button class='l"+k+(k===v?" on":"")+"' data-v="+k+">"+lv(k)[0]+"<small>"+lv(k)[1]+"</small></button>"}).join("")+"</div>"+(window.HUB?HUB.html(S.g,l,v,lname(l),EN()):"")+"<ol class=qs>";
+    "<div class=lv style='--n:"+lvls(l).length+"'>"+lvls(l).map(function(k){return"<button type=button class='l"+k+(k===v?" on":"")+"' data-v="+k+">"+lv(k)[0]+"<small>"+lv(k)[1]+"</small></button>"}).join("")+"</div>"+ptBar(l)+(window.HUB?HUB.html(S.g,l,v,lname(l),EN()):"")+"<ol class=qs>";
   S.qs.forEach(function(q,i){
     h+="<li class='q"+(q.st?" "+q.st:"")+"' id=q"+i+"><div class=qt>"+mathSafe(q.q)+"</div>"+(q.fig&&window.FIG?FIG.svg(q.fig):"")+"<div class=ans>"+
       q.a.map(function(a,j){return"<label class=in>"+(a.l?"<span class=lb>"+esc(a.l)+"</span>":"")+"<input data-q="+i+" data-p="+j+" autocomplete=off autocapitalize=off spellcheck=false inputmode=text value='"+esc(a.u||"")+"'"+(q.st==="ok"?" readonly":"")+"><span class=mk>"+(a.r==null?"":a.r?"✅":"❌")+"</span><span class=pv id=pv"+i+"_"+j+"></span></label>"}).join("")+
@@ -1126,7 +1149,7 @@ function doCheck(){
   if(!any&&!S.qs.every(function(q){return q.st==="ok"})){alert(T("សូមសរសេរចម្លើយយ៉ាងតិចមួយ","Please write at least one answer"));return}
   draw();
   var n=S.qs.filter(function(q){return q.st==="ok"}).length;
-  if(n===S.qs.length&&!S.done){S.done=true;setProg(S.l,S.v);trophy()}
+  if(n===S.qs.length&&!S.done){S.done=true;if(S.ptOn)draw();else{setProg(S.l,S.v);trophy()}}
 }
 function trophy(){
   var d=document.createElement("div");d.className="tro";d.innerHTML="<div class=tro-in><div class=big>🏆</div><h2>"+T("អស្ចារ្យណាស់!","Excellent!")+"</h2><p>"+T("អ្នកឆ្លើយត្រូវទាំងអស់ ","You answered everything correctly · ")+esc(lv(S.v)[0])+"<br>"+esc(lname(S.l))+"</p>"+(nextLv(S.l,S.v)?"<button type=button data-next>"+T("បន្តទៅ ","Go on to ")+lv(nextLv(S.l,S.v))[0]+" ›</button>":"<button type=button data-home>"+T("ជ្រើសមេរៀនផ្សេង","Choose another topic")+"</button>")+"</div>";
@@ -1135,7 +1158,7 @@ function trophy(){
   draw();
 }
 function qr(){
-  var u=location.origin+location.pathname+"#"+HS("g="+S.g+"&l="+S.l+"&v="+S.v),d=document.createElement("div");d.className="tro";
+  var u=location.origin+location.pathname+"#"+HS("g="+S.g+"&l="+S.l+"&v="+S.v+(S.pt?"&p="+S.pt.p:"")),d=document.createElement("div");d.className="tro";
   d.innerHTML="<div class=tro-in><h2>📱 "+T("ចែករំលែកលំហាត់នេះ","Share this exercise")+"</h2><div id=qrb class=qrb></div><input value='"+esc(u)+"' readonly onclick='this.select()'><button type=button data-x>"+T("បិទ","Close")+"</button></div>";
   document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.closest("[data-x]"))d.remove()};
   var go=function(){try{new QRCode($("qrb"),{text:u,width:220,height:220})}catch(e){}};
@@ -1179,6 +1202,7 @@ function bind(){
     if(a==="chme"){if(confirm(T("ប្ដូរឈ្មោះ? (សូមជ្រើសតែឈ្មោះរបស់ខ្លួនឯងប៉ុណ្ណោះ)","Change name? (choose only your own name)"))){CL.me=null;try{localStorage.removeItem("pracMe_"+CL.code)}catch(e){}pickMe()}return}
     if(a==="solo"){location.hash="";return route()}
     if(a==="pex")return pexGo(false);
+    if(a==="ptall"){S.pt=null;return open(S.l,S.v)}
     if(a==="home")home();else if(a==="check")doCheck();else if(a==="new")open(S.l,S.v);else if(a==="qr")qr();
     else if(a==="reset"){if(confirm(T("លុបពានរង្វាន់ថ្នាក់ទី"+kn(S.g)+" ទាំងអស់នៅលើឧបករណ៍នេះ?","Delete all trophies for "+gname(S.g)+" on this device?"))){try{localStorage.removeItem(PK())}catch(x){}home()}}
   });
@@ -1201,7 +1225,12 @@ function route2(){
   if(CL.cls&&/[#&]px=1/.test(location.hash))return pexGo(true);   /* Refresh កណ្តាលប្រឡង → បន្តដោយស្វ័យប្រវត្តិ */
   var g=/g=(\d+)/.exec(location.hash),m=/l=(\d+)(?:&v=(\d))?/.exec(location.hash),lg=0;try{lg=+localStorage.getItem("pracG")||0}catch(x){}
   S.g=CL.cls&&GR[+CL.cls.g]?+CL.cls.g:g&&GR[+g[1]]?+g[1]:GR[lg]?lg:12;
-  if(m&&GR[S.g].G[+m[1]])open(+m[1],+m[2]||1);else home();
+  var p=/[#&]p=(\d+)/.exec(location.hash);
+  if(m&&GR[S.g].G[+m[1]]){
+    var l=+m[1],v=+m[2]||1;
+    S.pt=p&&window.PTMAP&&PTMAP.get(S.g,l,+p[1])?{g:S.g,l:l,p:+p[1]}:null;
+    open(l,S.pt?ptLevel(l,v):v);
+  }else home();
 }
 window.PRACT={parse:parse,check:check,tex:tex,G:G,S:S,GR:GR,
   /* 🏁 ជំនួយសម្រាប់ម៉ូដប្រឡង (pexam.js) · មិនប្តូរអាកប្បកិរិយាហាត់ធម្មតា */

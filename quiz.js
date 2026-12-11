@@ -642,7 +642,10 @@ function openTest2(){
   var v2=openTest2.v2,pc=v2&&mk.pc?genPc():"";if(v2){T.v=2;T.pc=!!pc}else notify("⚠️ សូម Admin Publish firestore.rules កំណែថ្មី ដើម្បីបើកការការពារតេស្ត (លេខកូដ · មួយឈ្មោះមួយឧបករណ៍)");
   if(dup)window.FB.updateDoc(window.FB.doc(window.db,"tests",dup.id),{kind:"g",mo:""}).catch(function(){});
   var FB=window.FB;
-  return Promise.all([FB.setDoc(FB.doc(window.db,"tests",id),T),FB.setDoc(FB.doc(window.db,"tkeys",id),pc?{o:mk.tid,a:JSON.stringify(keys),pc:pc}:{o:mk.tid,a:JSON.stringify(keys)})]).then(function(){
+  /* 🔍 m = {លំហាត់:[មេរៀន,ចំណុច]} សម្រាប់វិភាគការសិក្សា (ក្នុង tkeys · តែគ្រូអានបាន) · នៅប្រើបាន ទោះលំហាត់ត្រូវលុបពីធនាគារ */
+  var tags={};mk.items.forEach(function(q){tags[q.id]=[+q.ls||0,+q.pt||0]});
+  var kd={o:mk.tid,a:JSON.stringify(keys),m:JSON.stringify(tags)};if(pc)kd.pc=pc;
+  return Promise.all([FB.setDoc(FB.doc(window.db,"tests",id),T),FB.setDoc(FB.doc(window.db,"tkeys",id),kd)]).then(function(){
     /* រូបភាពលំហាត់ → timg/{តេស្ត}_{លំហាត់} (សិស្សអានបានពេលតេស្តបើក) */
     return Promise.all(mk.items.filter(function(q){return q.im}).map(function(q){return qimg(qid(q.by,q.id)).then(function(u){if(u)return FB.setDoc(FB.doc(window.db,"timg",id+"_"+q.id),{t:id,o:mk.tid,d:u})})}));
   }).then(function(){
@@ -1092,8 +1095,58 @@ window.DRIVE={tok:driveTok,connect:driveConnect,api:gapi,
     var p=drv.cid?Promise.resolve():window.FB.getDoc(window.FB.doc(window.db,"cfg","drive")).then(function(d){drv.cid=(d.exists()&&d.data().cid)||""});
     return p.then(function(){if(drv.cid&&!(window.google&&google.accounts&&google.accounts.oauth2))return loadJs("https://accounts.google.com/gsi/client")}).catch(function(){});
   }};
+/* ---------- 🔍 លទ្ធផលតាមសំណួរ សម្រាប់ «វិភាគការសិក្សា» (analysis.js) · អានតែប៉ុណ្ណោះ មិនប៉ះការដាក់ពិន្ទុប្រចាំខែ ---------- */
+/* មេរៀន/ចំណុចនៃលំហាត់ ៖ ធនាគារបច្ចុប្បន្ន (qbq តាម id) → ទម្រង់ចាស់ក្នុងអង្គចងចាំ → ស្លាកក្នុង tkeys.m */
+function bankTags(ids){
+  var out={},ch=[],failed=false;
+  for(var i=0;i<ids.length;i+=30)ch.push(ids.slice(i,i+30));
+  return Promise.all(ch.map(function(part){
+    return qGet("qbq",["id","in",part]).then(function(sn){sn.forEach(function(d){var v=d.data();(out[v.id]=out[v.id]||[]).push({g:+v.g,ls:+v.ls||0,pt:+v.pt||0})})},
+      function(e){failed=true;console.warn("qbq tags:",e&&e.code)});
+  })).then(function(){
+    Object.keys(LEG).forEach(function(t){(LEG[t]||[]).forEach(function(q){if(q&&ids.indexOf(q.id)>=0&&!out[q.id])out[q.id]=[{g:+q.g,ls:+q.ls||0,pt:+q.pt||0}]})});
+    return{by:out,failed:failed};
+  });
+}
+function testDetail(u){
+  var t=u.t;
+  return Promise.all([dGet("tkeys",t.id),qGet("subs",["t","==",t.id])]).then(function(r){
+    var v=r[0].data()||{},K=JSON.parse(v.a),m={};try{m=JSON.parse(v.m)||{}}catch(x){}
+    var by={},bn={},dn={},ans={},items=t.items||[];
+    r[1].forEach(function(d){var s=d.data(),sc=0,bits="";
+      items.forEach(function(q){var k=K[q.id],ok=!!(k&&correct({t:k.t,a:k.a},s.a&&s.a[q.id]));if(ok)sc++;bits+=ok?"1":"0"});
+      by[s.sid]=sc;ans[s.sid]=bits;var nm=nmKey(s.sn);if(nm){if(nm in bn)dn[nm]=1;else bn[nm]=s.sid}});
+    Object.keys(dn).forEach(function(k){delete bn[k]});
+    return{id:t.id,kind:u.kind,cur:u.cur,title:t.title||"",g:+t.g||0,ids:items.map(function(q){return q.id}),snap:m,ans:ans,x:{n:items.length,by:by,bn:bn,names:t.names||[]}};
+  });
+}
 function nmKey(s){return String(s||"").replace(/[\s​-‍]+/g,"")}
 window.QUIZ={
+  ptName:ptName,
+  /* តេស្ត t1/t2/c ថ្មីបំផុតរបស់ថ្នាក់ក្នុងខែ + តេស្តចាស់ដែលពិន្ទុប្រចាំខែនៅតែយោង (refs = [{id,kind}])
+     → {tests:[{id,kind,cur,title,g,qs:[{id,ls,pt}],ans:{sid:"1010"},x}], failed:ចំនួនតេស្តអានមិនបាន, bankFailed} */
+  detail:function(tid,cls,mo,refs){
+    return this.list(tid).then(function(L){
+      var use=[],kinds={},have={};
+      L.forEach(function(t){if(t.cls===cls&&t.mo===mo&&(t.kind==="t1"||t.kind==="t2"||t.kind==="c")&&!kinds[t.kind]){kinds[t.kind]=1;have[t.id]=1;use.push({t:t,kind:t.kind,cur:true})}});
+      (refs||[]).forEach(function(r){if(have[r.id])return;var t=L.filter(function(x){return x.id===r.id&&x.cls===cls})[0];if(t){have[r.id]=1;use.push({t:t,kind:r.kind,cur:false})}});
+      var failed=0;
+      return Promise.all(use.map(function(u){return testDetail(u).catch(function(e){failed++;console.warn("detail:",u.t.id,e&&e.code||e);return null})})).then(function(D){
+        D=D.filter(Boolean);
+        var ids=[],seen={};D.forEach(function(d){d.ids.forEach(function(i){if(!seen[i]){seen[i]=1;ids.push(i)}})});
+        return bankTags(ids).then(function(B){
+          D.forEach(function(d){
+            d.qs=d.ids.map(function(i){
+              var c=B.by[i]||[],b=c.filter(function(z){return z.g===d.g})[0]||c[0],s=d.snap[i];
+              return b?{id:i,ls:b.ls,pt:b.pt}:{id:i,ls:s?+s[0]||0:0,pt:s?+s[1]||0:0};
+            });
+            delete d.ids;delete d.snap;
+          });
+          return{tests:D,failed:failed,bankFailed:B.failed};
+        });
+      });
+    });
+  },
   _res:function(t,k,sb,st){curTest=t;keyOf[t.id]=k;subs=sb;stl=st||[];QV="res";tOK=true;tests=[t];renderRes()},   /* ជំនួយតេស្ត (headless) */
   KIND:KIND,nmKey:nmKey,
   forMonth:function(tid,cls,mo){   /* {t1:{t,n,by}, t2:{…}} · ប្រសិនបើមានច្រើន យកតេស្តថ្មីបំផុត */
