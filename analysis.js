@@ -173,10 +173,50 @@ function diagnose(c,mo,tests,match){
   return{
     per:per.map(function(a){return{
       tests:a.map(function(z){return{kind:z.kind,title:z.test.title,right:z.bits.split("1").length-1,total:z.test.qs.length}}),
-      weak:weakTopics(tally(a))}}),
+      weak:weakTopics(tally(a)),all:tally(a)}}),
     used:tests.filter(function(t){return used[t.id]}),took:took,noPt:noPt,noLs:noLs,
-    topic:worst(T.filter(function(t){return t.pt>0})),lesson:worst(byLesson(T))
+    topic:worst(T.filter(function(t){return t.pt>0})),lesson:worst(byLesson(T)),topics:T
   };
+}
+/* ===================== ទិន្នន័យសម្រាប់ក្រាហ្វិក · តម្រង · មតិកែលម្អ ===================== */
+function topicKey(t){return t.g+"|"+t.ls+"|"+t.pt}
+/* របារតាមចំណុច (ខ្សោយមុន) · weakN = ចំនួនសិស្សដែលក្រោម ៨០% លើចំណុចនោះ */
+function topicBars(G){
+  if(!G)return[];
+  return G.topics.slice().sort(weakFirst).map(function(t){
+    var k=topicKey(t);
+    return{key:k,g:t.g,ls:t.ls,pt:t.pt,right:t.right,total:t.total,rate:t.right/t.total,state:secState(t.right,t.total),
+      weakN:G.per.filter(function(p){return p.weak.some(function(w){return topicKey(w)===k})}).length};
+  });
+}
+/* សិស្សធៀបមធ្យមថ្នាក់ តាមមេរៀន (តែមេរៀនដែលសិស្សបានធ្វើ) */
+function lessonCompare(mine,cls){
+  var avg={};byLesson(cls||[]).forEach(function(t){avg[t.g+"|"+t.ls]=t.right/t.total});
+  return byLesson(mine||[]).map(function(t){var k=t.g+"|"+t.ls;return{g:t.g,ls:t.ls,right:t.right,total:t.total,rate:t.right/t.total,avg:k in avg?avg[k]:null}})
+    .sort(function(a,b){return(a.rate-b.rate)||(a.ls-b.ls)});
+}
+/* ចំណែកក្នុងរង្វង់ → [{k,n,pct (0–100),off}] */
+function donutSegs(n){
+  var K=["fail","avg","good","inc"],T=K.reduce(function(a,k){return a+(n[k]||0)},0),off=0;
+  return K.map(function(k){var p=T?(n[k]||0)/T*100:0,x={k:k,n:n[k]||0,pct:p,off:off};off+=p;return x});
+}
+function nameKey(s){return String(s||"").replace(/[\s\u200b]+/g,"").toLowerCase()}
+/* row = {band,name,topics:[គន្លឹះចំណុចខ្សោយ]} · f = {pill:"all"|"fail"|"avg", q, topic} */
+function matchRow(row,f){
+  if(f.pill&&f.pill!=="all"&&row.band!==f.pill)return false;
+  if(nameKey(f.q)&&nameKey(row.name).indexOf(nameKey(f.q))<0)return false;
+  return!f.topic||row.topics.indexOf(f.topic)>=0;
+}
+/* អត្ថបទសម្រាប់ចម្លងផ្ញើសិស្ស · o = {name,cls,month,score,status,tests:[…],weak:[{label,url}]} */
+function feedbackText(o){
+  var L=["សួស្ដី "+o.name,"លទ្ធផលសិក្សា "+o.month+" · ថ្នាក់ "+o.cls,o.score?"ពិន្ទុប្រចាំខែ៖ "+o.score+" · "+o.status:"ពិន្ទុប្រចាំខែ៖ "+o.status];
+  if(o.tests.length)L.push("លទ្ធផលតេស្ត៖ "+o.tests.join(" · "));
+  if(o.weak.length){
+    L.push("","ចំណុចដែលត្រូវហ្វឹកហាត់បន្ថែម៖");
+    o.weak.forEach(function(w){L.push("• "+w.label,"  លំហាត់៖ "+w.url)});
+    L.push("","សូមខិតខំហ្វឹកហាត់បន្ថែម។ អ្នកធ្វើបាន! 💪");
+  }else L.push("","សូមបន្តខិតខំរៀនសូត្រ។ 💪");
+  return L.join("\n");
 }
 /* ផែនការបញ្ជូនពិន្ទុទៅជួរ «ប្រឡងបើក» ៖ តែសិស្សដែលមានពិន្ទុគ្រប់ផ្នែក · បំប្លែងសមាមាត្រទៅអតិបរមាជួរបើករបស់ថ្នាក់ */
 function syncPlan(c,d,max,scale){
@@ -218,7 +258,7 @@ function reconcile(saved,secs){
   });
   return{same:same,r:r,lost:lost};
 }
-window.ANX={testRefs:testRefs,studentTests:studentTests,tally:tally,weakTopics:weakTopics,diagnose:diagnose,gradeOf:gradeOf,classesOfGrade:classesOfGrade,pickClass:pickClass,complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
+window.ANX={topicBars:topicBars,lessonCompare:lessonCompare,donutSegs:donutSegs,matchRow:matchRow,feedbackText:feedbackText,testRefs:testRefs,studentTests:studentTests,tally:tally,weakTopics:weakTopics,diagnose:diagnose,gradeOf:gradeOf,classesOfGrade:classesOfGrade,pickClass:pickClass,complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
 
 if(typeof document==="undefined"||!document.getElementById("anBody"))return;
 
@@ -226,7 +266,8 @@ if(typeof document==="undefined"||!document.getElementById("anBody"))return;
 var FMTS=[["all","ទាំងអស់"],["std","ប្រឡងធម្មតា"],["dip","ទម្រង់ឌីប្លូម"],["bac","ទម្រង់បាក់ឌុប"],["cam","ទម្រង់ Cambridge"]];
 var BAND={fail:"ត្រូវបំប៉នបន្ទាន់",avg:"ត្រូវពង្រឹងបន្ថែម",good:"លទ្ធផលល្អ",inc:"មិនទាន់ពេញលេញ"};
 var S={tid:"",mo:(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)})(),g:0,cls:"",fmt:"all",view:"an",
-  data:{},busy:{},tq:{},ex:"",drafts:{},opening:"",saving:false,focus:null,incOpen:null};
+  data:{},busy:{},tq:{},ex:"",drafts:{},opening:"",saving:false,focus:null,incOpen:null,
+  pill:"all",q:"",topic:"",allBars:false,ctx:null,open:null,anim:""};
 var TK={t1:"តេស្តទី១",t2:"តេស្តទី២",c:"ប្រឡងបិទ"},TQ_TTL=300000;
 function $(i){return document.getElementById(i)}
 function box(){return $("anBody")}
@@ -313,7 +354,9 @@ function filters(){
 }
 
 /* ---------- ផ្ទាំងវិភាគ ---------- */
-function kpi(cls,title,val,sub){return"<div class='an-kpi "+cls+"'><span>"+title+"</span><b>"+val+"</b><small>"+sub+"</small></div>"}
+/* របារភាគរយ · p = 0–1 */
+function meter(p,cls){return"<span class='an-meter "+cls+"' aria-hidden=true><i style='width:"+(p>0?Math.min(100,p*100).toFixed(1):0)+"%'></i></span>"}
+function kpi(cls,icon,title,val,sub,share){return"<div class='an-kpi "+cls+"'><i class=an-ic aria-hidden=true>"+icon+"</i><span class=an-kt>"+title+"</span><b>"+val+"</b>"+(share==null?"":meter(share,cls))+"<small>"+sub+"</small></div>"}
 /* ប៊ូតុងប្រាប់ច្បាស់ថាបើកតែចំណុចនោះ ឬទាំងមេរៀន */
 function goBtn(pg,ls,state,pt){
   var one=hasPt(pg,ls,pt);
@@ -347,21 +390,71 @@ function weakHtml(x){
   var warn=x.weak.some(function(w){return w.core})?"<p class=an-warn>⚠️ ការធ្លាក់ផ្នែកគោលទាំងនេះ ប៉ះពាល់ខ្លាំងដល់ការប្រឡងជាប់ និងចំណាត់ថ្នាក់។</p>":"";
   return head+all+"<ul class=an-wl>"+items+"</ul>"+warn;
 }
+function initial(name){return esc(String(name||"").trim().charAt(0)||"?")}
+function scoreHtml(row){
+  return"<div class=an-sc><b>"+pctTx(row.pct)+"</b><small>"+(row.tot==null?"គ្មានពិន្ទុ":r2s(row.tot)+"/"+r2s(row.T))+"</small></div>"+meter(row.pct||0,row.band);
+}
+function miniHtml(row){
+  var d=row.diag,h="";
+  if(!d||!d.tests.length)h="<span class=an-none-t>"+(row.loading?"⏳ កំពុងទាញលទ្ធផលតេស្ត…":"គ្មានលទ្ធផលតេស្តក្នុងខែនេះ")+"</span>";
+  else if(!d.weak.length)h="<span class=an-none-t>គ្មានចំណុចណាក្រោម ៨០% ក្នុងតេស្ត</span>";
+  else h=d.weak.slice(0,2).map(function(w){return"<span class='an-rn "+w.state+"'>"+esc(w.pt?ptLabel(w.g,w.ls,w.pt):lsName(w.g,w.ls,""))+"</span>"}).join("")+(d.weak.length>2?"<span class=an-rn>+"+kn(d.weak.length-2)+"</span>":"");
+  if(row.exams.length)h+="<span class=an-rn>📄 ប្រឡងលើក្រដាស "+kn(row.exams.length)+"</span>";
+  return h;
+}
 function rowHtml(row,i){
   var foc=S.focus&&S.focus.cls===row.cls&&S.focus.si===row.si;
-  return"<tr class='an-r "+row.band+(foc?" an-focus":"")+"'"+(foc?" data-anfocus":"")+"><td>"+kn(i+1)+"</td><td class=an-nm><b>"+esc(row.name)+"</b><small>"+esc(row.cls)+"</small></td>"+
-    "<td class=an-sc><b>"+pctTx(row.pct)+"</b><small>"+(row.tot==null?"គ្មានពិន្ទុ":r2s(row.tot)+"/"+r2s(row.T))+"</small></td>"+
-    "<td><span class='an-b "+row.band+"'>"+BAND[row.band]+"</span></td>"+
-    "<td class=an-det>"+testHtml(row.diag,row.loading)+
-    (row.exams.length?"<div class=an-paper><div class=an-src>📄 ប្រឡងទម្រង់បើក (លើក្រដាស)</div>"+row.exams.map(weakHtml).join("")+"</div>":"")+"</td></tr>";
+  var topics=row.diag?row.diag.weak.map(function(w){return w.g+"|"+w.ls+"|"+w.pt}):[];
+  return"<article class='an-r "+row.band+(foc?" an-focus":"")+"'"+(foc?" data-anfocus":"")+" data-anst="+row.si+" data-band="+row.band+" data-name='"+esc(row.name)+"' data-topics='"+esc(topics.join(" "))+"' style='--i:"+Math.min(i,12)+"'>"+
+    "<div class=an-rh><i class=an-av aria-hidden=true>"+initial(row.name)+"</i><div class=an-nm><button type=button class=an-open data-anopen="+row.si+" aria-haspopup=dialog>"+esc(row.name)+"</button><small>"+esc(row.cls)+"</small></div><span class='an-b "+row.band+"'>"+BAND[row.band]+"</span></div>"+
+    scoreHtml(row)+"<div class=an-mini>"+miniHtml(row)+"</div><span class=an-see aria-hidden=true>មើលលម្អិត ›</span></article>";
 }
-function tableHtml(rows){return"<div class='wrap an-wrap'><table class=an-tb><thead><tr><th>ល.រ</th><th>សិស្ស</th><th>ពិន្ទុប្រចាំខែ</th><th>ស្ថានភាព</th><th>មេរៀន/ចំណុចត្រូវបំប៉ន</th></tr></thead><tbody>"+rows.map(rowHtml).join("")+"</tbody></table></div>"}
+function listHtml(rows){return"<div class=an-list>"+rows.map(rowHtml).join("")+"</div>"}
 function weakCard(G,loading){
-  var t=G&&G.topic,l=G&&G.lesson,x=t||l;
-  if(!x)return kpi("weak","📌 មេរៀន/ចំណុចខ្សោយជាងគេ (ពីតេស្ត)","—",loading?"⏳ កំពុងទាញលទ្ធផលតេស្ត…":G&&G.took?"គ្មានសំណួរណាដែលឆ្លើយខុស ឬដឹងមេរៀន":"មិនទាន់មានលទ្ធផលតេស្តខែនេះ");
+  var t=G&&G.topic,l=G&&G.lesson,x=t||l,title="មេរៀន/ចំណុចខ្សោយជាងគេ (ពីតេស្ត)";
+  if(!x)return kpi("weak","📌",title,"—",loading?"⏳ កំពុងទាញលទ្ធផលតេស្ត…":G&&G.took?"គ្មានសំណួរណាដែលឆ្លើយខុស ឬដឹងមេរៀន":"មិនទាន់មានលទ្ធផលតេស្តខែនេះ");
   function rate(z){return"ត្រូវ "+pctTx(z.right/z.total)+" ("+kn(z.right)+"/"+kn(z.total)+")"}
-  return kpi("weak","📌 មេរៀន/ចំណុចខ្សោយជាងគេ (ពីតេស្ត)",esc(t?ptLabel(t.g,t.ls,t.pt):lsName(l.g,l.ls,"")),
-    (t?esc(lsName(t.g,t.ls,""))+" · "+rate(t):rate(l))+(t&&l?"<br>មេរៀនខ្សោយជាងគេ៖ "+esc(lsName(l.g,l.ls,""))+" · "+rate(l):""));
+  return kpi("weak","📌",title,esc(t?ptLabel(t.g,t.ls,t.pt):lsName(l.g,l.ls,"")),
+    (t?esc(lsName(t.g,t.ls,""))+" · "+rate(t):rate(l))+(t&&l?"<br>មេរៀនខ្សោយជាងគេ៖ "+esc(lsName(l.g,l.ls,""))+" · "+rate(l):""),x.right/x.total);
+}
+/* ---------- ក្រាហ្វិករង្វង់ ---------- */
+function donutHtml(R){
+  var segs=donutSegs(R.n),total=segs.reduce(function(a,s){return a+s.n},0),head="<div class='an-card an-donut'><h3 class=an-ct>ការបែងចែកកម្រិតសិស្ស</h3>";
+  if(!total)return head+"<p class=note>ថ្នាក់នេះមិនទាន់មានសិស្សទេ។</p></div>";
+  function tip(s){return BAND[s.k]+"\n"+kn(s.n)+" នាក់ · "+pctTx(s.pct/100)+" នៃថ្នាក់"}
+  var many=segs.filter(function(s){return s.n}).length>1;
+  var arcs=segs.filter(function(s){return s.n}).map(function(s){
+    var len=Math.max(.5,s.pct-(many?.7:0));
+    return"<circle class='an-seg "+s.k+"' cx=70 cy=70 r=54 pathLength=100 stroke-dasharray='"+len.toFixed(2)+" "+(100-len).toFixed(2)+"' stroke-dashoffset='"+(-s.off).toFixed(2)+"' transform='rotate(-90 70 70)' data-tip='"+esc(tip(s))+"'"+(s.k==="fail"||s.k==="avg"?" data-anpill="+s.k:"")+"></circle>";
+  }).join("");
+  var good=segs[2];
+  var leg=segs.map(function(s){
+    var link=(s.k==="fail"||s.k==="avg")&&s.n,tag=link?"button":"div";
+    return"<"+tag+(link?" type=button data-anpill="+s.k:"")+" class='an-lg "+s.k+"' data-tip='"+esc(tip(s))+"'><i aria-hidden=true></i><span>"+BAND[s.k]+"</span><b>"+kn(s.n)+" នាក់</b></"+tag+">";
+  }).join("");
+  return head+"<div class=an-dwrap><svg viewBox='0 0 140 140' class=an-ring role=img aria-label='"+esc(segs.map(function(s){return BAND[s.k]+" "+kn(s.n)+" នាក់"}).join(" · "))+"'><circle class=an-track cx=70 cy=70 r=54></circle>"+arcs+
+    "<text x=70 y=70 class=an-dn>"+pctTx(good.pct/100)+"</text><text x=70 y=90 class=an-dl>លទ្ធផលល្អ</text></svg><div class=an-lgs>"+leg+"</div></div></div>";
+}
+/* ---------- ក្រាហ្វិករបារតាមមេរៀន/ចំណុច ---------- */
+var BARS=8;
+function barsHtml(G,loading){
+  var B=topicBars(G),head="<div class='an-card an-chart'><h3 class=an-ct>លទ្ធផលថ្នាក់តាមមេរៀន/ចំណុច <small>(តេស្តទី១ · ទី២ · ប្រឡងបិទ)</small></h3>";
+  if(!B.length)return head+"<p class=note>"+(loading&&!G?"⏳ កំពុងទាញលទ្ធផលតេស្ត…":"មិនទាន់មានទិន្នន័យតេស្តសម្រាប់ថ្នាក់ និងខែនេះ")+"</p></div>";
+  var show=S.allBars?B:B.slice(0,BARS);
+  var h=show.map(function(b,i){
+    var les=lsName(b.g,b.ls,""),pt=ptLabel(b.g,b.ls,b.pt);
+    return"<button type=button class='an-hb "+b.state+"' data-antopic='"+esc(b.key)+"' aria-pressed=false style='--i:"+Math.min(i,12)+"' data-tip='"+esc(les+"\n"+pt+"\nត្រូវ "+kn(b.right)+"/"+kn(b.total)+" ("+pctTx(b.rate)+") · សិស្សក្រោម ៨០% "+kn(b.weakN)+" នាក់")+"'>"+
+      "<span class=an-hl><b>"+esc(les)+"</b><small>"+esc(pt)+"</small></span>"+meter(b.rate,b.state)+"<span class=an-hv>"+pctTx(b.rate)+"</span></button>";
+  }).join("");
+  if(B.length>BARS)h+="<button type=button class=an-allbars data-anallbars>"+(S.allBars?"បង្ហាញតិចវិញ":"បង្ហាញទាំងអស់ ("+kn(B.length)+")")+"</button>";
+  return head+"<p class=an-key><span class=fail>ក្រោម ៥០%</span><span class=review>៥០–៧៩%</span><span class=ok>៨០% ឡើង</span><span>ចុចលើរបារ ដើម្បីច្រោះសិស្ស</span></p><div class=an-hbs>"+h+"</div></div>";
+}
+/* ---------- ប៊ូតុងតម្រង + ស្វែងរកឈ្មោះ ---------- */
+function toolsHtml(R){
+  function pill(k,t,n){return"<button type=button class=an-pill data-anpill="+k+" aria-pressed=false>"+t+" <span>"+kn(n)+"</span></button>"}
+  return"<div class=an-tools><div class=an-pills role=group aria-label='ច្រោះតាមស្ថានភាព'>"+pill("all","ទាំងអស់",R.need.length+R.inc.length)+pill("fail","🔴 បន្ទាន់",R.n.fail)+pill("avg","🟡 ពង្រឹងបន្ថែម",R.n.avg)+"</div>"+
+    "<input type=search id=anQ placeholder='🔎 ស្វែងរកឈ្មោះសិស្ស' aria-label='ស្វែងរកឈ្មោះសិស្ស' autocomplete=off>"+
+    "<button type=button class=an-chip data-anclear hidden></button></div>";
 }
 function testNote(G,Q){
   if(Q&&Q.err)return"<p class=cxwarn>⚠️ "+esc(Q.err)+"</p>"+(G?testNote(G,null):"");
@@ -373,27 +466,122 @@ function testNote(G,Q){
 }
 function analysisHtml(){
   var cl=classes(),D=S.data[S.tid];
+  S.ctx=null;
   if(!cl.length)return noClass();
   var R=report(cl,D?D.sc:[],S.mo,S.fmt,calcOf),w=R.weakest,Q=S.tq[tqKey()],loading=!Q||!!Q.busy;
   var G=Q&&Q.data?diagnose(cl[0],S.mo,Q.data.tests,MSIO.match):null;
-  R.need.concat(R.inc).forEach(function(x){x.diag=G?G.per[x.si]:null;x.loading=loading&&!G});
+  var rows={};
+  R.need.concat(R.inc).forEach(function(x){x.diag=G?G.per[x.si]:null;x.loading=loading&&!G;rows[x.si]=x});
+  S.ctx={rows:rows,G:G,cls:cl[0].n};
+  if(G&&S.topic&&!topicBars(G).some(function(b){return b.key===S.topic}))S.topic="";
+  var total=R.n.fail+R.n.avg+R.n.good+R.n.inc;
+  function share(n){return total?n/total:0}
   var h="<div class=an-kpis>"+
-    kpi("fail","🔴 ត្រូវបំប៉នបន្ទាន់",kn(R.n.fail)+" នាក់","ពិន្ទុក្រោម ៥០%")+
-    kpi("avg","🟡 ត្រូវពង្រឹងបន្ថែម",kn(R.n.avg)+" នាក់","ពិន្ទុ ៥០% – ៧៩%")+
-    kpi("good","🟢 លទ្ធផលល្អ",kn(R.n.good)+" នាក់","ពិន្ទុ ៨០% ឡើង")+
+    kpi("fail","🔴","ត្រូវបំប៉នបន្ទាន់",kn(R.n.fail)+" នាក់","ពិន្ទុក្រោម ៥០%",share(R.n.fail))+
+    kpi("avg","🟡","ត្រូវពង្រឹងបន្ថែម",kn(R.n.avg)+" នាក់","ពិន្ទុ ៥០% – ៧៩%",share(R.n.avg))+
+    kpi("good","🟢","លទ្ធផលល្អ",kn(R.n.good)+" នាក់","ពិន្ទុ ៨០% ឡើង",share(R.n.good))+
     weakCard(G,loading)+"</div>";
+  h+="<div class=an-viz>"+donutHtml(R)+barsHtml(G,loading)+"</div>";
   h+=testNote(G,Q);
   if(D&&D.err)h+="<p class=cxwarn>⚠️ "+esc(D.err)+"</p>";
   if(w)h+="<p class=note>📄 ប្រឡងទម្រង់បើក (លើក្រដាស) · ផ្នែកខ្សោយជាងគេ៖ <b>"+esc("រ៉ូម៉ាំង "+w.rns.join(", ")+" · "+lsName(w.pg,w.ls,w.nm))+"</b> · ធ្លាក់ "+kn(w.fail)+"/"+kn(w.n)+" ("+pctTx(w.rate)+")</p>";
   if(R.n.good)h+="<p class=an-good>✅ សិស្ស "+kn(R.n.good)+" នាក់ទទួលបានលទ្ធផលល្អ (៨០% ឡើង) មិនចាំបាច់បំប៉នទេ។</p>";
-  h+=R.need.length?"<h3 class=an-h>សិស្សត្រូវបំប៉ន ("+kn(R.need.length)+" នាក់) · ករណីបន្ទាន់នៅខាងលើ</h3>"+tableHtml(R.need)
+  if(R.need.length||R.inc.length)h+=toolsHtml(R)+"<p class=note data-annone hidden>រកមិនឃើញសិស្សដែលត្រូវនឹងតម្រងនេះទេ។</p>";
+  h+=R.need.length?"<div data-anneed><h3 class=an-h>សិស្សត្រូវបំប៉ន ("+kn(R.need.length)+" នាក់) · ករណីបន្ទាន់នៅខាងលើ</h3>"+listHtml(R.need)+"</div>"
     :"<p class=note>មិនមានសិស្សក្រោម ៨០% ដែលមានពិន្ទុពេញលេញក្នុងខែនេះទេ។</p>";
   if(R.inc.length){
     /* មុនប្រឡងចប់ សិស្សភាគច្រើននៅ «មិនទាន់ពេញលេញ» → បើកបញ្ជីនេះ បើគ្មានបញ្ជីខាងលើ តែមានលទ្ធផលតេស្ត */
     var open=(S.incOpen==null?!R.need.length&&!!(G&&G.took):S.incOpen)||(S.focus&&R.inc.some(function(x){return x.cls===S.focus.cls&&x.si===S.focus.si}));
-    h+="<details class=an-inc"+(open?" open":"")+"><summary>⏳ មិនទាន់ពេញលេញ ("+kn(R.inc.length)+" នាក់) — ពិន្ទុប្រចាំខែខ្វះផ្នែកខ្លះ ដូច្នេះមិនទាន់ដាក់ក្រុម</summary>"+tableHtml(R.inc)+"</details>";
+    h+="<details class=an-inc"+(open?" open":"")+"><summary>⏳ មិនទាន់ពេញលេញ ("+kn(R.inc.length)+" នាក់) — ពិន្ទុប្រចាំខែខ្វះផ្នែកខ្លះ ដូច្នេះមិនទាន់ដាក់ក្រុម</summary>"+listHtml(R.inc)+"</details>";
   }
   return h;
+}
+/* តម្រងធ្វើលើ DOM ផ្ទាល់ (មិនគូរឡើងវិញ → ប្រអប់ស្វែងរកមិនបាត់ focus) */
+function applyFilter(){
+  var el=box(),q=el.querySelector("#anQ");if(!q)return;
+  if(q.value!==S.q)q.value=S.q;
+  var f={pill:S.pill,q:S.q,topic:S.topic},need=0,inc=0,on=S.pill!=="all"||!!S.q.trim()||!!S.topic;
+  [].forEach.call(el.querySelectorAll(".an-r[data-anst]"),function(a){
+    var ok=matchRow({band:a.dataset.band,name:a.dataset.name,topics:a.dataset.topics?a.dataset.topics.split(" "):[]},f);
+    a.hidden=!ok;if(ok){if(a.closest(".an-inc"))inc++;else need++}
+  });
+  [].forEach.call(el.querySelectorAll(".an-pill"),function(b){b.setAttribute("aria-pressed",String(b.dataset.anpill===S.pill))});
+  var label="";
+  [].forEach.call(el.querySelectorAll(".an-hb"),function(b){var sel=b.dataset.antopic===S.topic;b.setAttribute("aria-pressed",String(sel));if(sel)label=b.querySelector(".an-hl small").textContent+" · "+b.querySelector(".an-hl b").textContent});
+  var chip=el.querySelector("[data-anclear]");
+  chip.hidden=!S.topic;
+  if(S.topic){var p=S.topic.split("|");chip.textContent="✕ "+(label||ptLabel(+p[0],+p[1],+p[2])+" · "+lsName(+p[0],+p[1],""))}
+  var sec=el.querySelector("[data-anneed]"),det=el.querySelector(".an-inc");
+  if(sec)sec.hidden=on&&!need;
+  if(det){det.hidden=on&&!inc;if(on&&!need&&inc&&!det.open)det.open=true}
+  el.querySelector("[data-annone]").hidden=!on||need+inc>0;
+}
+
+/* ---------- ផ្ទាំងអណ្តែតព័ត៌មានសិស្ស ---------- */
+function monthName(mo){return"ខែ"+M[+mo.slice(5)-1]+" ឆ្នាំ"+kn(mo.slice(0,4))}
+function compareHtml(row){
+  var G=S.ctx.G,L=lessonCompare(row.diag&&row.diag.all,G&&G.topics);
+  if(!L.length)return"<p class=note style='margin:0'>"+(row.loading?"⏳ កំពុងទាញលទ្ធផលតេស្ត…":"មិនទាន់មានលទ្ធផលតេស្ត ដើម្បីប្រៀបធៀបទេ")+"</p>";
+  function line(t,p,cls){return"<div class=an-cl><span>"+t+"</span>"+meter(p,cls)+"<b>"+pctTx(p)+"</b></div>"}
+  return L.map(function(x){return"<div class=an-cmp><div class=an-cn>"+esc(lsName(x.g,x.ls,""))+" <small>(ត្រូវ "+kn(x.right)+"/"+kn(x.total)+")</small></div>"+line("សិស្ស",x.rate,secState(x.right,x.total))+(x.avg==null?"":line("មធ្យមថ្នាក់",x.avg,"cls"))+"</div>"}).join("");
+}
+function modalHtml(row){
+  return"<div class='an-mh "+row.band+"'><i class=an-av aria-hidden=true>"+initial(row.name)+"</i><div class=an-mt><h3 id=anDlgT>"+esc(row.name)+"</h3><small>"+esc(row.cls)+" · "+esc(monthName(S.mo))+"</small></div><button type=button class=an-x data-anclose aria-label='បិទ'>✕</button></div>"+
+    "<div class=an-mb><div class=an-ms>"+scoreHtml(row)+"<span class='an-b "+row.band+"'>"+BAND[row.band]+"</span></div>"+
+    "<h4>ប្រៀបធៀបនឹងមធ្យមថ្នាក់ តាមមេរៀន</h4>"+compareHtml(row)+
+    "<h4>តេស្ត និងចំណុចត្រូវបំប៉ន</h4>"+testHtml(row.diag,row.loading)+
+    (row.exams.length?"<h4>📄 ប្រឡងទម្រង់បើក (លើក្រដាស)</h4>"+row.exams.map(weakHtml).join(""):"")+"</div>"+
+    "<div class=an-mf><button type=button class=primary data-ancopy>📋 ចម្លងមតិកែលម្អ</button><button type=button data-anclose>បិទ</button></div>";
+}
+function feedbackOf(row){
+  var d=row.diag,weak=[];
+  function link(pg,ls,state,pt){return new URL(practiceUrl(pg,ls,state,pt),location.href).href}
+  ((d&&d.weak)||[]).slice(0,5).forEach(function(w){weak.push({label:lsName(w.g,w.ls,"")+(w.pt?" — "+ptLabel(w.g,w.ls,w.pt):"")+" (ត្រូវ "+kn(w.right)+"/"+kn(w.total)+")",url:link(w.g,w.ls,w.state,w.pt)})});
+  row.exams.forEach(function(x){x.weak.slice(0,3).forEach(function(w){weak.push({label:"ប្រឡងលើក្រដាស រ៉ូម៉ាំង "+w.rn+" · "+lsName(x.doc.pg,w.ls,w.nm)+" ("+r2s(w.v)+"/"+r2s(w.pts)+")",url:link(x.doc.pg,w.ls,w.state,0)})})});
+  return feedbackText({name:row.name,cls:row.cls,month:monthName(S.mo),
+    score:row.band==="inc"||row.pct==null?"":pctTx(row.pct)+" ("+r2s(row.tot)+"/"+r2s(row.T)+")",status:BAND[row.band],
+    tests:((d&&d.tests)||[]).map(function(t){return TK[t.kind]+" "+kn(t.right)+"/"+kn(t.total)}),weak:weak});
+}
+var DLG=null;
+function openRow(){var o=S.open;return o&&S.ctx&&S.ctx.cls===o.cls?S.ctx.rows[o.si]||null:null}
+function dialog(){
+  if(DLG)return DLG;
+  DLG=document.createElement("dialog");DLG.id="anDlg";DLG.setAttribute("aria-labelledby","anDlgT");document.body.appendChild(DLG);
+  DLG.addEventListener("click",function(e){
+    if(e.target===DLG||e.target.closest("[data-anclose]")){DLG.close();return}
+    var b=e.target.closest("[data-ancopy]"),row=b&&openRow();if(!row)return;
+    var t=feedbackOf(row);
+    function done(){b.textContent="✅ បានចម្លងរួច"}
+    function manual(){window.prompt("ចម្លងអត្ថបទនេះ៖",t)}
+    if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,manual);else manual();
+  });
+  DLG.addEventListener("close",function(){S.open=null});
+  return DLG;
+}
+function openStudent(si){
+  if(!S.ctx||!S.ctx.rows[si])return;
+  S.open={cls:S.ctx.cls,si:si};hideTip();
+  var d=dialog(),h=modalHtml(S.ctx.rows[si]);d._h=h;d.innerHTML=h;
+  if(!d.open)d.showModal();
+}
+/* ទិន្នន័យ Cloud ប្ដូរពេលផ្ទាំងកំពុងបើក → ធ្វើបច្ចុប្បន្នភាព (មិនប្ដូរ = មិនប៉ះ) */
+function syncModal(){
+  if(!DLG||!DLG.open)return;
+  var row=openRow();if(!row){DLG.close();return}
+  var h=modalHtml(row);if(DLG._h===h)return;
+  var b=DLG.querySelector(".an-mb"),top=b?b.scrollTop:0;
+  DLG._h=h;DLG.innerHTML=h;
+  b=DLG.querySelector(".an-mb");if(b)b.scrollTop=top;
+}
+/* ---------- ព័ត៌មានពេលដាក់ cursor លើក្រាហ្វិក ---------- */
+var TIP=null;
+function hideTip(){if(TIP)TIP.hidden=true}
+function showTip(t,x,y){
+  if(!TIP){TIP=document.createElement("div");TIP.id="anTip";TIP.setAttribute("role","tooltip");document.body.appendChild(TIP)}
+  TIP.textContent=t.getAttribute("data-tip");TIP.hidden=false;
+  var w=TIP.offsetWidth,h=TIP.offsetHeight,vw=document.documentElement.clientWidth;
+  TIP.style.left=Math.max(8,Math.min(x-w/2,vw-w-8))+"px";
+  TIP.style.top=(y-h-14<8?y+18:y-h-14)+"px";
 }
 
 /* ---------- ផ្ទាំងបញ្ចូលពិន្ទុតាមរ៉ូម៉ាំង ---------- */
@@ -489,12 +677,25 @@ function render(){
   if(!who||who.role==="monitor")return;
   filters();load(false);loadTests();
   var el=box(),h=html();
-  if(el._h===h)return;
+  if(el._h===h){syncModal();return}
   var w=el.querySelector(".an-wrap"),sl=w?w.scrollLeft:0;
+  var a=document.activeElement,typing=a&&a.id==="anQ",pos=typing?a.selectionStart:0;
+  hideTip();
   el._h=h;el.innerHTML=h;
   w=el.querySelector(".an-wrap");if(w)w.scrollLeft=sl;
+  applyFilter();
+  if(typing){var q=el.querySelector("#anQ");if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}}
+  animate(el);syncModal();
   var f=el.querySelector("[data-anfocus]");
   if(f&&S.focus&&!S.focus.shown){S.focus.shown=true;setTimeout(function(){if(f.scrollIntoView)f.scrollIntoView({block:"center"})},60)}
+}
+/* ចលនាចូលតែពេលប្ដូរតម្រង (ឬទិន្នន័យតេស្តមកដល់) · Sync ពី Cloud មិនលេងម្ដងទៀត */
+var animT=0;
+function animate(el){
+  var k=[S.view,S.tid,S.cls,S.mo,S.fmt,S.ctx&&S.ctx.G?1:0].join("|");
+  if(k===S.anim){el.classList.remove("an-in");return}
+  S.anim=k;el.classList.add("an-in");
+  clearTimeout(animT);animT=setTimeout(function(){el.classList.remove("an-in")},1400);
 }
 window.renderAn=render;
 
@@ -544,10 +745,11 @@ function sync(){
 }
 
 /* ---------- ព្រឹត្តិការណ៍ ---------- */
-$("anT").onchange=function(){S.tid=this.value;S.ex="";S.g=0;S.cls="";S.focus=null;render()};
-$("anM").onchange=function(){S.mo=this.value||S.mo;S.focus=null;render()};
-$("anG").onchange=function(){S.g=+this.value;S.cls="";S.ex="";S.focus=null;render()};
-$("anC").onchange=function(){S.cls=this.value;S.ex="";S.focus=null;render()};
+function resetFilter(){S.pill="all";S.q="";S.topic="";S.allBars=false;S.incOpen=null}
+$("anT").onchange=function(){S.tid=this.value;S.ex="";S.g=0;S.cls="";S.focus=null;resetFilter();render()};
+$("anM").onchange=function(){S.mo=this.value||S.mo;S.focus=null;resetFilter();render()};
+$("anG").onchange=function(){S.g=+this.value;S.cls="";S.ex="";S.focus=null;resetFilter();render()};
+$("anC").onchange=function(){S.cls=this.value;S.ex="";S.focus=null;resetFilter();render()};
 $("anF").onchange=function(){S.fmt=this.value;S.ex="";render()};
 $("anR").onclick=function(){delete S.data[S.tid];S.tq={};render()};
 $("anV").onclick=function(e){var b=e.target.closest("button[data-anv]");if(b){S.view=b.dataset.anv;render()}};
@@ -557,7 +759,8 @@ box().addEventListener("change",function(e){
   if(t.id==="anSm"){var d=S.drafts[S.ex];if(d&&t.value){d.mo=t.value;d.dirty=true;render()}}
 });
 box().addEventListener("input",function(e){
-  var t=e.target;if(!t.dataset||t.dataset.ansc==null)return;
+  var t=e.target;if(t.id==="anQ"){S.q=t.value;applyFilter();return}
+  if(!t.dataset||t.dataset.ansc==null)return;
   var d=S.drafts[S.ex];if(!d||!canEdit(d.o))return;
   var p=t.dataset.ansc.split("_"),c=classOf(d.o,d.cls);if(!c)return;
   var s=c.st[+p[0]],i=+p[1],got=readScore(t.value,+d.secs[i].pts);
@@ -574,15 +777,35 @@ box().addEventListener("keydown",function(e){
   var p=t.dataset.ansc.split("_"),n=box().querySelector("[data-ansc='"+(+p[0]+1)+"_"+p[1]+"']");if(n){n.focus();n.select()}
 });
 box().addEventListener("click",function(e){
+  var x;
   if(e.target.closest("[data-ansave]"))save();
   else if(e.target.closest("[data-ansync]"))sync();
+  else if((x=e.target.closest("[data-anpill]"))){
+    S.pill=x.getAttribute("data-anpill");applyFilter();
+    if(!x.classList.contains("an-pill"))toList();
+  }
+  else if((x=e.target.closest("[data-antopic]"))){
+    var k=x.getAttribute("data-antopic");S.topic=S.topic===k?"":k;applyFilter();
+    if(S.topic)toList();
+  }
+  else if(e.target.closest("[data-anclear]")){S.topic="";applyFilter()}
+  else if(e.target.closest("[data-anallbars]")){S.allBars=!S.allBars;render()}
+  /* ចុចកន្លែងណាក៏ដោយលើកាតសិស្ស */
+  else if((x=e.target.closest(".an-r[data-anst]")))openStudent(+x.dataset.anst);
 });
+function toList(){var t=box().querySelector(".an-tools");if(t&&t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"start"})}
+box().addEventListener("pointermove",function(e){var t=e.target.closest&&e.target.closest("[data-tip]");if(t&&e.pointerType!=="touch")showTip(t,e.clientX,e.clientY);else hideTip()});
+box().addEventListener("pointerleave",hideTip);
+box().addEventListener("focusin",function(e){var t=e.target;if(t.matches&&t.matches("[data-tip]:focus-visible")){var r=t.getBoundingClientRect();showTip(t,r.left+r.width/2,r.top)}});
+box().addEventListener("focusout",hideTip);
+window.addEventListener("scroll",hideTip,true);
 box().addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("an-inc"))S.incOpen=e.target.open},true);
 window.addEventListener("beforeunload",function(e){
   if(Object.keys(S.drafts).some(function(k){return S.drafts[k].dirty&&Object.keys(S.drafts[k].r).length})){e.preventDefault();e.returnValue=""}
 });
 /* ពីតារាងពិន្ទុប្រចាំខែ (ប៊ូតុង «🔍 វិភាគ») */
 window.ANALYSIS={open:function(tid,cls,si,mo){
+  resetFilter();
   S.tid=tid;S.mo=mo;S.g=gradeOf(cls);S.cls=cls;S.ex="";S.fmt="all";S.view="an";S.focus={cls:cls,si:si};box()._h="";
   show("p24");
 }};

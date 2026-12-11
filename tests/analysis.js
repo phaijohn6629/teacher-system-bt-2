@@ -154,6 +154,29 @@ ok(DE.took===0&&DE.topic===null&&DE.lesson===null&&DE.per.length===3,"no tests �
 var dupC={n:"10A",st:[{id:"3",n:"គ"},{id:"3",n:"គគ"}],ms:tc.ms};
 eq(A.studentTests(dupC,"2026-12",[Told],IO.match).map(function(a){return a.length}),[0,0],"shared student key → old reference not attributed to anyone");
 
+/* ---------- ក្រាហ្វិក · តម្រង · មតិកែលម្អ ---------- */
+var TB=A.topicBars(DG);
+eq(TB.map(function(b){return[b.key,b.right,b.total,b.state,b.weakN]}),
+  DG.topics.slice().sort(function(a,b){return a.right/a.total-b.right/b.total||(b.total-b.right)-(a.total-a.right)}).map(function(t){var k=t.g+"|"+t.ls+"|"+t.pt;return[k,t.right,t.total,A.secState(t.right,t.total),DG.per.filter(function(p){return p.weak.some(function(w){return w.g+"|"+w.ls+"|"+w.pt===k})}).length]}),"one bar per topic, weakest first, with the number of weak students");
+ok(TB.length>1&&TB[0].rate<=TB[TB.length-1].rate,"bars sorted by accuracy");
+eq(TB.reduce(function(a,b){return a+b.total},0),DG.topics.reduce(function(a,t){return a+t.total},0),"bars cover every counted answer");
+eq(A.topicBars(null),[],"no diagnosis → no bars");
+var LC=A.lessonCompare(DG.per[0].all,DG.topics);
+eq(LC.map(function(x){return[x.ls,x.right,x.total,Math.round(x.avg*100)]}),[[12,0,1,33],[11,4,6,43]],"student vs class average per lesson, weakest first");
+eq(A.lessonCompare(undefined,DG.topics),[],"no tests → nothing to compare");
+var DS=A.donutSegs({fail:2,avg:1,good:1,inc:1});
+eq(DS.map(function(s){return[s.k,s.n,s.pct,s.off]}),[["fail",2,40,0],["avg",1,20,40],["good",1,20,60],["inc",1,20,80]],"four donut segments fill the ring in order");
+eq(A.donutSegs({fail:0,avg:0,good:0,inc:0}).map(function(s){return s.pct}),[0,0,0,0],"empty class: no division by zero");
+var row={band:"fail",name:"សុខ ដារា",topics:["10|11|1","10|12|0"]};
+function m(f){return A.matchRow(row,f)}
+eq([m({pill:"all",q:"",topic:""}),m({pill:"fail"}),m({pill:"avg"})],[true,true,false],"status pills");
+eq([m({q:"ដារា"}),m({q:"សុខដារា"}),m({q:"  "}),m({q:"វណ្ណា"})],[true,true,true,false],"name search ignores spaces");
+eq([m({topic:"10|11|1"}),m({topic:"10|11|3"}),m({pill:"avg",topic:"10|11|1"}),m({topic:"10|1|1"})],[true,false,false,false],"topic filter combines with the pill and matches whole keys");
+var FB=A.feedbackText({name:"ក",cls:"10A",month:"ខែធ្នូ",score:"42%",status:"ត្រូវបំប៉នបន្ទាន់",tests:["តេស្តទី១ 3/6"],weak:[{label:"មេរៀន ក",url:"U1"},{label:"មេរៀន ខ",url:"U2"}]});
+ok(["សួស្ដី ក","10A","42%","តេស្តទី១ 3/6","មេរៀន ក","U1","មេរៀន ខ","U2"].every(function(x){return FB.indexOf(x)>=0}),"feedback has name, class, score, tests, weak topics and links");
+var FB2=A.feedbackText({name:"ក",cls:"10A",month:"ខែធ្នូ",score:"",status:"មិនទាន់ពេញលេញ",tests:[],weak:[]});
+ok(FB2.indexOf("%")<0&&FB2.indexOf("មិនទាន់ពេញលេញ")>=0&&FB2.indexOf("លំហាត់")<0&&FB2.indexOf("undefined")<0,"incomplete student: no percentage, no empty sections");
+
 /* ---------- 🎯 ptmap.js ↔ កម្មវិធីសិក្សា ↔ ម៉ាស៊ីនលំហាត់ ---------- */
 eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1","table not loaded → whole lesson");
 load("ptmap.js");

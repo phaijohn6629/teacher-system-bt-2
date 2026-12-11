@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=206">
+<link rel="stylesheet" href="style.css?v=207">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=8">
@@ -308,7 +308,7 @@
 </section>
 <section id="p24" hidden>
 <div class="seg gseg" role="tablist" aria-label="លទ្ធផល និងក្រាហ្វិក"><button type="button" data-go="p5" aria-selected="false">📊 លទ្ធផលសិក្សា</button><button type="button" data-go="p7" aria-selected="false">📈 ក្រាហ្វិក</button><button type="button" data-go="p17" aria-selected="false">📝 តេស្ត</button><button type="button" data-go="p18" aria-selected="false">🗓️ ពិន្ទុប្រចាំខែ</button><button type="button" data-go="p24" aria-selected="true">🔍 វិភាគការសិក្សា និងបំប៉នសិស្ស</button></div>
-  <div class="bar">
+  <div class="bar an-filter">
     <span id="anTw" class="an-f"><label for="anT">គ្រូ៖</label><select id="anT"></select></span>
     <span class="an-f"><label for="anM">ខែ៖</label><input type="month" id="anM"></span>
     <span class="an-f"><label for="anG">កម្រិតថ្នាក់៖</label><select id="anG"></select></span>
@@ -765,7 +765,7 @@
 <script src="exam.js?v=150"></script>
 <script src="monthly.js?v=23"></script>
 <script src="ptmap.js?v=2"></script>
-<script src="analysis.js?v=5"></script>
+<script src="analysis.js?v=6"></script>
 <script src="classorg.js?v=19"></script>
 <script src="timer.js?v=1"></script>
 <script src="wheel.js?v=3"></script>
