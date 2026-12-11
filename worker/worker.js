@@ -253,12 +253,33 @@ const SCHEMA2 = {
   required: ["observerGood", "observerImprove", "plan"]
 };
 
+/* Key «AQ.…» = Vertex AI (express mode) · ផ្សេងទៀត («AIza…») = Google AI Studio · Key ផ្ញើតាម header ប៉ុណ្ណោះ មិនដាក់ក្នុង URL */
+export function geminiUrl(key, model) {
+  const base = String(key).startsWith("AQ.")
+    ? "https://aiplatform.googleapis.com/v1/publishers/google/models/"
+    : "https://generativelanguage.googleapis.com/v1beta/models/";
+  return base + encodeURIComponent(model) + ":generateContent";
+}
+
+/* សារកំហុសខ្លីពី Google សម្រាប់ «wrangler tail» · លុប Key ចេញជានិច្ច */
+export function googleError(body, key) {
+  let msg = String(body || "");
+  try {
+    const j = JSON.parse(msg), e = (Array.isArray(j) ? j[0] : j).error;
+    msg = [e.status, e.message].filter(Boolean).join(": ") || msg;
+  } catch { /* មិនមែន JSON */ }
+  if (key) msg = msg.split(key).join("[key]");
+  return msg.replace(/(AIza|AQ\.)[\w.\-]{10,}/g, "[key]").slice(0, 300);
+}
+
 async function gemini(env, parts, schema, system = SYSTEM, temperature = 0.2) {
-  if (!env.GEMINI_API_KEY) throw new HttpError(500, "gemini_key_missing");
-  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
-  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+  const key = String(env.GEMINI_API_KEY || "").trim();
+  if (!key) throw new HttpError(500, "gemini_key_missing");
+  const model = env.GEMINI_MODEL || "gemini-3.6-flash";
+  const url = geminiUrl(key, model);
+  const r = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: typeof parts === "string" ? [{ text: parts }] : parts }],
@@ -266,7 +287,7 @@ async function gemini(env, parts, schema, system = SYSTEM, temperature = 0.2) {
     })
   });
   if (!r.ok) {
-    console.error("gemini", r.status, (await r.text()).slice(0, 500));
+    console.error("gemini", r.status, new URL(url).host, model, googleError(await r.text(), key));
     throw new HttpError(r.status === 429 ? 429 : 502, r.status === 429 ? "ai_quota" : "ai_error");
   }
   const d = await r.json();

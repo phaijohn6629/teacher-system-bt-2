@@ -36,4 +36,12 @@ eval(WK.slice(WK.indexOf("const MATH_WORDS"),WK.indexOf("async function aiTransc
 var k=khmerOnly("គ្រូពន្យល់ f(x) = 2x + ១ ហើយ sin x สวัสดี ສະບາຍ 你好 hello Привет");
 ok(k==="គ្រូពន្យល់ f(x) = 2x + ១ ហើយ sin x","foreign scripts removed, maths kept: "+k);
 ok(khmerOnly("สวัสดี, hello.")===""&&khmerOnly("")===""&&khmerOnly(null)==="","nothing usable → empty");
+/* ជ្រើស endpoint តាម Key · log មិនបញ្ចេញ Key */
+eval(WK.slice(WK.indexOf("export function geminiUrl"),WK.indexOf("async function gemini(")).replace(/export function/g,"function"));
+var vk="AQ.Ab"+"x".repeat(30),sk="AIza"+"y".repeat(35);
+ok(geminiUrl(vk,"m")==="https://aiplatform.googleapis.com/v1/publishers/google/models/m:generateContent","AQ. key → Vertex AI");
+ok(geminiUrl(sk,"m")==="https://generativelanguage.googleapis.com/v1beta/models/m:generateContent","AIza key → AI Studio");
+var le=googleError(JSON.stringify({error:{status:"NOT_FOUND",message:"no model for "+vk+" or "+sk}}),vk);
+ok(le.indexOf("NOT_FOUND: no model")===0&&le.indexOf(vk)<0&&le.indexOf(sk)<0,"Google error logged without keys: "+le);
+ok(googleError("<html>"+"a".repeat(999),vk).length===300,"non-JSON error is cut short");
 print("obsai: checks "+n+" bad "+bad);
