@@ -25,5 +25,15 @@ ok(A.indexOf("getIdToken()")>0&&A.indexOf('"Bearer "+tok')>0,"ID token sent");
 ok(H.indexOf(API)>0&&H.indexOf('id="oai"')>0&&H.indexOf("obsai.js?v=")>H.indexOf("script.js?v="),"CSP host, panel and script order");
 ok(/var OBO=\[[^\]]*"status"\]/.test(S)&&!/var OBT=\[[^\]]*"status"/.test(S),"observer may write status, teacher may not");
 ok(R.indexOf("'sc','cm','g','status'")>0,"rules let the observer change status");
-ok(A.indexOf('lang="km-KH"')>0,"speech language");
+/* 🎤 ថតសំឡេង → /ai/transcribe */
+ok(A.indexOf("SpeechRecognition")<0&&A.indexOf("MediaRecorder")>0&&A.indexOf('call("/ai/transcribe",{obsId:id,mime:a.mime,audio:a.audio})')>0,"mic records and uses the worker");
+ok(pickMime(function(){return true})==="audio/webm;codecs=opus"&&pickMime(function(t){return t==="audio/mp4"})==="audio/mp4"&&pickMime(function(){return false})==="","Chrome webm, Safari mp4");
+ok(clock(0)==="0:00"&&clock(185)==="3:05"&&addText("ក","ខ")==="ក ខ"&&addText("","ខ")==="ខ"&&addText(null,new Array(9000).join("ក")).length===8000,"clock and text append");
+ok(/redact\(d\.text,data\)/.test(A)&&/red\(khmerOnly\(ai\.text\)\)/.test(WK),"transcript redacted on both sides");
+ok(WK.indexOf('"/ai/transcribe"')>0&&WK.indexOf("កំណត់ត្រាសង្កេតការបង្រៀនគណិតវិទ្យានៅកម្ពុជា")>0&&WK.indexOf('"audio/mp4": "audio/m4a"')>0,"worker route, context, Safari type");
+ok(WK.indexOf("MAXSEC")<0&&A.indexOf("MAXAUD=5*1024*1024")>0&&WK.indexOf("MAX_AUDIO = 5 * 1024 * 1024")>0,"same size limit");
+eval(WK.slice(WK.indexOf("const MATH_WORDS"),WK.indexOf("async function aiTranscribe")).replace("const MATH_WORDS","var MATH_WORDS").replace("export function","function"));
+var k=khmerOnly("គ្រូពន្យល់ f(x) = 2x + ១ ហើយ sin x สวัสดี ສະບາຍ 你好 hello Привет");
+ok(k==="គ្រូពន្យល់ f(x) = 2x + ១ ហើយ sin x","foreign scripts removed, maths kept: "+k);
+ok(khmerOnly("สวัสดี, hello.")===""&&khmerOnly("")===""&&khmerOnly(null)==="","nothing usable → empty");
 print("obsai: checks "+n+" bad "+bad);

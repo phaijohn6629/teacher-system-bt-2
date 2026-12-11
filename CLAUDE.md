@@ -73,6 +73,10 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ 🎤 in p6 AI panel: recording → Gemini transcription (2026-12-11, committed; Worker deployed) — `obsai.js?v=3`, `worker/worker.js`, `tests/obsai.js`, `sw.js` v274
+- Replaces Web Speech `km-KH` (it returned foreign scripts). `MediaRecorder` (`audio/webm`, Safari `audio/mp4`), ≤ 3 min / 5 MB, new `POST /ai/transcribe` `{obsId,mime,audio}` → `{text}` (same token, observer check and CORS). The Worker sends mp4 to Gemini as `audio/m4a`, removes non-Khmer script (`khmerOnly`, maths letters kept) and redacts teacher names; the browser redacts again. The audio itself cannot be redacted (the panel says so). **Deploy the Worker before pushing the app.**
+- Verified with fake Google services (Node) and a fake microphone (headless Chrome). Not tested: real Gemini Khmer quality, Safari, phones.
+
 ### ✅ AI classroom observation (2026-12-10, committed; Worker deployed) — `worker/`, `firestore.rules` (**must be published**), `tests/lpsave.js`
 - `worker/worker.js` (Cloudflare Worker): verifies the Firebase ID token, reads Firestore with the user's token, allows only the row's observer / lead / Admin. `POST /ai/observe` (`obsId,narrative,chips,lessonPlanId` → `sc,cm,basis,g{0,2,4}`), `/ai/consult` (→ `g{1,3,5}`), `/notion/alert`, `/notion/resolve`. It never writes Firestore. Teacher names/IDs are redacted before Gemini; `lpsaved.ctl` is never sent. `OC` is copied in the Worker: keep it equal to `script.js`.
 - Rules: any active teacher can now **read** `lpsaved` (writes unchanged). `obsrows.status` = `""` / `pending_consultation` / `completed`; `t` cannot change it; while pending, `g[1]` and `g[3]` must be empty.
