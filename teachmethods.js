@@ -540,5 +540,5 @@ window.renderTm=function(){
   document.getElementById("tmGrid").addEventListener("click",function(e){var c=e.target.closest(".tm-card");if(c)openM(c.dataset.id)});
   paint();
 };
-window.TMLIB={list:LIST,printHtml:printHtml,rich:rich};   /* ❗ កុំប្រើឈ្មោះ TM៖ ជាបញ្ជីម៉ោងបង្រៀនក្នុង script.js */
+window.TMLIB={list:LIST,printHtml:printHtml,rich:rich,open:openM};   /* open៖ ប្រើពី p6 «📖 មើលវិធីសាស្ត្រ» (obsan.js) */   /* ❗ កុំប្រើឈ្មោះ TM៖ ជាបញ្ជីម៉ោងបង្រៀនក្នុង script.js */
 })();

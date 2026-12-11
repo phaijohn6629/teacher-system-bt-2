@@ -1897,3 +1897,52 @@ dialog#anDlg[open]{animation:anUp .25s ease}
 .pg.anr.anr-st .cxf.anr-f{margin-top:3mm}.pg.anr.anr-st .anr-f .sb{min-height:14mm}
 /* html2canvas គូរអក្សរខ្មែរទាបបន្តិច → រុញឡើងក្នុងក្រឡា (តែ «ទាញយក PDF») */
 .pdfw .pg.anr table.ct.anr-t :is(th,td),.pdfw .pg.anr.anr-st table.ct.anr-t :is(th,td){padding-top:0;padding-bottom:5px}
+/* 📈 p6 វិភាគ និងបង្វឹក (obsan.js) */
+#obsanBody{--oa-weak:#dc2626;--oa-mid:#d97706;--oa-good:#16a34a;min-width:0;scroll-margin-top:80px}
+#obsanBody .weak{--oa-c:var(--oa-weak)}#obsanBody .mid{--oa-c:var(--oa-mid)}#obsanBody .good{--oa-c:var(--oa-good)}
+.oa-f{display:inline-flex;align-items:center;gap:6px;margin:0}
+#obsanBody .oa-f select{width:auto;max-width:100%;margin:0;min-width:0}
+.oa-who{margin:4px 0 10px}
+.oa-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.oa-kpi{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--oa-c,var(--line));border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.oa-kpi span{font-size:.85rem}.oa-kpi b{font-size:1.5rem;line-height:1.5}.oa-kpi b em{font-style:normal;font-size:1rem}.oa-kpi small{color:var(--mute)}
+.oa-meter{display:block;height:9px;border-radius:999px;background:var(--soft);overflow:hidden;min-width:0}
+.oa-meter i{display:block;height:100%;border-radius:999px;background:var(--oa-c,var(--line))}
+.oa-grp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 2.6em 7.5em;gap:10px;align-items:center;padding:4px 0}
+.oa-grp b{text-align:right}
+.oa-tag{display:inline-block;border:1px solid var(--oa-c,var(--line));border-radius:999px;padding:0 8px;font-size:.75rem;white-space:nowrap;text-align:center;justify-self:start}
+.oa-tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--oa-c,var(--line));margin-right:5px}
+.oa-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:10px}
+.oa-w{border:1px solid var(--line);border-left:5px solid var(--oa-c);border-radius:10px;padding:10px 12px;min-width:0}
+.oa-wh{display:flex;gap:10px;align-items:flex-start}.oa-wh>span:first-child{flex:1;min-width:0}.oa-wh b{white-space:nowrap}
+.oa-meta{display:block;color:var(--mute);margin-top:2px}
+.oa-w blockquote{margin:6px 0 0;padding:4px 10px;border-left:3px solid var(--line);background:var(--soft);border-radius:6px;overflow-wrap:anywhere}
+.oa-w blockquote small{color:var(--mute)}
+.oa-tip{margin:8px 0 4px;font-size:.92rem}
+.oa-m{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--line)}
+.oa-m>span{display:flex;flex-wrap:wrap;gap:6px}.oa-m button{margin:0;font-size:.82rem;border-radius:999px;padding:4px 12px}
+.oa-tw{overflow-x:auto;max-width:100%}
+#obsanBody table.oa-tb{min-width:620px;width:100%;margin:0}
+#obsanBody .oa-tb :is(th,td){text-align:center;font-size:.85rem;padding:5px 6px}
+#obsanBody .oa-tb tbody th{text-align:left;font-weight:400;background:transparent;color:var(--ink);white-space:nowrap}
+#obsanBody .oa-tb td.oa-c.weak,#obsanBody .oa-tb td.oa-c.mid,#obsanBody .oa-tb td.oa-c.good{background:color-mix(in srgb,var(--oa-c) 22%,transparent);font-weight:700}
+.oa-name{background:none;border:0;padding:0;margin:0;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:left}
+.oa-chart{display:block;width:100%;max-width:640px;height:auto;margin:0 auto 10px}
+.oa-chart text{fill:var(--mute);font-size:10px}
+.oa-gl{stroke:var(--line);stroke-width:1}.oa-gl.weak{stroke:var(--oa-weak);stroke-dasharray:4 4}.oa-gl.good{stroke:var(--oa-good);stroke-dasharray:4 4}
+.oa-line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+.oa-dot{fill:var(--oa-c);stroke:var(--panel);stroke-width:1.5}
+.oa-str{list-style:none;margin:0;padding:0}.oa-str li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.oa-str span{flex:1;min-width:0}
+.oa-plan{margin:0;overflow-wrap:anywhere}
+@media (max-width:720px){
+  .oa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .oa-grp{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px}
+  .oa-grp .oa-gn{grid-column:1/-1}
+  .oa-filter .oa-f{flex:1 1 100%;justify-content:space-between}#obsanBody .oa-f select{flex:0 1 65%}
+  .oa-filter #oaPr{flex:1 1 100%}
+}
+/* 🖨️ របាយការណ៍ A4 (.pg.anr.obr) · ប្រើពុម្ពអក្សរ និងតារាងដូច p24 (.anr) */
+.pg.anr .obr-plan{margin-top:8px}
+.pg.anr table.ct.anr-t.obr-tr :is(th,td),:where(#prt) .pg.anr:not(.land) table.ct.anr-t.obr-tr :is(th,td){font-size:8.5pt;padding:2px 3px}
+.pg.anr .cxf.anr-f.obr-3{display:grid;grid-template-columns:1.2fr .8fr 1.25fr;gap:3mm;align-items:start}
+.pg.anr .cxf.anr-f.obr-3 .cxr{min-width:0}

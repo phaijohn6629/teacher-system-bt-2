@@ -2120,7 +2120,7 @@ $("lbG").onclick=function(e){
 
 /* មុខងារប្ដូរផ្ទាំង (Tabs) */
 /* ទាញយក JavaScript តែពេលបើកផ្ទាំងដែលត្រូវការ (Lazy Loading) · បន្ទាប់ពីទំព័រទំនេរ ទាញទុកជាមុនដើម្បីប្ដូរផ្ទាំងបានលឿន */
-var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=10"],lps:["lpstore.js?v=5"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
+var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=11"],lps:["lpstore.js?v=5"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
 var NEED={p21:["cur","tm","lps"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p24:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
 function lazy(g){
   if(lzP[g])return lzP[g];
@@ -3692,12 +3692,12 @@ function gt(i){var s=0,n=0;OC.forEach(function(_,g){var v=gs(i,g);if(v!==""){s+=
 function lvl(p){return p>=ob.th[0]/100?OL[0]:p>=ob.th[1]/100?OL[1]:p>=ob.th[2]/100?OL[2]:OL[3]}
 function tots(i){var T=gt(i);return T===""?"សរុប៖ —":"សរុប៖ <b>"+T+" / 165</b> ("+(T/165*100).toFixed(1)+"%) · <b>"+lvl(T/165)+"</b>"}
 function oopt(sel){return(obsLead()?data:data.filter(function(t){return t.id===sel})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>"}).join("")}
-function renderO(){[1,2,3].forEach(function(n){$("ov"+n).hidden=n!==ov});
+function renderO(){[1,2,3,4].forEach(function(n){$("ov"+n).hidden=n!==ov});
 [].forEach.call(document.querySelectorAll("#oseg button"),function(b){b.setAttribute("aria-selected",+b.dataset.ov===ov)});
 $("od").innerHTML=DY.map(function(d,i){return"<option value="+i+(i===ob.d?" selected":"")+">"+d+"</option>"}).join("");
 $("oy").value=ob.y;
 $("om").innerHTML="<option value=-1"+(om===-1?" selected":"")+">ទាំងអស់</option>"+XM.slice(0,9).map(function(m,i){return"<option value="+i+(i===om?" selected":"")+">"+M[m-1]+"</option>"}).join("");
-if(ov===1)renderO1();if(ov===2)renderO2();if(ov===3)renderO3()}
+if(ov===1)renderO1();if(ov===2)renderO2();if(ov===3)renderO3();if(ov===4&&window.OBSAN)OBSAN.render()}   /* ៤ = 📈 វិភាគ និងបង្វឹក (obsan.js) */
 function renderO1(){
 var b="";
 var xh=0,hm=-1;
@@ -4225,7 +4225,7 @@ function srvReady(k){
   if(READY_KEYS.indexOf(k)<0)return;
   setTimeout(function(){refreshSoon();if(window.MONUI&&MONUI.apply){MONUI.apply();MONUI.sync()}},0);
 }
-function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false;sy.profSub=0;sy.gen=(sy.gen||0)+1;if(window.OBSAI)OBSAI.stop();if(window.SEC){SEC.on=false;SEC.list=[]}}
+function stopSync(){unsubs.forEach(function(f){try{f()}catch(e){}});unsubs=[];sy.started=false;sy.profSub=0;sy.gen=(sy.gen||0)+1;if(window.OBSAI)OBSAI.stop();if(window.OBSAN&&OBSAN.stop)OBSAN.stop();if(window.SEC){SEC.on=false;SEC.list=[]}}
 /* ⚡ ចាប់ផ្ដើម Sync (Stale-While-Revalidate + Lazy Subscribe តាមផ្ទាំង)
    ០) Session មិន «ចងចាំខ្ញុំ» (គ្មាន cache Firestore ក្នុងឧបករណ៍)៖ បង្ហាញ snapshot ចុងក្រោយពី sessionStorage ភ្លាម (snapLoad)
    ១) ទិន្នន័យចាំបាច់សម្រាប់ Dashboard (CRIT) មុនគេ · រង់ចាំ Promise.allSettled + Timeout ៣ វិនាទី

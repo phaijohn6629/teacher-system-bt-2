@@ -13,6 +13,7 @@
 | `classorg.js` | Class structure & seat plan | រចនាសម្ព័ន្ធថ្នាក់ · ប្លង់តុ · វិញ្ញាសា ក/ខ តាមកៅអី · ចាប់ក្រុម 3D · ចាប់រើសតុ/សិស្ស |
 | `stid.js` | Student ID integrity | អត្តលេខសិស្ស៖ ផ្គូផ្គង · រារាំង ID ជាន់ · ផ្ទេរគន្លឹះពេលកែ (ផ្ទុកមុន `script.js`) |
 | `monthly.js` | Monthly scores | ពិន្ទុប្រចាំខែ (តេស្ត ១/២ ស្វ័យប្រវត្តិ + វាយដោយដៃ) |
+| `obsan.js` | Observation analytics & coaching (p6, 4th tab) | វិភាគការសង្កេតថ្នាក់ និងបង្វឹកគ្រូ · របាយការណ៍ A4 |
 | `analysis.js` | Academic analysis & remediation (p24) | វិភាគការសិក្សា និងបំប៉នសិស្ស · ពិន្ទុតាមរ៉ូម៉ាំង (`exsc`) |
 | `quiz.js` | Quiz builder (teacher side) | បង្កើតតេស្ត · ធនាគារលំហាត់ · លទ្ធផលតេស្ត |
 | `test.html` | Quiz page (student side) | ទំព័រសិស្សធ្វើតេស្ត (ជ្រើសចម្លើយ · ផ្ញើ) |
@@ -73,6 +74,14 @@
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
+
+### ✅ p6 «📈 វិភាគ និងបង្វឹក» observation analytics (2026-12-11) — `obsan.js` (new), `tests/obsan.js`, `teachmethods.js` (`TMLIB.open`), `index.html`, `script.js`, `style.css`, `sw.js` v284
+- Read-only over `ob` (`obsrows`): no extra reads or writes, no rules change. `exrpt` (demonstration classes) is not counted.
+- Averages use only scored indicators: < 3.0 weak · 3.0–3.9 needs work · ≥ 4.0 strong.
+- School view = `obsLead()`; every other teacher is locked to rows where they are `t` (`scopeTid`), never rows they observed (`o`).
+- `HELP` (33 rows: Khmer tip + method ids) links indicators to the p22 bank; ids and names must match `TMLIB.list` (tested).
+- A4 reports (`.pg.anr.obr`): the school report is anonymous (no names, classes or comments) and warns when it covers < 3 teachers; the coaching report adds the signature image only when that teacher prints their own.
+- Verified: tests `bad 0`; headless Chrome with fake Firebase (Admin, ប្រធាន, teacher; desktop and 390 px; print and PDF). Not tested: Safari, real phone, real data. Guide book not updated.
 
 ### ✅ p24 official A4 reports (2026-12-11) — `analysis.js`, `style.css`, `index.html`, `tests/analysis.js`, `sw.js` v281
 - «🖨️ របាយការណ៍ថ្នាក់ (A4)» (`#anPr`; page 1 overview, page 2+ student list) and «🖨️ របាយការណ៍សិស្ស (A4)» in the student dialog (1 page; the dialog closes before `doPrint`). Pure builders `ANX.classReportHtml` / `studentReportHtml`; signature right = `SCHX.getSig` of the selected teacher, left has no name.
