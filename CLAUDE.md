@@ -75,11 +75,16 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase D1b-4 — **Phase D1 complete for grade 11** (2026-12-12) — `practice11.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `tests/practice.js`, `sw.js` v310
+- 60 forms, 3 each (suffix `a/b/c` = keys 1/2/3): 81 (all 9 leaf points: `s81_dr ln pn dt il is ll lp pq`) · 82·2 `s82_lp` · 83·4–6 `s83_mp/pp/dh` · 84·1,4,6 `s84_vd/dp/sp` · 85·1–3,5 `s85_ov/pv/ap/tp`. No figures.
+- All 25 grade 11 lessons are mapped and `EMPTY11` is empty. The 12 old solid-volume forms of lesson 81 stay unmapped (whole-lesson draws only; listed in `FREE` in `tests/practice.js`).
+- 400 samples per form passed their `chk` (one-off script): 0 wrong. Tests `bad 0`; no browser/KaTeX/print test; new Khmer wording not yet reviewed (especially lesson 81 counting/position questions).
+
 ### ✅ Exam by sub-point, Phase D1b-3: 33 grade 11 forms (2026-12-12) — `practice11.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v309
 - 3 forms each (suffix or order = keys 1/2/3): 12·3 · 13·3 · 14·4 `s14_pr*` · 14·5 `s14_df*` · 15·3 `s15_sn*` · 15·4 `s15_c2*` · 16·2 `s16_p*` · 63·1.1–1.3 `s63_ex*/ss*/ev*` · 63·3.1 `s63_pm*`. No figures.
 - 400 samples per form passed their `chk` (one-off script): 0 wrong. Tests `bad 0`; no browser/KaTeX/print test; new Khmer wording not yet reviewed.
 - Helper names in `practice11.js` share one scope: a second `sn` overwrote the sine helper (caught by `tests/pexam.js`/`trig11.js`; renamed `snT`).
-- 11 points in mapped lessons still have no forms (`EMPTY11`). **Next:** D1b-4 = 82–85.
+- 11 points in mapped lessons still have no forms (`EMPTY11`). D1b-4 is done (above).
 
 ### ✅ Exam by sub-point, Phase D1b-2: 24 grade 11 forms (2026-12-12) — `practice11.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v308
 - 3 forms each (suffix `a/b/c` = keys 1/2/3): 31·4 `s31_gr` · 32·3 `s32_tr` · 33·1 `s33_ec` · 33·2 `s33_es` · 34·3 `s34_gr` · 52·5 `s52_fl` · 53·2 `s53_bq` · 53·3 `s53_hy`. No figures (31·4 and 34·3 describe graph features in words).

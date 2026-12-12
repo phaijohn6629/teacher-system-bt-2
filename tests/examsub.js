@@ -27,10 +27,10 @@ eq(KEYS.filter(function(k){return+k.split("|")[0]===9}),l9,"grade 9 ៖ all 18 l
 /* ថ្នាក់ទី១២ ៖ ទាំង ១៧ មេរៀន · ចំណុចគ្មានទម្រង់ត្រូវតែជាបញ្ជីនេះ */
 var L12=[11,22,23,31,32,41,42,43,51,61,62,71,81,82,83,101,102],EMPTY12=["11|1","23|3","51|2.ក"],e12=[];
 eq(KEYS.filter(function(k){return+k.split("|")[0]===12}),L12.map(function(l){return"12|"+l}),"grade 12 ៖ all 17 lessons mapped");
-/* ថ្នាក់ទី១១ ៖ ២៤ មេរៀន (លើកលែង ៨១) · ចំណុចគ្មានទម្រង់ត្រូវតែជាបញ្ជីនេះ */
-var L11=[11,12,13,14,15,16,21,22,31,32,33,34,35,51,52,53,61,62,63,71,82,83,84,85],e11=[];
-var EMPTY11="82|2 83|4 83|5 83|6 84|1 84|4 84|6 85|1 85|2 85|3 85|5".split(" ");
-eq(KEYS.filter(function(k){return+k.split("|")[0]===11}),L11.map(function(l){return"11|"+l}),"grade 11 ៖ 24 lessons mapped, 81 not");
+/* ថ្នាក់ទី១១ ៖ ២៥ មេរៀន · ចំណុចគ្មានទម្រង់ត្រូវតែជាបញ្ជីនេះ */
+var L11=[11,12,13,14,15,16,21,22,31,32,33,34,35,51,52,53,61,62,63,71,81,82,83,84,85],e11=[];
+var EMPTY11=[];
+eq(KEYS.filter(function(k){return+k.split("|")[0]===11}),L11.map(function(l){return"11|"+l}),"grade 11 ៖ all 25 lessons mapped");
 L11.forEach(function(l){PTMAP.list(11,l).forEach(function(r){if(!PTMAP.get(11,l,r.k))e11.push(l+"|"+r.k)})});
 eq(e11,EMPTY11,"grade 11 ៖ points without any form");
 eq(KEYS.length,l9.length+K10.length+L11.length+L12.length,"no other grade is mapped yet");
@@ -48,7 +48,7 @@ Object.keys(OLD_PTK).forEach(function(key){var ls=+key.split("|")[1],all={};
     ok(keys.length>0,key+" s.pt="+p+" translates");
     words(OLD_PTK[key][p]).forEach(function(z){all[z]=1;ok(set[z]||(MOVED[key]||[]).indexOf(z)>=0,key+" s.pt="+p+" keeps form "+z+" → "+keys)})});
   Object.keys(all).forEach(function(z){ok(!!PTMAP.set(10,ls,PTMAP.list(10,ls).map(function(r){return r.k}))[z],key+" "+z+" still selectable")})});
-eq(PTMAP.legacy(10,11,0),[],"no legacy point");eq(PTMAP.legacy(11,81,2),[],"unmapped lesson has no legacy point");eq(PTMAP.legacy(10,11,99),[],"unknown legacy point");
+eq(PTMAP.legacy(10,11,0),[],"no legacy point");eq(PTMAP.legacy(11,99,2),[],"unmapped lesson has no legacy point");eq(PTMAP.legacy(10,11,99),[],"unknown legacy point");
 eq(E_.subOf(9,{ls:1,lv:2,sub:["9","3","1","2"]}),["3","1","2"],"grade 9 unknown keys are dropped, saved order kept");
 eq(E_.subOf(9,{ls:5,lv:2,sub:["1","2"]}),["2"],"grade 9 point without forms is dropped");
 eq(E_.subOf(9,{ls:1,lv:"t:x",sub:["1"]}),[],"grade 9 exam templates ignore sub-points");
@@ -116,7 +116,7 @@ var h=E_.subHtml(10,E_.X.E.secs[0],0),rows=PTMAP.list(10,11);
 eq((h.match(/data-sub=/g)||[]).length,rows.length,"one checkbox per curriculum point");
 ok(/data-sub='0\|1\.ក' checked/.test(h),"ticked point is checked");ok(/<details class=ex-sub data-subsec=0>/.test(h),"collapsed by default");
 ok(E_.subHtml(10,{ls:22,lv:2},0).indexOf("disabled")>0,"point without any form is disabled");
-eq(E_.subHtml(11,{ls:81,lv:2},0),"","unmapped lesson shows no checklist");
+eq(E_.subHtml(11,{ls:99,lv:2},0),"","unmapped lesson shows no checklist");
 ok((E_.subHtml(11,{ls:63,lv:2},0).match(/data-sub=/g)||[]).length===PTMAP.list(11,63).length,"grade 11 checklist has one box per point");
 ok((E_.subHtml(12,{ls:11,lv:2},0).match(/data-sub=/g)||[]).length===PTMAP.list(12,11).length,"grade 12 checklist has one box per point");
 eq(E_.subOf(12,{ls:11,lv:"t:x",sub:["2"]}),[],"grade 12 exam templates ignore sub-points");

@@ -1187,5 +1187,156 @@ vx(63,3,[function(){var b=ri(2,4),g=ri(2,3),n=b+g,x=fr(fact(g)*fact(b+1),fact(n)
   return KC("s63_pmc","សិស្សប្រុស $"+b+"$ នាក់ និងសិស្សស្រី $"+g+"$ នាក់ អង្គុយតម្រៀបជាជួរដោយចៃដន្យ ។ រកប្រូបាប ៖ (ក) សិស្សស្រីអង្គុយជាប់គ្នាទាំងអស់ (ខ) ចុងទាំងសងខាងជាសិស្សប្រុស",[A(x.s,x.t,"num","ក ="),A(y.s,y.t,"num","ខ =")],"(ក) $\\dfrac{"+g+"!\\cdot "+(b+1)+"!}{"+n+"!}="+x.t+"$ (ខ) $\\dfrac{A_{"+b+"}^2\\cdot "+(n-2)+"!}{"+n+"!}="+y.t+"$",
     function(v){return near(v[0],perms(n,function(p){var pos=p.map(function(z,i){return z>=b?i:-1}).filter(function(i){return i>=0});return pos[pos.length-1]-pos[0]===g-1}))&&near(v[1],perms(n,function(p){return p[0]<b&&p[n-1]<b}))})}]);
 
+/* ===== D1b-4 ៖ ៨១ (ចំណុចទាំង ៩) · ៨២·២ · ៨៣·៤–៦ · ៨៤·១,៤,៦ · ៨៥·១–៣,៥ · a/b/c = កម្រិត ១/៣/៥ ===== */
+(function(){
+function N(v,l){return A(v,null,"num",l||"=")}
+function F(f,l){return A(f.s,f.t,"num",l||"=")}
+function nums(a){return function(v){return a.length===v.length&&a.every(function(x,i){return Math.abs(v[i]-x)<1e-9})}}
+function add(l,a,b,c){vx(l,1,[a]);vx(l,2,[b]);vx(l,3,[c])}
+function rv(k){return[ri(-k,k),ri(-k,k),ri(-k,k)]}
+function co3(P,l){return[N(P[0],"x ="),N(P[1],"y ="),N(P[2],"z =")]}
+function ijk(P){return co(P[0],"\\vec i",true)+co(P[1],"\\vec j")+co(P[2],"\\vec k")}
+function nzv(k){return[nz(-k,k),nz(-k,k),nz(-k,k)]}
+/* ចំណុចកំពូល និងទ្រនុងនៃប្រអប់ ABCD.EFGH */
+var VN="ABCDEFGH",VP=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],ED="AB BC CD DA EF FG GH HE AE BF CG DH".split(" ");
+function dirOf(e){var p=VP[VN.indexOf(e[0])],q=VP[VN.indexOf(e[1])];return[0,1,2].map(function(i){return Math.abs(q[i]-p[i])}).join("")}
+function rel(e,f){if(dirOf(e)===dirOf(f))return 0;return f.indexOf(e[0])>=0||f.indexOf(e[1])>=0?1:2}   /* ស្រប · ប្រសព្វ · មិនរួមប្លង់ */
+function subsets(n,k){var out=[];(function go(s,a){if(a.length===k){out.push(a);return}for(var i=s;i<n;i++)go(i+1,a.concat(i))})(0,[]);return out}
+/* ៨១·១ ការគូសរូបក្នុងលំហ */
+add(81,
+ function(){var n=ri(3,10);return KC("s81_dra","គូសព្រីសដែលមានបាតជាពហុកោណ $"+n+"$ ជ្រុង ។ រកចំនួនកំពូល ទ្រនុង និងមុខ",[N(2*n,"កំពូល ="),N(3*n,"ទ្រនុង ="),N(n+2,"មុខ =")],"កំពូល $2\\cdot "+n+"$ · ទ្រនុង $3\\cdot "+n+"$ · មុខ $"+n+"+2$",function(v){return v[0]-v[1]+v[2]===2&&v[0]===2*n})},
+ function(){var n=ri(3,12);return KC("s81_drb","គូសពីរ៉ាមីតដែលមានបាតជាពហុកោណ $"+n+"$ ជ្រុង ។ រកចំនួនកំពូល ទ្រនុង និងមុខ",[N(n+1,"កំពូល ="),N(2*n,"ទ្រនុង ="),N(n+1,"មុខ =")],"កំពូល $"+n+"+1$ · ទ្រនុង $2\\cdot "+n+"$ · មុខ $"+n+"+1$",function(v){return v[0]-v[1]+v[2]===2&&v[1]===2*n})},
+ function(){var n=ri(5,15);return KC("s81_drc","ព្រីសមួយមានទ្រនុង $"+(3*n)+"$ ។ រកចំនួនជ្រុងនៃបាត ចំនួនមុខ និងចំនួនកំពូល",[N(n,"ជ្រុងបាត ="),N(n+2,"មុខ ="),N(2*n,"កំពូល =")],"$3n="+(3*n)+"$ ⇒ $n="+n+"$",function(v){return 3*v[0]===3*n&&v[1]===v[0]+2&&v[2]===2*v[0]})});
+/* ៨១·២.១ ស្វ័យសត្យបន្ទាត់ */
+add(81,
+ function(){var n=ri(4,12);return KC("s81_lna","ក្នុងលំហមានចំណុច $"+n+"$ ដែលគ្មានបីចំណុចណារត់ត្រង់គ្នា ។ តើកំណត់បានបន្ទាត់ប៉ុន្មាន?",[N(cnk(n,2))],"ពីរចំណុចផ្សេងគ្នាកំណត់បានបន្ទាត់តែមួយ ⇒ $C_{"+n+"}^{2}="+cnk(n,2)+"$",nums([subsets(n,2).length]))},
+ function(){var n=ri(6,12),k=ri(3,5),r=cnk(n,2)-cnk(k,2)+1;return KC("s81_lnb","ក្នុងលំហមានចំណុច $"+n+"$ ដែលក្នុងនោះ $"+k+"$ ចំណុចរត់ត្រង់គ្នា (ក្រៅពីនោះគ្មានបីចំណុចណារត់ត្រង់គ្នាទេ) ។ តើកំណត់បានបន្ទាត់ផ្សេងគ្នាប៉ុន្មាន?",[N(r)],"$C_{"+n+"}^{2}-C_{"+k+"}^{2}+1="+r+"$",
+   function(v){var s={};subsets(n,2).forEach(function(p){s[p[1]<k?"d":p.join()]=1});return v[0]===Object.keys(s).length})},
+ function(){var n=ri(6,20);return KC("s81_lnc","ចំណុច $n$ ក្នុងលំហ (គ្មានបីចំណុចណារត់ត្រង់គ្នា) កំណត់បានបន្ទាត់ $"+cnk(n,2)+"$ ។ រក $n$",[N(n,"n =")],"$\\dfrac{n(n-1)}{2}="+cnk(n,2)+"$ ⇒ $n="+n+"$",function(v){return v[0]*(v[0]-1)/2===cnk(n,2)&&v[0]>0})});
+/* ៨១·២.២ ស្វ័យសត្យប្លង់ */
+add(81,
+ function(){var n=ri(4,10);return KC("s81_pna","ក្នុងលំហមានចំណុច $"+n+"$ ដែលគ្មានបួនចំណុចណាស្ថិតក្នុងប្លង់តែមួយ ។ តើកំណត់បានប្លង់ប៉ុន្មាន?",[N(cnk(n,3))],"បីចំណុចមិនរត់ត្រង់គ្នាកំណត់បានប្លង់តែមួយ ⇒ $C_{"+n+"}^{3}="+cnk(n,3)+"$",nums([subsets(n,3).length]))},
+ function(){var k=ri(4,6),n=k+ri(2,5),r=cnk(n,3)-cnk(k,3)+1;return KC("s81_pnb","ក្នុងលំហមានចំណុច $"+n+"$ ដែលគ្មានបីចំណុចណារត់ត្រង់គ្នា ហើយមាន $"+k+"$ ចំណុចរួមប្លង់ (ក្រៅពីនោះគ្មានបួនចំណុចណារួមប្លង់ទេ) ។ តើកំណត់បានប្លង់ផ្សេងគ្នាប៉ុន្មាន?",[N(r)],"$C_{"+n+"}^{3}-C_{"+k+"}^{3}+1="+r+"$",
+   function(v){var s={};subsets(n,3).forEach(function(p){s[p[2]<k?"q":p.join()]=1});return v[0]===Object.keys(s).length})},
+ function(){var n=ri(5,12);return KC("s81_pnc","ចំណុច $n$ ក្នុងលំហ (គ្មានបួនចំណុចណារួមប្លង់) កំណត់បានប្លង់ $"+cnk(n,3)+"$ ។ រក $n$",[N(n,"n =")],"$\\dfrac{n(n-1)(n-2)}{6}="+cnk(n,3)+"$ ⇒ $n="+n+"$",function(v){return v[0]*(v[0]-1)*(v[0]-2)/6===cnk(n,3)&&v[0]>2})});
+/* ៨១·២.៣ ការកំណត់ប្លង់ */
+add(81,
+ function(){var n=ri(2,12);return KC("s81_dta","គេឱ្យបន្ទាត់ $(D)$ មួយ និងចំណុច $"+n+"$ នៅក្រៅ $(D)$ ដែលគ្មានពីរចំណុចណាស្ថិតក្នុងប្លង់តែមួយជាមួយ $(D)$ ។ តើ $(D)$ និងចំណុចទាំងនោះកំណត់បានប្លង់ប៉ុន្មាន?",[N(n)],"បន្ទាត់មួយ និងចំណុចមួយនៅក្រៅវា កំណត់បានប្លង់តែមួយ ⇒ $"+n+"$",nums([n]))},
+ function(){var n=ri(3,10);return KC("s81_dtb","បន្ទាត់ $"+n+"$ កាត់តាមចំណុច $O$ តែមួយ ដោយគ្មានបីបន្ទាត់ណារួមប្លង់ ។ តើបន្ទាត់ទាំងនេះកំណត់បានប្លង់ប៉ុន្មាន?",[N(cnk(n,2))],"បន្ទាត់ប្រសព្វគ្នាពីរកំណត់បានប្លង់តែមួយ ⇒ $C_{"+n+"}^{2}="+cnk(n,2)+"$",nums([subsets(n,2).length]))},
+ function(){var n=ri(5,10),k=ri(3,4),r=cnk(n,2)-cnk(k,2)+1;return KC("s81_dtc","បន្ទាត់ $"+n+"$ កាត់តាមចំណុច $O$ តែមួយ ដែលក្នុងនោះ $"+k+"$ បន្ទាត់រួមប្លង់ (ក្រៅពីនោះគ្មានបីបន្ទាត់ណារួមប្លង់ទេ) ។ តើកំណត់បានប្លង់ផ្សេងគ្នាប៉ុន្មាន?",[N(r)],"$C_{"+n+"}^{2}-C_{"+k+"}^{2}+1="+r+"$",
+   function(v){var s={};subsets(n,2).forEach(function(p){s[p[1]<k?"q":p.join()]=1});return v[0]===Object.keys(s).length})});
+/* ៨១·២.៤ បន្ទាត់នៅក្នុងប្លង់ */
+add(81,
+ function(){var n=ri(3,10),pr=Math.random()<.5;return KC("s81_ila",(pr?"ព្រីស":"ពីរ៉ាមីត")+"មួយមានបាតជាពហុកោណ $"+n+"$ ជ្រុង ។ តើមានទ្រនុងប៉ុន្មានស្ថិតនៅក្នុងប្លង់បាត"+(pr?"ក្រោម":"")+"?",[N(n)],"ទ្រនុងដែលចុងទាំងពីរនៅក្នុងប្លង់បាត ស្ថិតក្នុងប្លង់នោះ គឺជ្រុងទាំង $"+n+"$ នៃបាត",nums([n]))},
+ function(){var n=ri(4,9),m=ri(2,6);return KC("s81_ilb","ចំណុច $"+n+"$ ស្ថិតក្នុងប្លង់ $(P)$ និងចំណុច $"+m+"$ ទៀតនៅក្រៅ $(P)$ ដោយគ្មានបីចំណុចណារត់ត្រង់គ្នា ។ តើមានបន្ទាត់កាត់ពីរចំណុច ប៉ុន្មានដែលស្ថិតនៅក្នុង $(P)$?",[N(cnk(n,2))],"បន្ទាត់ស្ថិតក្នុង $(P)$ លុះត្រាតែចំណុចទាំងពីរនៅក្នុង $(P)$ ⇒ $C_{"+n+"}^{2}="+cnk(n,2)+"$",
+   function(v){return v[0]===subsets(n+m,2).filter(function(p){return p[1]<n}).length})},
+ function(){var n=ri(4,9),m=ri(2,6),r=cnk(n+m,2)-cnk(n,2);return KC("s81_ilc","ចំណុច $"+n+"$ ស្ថិតក្នុងប្លង់ $(P)$ និងចំណុច $"+m+"$ ទៀតនៅក្រៅ $(P)$ ដោយគ្មានបីចំណុចណារត់ត្រង់គ្នា ។ តើមានបន្ទាត់កាត់ពីរចំណុច ប៉ុន្មានដែលមិនស្ថិតនៅក្នុង $(P)$?",[N(r)],"$C_{"+(n+m)+"}^{2}-C_{"+n+"}^{2}="+r+"$",
+   function(v){return v[0]===subsets(n+m,2).filter(function(p){return p[1]>=n}).length})});
+/* ៨១·២.៥ ប្រសព្វរវាងបន្ទាត់និងប្លង់ */
+add(81,
+ function(){var n=ri(3,12);return KC("s81_isa","ពីរ៉ាមីតមួយមានបាតជាពហុកោណ $"+n+"$ ជ្រុង ។ តើមានទ្រនុងប៉ុន្មានកាត់ប្លង់បាតត្រង់ចំណុចតែមួយ?",[N(n)],"គឺទ្រនុងចំហៀងទាំង $"+n+"$",nums([n]))},
+ function(){var b=ri(1,6),k=ri(1,5),a=b*ri(2,4),c=k*(a+b),x=k*a;return KC("s81_isb","ចំណុច $A$ និង $B$ នៅសងខាងប្លង់ $(P)$ មានចម្ងាយទៅ $(P)$ រៀងគ្នា $AH="+a+"$ និង $BK="+b+"$ ។ អង្កត់ $[AB]="+c+"$ កាត់ $(P)$ ត្រង់ $I$ ។ គណនា $AI$",[N(x,"AI =")],"$\\dfrac{AI}{IB}=\\dfrac{AH}{BK}$ ⇒ $AI=\\dfrac{"+a+"}{"+(a+b)+"}\\cdot "+c+"="+x+"$",
+   function(v){return Math.abs(v[0]/(c-v[0])-a/b)<1e-9})},
+ function(){var b=ri(1,6),m=ri(2,4),a=b*m,k=ri(2,6),c=k*(a-b),x=k*b;return KC("s81_isc","ចំណុច $A$ និង $B$ នៅខាងតែមួយនៃប្លង់ $(P)$ មានចម្ងាយទៅ $(P)$ រៀងគ្នា $AH="+a+"$ និង $BK="+b+"$ ហើយ $AB="+c+"$ ។ បន្ទាត់ $(AB)$ កាត់ $(P)$ ត្រង់ $I$ ។ គណនា $BI$",[N(x,"BI =")],"$\\dfrac{IB}{IA}=\\dfrac{BK}{AH}$ ⇒ $\\dfrac{BI}{BI+"+c+"}=\\dfrac{"+b+"}{"+a+"}$ ⇒ $BI="+x+"$",
+   function(v){return Math.abs(v[0]/(v[0]+c)-b/a)<1e-9})});
+/* ៨១·៣.១ ទីតាំងរវាងបន្ទាត់ពីរ */
+add(81,
+ function(){var e=pick(ED),t=ri(0,2),W=["ស្របនឹង","ប្រសព្វ","មិនរួមប្លង់ជាមួយ"],r=[3,4,4][t];return KC("s81_lla","ក្នុងប្រអប់ $ABCD.EFGH$ (បាត $ABCD$ · $AE,BF,CG,DH$ ជាទ្រនុងឈរ) តើមានទ្រនុងប៉ុន្មាន "+W[t]+"ទ្រនុង $["+e+"]$?",[N(r)],"រាប់លើរូប ៖ $"+ED.filter(function(f){return f!==e&&rel(e,f)===t}).map(function(f){return f}).join(",\\ ")+"$",
+   function(v){return v[0]===ED.filter(function(f){return f!==e&&rel(e,f)===t}).length})},
+ function(){var n=ri(3,12);return KC("s81_llb","ពីរ៉ាមីត $S.A_1A_2\\cdots A_{"+n+"}$ ។ តើមានទ្រនុងបាតប៉ុន្មានដែលមិនរួមប្លង់ជាមួយទ្រនុង $[SA_1]$?",[N(n-2)],"ទ្រនុងបាតដែលមិនកាត់ $A_1$ ⇒ $"+n+"-2="+(n-2)+"$",nums([n-2]))},
+ function(){var n=ri(3,10),r=n*(n-2);return KC("s81_llc","ពីរ៉ាមីតមួយមានបាតជាពហុកោណប៉ោង $"+n+"$ ជ្រុង ។ តើមានគូទ្រនុងមិនរួមប្លង់ប៉ុន្មានគូ?",[N(r)],"ទ្រនុងចំហៀងនីមួយៗ មិនរួមប្លង់ជាមួយទ្រនុងបាត $"+(n-2)+"$ ⇒ $"+n+"\\cdot "+(n-2)+"="+r+"$",
+   function(v){var c=0;for(var i=0;i<n;i++)for(var j=0;j<n;j++)if(j!==i&&(j+1)%n!==i)c++;return v[0]===c})});
+/* ៨១·៣.២ ទីតាំងរវាងបន្ទាត់និងប្លង់ */
+add(81,
+ function(){var F6=pick(["ABCD","EFGH","ABFE","BCGF","CDHG","DAEH"]),c=[0,0,0];ED.forEach(function(e){var h=(F6.indexOf(e[0])>=0)+(F6.indexOf(e[1])>=0);c[h===2?0:h===0?1:2]++});
+   return KC("s81_lpa","ក្នុងប្រអប់ $ABCD.EFGH$ (បាត $ABCD$ · $AE,BF,CG,DH$ ជាទ្រនុងឈរ) ចំពោះប្លង់ $("+F6+")$ ៖ រកចំនួនទ្រនុងដែលស្ថិតក្នុងប្លង់ · ស្របនឹងប្លង់ · កាត់ប្លង់",[N(4,"ក្នុងប្លង់ ="),N(4,"ស្រប ="),N(4,"កាត់ =")],"ទ្រនុង $12$ ចែកជា $4+4+4$",nums(c))},
+ function(){var n=ri(3,10),t=ri(0,1),B=t?"លើ":"ក្រោម";return KC("s81_lpb","ព្រីសមួយមានបាតជាពហុកោណ $"+n+"$ ជ្រុង ។ ចំពោះប្លង់បាត"+B+" ៖ រកចំនួនទ្រនុងដែលស្ថិតក្នុងប្លង់ · ស្របនឹងប្លង់ · កាត់ប្លង់",[N(n,"ក្នុងប្លង់ ="),N(n,"ស្រប ="),N(n,"កាត់ =")],"ជ្រុងបាត"+B+" $"+n+"$ · ជ្រុងបាតម្ខាងទៀត $"+n+"$ · ទ្រនុងចំហៀង $"+n+"$",function(v){return v[0]+v[1]+v[2]===3*n&&v[0]===v[1]})},
+ function(){var n=ri(3,8),c=cnk(n,2);return KC("s81_lpc","ព្រីសមួយមានបាតជាពហុកោណប៉ោង $"+n+"$ ជ្រុង ។ ក្នុងចំណោមបន្ទាត់កាត់តាមកំពូលពីរនៃព្រីស ចំពោះប្លង់បាតក្រោម ៖ រកចំនួនបន្ទាត់ដែលស្ថិតក្នុងប្លង់ · ស្របនឹងប្លង់ · កាត់ប្លង់",[N(c,"ក្នុងប្លង់ ="),N(c,"ស្រប ="),N(n*n,"កាត់ =")],"ក្នុងប្លង់ $C_{"+n+"}^2="+c+"$ · ស្រប (នៅបាតលើ) $"+c+"$ · កាត់ $"+n+"\\cdot "+n+"="+(n*n)+"$",
+   function(v){var a=[0,0,0];subsets(2*n,2).forEach(function(p){a[p[1]<n?0:p[0]>=n?1:2]++});return nums(a)(v)})});
+/* ៨១·៣.៣ ទីតាំងរវាងប្លង់ពីរ */
+add(81,
+ function(){var n=ri(3,10),r=cnk(n+1,2);return KC("s81_pqa","ពីរ៉ាមីតមួយមានបាតជាពហុកោណនិយ័ត $"+n+"$ ជ្រុង ។ ប្លង់នៃមុខរបស់វាបង្កើតបានគូប្លង់ប្រសព្វគ្នាប៉ុន្មានគូ?",[N(r)],"មុខ $"+(n+1)+"$ ហើយគ្មានមុខពីរណាស្របគ្នាទេ ⇒ $C_{"+(n+1)+"}^2="+r+"$",nums([subsets(n+1,2).length]))},
+ function(){var n=2*ri(2,6),p=n/2+1,r=cnk(n+2,2)-p;return KC("s81_pqb","ព្រីសនិយ័តមួយមានបាតជាពហុកោណនិយ័ត $"+n+"$ ជ្រុង ។ ក្នុងចំណោមប្លង់នៃមុខ រកចំនួនគូប្លង់ស្របគ្នា និងចំនួនគូប្លង់ប្រសព្វគ្នា",[N(p,"ស្រប ="),N(r,"ប្រសព្វ =")],"ស្រប ៖ បាត $1$ គូ និងមុខចំហៀងទល់គ្នា $"+(n/2)+"$ គូ · ប្រសព្វ $C_{"+(n+2)+"}^2-"+p+"="+r+"$",
+   function(v){var c=0;subsets(n+2,2).forEach(function(q){if((q[0]<n&&q[1]<n&&q[1]-q[0]===n/2)||q[0]===n)c++});return v[0]===c&&v[1]===cnk(n+2,2)-c})},
+ function(){var k=ri(2,7),m=ri(2,7);return KC("s81_pqc","ប្លង់ $"+k+"$ ស្របគ្នា ត្រូវកាត់ដោយប្លង់ $"+m+"$ ផ្សេងទៀតដែលស្របគ្នា (ប្លង់ក្រុមទី២ មិនស្របនឹងក្រុមទី១) ។ រកចំនួនបន្ទាត់ប្រសព្វ និងចំនួនផ្នែកនៃលំហដែលត្រូវបានចែក",[N(k*m,"បន្ទាត់ ="),N((k+1)*(m+1),"ផ្នែក =")],"បន្ទាត់ $"+k+"\\cdot "+m+"$ · ផ្នែក $("+k+"+1)("+m+"+1)$",function(v){return v[0]===k*m&&v[1]-v[0]===k+m+1})});
+/* ៨២·២ បន្ទាត់ស្របនឹងប្លង់ */
+add(82,
+ function(){var a=ri(1,6),b=ri(1,6),k=ri(1,4),c=k*(a+b);return KC("s82_lpa","ក្នុងចតុមុខ $ABCD$ ចំណុច $M\\in[AB]$ និង $N\\in[AC]$ ដោយ $(MN)\\parallel(BCD)$ ។ គេឱ្យ $AM="+a+"$ , $MB="+b+"$ , $BC="+c+"$ ។ គណនា $MN$",[N(k*a,"MN =")],"$(MN)\\parallel(BCD)$ ⇒ $MN\\parallel BC$ ⇒ $\\dfrac{MN}{BC}=\\dfrac{AM}{AB}$ ⇒ $MN="+(k*a)+"$",
+   function(v){return Math.abs(v[0]/c-a/(a+b))<1e-9})},
+ function(){var a=ri(2,6),b=ri(2,6),k=ri(1,4),j=ri(1,3),AB=k*(a+b),AC=j*(a+b);return KC("s82_lpb","ក្នុងចតុមុខ $ABCD$ ចំណុច $M\\in[AB]$ និង $N\\in[AC]$ ដោយ $(MN)\\parallel(BCD)$ ។ គេឱ្យ $AB="+AB+"$ , $AM="+(k*a)+"$ , $AC="+AC+"$ ។ គណនា $NC$",[N(j*b,"NC =")],"$MN\\parallel BC$ ⇒ $\\dfrac{AN}{AC}=\\dfrac{AM}{AB}$ ⇒ $AN="+(j*a)+"$ ⇒ $NC="+(j*b)+"$",
+   function(v){return Math.abs((AC-v[0])/AC-k*a/AB)<1e-9})},
+ function(){var m=ri(1,4),n=ri(1,4),p=ri(1,4),q=ri(1,4),AC=p*(m+n),BD=q*(m+n),r=2*(p*n+q*m);return KC("s82_lpc","ក្នុងចតុមុខ $ABCD$ មាន $AC="+AC+"$ , $BD="+BD+"$ ។ $M\\in[AB]$ ដោយ $\\dfrac{AM}{MB}=\\dfrac{"+m+"}{"+n+"}$ ។ ប្លង់កាត់តាម $M$ ស្របនឹង $(AC)$ និង $(BD)$ បានមុខកាត់ជាប្រលេឡូក្រាម ។ គណនាបរិមាត្រមុខកាត់",[N(r,"P =")],"ជ្រុង $=AC\\cdot\\dfrac{MB}{AB}="+(p*n)+"$ និង $BD\\cdot\\dfrac{AM}{AB}="+(q*m)+"$ ⇒ $P="+r+"$",
+   function(v){return Math.abs(v[0]-2*(AC*n+BD*m)/(m+n))<1e-9})});
+/* ៨៣·៤ ប្លង់មេដ្យាទ័រ */
+add(83,
+ function(){var T=pick(TR);return KC("s83_mpa","$M$ ស្ថិតក្នុងប្លង់មេដ្យាទ័រនៃ $[AB]$ ដែលមានចំណុចកណ្ដាល $I$ ។ គេឱ្យ $AB="+(2*T[0])+"$ , $MI="+T[1]+"$ ។ គណនា $MA$ និង $MB$",[N(T[2],"MA ="),N(T[2],"MB =")],"$MI\\perp AB$ ⇒ $MA=\\sqrt{"+T[0]+"^2+"+T[1]+"^2}="+T[2]+"=MB$",function(v){return v[0]===v[1]&&v[0]*v[0]===T[0]*T[0]+T[1]*T[1]})},
+ function(){var T=pick(TR),k=ri(1,3),h=k*T[0],m=k*T[1],s=k*T[2];return KC("s83_mpb","$M$ ស្ថិតក្នុងប្លង់មេដ្យាទ័រនៃ $[AB]$ ។ គេឱ្យ $MA="+s+"$ , $AB="+(2*h)+"$ ។ គណនាចម្ងាយពី $M$ ទៅចំណុចកណ្ដាល $I$ នៃ $[AB]$",[N(m,"MI =")],"$MI=\\sqrt{"+s+"^2-"+h+"^2}="+m+"$",function(v){return v[0]*v[0]+h*h===s*s})},
+ function(){var x=ri(-5,5),p=nz(-5,5),q=nz(-5,5),r=nz(-5,5);while(q===p)q=nz(-5,5);var P=[x+p,q,r],R=[x+q,pick([1,-1])*r,pick([1,-1])*p];
+   return KC("s83_mpc","រកចំណុច $M(x;0;0)$ ដែលស្ថិតក្នុងប្លង់មេដ្យាទ័រនៃ $[AB]$ ដោយ $A"+v3(P)+"$ , $B"+v3(R)+"$",[N(x,"x =")],"$MA^2=MB^2$ ⇒ $x="+x+"$",
+   function(v){function d(Z){return Math.pow(v[0]-Z[0],2)+Z[1]*Z[1]+Z[2]*Z[2]}return d(P)===d(R)&&P[0]!==R[0]})});
+/* ៨៣·៥ ប្លង់កែង */
+add(83,
+ function(){var T=pick(TR);return KC("s83_ppa","ប្លង់ $(P)\\perp(Q)$ ប្រសព្វគ្នាតាមបន្ទាត់ $\\Delta$ ។ $H\\in\\Delta$ , $A\\in(P)$ , $B\\in(Q)$ ដោយ $AH\\perp\\Delta$ , $BH\\perp\\Delta$ , $AH="+T[0]+"$ , $BH="+T[1]+"$ ។ គណនា $AB$",[N(T[2],"AB =")],"$AH\\perp(Q)$ ⇒ $AH\\perp HB$ ⇒ $AB="+T[2]+"$",function(v){return v[0]*v[0]===T[0]*T[0]+T[1]*T[1]})},
+ function(){var q=pick(QD);return KC("s83_ppb","ប្លង់ $(P)\\perp(Q)$ ប្រសព្វគ្នាតាម $\\Delta$ ។ $A\\in(P)$ , $B\\in(Q)$ មានចំណោលកែងលើ $\\Delta$ រៀងគ្នា $H,K$ ដោយ $AH="+q[0]+"$ , $HK="+q[1]+"$ , $KB="+q[2]+"$ ។ គណនា $AB$",[N(q[3],"AB =")],"$AB=\\sqrt{AH^2+HK^2+KB^2}="+q[3]+"$",function(v){return v[0]*v[0]===q[0]*q[0]+q[1]*q[1]+q[2]*q[2]})},
+ function(){var q=pick(QD);return KC("s83_ppc","ប្លង់ $(P)\\perp(Q)$ ប្រសព្វគ្នាតាម $\\Delta$ ។ $A\\in(P)$ , $B\\in(Q)$ មានចំណោលកែងលើ $\\Delta$ រៀងគ្នា $H,K$ ដោយ $AB="+q[3]+"$ , $AH="+q[0]+"$ , $BK="+q[2]+"$ ។ គណនា $HK$",[N(q[1],"HK =")],"$HK=\\sqrt{AB^2-AH^2-BK^2}="+q[1]+"$",function(v){return v[0]*v[0]+q[0]*q[0]+q[2]*q[2]===q[3]*q[3]&&v[0]>0})});
+/* ៨៣·៦ មុំរវាងប្លង់ពីរ */
+add(83,
+ function(){var t=pick([30,45,60]),k=ri(1,8),c=k===1?"":k,d=t===60?c+"\\sqrt3":String(k),m=t===45?c+"\\sqrt2":String(2*k),dv=t===60?k*Math.sqrt(3):k,mv=t===45?k*Math.SQRT2:2*k;
+   return KC("s83_dha","ប្លង់ $(P)$ និង $(Q)$ ប្រសព្វគ្នាតាម $\\Delta$ ។ ចំណុច $M\\in(P)$ មានចម្ងាយ $"+m+"$ ទៅ $\\Delta$ និងចម្ងាយ $"+d+"$ ទៅ $(Q)$ ។ រកមុំស្រួចរវាង $(P)$ និង $(Q)$ (ដឺក្រេ)",[N(t)],"$\\sin\\theta=\\dfrac{"+d+"}{"+m+"}$ ⇒ $\\theta="+t+"^\\circ$",function(v){return Math.abs(Math.sin(v[0]*Math.PI/180)-dv/mv)<1e-9})},
+ function(){var t=pick([30,45,60]),k=ri(1,8),c=k===1?"":k,h=t===30?c+"\\sqrt3":String(k),s=t===60?c+"\\sqrt3":String(k),hv=t===30?k*Math.sqrt(3):k,sv=t===60?k*Math.sqrt(3):k;
+   return KC("s83_dhb","$SA\\perp(ABC)$ , $H\\in(BC)$ ដោយ $AH\\perp BC$ , $AH="+h+"$ , $SA="+s+"$ ។ រកមុំរវាងប្លង់ $(SBC)$ និង $(ABC)$ (ដឺក្រេ)",[N(t)],"$BC\\perp(SAH)$ ⇒ មុំ $=\\widehat{SHA}$ , $\\tan\\widehat{SHA}=\\dfrac{SA}{AH}$ ⇒ $"+t+"^\\circ$",function(v){return Math.abs(Math.tan(v[0]*Math.PI/180)-sv/hv)<1e-9})},
+ function(){var T=pick(TR),sw=Math.random()<.5,m=sw?T[1]:T[0],h=sw?T[0]:T[1],r=fr(m,T[2]);return KC("s83_dhc","ពីរ៉ាមីតនិយ័តបាតការ៉េជ្រុង $"+(2*m)+"$ មានកម្ពស់ $"+h+"$ ។ គណនា $\\cos\\theta$ ដែល $\\theta$ ជាមុំរវាងមុខចំហៀង និងបាត",[F(r,"cos θ =")],"អាប៉ូតែម $=\\sqrt{"+m+"^2+"+h+"^2}="+T[2]+"$ ⇒ $\\cos\\theta=\\dfrac{"+m+"}{"+T[2]+"}"+(r.d===T[2]?"":"="+r.t)+"$",function(v){return Math.abs(v[0]-m/Math.sqrt(m*m+h*h))<1e-9})});
+/* ៨៤·១ វ៉ិចទ័រក្នុងលំហ */
+add(84,
+ function(){var n=ri(3,10);return KC("s84_vda","ក្នុងលំហមានចំណុចផ្សេងគ្នា $"+n+"$ ។ តើមានវ៉ិចទ័រមិនសូន្យប៉ុន្មាន ដែលមានគល់ និងចុងជាចំណុចទាំងនោះ (រាប់តាមគូចំណុចមានលំដាប់)?",[N(n*(n-1))],"$A_{"+n+"}^2="+(n*(n-1))+"$",function(v){var c=0;for(var i=0;i<n;i++)for(var j=0;j<n;j++)if(i!==j)c++;return v[0]===c})},
+ function(){var n=ri(3,10);return KC("s84_vdb","ព្រីសមួយមានបាតជាពហុកោណ $"+n+"$ ជ្រុង $A_1A_2\\cdots$ និង $B_1B_2\\cdots$ (ទ្រនុងចំហៀង $[A_iB_i]$) ។ ក្នុងចំណោមវ៉ិចទ័រ $\\overrightarrow{A_iB_i}$ និង $\\overrightarrow{B_iA_i}$ រកចំនួនវ៉ិចទ័រស្មើ $\\overrightarrow{A_1B_1}$ (រាប់ទាំងវា) និងចំនួនវ៉ិចទ័រផ្ទុយ",[N(n,"ស្មើ ="),N(n,"ផ្ទុយ =")],"ទ្រនុងចំហៀង $"+n+"$ ស្រប និងប្រវែងស្មើគ្នា",nums([n,n]))},
+ function(){var q=pick(QD),a=q[0],b=q[1],c=q[2];return KC("s84_vdc","ក្នុងប្រអប់ចតុកោណកែង $ABCD.EFGH$ មាន $AB="+a+"$ , $AD="+b+"$ , $AE="+c+"$ ។ គណនា $\\|\\overrightarrow{AB}+\\overrightarrow{AD}+\\overrightarrow{AE}\\|$",[N(q[3])],"$\\overrightarrow{AB}+\\overrightarrow{AD}+\\overrightarrow{AE}=\\overrightarrow{AG}$ ⇒ $AG="+q[3]+"$",function(v){return v[0]*v[0]===a*a+b*b+c*c})});
+/* ៨៤·៤ ផលគុណស្កាលែ */
+var CS={0:1,60:.5,90:0,120:-.5,180:-1};
+add(84,
+ function(){var a=2*ri(1,6),b=ri(1,9),t=pick([0,60,90,120,180]),r=a*b*CS[t];return KC("s84_dpa","គេឱ្យ $\\|\\vec u\\|="+a+"$ , $\\|\\vec v\\|="+b+"$ និងមុំរវាងវ៉ិចទ័រ $"+t+"^\\circ$ ។ គណនា $\\vec u\\cdot\\vec v$",[N(r)],"$\\vec u\\cdot\\vec v="+a+"\\cdot "+b+"\\cdot\\cos"+t+"^\\circ="+r+"$",function(v){return Math.abs(v[0]-a*b*Math.cos(t*Math.PI/180))<1e-9})},
+ function(){var a=ri(2,8),b=ri(2,8),t=pick([60,120]),r=a*a+b*b+2*a*b*CS[t];return KC("s84_dpb","គេឱ្យ $\\|\\vec u\\|="+a+"$ , $\\|\\vec v\\|="+b+"$ និងមុំរវាងវ៉ិចទ័រ $"+t+"^\\circ$ ។ គណនា $\\|\\vec u+\\vec v\\|^2$",[N(r)],"$\\|\\vec u\\|^2+2\\vec u\\cdot\\vec v+\\|\\vec v\\|^2="+r+"$",function(v){var h=t*Math.PI/180;return Math.abs(v[0]-(Math.pow(a+b*Math.cos(h),2)+Math.pow(b*Math.sin(h),2)))<1e-9})},
+ function(){var a=2*ri(1,4),b=ri(1,6),t=pick([60,120]),p=ri(2,3),q=ri(2,3),d=a*b*CS[t],r=p*a*a+(1-p*q)*d-q*b*b;return KC("s84_dpc","គេឱ្យ $\\|\\vec u\\|="+a+"$ , $\\|\\vec v\\|="+b+"$ និងមុំរវាងវ៉ិចទ័រ $"+t+"^\\circ$ ។ គណនា $("+p+"\\vec u+\\vec v)\\cdot(\\vec u-"+q+"\\vec v)$",[N(r)],"$="+p+"\\|\\vec u\\|^2+(1-"+(p*q)+")\\vec u\\cdot\\vec v-"+q+"\\|\\vec v\\|^2="+r+"$",
+   function(v){var h=t*Math.PI/180,x=b*Math.cos(h),y=b*Math.sin(h);return Math.abs(v[0]-((p*a+x)*(a-q*x)+y*(-q*y)))<1e-9})});
+/* ៨៤·៦ សមីការស្វ៊ែ */
+function sq(v,a){return"("+v+co(-a,"")+")^2"}
+function sphere(C,r){return sq("x",C[0])+"+"+sq("y",C[1])+"+"+sq("z",C[2])+"="+(r*r)}
+add(84,
+ function(){var C=nzv(6),r=ri(2,9);return KC("s84_spa","រកផ្ចិត និងកាំនៃស្វ៊ែ $"+sphere(C,r)+"$",co3(C).concat([N(r,"r =")]),"ផ្ចិត $"+v3(C)+"$ · $r=\\sqrt{"+(r*r)+"}="+r+"$",function(v){return Math.abs(Math.pow(v[0]+v[3]-C[0],2)+Math.pow(v[1]-C[1],2)+Math.pow(v[2]-C[2],2)-r*r)<1e-9&&v[3]===r})},
+ function(){var C=nzv(5),r=ri(2,8),d=C[0]*C[0]+C[1]*C[1]+C[2]*C[2]-r*r,E="x^2+y^2+z^2"+co(-2*C[0],"x")+co(-2*C[1],"y")+co(-2*C[2],"z")+(d?sg(d,0):"")+"=0";
+   return KC("s84_spb","រកផ្ចិត និងកាំនៃស្វ៊ែ $"+E+"$",co3(C).concat([N(r,"r =")]),"$"+sphere(C,r)+"$",function(v){var P=[v[0]+v[3],v[1],v[2]];return Math.abs(P[0]*P[0]+P[1]*P[1]+P[2]*P[2]-2*(C[0]*P[0]+C[1]*P[1]+C[2]*P[2])+d)<1e-9&&v[3]>0})},
+ function(){var C=rv(4),u=nzv(4),P=[0,1,2].map(function(i){return C[i]-u[i]}),R=[0,1,2].map(function(i){return C[i]+u[i]}),r2=u[0]*u[0]+u[1]*u[1]+u[2]*u[2];
+   return KC("s84_spc","ស្វ៊ែមួយមាន $[AB]$ ជាអង្កត់ផ្ចិត ដោយ $A"+v3(P)+"$ , $B"+v3(R)+"$ ។ រកផ្ចិត និង $r^2$",co3(C).concat([N(r2,"r² =")]),"ផ្ចិតជាចំណុចកណ្ដាល $"+v3(C)+"$ · $r^2="+r2+"$",function(v){function d(Z){return Math.pow(v[0]-Z[0],2)+Math.pow(v[1]-Z[1],2)+Math.pow(v[2]-Z[2],2)}return d(P)===v[3]&&d(R)===v[3]})});
+/* ៨៥·១ វ៉ិចទ័រទីតាំង */
+add(85,
+ function(){var P=nzv(9);return KC("s85_ova","គេឱ្យ $\\overrightarrow{OM}="+ijk(P)+"$ ។ រកកូអរដោនេនៃចំណុច $M$",co3(P),"$M"+v3(P)+"$",nums(P))},
+ function(){var P=nzv(4),R=nzv(4),p=ri(2,3),q=nz(-3,3),M=[0,1,2].map(function(i){return p*P[i]+q*R[i]});
+   return KC("s85_ovb","គេឱ្យ $A"+v3(P)+"$ , $B"+v3(R)+"$ ។ រកចំណុច $M$ ដែល $\\overrightarrow{OM}="+p+"\\overrightarrow{OA}"+(q===1?"+":q===-1?"-":sg(q,0))+"\\overrightarrow{OB}$",co3(M),"$M"+v3(M)+"$",function(v){return[0,1,2].every(function(i){return v[i]-q*R[i]===p*P[i]})})},
+ function(){var q=pick(QD),P=nzv(4),s=[pick([1,-1]),pick([1,-1]),pick([1,-1])],R=[0,1,2].map(function(i){return P[i]+s[i]*q[i]}),D=[0,1,2].map(function(i){return R[i]-P[i]});
+   return KC("s85_ovc","គេឱ្យ $\\overrightarrow{OA}="+ijk(P)+"$ , $\\overrightarrow{AB}="+ijk(D)+"$ ។ រកកូអរដោនេ $B$ និងប្រវែង $AB$",co3(R).concat([N(q[3],"AB =")]),"$\\overrightarrow{OB}=\\overrightarrow{OA}+\\overrightarrow{AB}$ ⇒ $B"+v3(R)+"$ · $AB="+q[3]+"$",function(v){var d=[0,1,2].map(function(i){return v[i]-P[i]});return d.join()===D.join()&&v[3]*v[3]===d[0]*d[0]+d[1]*d[1]+d[2]*d[2]})});
+/* ៨៥·២ វ៉ិចទ័រទីតាំង និងការតាងកូអរដោនេ */
+add(85,
+ function(){var P=nzv(8),D=nzv(6),R=[0,1,2].map(function(i){return P[i]+D[i]});return KC("s85_pva","គេឱ្យ $A"+v3(P)+"$ , $B"+v3(R)+"$ ។ រក $\\overrightarrow{AB}=\\overrightarrow{OB}-\\overrightarrow{OA}$",co3(D),"$\\overrightarrow{AB}"+v3(D)+"$",function(v){return[0,1,2].every(function(i){return P[i]+v[i]===R[i]})})},
+ function(){var m=ri(1,3),n=ri(1,3),P=rv(4),D=nzv(3),R=[0,1,2].map(function(i){return P[i]+(m+n)*D[i]}),M=[0,1,2].map(function(i){return P[i]+m*D[i]});
+   return KC("s85_pvb","គេឱ្យ $A"+v3(P)+"$ , $B"+v3(R)+"$ ។ រកចំណុច $M\\in[AB]$ ដែល $\\dfrac{AM}{MB}=\\dfrac{"+m+"}{"+n+"}$",co3(M),"$\\overrightarrow{OM}=\\dfrac{"+co(n,"\\overrightarrow{OA}",true)+co(m,"\\overrightarrow{OB}")+"}{"+(m+n)+"}$ ⇒ $M"+v3(M)+"$",function(v){return[0,1,2].every(function(i){return Math.abs(n*(v[i]-P[i])-m*(R[i]-v[i]))<1e-9})})},
+ function(){var G=rv(3),P=rv(4),R=rv(4),C=rv(4),D=[0,1,2].map(function(i){return 4*G[i]-P[i]-R[i]-C[i]});
+   return KC("s85_pvc","ចតុមុខ $ABCD$ មាន $A"+v3(P)+"$ , $B"+v3(R)+"$ , $C"+v3(C)+"$ , $D"+v3(D)+"$ ។ រកចំណុច $G$ ដែល $\\overrightarrow{OG}=\\dfrac14(\\overrightarrow{OA}+\\overrightarrow{OB}+\\overrightarrow{OC}+\\overrightarrow{OD})$",co3(G),"$G"+v3(G)+"$",function(v){return[0,1,2].every(function(i){return 4*v[i]===P[i]+R[i]+C[i]+D[i]})})});
+/* ៨៥·៣ អនុវត្តន៍លើរូបធរណីមាត្រ */
+add(85,
+ function(){var P=rv(4),u=nzv(3),k=pick([-2,2,3]),R=[0,1,2].map(function(i){return P[i]+u[i]}),C=[0,1,2].map(function(i){return P[i]+k*u[i]});
+   return KC("s85_apa","គេឱ្យ $A"+v3(P)+"$ , $B"+v3(R)+"$ , $C("+C[0]+";m;n)$ ។ រក $m,n$ ដើម្បីឱ្យ $A,B,C$ រត់ត្រង់គ្នា",[N(C[1],"m ="),N(C[2],"n =")],"$\\overrightarrow{AC}="+k+"\\overrightarrow{AB}$ ⇒ $m="+C[1]+"$ , $n="+C[2]+"$",function(v){var w=[C[0]-P[0],v[0]-P[1],v[1]-P[2]];return w[0]*u[1]===w[1]*u[0]&&w[0]*u[2]===w[2]*u[0]&&w[1]*u[2]===w[2]*u[1]})},
+ function(){var P=rv(4),u=[nz(-4,4),nz(-4,4),ri(-4,4)],w=[nz(-4,4),nz(-4,4),nz(-4,4)],R=[0,1,2].map(function(i){return P[i]+u[i]}),D=[0,1,2].map(function(i){return P[i]+w[i]}),C=[0,1,2].map(function(i){return R[i]+w[i]});
+   return KC("s85_apb","ប្រលេឡូក្រាម $ABCD$ មាន $A"+v3(P)+"$ , $B"+v3(R)+"$ , $D"+v3(D)+"$ ។ រកកំពូល $C$",co3(C),"$\\overrightarrow{OC}=\\overrightarrow{OB}+\\overrightarrow{OD}-\\overrightarrow{OA}$ ⇒ $C"+v3(C)+"$",function(v){return[0,1,2].every(function(i){return v[i]+P[i]===R[i]+D[i]})})},
+ function(){var P=rv(3),u=nzv(3),w=nzv(3),h=nzv(3),R=[0,1,2].map(function(i){return P[i]+u[i]}),D=[0,1,2].map(function(i){return P[i]+w[i]}),E=[0,1,2].map(function(i){return P[i]+h[i]}),G=[0,1,2].map(function(i){return P[i]+u[i]+w[i]+h[i]});
+   return KC("s85_apc","ប្រអប់ទ្រេត $ABCD.EFGH$ មាន $A"+v3(P)+"$ , $B"+v3(R)+"$ , $D"+v3(D)+"$ , $E"+v3(E)+"$ ។ រកកំពូល $G$",co3(G),"$\\overrightarrow{AG}=\\overrightarrow{AB}+\\overrightarrow{AD}+\\overrightarrow{AE}$ ⇒ $G"+v3(G)+"$",function(v){return[0,1,2].every(function(i){return v[i]+2*P[i]===R[i]+D[i]+E[i]})})});
+/* ៨៥·៥ បន្ទាត់កាត់តាមពីរចំណុច */
+add(85,
+ function(){var P=rv(6),D=nzv(6),R=[0,1,2].map(function(i){return P[i]+D[i]});return KC("s85_tpa","បន្ទាត់ $(AB)$ កាត់តាម $A"+v3(P)+"$ , $B"+v3(R)+"$ ។ រកវ៉ិចទ័រប្រាប់ទិស $\\vec u=\\overrightarrow{AB}$",[N(D[0],"a ="),N(D[1],"b ="),N(D[2],"c =")],"$\\vec u"+v3(D)+"$",function(v){return[0,1,2].every(function(i){return P[i]+v[i]===R[i]})})},
+ function(){var P=rv(4),D=nzv(4),t=pick([-3,-2,2,3]),R=[0,1,2].map(function(i){return P[i]+D[i]}),M=[0,1,2].map(function(i){return P[i]+t*D[i]});
+   return KC("s85_tpb","ចំណុច $M("+M[0]+";y;z)$ ស្ថិតលើបន្ទាត់កាត់តាម $A"+v3(P)+"$ និង $B"+v3(R)+"$ ។ រក $y,z$",[N(M[1],"y ="),N(M[2],"z =")],"$x="+P[0]+co(D[0],"t")+"="+M[0]+"$ ⇒ $t="+t+"$",function(v){var s=(M[0]-P[0])/D[0];return v[0]===P[1]+s*D[1]&&v[1]===P[2]+s*D[2]})},
+ function(){var H=[ri(-5,5),ri(-5,5),0],D=nzv(4),t=pick([-2,-1,1,2]),P=[0,1,2].map(function(i){return H[i]-t*D[i]}),R=[0,1,2].map(function(i){return P[i]+D[i]});
+   return KC("s85_tpc","បន្ទាត់កាត់តាម $A"+v3(P)+"$ និង $B"+v3(R)+"$ ប្រសព្វប្លង់ $(xOy)$ ត្រង់ចំណុច $I$ ។ រកកូអរដោនេ $I$",co3(H),"$z=0$ ⇒ $t="+t+"$ ⇒ $I"+v3(H)+"$",function(v){var s=-P[2]/(R[2]-P[2]);return v[2]===0&&v[0]===P[0]+s*(R[0]-P[0])&&v[1]===P[1]+s*(R[1]-P[1])})});
+})();
+
 X.reg(11,{les:LES,G:G});
 })();
