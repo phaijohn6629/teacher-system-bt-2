@@ -184,25 +184,23 @@ eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1&p=3","mapped sub-t
 eq(A.practiceUrl(10,11,"review",0),"practice.html#g=10&l=11&v=5","no sub-topic → whole lesson");
 eq(A.practiceUrl(12,22,"fail",1),"practice.html#g=12&l=22&v=1","unmapped lesson → whole lesson");
 eq(A.practiceUrl(10,11,"fail",9),"practice.html#g=10&l=11&v=1","unknown sub-topic → whole lesson");
+/* លេខចំណុចកម្រិតទី១ ត្រូវដូច CUR[g].W (ដូច q.pt) · ពិនិត្យលម្អិត key/kd នៅ tests/examsub.js */
 load("khcal.js");[7,8,9,10].forEach(function(g){load("curriculum"+g+".js")});
-var ex=read("exam.js");eval(ex.slice(ex.indexOf("var PTK="),ex.indexOf("function ptSet")));
 function curPts(g,l){var o={};(CUR[g].W||[]).forEach(function(w){(w.x||[]).forEach(function(s){if(s.t!=="L"||+s.n!==l)return;(s.s||[]).forEach(function(t){var m=/^\s*(\d+)\s*[.)]\s*(.+)$/.exec(t);if(m&&!o[m[1]])o[m[1]]=m[2].trim()})})});return o}
-eq(Object.keys(PTMAP.T).sort(),Object.keys(PTK).sort(),"same lessons as the exam form map");
+function top1(key){var p=key.split("|");return PTMAP.list(+p[0],+p[1]).filter(function(r){return r.d===1})}
 Object.keys(PTMAP.T).forEach(function(key){
-  var g=+key.split("|")[0],l=+key.split("|")[1],M0=PTMAP.T[key],C=curPts(g,l),mine=[],theirs=[];
-  eq(Object.keys(M0),Object.keys(C),key+" numbered like the curriculum (and q.pt)");
-  Object.keys(M0).forEach(function(p){eq(M0[p].n,C[p],key+"#"+p+" name matches curriculum");mine=mine.concat(M0[p].k.split(" "))});
-  Object.keys(PTK[key]).forEach(function(p){theirs=theirs.concat(PTK[key][p].k)});
-  eq(mine.slice().sort(),theirs.slice().sort(),key+" every form listed once, none invented");
+  var g=+key.split("|")[0],l=+key.split("|")[1],C=curPts(g,l),R=top1(key);
+  eq(R.map(function(r){return r.k}),Object.keys(C),key+" numbered like the curriculum (and q.pt)");
+  R.forEach(function(r){eq(r.n,C[r.k],key+"#"+r.k+" name matches curriculum")});
 });
 this.document={getElementById:function(){return null},addEventListener:function(){}};
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
 load("practice.js");load("practice10.js");
 Object.keys(PTMAP.T).forEach(function(key){
   var l=+key.split("|")[1],GL=PRACT.GR[10].G[l];
-  Object.keys(PTMAP.T[key]).forEach(function(p){
-    var set=PTMAP.set(10,l,+p),found=[1,5,2,6,3].some(function(v){for(var i=0;i<300;i++){var q=GL[v]();if(q.kd&&set[q.kd])return true}return false});
-    ok(found,key+"#"+p+" has real exercises on the practice page");
+  top1(key).forEach(function(r){
+    var set=PTMAP.set(10,l,+r.k),found=[1,5,2,6,3].some(function(v){for(var i=0;i<300;i++){var q=GL[v]();if(q.kd&&set[q.kd])return true}return false});
+    ok(found,key+"#"+r.k+" has real exercises on the practice page");
   });
 });
 var pj=read("practice.js"),qz=read("quiz.js"),ph=read("practice.html");

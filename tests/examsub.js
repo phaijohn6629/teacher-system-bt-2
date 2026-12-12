@@ -1,0 +1,99 @@
+/* 🧪 វិញ្ញាសាតាមចំណុចរង ៖ ptmap.js (key CURTREE · s.pt ចាស់) ↔ exam.js (កូដពិត · ចែកវេន · ក/ខ · 🔄 · ខ្ចីកម្រិត · ការជូនដំណឹង)
+   ដំណើរការពីថតគម្រោង៖ jsc tests/examsub.js */
+var H=function(){return P};var P=new Proxy(H,{get:function(t,k){if(k===Symbol.toPrimitive)return function(){return""};if(k==="length")return 0;return P},apply:function(){return P},construct:function(){return P}});
+var window=this;var document=P,localStorage={getItem:function(){return null},setItem:function(){}},location={hash:"",search:""},navigator={},setInterval=function(){},setTimeout=function(){},addEventListener=function(){},console={log:print,error:print,warn:print};
+var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;if(bad<30)print("FAIL "+m)}}
+function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
+["practice.js","pisa12.js","practice11.js","practice10.js","practice9.js","practice8.js","practice7.js","khcal.js","curriculum7.js","curriculum10.js","curtree.js","exgen.js","ptmap.js","expaper.js","tests/ptsnap.js"].forEach(function(f){load(f)});
+var $=function(){return P},inf=function(){return{school:"S"}},kn=function(x){return String(x)},esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;")};
+load("exam.js");
+var E_=window.EXAM._,G=PRACT.GR[10].G,LV=[1,5,2,6,3];
+function uniq(a){var o={};a.forEach(function(x){o[x]=1});return Object.keys(o).sort()}
+function words(s){return s?s.split(" "):[]}
+function inSet(x,key,ls){var z=PTMAP.set(10,ls,key);return!!(x.kd&&z&&z[x.kd])}
+
+/* ១) key · ឈ្មោះ · លំដាប់ ដូច CURTREE */
+Object.keys(PTMAP.T).forEach(function(key){
+  var ls=+key.split("|")[1],tree=CURTREE.get(CUR[10],ls).list,rows=PTMAP.list(10,ls);
+  eq(rows.map(function(r){return r.k}),tree.map(function(N){return N.k}),key+" keys and order equal the curriculum tree");
+  rows.forEach(function(r,i){ok(tree[i]&&r.n===tree[i].t,key+"#"+r.k+" name equals the curriculum")});
+});
+/* ២) ចំណុចកម្រិតទី១ = តារាងចាស់ (practice &p= និង p24 មិនប្ដូរ) */
+eq(Object.keys(PTMAP.T).sort(),Object.keys(OLD_L1).sort(),"same mapped lessons as before");
+Object.keys(OLD_L1).forEach(function(key){var ls=+key.split("|")[1];
+  Object.keys(OLD_L1[key]).forEach(function(p){var o=PTMAP.get(10,ls,+p);eq(o&&uniq(words(o.k)),uniq(words(OLD_L1[key][p])),key+"&p="+p+" same forms as before")})});
+/* ៣) s.pt ចាស់ → key ៖ គ្រប់ក្រុមចាស់បកប្រែបាន · ទម្រង់ចាស់នៅគ្រប់ លើកលែងតែ ៦ ដែលកម្មវិធីសិក្សាដាក់ក្រោមចំណុចផ្សេង */
+var MOVED={"10|11":["s10_deg"],"10|21":["g10l_tt"],"10|22":["set10_pw","set10_pwr","b22_2","set10_cm"]};
+Object.keys(OLD_PTK).forEach(function(key){var ls=+key.split("|")[1],all={};
+  Object.keys(OLD_PTK[key]).forEach(function(p){var keys=PTMAP.legacy(10,ls,+p),set=PTMAP.set(10,ls,keys)||{};
+    ok(keys.length>0,key+" s.pt="+p+" translates");
+    words(OLD_PTK[key][p]).forEach(function(z){all[z]=1;ok(set[z]||(MOVED[key]||[]).indexOf(z)>=0,key+" s.pt="+p+" keeps form "+z+" → "+keys)})});
+  Object.keys(all).forEach(function(z){ok(!!PTMAP.set(10,ls,PTMAP.list(10,ls).map(function(r){return r.k}))[z],key+" "+z+" still selectable")})});
+eq(PTMAP.legacy(10,11,0),[],"no legacy point");eq(PTMAP.legacy(12,11,2),[],"unmapped lesson has no legacy point");eq(PTMAP.legacy(10,11,99),[],"unknown legacy point");
+eq(E_.subOf(10,{ls:12,lv:2,pt:5}),["2.ខ"],"old saved section keeps its point");
+eq(E_.subOf(10,{ls:12,lv:2,pt:5,sub:["1"]}),["1"],"s.sub wins over s.pt");
+eq(E_.subOf(10,{ls:12,lv:"t:x",sub:["1"]}),[],"exam templates ignore sub-points");
+eq(E_.subOf(10,{ls:12,lv:2,sub:["9.ក","1.ក"]}),["1.ក"],"unknown keys are dropped");
+
+/* ៤) គ្មានធីក = ដូចដើម (គ្មានវាល sp/lv · គ្មានការជូនដំណឹង) */
+var s0={ls:11,lv:2,n:4,pts:4,inst:""};E_.fill(s0,10);
+ok(s0.it.length===4&&s0.it.every(function(x){return!("sp"in x)&&!("lv"in x)&&!("fb"in x)&&x.kd}),"nothing ticked → items unchanged");
+eq(E_.subNotes(10,s0,false),[],"nothing ticked → no notes");
+
+/* ៥) គ្រប់មេរៀន · គ្រប់ចំណុច · គ្រប់កម្រិត ៖ លំហាត់នៅក្នុងចំណុចជានិច្ច · ខ = ចំណុចនិងទម្រង់ដូច ក */
+var cells=0,borrowed=0,made=0,same=0,pairs=0;
+Object.keys(PTMAP.T).forEach(function(key){var ls=+key.split("|")[1];
+  PTMAP.list(10,ls).forEach(function(r){if(!PTMAP.get(10,ls,r.k))return;
+    LV.concat([4]).forEach(function(lv){cells++;
+      var s={ls:ls,lv:lv,n:2,sub:[r.k]},use=E_.lvFor(10,ls,lv,r.k);ok(use&&use!==4,key+" "+r.k+" L"+lv+" has a usable level");
+      if(use!==lv)borrowed++;else ok(E_.nForms(10,ls,lv,r.k)>0,key+" "+r.k+" own level");
+      E_.fill(s,10);E_.fill(s,10,"itB");
+      s.it.concat(s.itB).forEach(function(x){made++;ok(inSet(x,r.k,ls)&&x.sp===r.k&&x.lv===use&&!x.fb,key+" "+r.k+" L"+lv+" item stays in the point ("+x.kd+")")});
+      s.it.forEach(function(x,j){pairs++;if(x.kd===s.itB[j].kd)same++;ok(s.itB[j].sp===x.sp&&s.itB[j].lv===x.lv,key+" "+r.k+" paper ខ same point and level")});
+      var notes=E_.subNotes(10,s,true);ok(use===lv?!notes.some(function(t){return/ខ្ចី/.test(t)}):notes.some(function(t){return/ខ្ចី/.test(t)}),key+" "+r.k+" L"+lv+" borrow note shown only when borrowing")})})});
+ok(same/pairs>0.95,"paper ខ uses the same form as paper ក ("+same+"/"+pairs+")");
+/* កម្រិតខ្ចី = ជិតបំផុត */
+eq(E_.lvFor(10,11,2,"1.ក"),5,"10·11 ឯកធា has no level 3 → nearest lower (key 5)");
+
+/* ៦) ចែកវេន · ធីកមេ/កូន · 🔄 */
+var sec={ls:11,lv:5,n:5,pts:4},Ex={id:"e1",ab:true,secs:[sec]};E_.X.E=Ex;
+E_.subSet(Ex,10,0,"3",true);E_.subSet(Ex,10,0,"2.ခ".replace("ခ","ខ"),true);E_.subSet(Ex,10,0,"1.ក",true);
+eq(sec.sub,["1.ក","2.ខ","3"],"keys kept in curriculum order");
+eq(sec.it.map(function(x){return x.sp}),["1.ក","2.ខ","3","1.ក","2.ខ"],"round-robin across points");
+eq(sec.itB.map(function(x){return x.sp}),sec.it.map(function(x){return x.sp}),"paper ខ follows the same order");
+ok(sec.it.every(function(x){return inSet(x,x.sp,11)}),"each item from its own point");
+ok(sec.pts===4,"score (s.pts) untouched by ticking");
+E_.subSet(Ex,10,0,"3.ក",true);eq(sec.sub,["1.ក","2.ខ","3.ក"],"ticking a child unticks its parent");
+E_.subSet(Ex,10,0,"3",true);eq(sec.sub,["1.ក","2.ខ","3"],"ticking a parent unticks its children");
+for(var t=0;t<60;t++){var j=t%5,keep=sec.it[j].sp,ks=E_.subOf(10,sec);
+  var F={sp:keep,set:PTMAP.set(10,11,keep),lv:E_.lvFor(10,11,sec.lv,keep)};
+  sec.it[j]=E_.mkItem(10,11,sec.lv,sec.it.concat(sec.itB),"",F);ok(sec.it[j].sp===keep&&inSet(sec.it[j],keep,11),"🔄 keeps the item's point")}
+ok(/filt\(g,s,ks,s\.it\[j\],j\)/.test(read("exam.js")),"🔄 handler passes the item's own point");
+var few={ls:11,lv:5,n:2,sub:["1.ក","2.ខ","3"]};E_.fill(few,10);
+ok(E_.subNotes(10,few,false).some(function(t){return/មិនទាន់មានលំហាត់ពីចំណុច ៣/.test(t)}),"fewer items than points → says which point is missing");
+E_.subSet(Ex,10,0,null,false);ok(!("sub"in sec)&&!("pt"in sec)&&sec.it.every(function(x){return!("sp"in x)}),"clear all → whole lesson again");
+var old={ls:12,lv:2,n:3,pt:5},Ex2={id:"e2",secs:[old]};E_.subSet(Ex2,10,0,"1.ខ",true);
+eq(old.sub,["1.ខ","2.ខ"],"editing an old section keeps its translated point");ok(!("pt"in old),"old s.pt removed once edited");
+
+/* ៧) ទម្រង់តិច ៖ អត្ថបទដដែល នៅក្នុងចំណុច · មិនចេញក្រៅ · ប្រាប់គ្រូ */
+var real=G[11][5],fixed=null;for(var i=0;i<3000&&!fixed;i++){var q=real();if(q.kd==="g10p_mono1")fixed=q}
+var other=null;for(var i2=0;i2<3000&&!other;i2++){var q2=real();if(q2.kd==="s10_add"||q2.kd==="s10_deg")other=q2}
+G[11][5]=function(){return Math.random()<0.5?fixed:other};
+var d=E_.mkItem(10,11,5,[{q:fixed.q,kd:fixed.kd}],"",{sp:"1.ក",set:{g10p_mono1:1},lv:5});
+ok(d.kd==="g10p_mono1"&&d.dp===true&&!d.fb,"only one text in the point → stays in the point and flags the duplicate");
+var f=E_.mkItem(10,11,5,[],"",{sp:"1.ក",set:{nothing:1},lv:5});ok(f.fb===true,"no matching form → whole lesson is flagged, never silent");
+ok(E_.subNotes(10,{ls:11,lv:5,sub:["1.ក"],it:[f]},false).some(function(t){return/យកពីទាំងមេរៀន/.test(t)}),"fallback note shown");
+G[11][5]=real;
+
+/* ៨) បញ្ជីធីក · អ្វីដែលផ្ញើទៅសិស្ស */
+E_.X.E={id:"e3",ab:false,secs:[{ls:11,lv:5,n:2,sub:["1.ក"],it:[],pts:4}]};
+var h=E_.subHtml(10,E_.X.E.secs[0],0),rows=PTMAP.list(10,11);
+eq((h.match(/data-sub=/g)||[]).length,rows.length,"one checkbox per curriculum point");
+ok(/data-sub='0\|1\.ក' checked/.test(h),"ticked point is checked");ok(/<details class=ex-sub data-subsec=0>/.test(h),"collapsed by default");
+ok(E_.subHtml(10,{ls:22,lv:2},0).indexOf("disabled")>0,"point without any form is disabled");
+eq(E_.subHtml(12,{ls:11,lv:2},0),"","unmapped grade shows no checklist");
+var pub=E_.pub({secs:[{pts:4,inst:"",sub:["1.ក"],it:[{q:"q",fig:"",ans:"a",sol:"s",kd:"k",sp:"1.ក",lv:5,fb:true,dp:true}]}]});
+eq(JSON.parse(pub).secs[0],{pts:4,inst:"",it:[{q:"q",fig:""}]},"students receive question text and figure only");
+var css=read("style.css");ok(/\.ex-sub\{/.test(css)&&/min-height:44px/.test(css.slice(css.indexOf(".ex-sub{"),css.indexOf(".ex-inst{"))),"checklist styles with 44px phone targets");
+ok(read("expaper.js").indexOf("ex-sub")<0,"print CSS untouched");
+print("examsub: cells "+cells+" borrowed "+borrowed+" items "+made+" checks "+n+" bad "+bad);

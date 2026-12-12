@@ -75,6 +75,14 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase A: grade 10, 9 mapped lessons (2026-12-12) — `ptmap.js`, `exam.js`, `style.css`, `tests/examsub.js`, `tests/ptsnap.js`, `sw.js` v300
+- **One point map:** `ptmap.js` serves the exam editor, `practice.html` (`&p=`) and p24; `PTK` in `exam.js` is gone. Keys = `CURTREE` keys (`2`, `2.ក`); each `kd` is listed once under its deepest point; a parent includes its children. Level-1 unions equal the old practice sets. API: `list`/`get`/`set`/`legacy`.
+- **Saved data:** section field `s.sub=[keys]` (empty = whole lesson). ❗ `s.pts` is the section **score**: never use it for sub-points. Old `s.pt` is translated by `PTMAP.legacy` and removed only when the teacher edits the ticks. Six forms moved to the curriculum's point (`s10_deg`, `g10l_tt`, `set10_pw`, `set10_pwr`, `b22_2`, `set10_cm`); old points 10·12 #1 and #2 both → `1.ក`.
+- **Generator:** round-robin over ticked keys; paper ខ = same point, level and form as ក; 🔄 keeps the item's point. Items carry `sp`/`lv`/`fb`/`dp` (never published: `pub()` sends only `q`, `fig`). A point with no form at the chosen level borrows the nearest level (never PISA) and says so. Fallback, duplicate and uncovered points are shown as notes, never silent. Exam templates (`t:`) ignore sub-points.
+- **Rare forms:** some are drawn only ~0.9% of the time (e.g. 10·11 key 6), so both the filtered search and `lvKds` use 3,000 draws. Don't lower it.
+- **Known limits:** about 39% of point × level (1–5) cells borrow; PISA forms are not tagged by point. Verified in headless Chrome with stubbed Firebase/login (desktop, 390 px, Light/Dark). Not tested: real app login, Safari, real phone, print, online exam. Guide book not updated.
+- **Next (user decision 2026-12-12):** Phase B = grade 9 (tag the 651 forms) · Phase C = grade 12 (add forms to thin lessons while tagging) · empty point × level = borrow + visible note.
+
 ### ✅ p9 «របាយការណ៍ការងារ» private to T001/T002 (2026-12-11, committed; `firestore.rules` published by the user) — `firestore.rules`, `script.js`, `sched.js`, `storeadm.js`, `style.css`, `tests/wraccess.js`, `sw.js` v288
 - `wr/{id}`: read/write/delete only when `myId()==id` and id is T001 or T002. **No Admin override**; legacy `app/wr` is unreadable (so `app` is read document by document in Backup). `wrCan()` (script.js) must match `wrOwner()` (rules). The app reads `wr/{own}` with a doc listener, never a query.
 - Existing `wr` documents of other teachers stay in Firestore, hidden. The app never deletes a `wr` document. Backup contains only the signed-in user's report; Restore restores only that one.
@@ -769,7 +777,7 @@
 - Additive field `R.src.pr[col]={sig:"lessons|levels",v:{key:"raw/full"}}`. Default tick: empty cell, or an untouched practice cell whose new selection covers the old one with a percentage not lower. Hand-typed, Excel or unknown-origin cells are unticked. A new selection keeps only the cells written under it. The preview carries the participation-credit note.
 - Verified: `./tests/run.sh` all `bad 0`; headless Chrome with fake Firebase (desktop, 390 px). Not yet tried on the live site with real `prt` data. Guide PDF regenerated (128 pages; a second blank notes page keeps it even).
 
-## Future Roadmap / Pending Task — Exam syllabus-point alignment (planned 2026-11-23, **no code changed yet**)
+## Future Roadmap / Pending Task — Exam syllabus-point alignment (planned 2026-11-23; **Phase A done 2026-12-12, see Current State; the audit and steps below are history, `ptmap.js` replaces `PTK` and `q.pt`/`s.pts` tagging**)
 
 ### Audit findings (exam.js, exgen.js)
 - Practice items in «វិញ្ញាសាប្រឡង» come from the **same generators** as the practice page: `exam.js` `mkItem()` calls `PRACT.GR[g].G[ls][lv]()`. Exam adds only anti-repeat (`shapeOf`/`kd`, `exShp`) and A/B pairing.
@@ -781,7 +789,7 @@
 ### Planned steps (do in order, one grade at a time, start with grade 9 or 12)
 1. **One sub-point ID** from `CUR[g].W`: `g|lesson|point` (same key style as p21, e.g. `12_11#3`).
 2. **Tag `pt` on every form** next to `kd` (e.g. `{kd:"s10_fq1", pt:3}`), and in `exgen.js` templates (`pt:[…]` per `REG` entry). Generate `PTK` from these tags and remove the hand-written table.
-3. **Exam by sub-point:** a section keeps `s.pts=[…]` (several points). `mkItem` filters strictly, and warns when no form matches instead of silently using the whole lesson.
+3. **Exam by sub-point:** a section keeps `s.sub=[…]` (several points; `s.pts` is the score). `mkItem` filters strictly, and warns when no form matches instead of silently using the whole lesson.
 4. **Separate exam bank from practice:** mark forms `use:"exam"|"practice"` (today `ex` only flags special forms), so exams use exam-level forms and do not share them with the practice page.
 5. **Blueprint per exam:** `sub-point × level × item count × points`; A/B pairing stays by `kd` (keep `abMap` sync and print CSS rules unchanged).
 6. **`tests/ptcov.js`:** fails if any sub-point in `CUR[g].W` has no form at some required level (like `tests/practice.js`, which requires ≥4 forms per lesson × level). Run it from `tests/run.sh`.

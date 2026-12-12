@@ -47,23 +47,67 @@ function lsList(g){var G=window.PRACT&&PRACT.GR[g];return G?G.les:[]}
 function lsTitle(g,ls){var t="";lsList(g).forEach(function(c){c[1].forEach(function(x){if(+x[0]===+ls)t=x[1]})});return t}
 function tplOpts(g,s){var T=window.EXGEN&&EXGEN.list(g+"|"+s.ls);if(!T||!T.length)return"";
   return"<optgroup label='🇰🇭 គំរូប្រឡង (ទម្រង់កម្ពុជា)'>"+T.map(function(x){var v="t:"+x.id;return"<option value='"+v+"'"+(v===String(s.lv)?" selected":"")+">"+esc(x.t)+"</option>"}).join("")+"</optgroup>"}
-/* 🎯 ចំណុចមេរៀន (ជម្រើសបន្ថែម · ត្រងតាម kd នៃទម្រង់) — គន្លឹះ "ថ្នាក់|មេរៀន" → {លេខចំណុច:{n:ឈ្មោះ(ចំណុចក្នុង curriculum*.js), k:[kd…]}} · k ទទេ = មិនទាន់មានទម្រង់ (ជម្រើសបិទ)
-   s.pt = លេខចំណុច (0/គ្មាន = ទាំងមេរៀន) · ទម្រង់គ្មាន kd (PISA) មិនត្រង · ត្រងមិនបាន → ធ្លាក់ទៅទាំងមេរៀន · កម្រិត (s.lv) និងទម្ងន់ LW មិនប៉ះ */
-var PTK={"10|11":{1:{n:"ឯកធា",k:["s10_deg","g10p_mono1","g10p_msim","g10p_mmul","g10p_mdiv"]},2:{n:"ពហុធា · ប្រមាណវិធីបូក ដក គុណ",k:["b11_1","s10_add","s10_sub_11","b11_2","b11_3","g10p_pterm","g10p_pord","g10p_pmul"]},3:{n:"រូបមន្តពន្លាត",k:["s10_diff_11","s10_sq","s10_cube_11","s10_val3","s10_id","s10_ident","g10p_cube2","g10p_abc2","g10p_tri2","g10p_cubval","g10p_calc"]},4:{n:"ការដាក់ជាផលគុណកត្តា",k:["s10_fgcd","s10_fq1","s10_fsq","s10_fq2","s10_fcube","g10p_fgcd2","g10p_fq3","g10p_fdc","g10p_fgrp","g10p_faux","g10p_faux2","g10p_f2v2"]}},
- "10|12":{1:{n:"ប្រមាណវិធីចែកពហុធា",k:["s10_mono","b12_2","s10_lin_12","g10d_deg","g10d_q1","g10d_q2","g10d_findp","g10d_findp2"]},2:{n:"ទ្រឹស្ដីបទសំណល់ · រកមេគុណដែលចែកដាច់",k:["b12_1","s10_rem2","s10_rem3","s10_find","s10_fac3","b12_3","s10_two_12","s10_kq","s10_mn"]},3:{n:"តួចែករួមធំបំផុត · ពហុគុណរួមតូចបំផុត",k:["g10d_gcdm","g10d_gcdf","g10d_gcdex"]},4:{n:"ការសម្រួល · តម្រូវភាគបែងរួមកន្សោមប្រភាគ",k:["s10_rdom","s10_rsimp","s10_rsimp2","g10d_rcd"]},5:{n:"ប្រមាណវិធីបូក ដកកន្សោមប្រភាគ",k:["s10_radd","g10d_rsame","g10d_rsub"]},6:{n:"ប្រមាណវិធីគុណ ចែក · ប្រភាគច្រើនជាន់",k:["s10_rdiv","g10d_rmul","g10d_rdiv2","g10d_rcomp","g10d_rcomp2"]}},
- "10|21":{1:{n:"សំណើ/បកាសន៍ និងតម្លៃភាពពិត",k:["s10_count","s10_quant","s10_exist"]},2:{n:"ឈ្នាប់និង · ឬ · មិន · ដឺម៉ហ្គង់",k:["b21_1","b21_3","s10_neg","s10_or2","s10_and3","s10_dem","g10l_dneg","g10l_dmand","g10l_tt"]},3:{n:"ឈ្នាប់នាំឱ្យ · សំណើច្រាស · ផ្ទុយពីសម្មតិកម្ម",k:["b21_2","s10_contra","g10l_conv","g10l_imp3"]},4:{n:"ឈ្នាប់សមមូល · លក្ខខណ្ឌចាំបាច់ និងគ្រប់គ្រាន់",k:["s10_eqv","g10l_iff","g10l_nsc"]},5:{n:"ប្រភេទនៃសម្រាយបញ្ជាក់",k:["g10l_pdir","g10l_pcp","g10l_pcon","g10l_pbic","g10l_pcex"]}},
- "10|22":{1:{n:"សញ្ញាណសំណុំ · សំណុំទទេ · រាប់អស់/អនន្ត · សំណុំស្មើគ្នា",k:["set10_pw","set10_pwr","g10s_emp","g10s_inf","g10s_eq"]},2:{n:"សំណុំរង · សំណុំសកល · សំណុំរងបំពេញ",k:["s10_subs","s10_comp_22","set10_cm","g10s_psub","g10s_comp"]},3:{n:"ប្រសព្វ · ប្រជុំ · សំណុំដាច់គ្នា",k:["set10_ops","s10_union","s10_inter","b22_1","s10_inters","s10_diff_22","g10s_disj"]},4:{n:"រូបមន្តចំនួនធាតុ n(A∪B)",k:["b22_2","set10_ie"]},5:{n:"ចំណោទ ២–៣ សំណុំ (ដ្យាក្រាមវិន)",k:["b22_3","s10_only","s10_atl","set10_3v","s10_three"]},6:{n:"លក្ខណៈដឺម៉ហ្គង់ · ផ្តុំ · បំបែក",k:["set10_dm","g10s_dm2","g10s_dist","g10s_assoc"]}},
- "10|23":{1:{n:"ចំនួនពិត · តម្លៃដាច់ខាត · ចំណែកថ្នាក់",k:["g10n_abs1","abs10_val","g10n_sq","g10n_cls","g10n_zc","g10n_cond","g10n_abeq","abs10_eq"]},2:{n:"កន្សោមរ៉ាឌីកាល់",k:["g10n_sx","g10n_sx2","g10n_cmpr","g10n_rt1","g10n_rt2","g10n_exp1","g10n_sqb","g10n_rat1","g10n_rat2","s10_mulr","s10_conj","s10_nest","g10n_nm","g10n_nest3"]},3:{n:"ប្រព័ន្ធរបាប់ (គោល ១០ · គោល ២)",k:["g10n_nm10","g10n_ex10","g10n_exp4","g10n_b2d","g10n_d2b","g10n_add2","g10n_sub2"]}},
- "10|31":{1:{n:"ចំនួនកុំផ្លិច",k:["g10q_i","g10q_sq","g10q_eqc","g10q_cadd","g10q_cmul","g10q_conj","g10q_cdiv"]},2:{n:"ដោះស្រាយតាមកត្តា · ឫសការ៉េ · បំពេញជាការ៉េ",k:["s10_fac","s10_root","s10_pure","b31_1","g10q_pure2","g10q_sqc"]},3:{n:"រូបមន្តឫស · ឌីសគ្រីមីណង់ Δ Δ'",k:["s10_formula","b31_2","s10_nroots","s10_m","g10q_cr","g10q_dp"]},4:{n:"ទំនាក់ទំនងរវាងឫសនិងមេគុណ (S · P)",k:["b31_3","s10_build","s10_sym","g10q_sp","g10q_ss"]},5:{n:"ករណីពិសេស · ដាក់ជាផលគុណកត្តា",k:["g10q_abc0","g10q_fact"]},6:{n:"អនុវត្តសមីការដឺក្រេទី២ក្នុងចំណោទ",k:["s10_word","g10q_cons","g10q_garden","g10q_ball"]}},
- "10|32":{1:{n:"សមីការអសនិទាន",k:["b32_1","s10_sq2","s10_sqa","b32_3","s10_sqx","g10h_neg","g10h_fake","g10h_sum2","g10h_diff2","g10h_diag"]},2:{n:"សមីការដឺក្រេលំដាប់ខ្ពស់ងាយ",k:["s10_cube_32","s10_bq","s10_xk","s10_bi2","b32_2","s10_trin","g10h_cx3","g10h_cnt4","g10h_zero"]},3:{n:"ទ្រឹស្តីបទសំណល់ និងទ្រឹស្តីបទផលគុណកត្តា",k:["g10h_rem","g10h_remlin","g10h_fk","g10h_fk2","g10h_rem2","g10h_remv"]},4:{n:"ដោះស្រាយសមីការលំដាប់ខ្ពស់ដោយទ្រឹស្តីបទផលគុណកត្តា",k:["s10_ab_32","g10h_deg3","g10h_dbl","g10h_x4","g10h_deg4"]},5:{n:"អនុវត្តសមីការដឺក្រេលំដាប់ខ្ពស់",k:["g10h_cpx","g10h_box","g10h_cub"]}},
- "10|33":{1:{n:"ប្រព័ន្ធសមីការដឺក្រេទី១មានបីអញ្ញាត",k:["b33_1","s10_sub_33","s10_sd","s10_ratio","s10_det","b33_3","s10_age","s10_3var","s10_param","s10_mixs","g10sys_pair","g10sys_inf","g10sys_elim","g10sys_none","g10sys_apos"]},2:{n:"ប្រព័ន្ធសមីការដឺក្រេទី១ និងដឺក្រេទី២មានពីរអញ្ញាត",k:["b33_2","s10_nl","g10sys_sq","g10sys_lin2","g10sys_diff","g10sys_prodsq","g10sys_field","g10sys_tri","g10sys_tria"]}},
- "10|34":{1:{n:"វិសមភាព និងលក្ខណៈវិសមភាព",k:["g10i_bound","g10i_cnt"]},2:{n:"វិសមីការដឺក្រេទី១មានមួយអញ្ញាត · សញ្ញាទ្វេធា",k:["b34_1","s10_two_34","s10_int_34","g10i_sgn","g10i_cnt1"]},3:{n:"ប្រព័ន្ធវិសមីការដឺក្រេទី១ · តម្លៃដាច់ខាត",k:["b34_3","s10_sys2","s10_abs","g10i_sysint","g10i_abseq","g10i_abslt","g10i_absgt","g10i_abscnt"]},4:{n:"វិសមីការដឺក្រេទី២ · ប្រព័ន្ធ · ការអនុវត្ត",k:["b34_2","s10_sign","s10_q2","s10_rq","s10_cntq","s10_mint","g10i_d0","g10i_dneg","g10i_frac","g10i_cub","g10i_mall","g10i_mpos"]},5:{n:"ការបង្ហាញវិសមភាព",k:["g10i_min","g10i_cs"]},6:{n:"មធ្យមនព្វន្ត និងមធ្យមធរណីមាត្រ (AM-GM)",k:["g10i_amgm","g10i_amgm2","g10i_pmax","g10i_rect"]}}};
-function ptSet(g,ls,pt){var m=PTK[g+"|"+ls],o=m&&m[+pt];if(!o||!o.k.length)return null;var r={};o.k.forEach(function(z){r[z]=1});return r}
-var PTH={};   /* ចំណុចមានទម្រង់នៅកម្រិតនេះដែរឬទេ (គំរូ ៨០ ដង · ចងចាំ) */
-function ptHas(g,ls,lv,pt){var K=g+"|"+ls+"|"+lv+"|"+pt;if(PTH[K]!=null)return PTH[K];var S=ptSet(g,ls,pt),G=PRACT.GR[g]&&PRACT.GR[g].G[ls],f=G&&G[lv],r=false;
-  if(S&&f)for(var i=0;i<80&&!r;i++){try{var x=f();if(x&&x.kd&&S[x.kd])r=true}catch(e){}}return PTH[K]=r}
-function ptOpts(g,s){var m=PTK[g+"|"+s.ls];if(!m||isT(s))return"";
-  return"<select data-es='%I%|pt' title='ចំណុចមេរៀន (ជម្រើសបន្ថែម)'><option value=0>🎯 ទាំងមេរៀន</option>"+Object.keys(m).map(function(k){var o=m[k];return"<option value="+k+(+s.pt===+k?" selected":"")+(o.k.length&&ptHas(g,s.ls,s.lv,k)?"":" disabled")+">"+kn(+k)+". "+esc(o.n)+(o.k.length?(ptHas(g,s.ls,s.lv,k)?"":" (គ្មានក្នុងកម្រិតនេះ)"):" (មិនទាន់មានទម្រង់)")+"</option>"}).join("")+"</select>"}
+/* 🎯 ចំណុចរង (ជម្រើសបន្ថែម · តារាងក្នុង ptmap.js · key ដូច CURTREE «2» «2.ក»)
+   s.sub = បញ្ជី key ដែលបានធីក (ទទេ = ទាំងមេរៀន ដូចដើម) · s.pt = លេខចាស់ → PTMAP.legacy · ❗ s.pts = ពិន្ទុ មិនពាក់ព័ន្ធ
+   លំហាត់ដែលត្រងបានមាន sp (ចំណុច) · lv (កម្រិតពិត) · fb (យកពីទាំងមេរៀន) · dp (ដដែល) · pub() មិនផ្ញើវាលទាំងនេះទៅសិស្ស */
+var KDS={},SUBOPEN={};
+function subOf(g,s){
+  if(isT(s)||!window.PTMAP)return[];
+  var L=Array.isArray(s.sub)?s.sub:PTMAP.legacy(g,s.ls,s.pt);
+  return L.filter(function(k){return!!PTMAP.get(g,s.ls,k)});
+}
+/* kd ទាំងអស់ដែលកម្រិតមួយបង្កើត (គំរូ ៣០០០ ដង · ចងចាំ) */
+function lvKds(g,ls,lv){var K=g+"|"+ls+"|"+lv;if(KDS[K])return KDS[K];var G=PRACT.GR[g]&&PRACT.GR[g].G[ls],f=G&&G[lv],r={};
+  if(f)for(var i=0;i<3000;i++){try{var x=f();if(x&&x.kd)r[x.kd]=1}catch(e){}}return KDS[K]=r}
+function nForms(g,ls,lv,key){var set=PTMAP.set(g,ls,key),K=lvKds(g,ls,lv);return set?Object.keys(set).filter(function(z){return K[z]}).length:0}
+/* កម្រិតដែលប្រើ៖ កម្រិតដែលជ្រើស · គ្មានទម្រង់ → ជិតបំផុតតាមលំដាប់ LVO (មិនខ្ចី PISA) · 0 = គ្មានសោះ */
+function lvFor(g,ls,lv,key){if(nForms(g,ls,lv,key))return+lv;var at=LVO.indexOf(+lv);
+  return LVO.filter(function(v){return v!==4&&nForms(g,ls,v,key)}).sort(function(a,b){return Math.abs(LVO.indexOf(a)-at)-Math.abs(LVO.indexOf(b)-at)})[0]||0}
+/* ចំណុចរបស់លំហាត់ទី i ៖ រក្សាចំណុចចាស់ (sp ឬតាម kd) · គ្មាន → ចែកវេន */
+function keyFor(g,ls,keys,x,i){
+  if(x){if(x.sp&&keys.indexOf(x.sp)>=0)return x.sp;
+    if(x.kd){var hit=keys.filter(function(k){var z=PTMAP.set(g,ls,k);return z&&z[x.kd]})[0];if(hit)return hit}}
+  return keys[i%keys.length]}
+function filt(g,s,keys,x,i){var k=keyFor(g,s.ls,keys,x,i);return{sp:k,set:PTMAP.set(g,s.ls,k),lv:lvFor(g,s.ls,s.lv,k)}}
+/* ធីកចំណុចមេ → ដកកូន · ធីកកូន → ដកចំណុចមេ (កុំឱ្យរាប់ពីរដង) · លំដាប់តាមកម្មវិធីសិក្សា */
+function subSet(E,g,i,key,on){
+  var s=E.secs[i],keys=subOf(g,s).filter(function(k){return key!==null&&k!==key&&!(on&&(k.indexOf(key+".")===0||key.indexOf(k+".")===0))});
+  if(on)keys.push(key);
+  var order=PTMAP.list(g,s.ls).map(function(r){return r.k});keys.sort(function(a,b){return order.indexOf(a)-order.indexOf(b)});
+  delete s.pt;if(keys.length)s.sub=keys;else delete s.sub;
+  fill(s,g);if(E.ab)fill(s,g,"itB");
+}
+function subLab(k){return window.CURTREE?CURTREE.lab(k):k}
+function lvShort(v){return String(LVN[v]||v).split(" · ")[0]}
+/* ⚠️ សេចក្ដីជូនដំណឹងដែលគ្រូត្រូវឃើញ (មិនធ្លាក់ទៅស្ងាត់ៗ) */
+function subNotes(g,s,ab){
+  var keys=subOf(g,s);if(!keys.length)return[];
+  var out=[],bor={},fb={},dp={},seen={},tagged=false;
+  [["",s.it],["ខ ",ab?s.itB:null]].forEach(function(p){(p[1]||[]).forEach(function(x,j){
+    var nm=p[0]+EXP.SUB[j];if(!x.sp)return;if(!p[0]){tagged=true;seen[x.sp]=1}
+    if(x.fb)(fb[x.sp]=fb[x.sp]||[]).push(nm);
+    else if(x.lv&&+x.lv!==+s.lv&&!p[0]){var k=x.sp+"|"+x.lv;(bor[k]=bor[k]||[]).push(nm)}
+    if(x.dp)(dp[x.sp]=dp[x.sp]||[]).push(nm)})});
+  Object.keys(bor).forEach(function(k){var a=k.split("|");out.push("ចំណុច "+subLab(a[0])+" គ្មានលំហាត់ "+lvShort(s.lv)+" → ខ្ចីពី "+lvShort(a[1])+" (លំហាត់ "+bor[k].join(" · ")+")")});
+  Object.keys(fb).forEach(function(k){out.push("លំហាត់ "+fb[k].join(" · ")+" ៖ បង្កើតពីចំណុច "+subLab(k)+" មិនបាន → យកពីទាំងមេរៀន")});
+  Object.keys(dp).forEach(function(k){out.push("លំហាត់ "+dp[k].join(" · ")+" ដដែលនឹងលំហាត់មួយទៀត (ចំណុច "+subLab(k)+" មានទម្រង់តិច)")});
+  var miss=keys.filter(function(k){return!seen[k]});
+  if(tagged&&miss.length)out.push("មិនទាន់មានលំហាត់ពីចំណុច "+miss.map(subLab).join(" · ")+" → បង្កើន «លំហាត់រង» (អតិបរមា ៨)");
+  return out;
+}
+function subHtml(g,s,i){
+  if(isT(s)||!window.PTMAP)return"";
+  var rows=PTMAP.list(g,s.ls);if(!rows.length)return"";
+  var keys=subOf(g,s),open=SUBOPEN[X.E.id+"|"+i];
+  return"<details class=ex-sub data-subsec="+i+(open?" open":"")+"><summary>🎯 ចំណុចរង <small>"+(keys.length?kn(keys.length)+" បានជ្រើស ៖ "+keys.map(subLab).join(" · "):"ទាំងមេរៀន")+"</small></summary><div class=ex-subl>"+
+    rows.map(function(r){
+      var has=!!PTMAP.get(g,s.ls,r.k),on=keys.indexOf(r.k)>=0,inP=keys.some(function(k){return r.k.indexOf(k+".")===0}),info;
+      if(!has)info="មិនទាន់មានលំហាត់";
+      else{var n=nForms(g,s.ls,s.lv,r.k);info=n?kn(n)+" ទម្រង់":"គ្មានក្នុង "+lvShort(s.lv)+" · នឹងខ្ចី "+lvShort(lvFor(g,s.ls,s.lv,r.k));if(inP)info="រួមក្នុងចំណុចមេ · "+info}
+      return"<label class='ex-tr d"+Math.min(3,r.d)+(has?"":" off")+"'><input type=checkbox data-sub='"+i+"|"+r.k+"'"+(on?" checked":"")+(has?"":" disabled")+"><span><b>"+subLab(r.k)+".</b> "+esc(r.n)+"<em>"+info+"</em></span></label>"}).join("")+
+    (keys.length?"<button type=button data-ex='subx|"+i+"'>✕ ដកទាំងអស់ (ទាំងមេរៀន)</button>":"")+"</div></details>"+
+    subNotes(g,s,!!X.E.ab).map(function(t){return"<p class=ex-subn>⚠️ "+esc(t)+"</p>"}).join("");
+}
 function hasLv4(g,ls){var G=PRACT.GR[g]&&PRACT.GR[g].G[ls];return!!(G&&G[4])}
 /* ---------- បង្កើតលំហាត់ ---------- */
 /* ---------- កុំឱ្យលំហាត់ដដែលៗ (តាម «ទម្រង់» មិនមែនតែអក្សរ) ----------
@@ -79,27 +123,32 @@ function shpUse(k,sh){var S=shp(),c=S[k]=S[k]||{};c[sh]=(c[sh]||0)+1;
   if(c[sh]>40)Object.keys(c).forEach(function(z){c[z]=Math.floor(c[z]/2)});   /* បន្ថយចាស់ៗ កុំឱ្យលេខធំរហូត */
   try{localStorage.setItem("exShp",JSON.stringify(S))}catch(e){}}
 /* extra = លំហាត់ដែលមានក្នុងផ្នែក (object ឬអក្សរ) · want = ទម្រង់ដែលចង់បាន (វិញ្ញាសា ខ) */
-function mkItem(g,ls,lv,extra,want,pt){
-  var G=PRACT.GR[g]&&PRACT.GR[g].G[ls],f=G&&(G[lv]||G[3]||G[1]);if(!f)return{q:"(មេរៀននេះមិនមានម៉ាស៊ីនបង្កើតលំហាត់ · សូមសរសេរដោយដៃ)",fig:"",ans:"",sol:""};
-  var hk=g+"|"+ls,ck=hk+"|"+lv,cnt=shp()[ck]||{},texts={},used={};
+function mkItem(g,ls,lv,extra,want,F){
+  var use=F&&F.lv?F.lv:lv,G=PRACT.GR[g]&&PRACT.GR[g].G[ls],f=G&&(G[use]||G[3]||G[1]);if(!f)return{q:"(មេរៀននេះមិនមានម៉ាស៊ីនបង្កើតលំហាត់ · សូមសរសេរដោយដៃ)",fig:"",ans:"",sol:""};
+  var hk=g+"|"+ls,ck=hk+"|"+use,cnt=shp()[ck]||{},texts={},used={},inSec={};
   (sessionAvoid[hk]||[]).forEach(function(q){texts[q]=1});
-  (extra||[]).forEach(function(e){var o=typeof e==="string"?{q:e}:e;if(!o)return;texts[o.q]=1;used[shapeOf(o)]=1});
-  var x=null,best=null,bs=1e9,PS=pt?ptSet(g,ls,pt):null;
-  for(var k=0,K=(want?120:40)*(PS?3:1);k<K;k++){try{x=f()}catch(e){x=null}if(!x||texts[x.q])continue;if(PS&&x.kd&&!PS[x.kd])continue;
+  (extra||[]).forEach(function(e){var o=typeof e==="string"?{q:e}:e;if(!o)return;texts[o.q]=1;inSec[o.q]=1;used[shapeOf(o)]=1});
+  var x=null,best=null,bs=1e9,again=null;
+  for(var k=0,K=(want?120:40)*(F?6:1);k<K||(F&&!best&&!again&&k<3000);k++){   /* ទម្រង់ខ្លះកម្រមានត្រឹម ~១% → រកដល់ ៣០០០ ដងមុននឹងចេញក្រៅចំណុច */try{x=f()}catch(e){x=null}if(!x||(F&&!(x.kd&&F.set[x.kd])))continue;
+    if(texts[x.q]){if(F&&(!again||inSec[again.q]))again=x;continue}   /* ចំណុចទម្រង់តិច ៖ ទុកអត្ថបទដដែលក្នុងចំណុច ប្រសើរជាងចេញក្រៅចំណុច */
     var sh=shapeOf(x);if(want&&sh===want){best=x;break}
     var sc=(want?1000:0)+(used[sh]?100:0)+(cnt[sh]||0);if(sc<bs){bs=sc;best=x;if(!sc)break}}
-  x=best;if(!x){try{x=f()}catch(e){x=null}}   /* ត្រងចំណុចមិនបាន → ទាំងមេរៀន */
+  x=best||again;var fb=false,dp=!best&&!!again&&!!inSec[again.q];
+  if(!x){fb=!!F;try{x=f()}catch(e){x=null}}   /* ត្រងចំណុចមិនបាន → ទាំងមេរៀន ហើយប្រាប់គ្រូ (fb) */
   if(!x)return{q:"(បង្កើតមិនបាន · ចុច 🔄 ម្ដងទៀត)",fig:"",ans:"",sol:""};
   var H=sessionAvoid[hk]=sessionAvoid[hk]||[];H.push(x.q);if(H.length>50)H.shift();
   shpUse(ck,shapeOf(x));
-  return{q:x.q,fig:x.fig||"",ans:(x.a||[]).map(function(a){return(a.l?a.l+" ":"")+"$"+a.t+"$"}).join(" · "),sol:x.s||"",al:(x.a||[]).map(function(a){return a.l||""}),at:(x.a||[]).map(function(a){return a.t}),mk:x.mk||0,mks:x.mks||null,ex:!!x.ex,kd:x.kd||""};
+  var o={q:x.q,fig:x.fig||"",ans:(x.a||[]).map(function(a){return(a.l?a.l+" ":"")+"$"+a.t+"$"}).join(" · "),sol:x.s||"",al:(x.a||[]).map(function(a){return a.l||""}),at:(x.a||[]).map(function(a){return a.t}),mk:x.mk||0,mks:x.mks||null,ex:!!x.ex,kd:x.kd||""};
+  if(F){o.sp=F.sp;o.lv=use;if(fb)o.fb=true;if(dp)o.dp=true}
+  return o;
 }
 function isT(s){return/^t:/.test(String(s.lv))}
 function fill(s,g,which){
   var key=which||"it",out=[];
   /* 🇰🇭 គំរូប្រឡង (exgen.js)៖ ទិន្នន័យរួម + សំណួររង · វិញ្ញាសា ខ មានទិន្នន័យផ្ទាល់ខ្លួន (instB) */
   if(isT(s)&&window.EXGEN){var o=EXGEN.make(g+"|"+s.ls,String(s.lv).slice(2));if(o){s[key]=o.it;if(key==="it")s.inst=o.inst;else s.instB=o.inst;s.n=o.it.length;return}}var ref=key==="itB"&&s.it||null;   /* វិញ្ញាសា ខ៖ លំហាត់ទី i ទម្រង់ដូចវិញ្ញាសា ក */
-  for(var i=0;i<s.n;i++)out.push(mkItem(g,s.ls,s.lv,out,ref&&ref[i]?shapeOf(ref[i]):"",s.pt));s[key]=out;
+  var keys=subOf(g,s);
+  for(var i=0;i<s.n;i++)out.push(mkItem(g,s.ls,s.lv,out,ref&&ref[i]?shapeOf(ref[i]):"",keys.length?filt(g,s,keys,ref&&ref[i],i):null));s[key]=out;
 }
 function newSec(g,ls){var T=window.EXGEN&&EXGEN.list(g+"|"+ls),s={ls:ls,lv:T&&T.length?"t:"+T[0].id:2,n:2,pts:4,inst:g>100?"":"ដោះស្រាយលំហាត់ខាងក្រោម៖"};fill(s,g);if(X.E&&X.E.ab)fill(s,g,"itB");return s}
 function lxDef(){var v=0;try{v=+localStorage.getItem("exLxDef_"+(window.who&&who.id||""))}catch(e){}return v>=1&&v<=5?v:3}   /* លំនាំដើម ៣ ដង · ចងចាំតាមគ្រូម្នាក់ៗ */
@@ -239,15 +288,20 @@ function editor(){
     E.secs.map(function(s,i){
       return"<div class=ex-sec><div class=ex-sh><b>"+EXP.RN[i]+".</b><select data-es='"+i+"|ls'>"+lsOpts(g,s.ls)+"</select>"+
         "<select data-es='"+i+"|lv'>"+tplOpts(g,s)+"<optgroup label='🧮 លំហាត់ហ្វឹកហាត់'>"+LVO.filter(function(v){var G0=PRACT.GR[g]&&PRACT.GR[g].G[s.ls];return v===4?hasLv4(g,s.ls):!!(G0&&G0[v])}).map(function(v){return"<option value="+v+(String(v)===String(s.lv)?" selected":"")+">"+LVN[v]+"</option>"}).join("")+"</optgroup></select>"+
-        (isT(s)?"":ptOpts(g,s).replace("%I%",i))+
-        (isT(s)?"":"<label>លំហាត់រង <input type=number min=1 max=8 data-es='"+i+"|n' value="+s.n+"></label>")+"<label>ពិន្ទុ <input type=number min=0 max=100 step=0.5 data-es='"+i+"|pts' value="+(+s.pts||0)+"></label>"+
+                (isT(s)?"":"<label>លំហាត់រង <input type=number min=1 max=8 data-es='"+i+"|n' value="+s.n+"></label>")+"<label>ពិន្ទុ <input type=number min=0 max=100 step=0.5 data-es='"+i+"|pts' value="+(+s.pts||0)+"></label>"+
         "<button type=button data-ex='rg|"+i+"' title='បង្កើតលំហាត់ផ្នែកនេះឡើងវិញ'>🔄</button><button type=button data-ex='up|"+i+"'"+(i?"":" disabled")+">↑</button><button type=button data-ex='dn|"+i+"'"+(i<E.secs.length-1?"":" disabled")+">↓</button><button type=button class=danger data-ex='rm|"+i+"'>🗑️</button></div>"+
+        subHtml(g,s,i)+
         "<input class=ex-inst data-es='"+i+"|"+(editB(E,s)?"instB":"inst")+"' value='"+esc(editB(E,s)?(s.instB!=null?s.instB:s.inst):s.inst)+"' placeholder='សេចក្ដីណែនាំ (ឧ. គណនា · ដោះស្រាយសមីការ)'>"+
         "<div class=ex-its>"+(editB(E,s)?s.itB:s.it).map(function(x,j){return"<div class=ex-it><b>"+EXP.SUB[j]+".</b><textarea rows=1 data-ei='"+i+"|"+j+(editB(E,s)?"|b":"")+"' spellcheck=false>"+esc(x.q)+"</textarea><button type=button data-ex='ri|"+i+"|"+j+"' title='បង្កើតលំហាត់នេះឡើងវិញ'>🔄</button></div>"}).join("")+"</div></div>"}).join("")+
     "<button type=button data-ex=add style='width:100%'>＋ ផ្នែកថ្មី</button>"+
     "<p class=note>💡 ✏️ កែអត្ថបទលំហាត់ផ្ទាល់បាន (LaTeX ក្នុង $…$) · ពេលកែដោយដៃ ចម្លើយក្នុង «🔑 ចម្លើយ» មិនប្ដូរតាមទេ</p></div></div>"+
     "<div class=card><h3 style='margin-top:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap'>👁️ មើលជាមុន"+(E.ab?"<span style='display:inline-flex;gap:4px;margin-left:auto'><button type=button data-ex='pv|a' class='"+(pvOf(E)==="a"?"primary":"")+"'>វិញ្ញាសា ក</button><button type=button data-ex='pv|b' class='"+(pvOf(E)==="b"?"primary":"")+"'>វិញ្ញាសា ខ</button></span>":"")+"</h3><div id=exPrev class=ex-prev></div></div>";
-  body().innerHTML=h;body().dataset.exid=E.id;prev();if(on)drawQR($("exQR2"),examLink(E.id),110);
+  var tops={},fk="";if(body().dataset.exid===E.id){[].forEach.call(body().querySelectorAll(".ex-sub"),function(d){tops[d.dataset.subsec]=d.querySelector(".ex-subl").scrollTop});
+    var af=document.activeElement;fk=af&&af.dataset&&af.dataset.sub||""}   /* គូរឡើងវិញ ៖ រក្សាការរំកិល និង Focus ក្នុងបញ្ជីចំណុច */
+  body().innerHTML=h;body().dataset.exid=E.id;prev();
+  [].forEach.call(body().querySelectorAll(".ex-sub"),function(d){var t=tops[d.dataset.subsec];if(t)d.querySelector(".ex-subl").scrollTop=t});
+  if(fk){var fe=body().querySelector(".ex-sub input[data-sub='"+fk+"']");if(fe)fe.focus({preventScroll:true})}
+  if(on)drawQR($("exQR2"),examLink(E.id),110);
   [].forEach.call(body().querySelectorAll(".ex-it textarea"),function(t){t.style.height=Math.max(36,t.scrollHeight)+"px"});
 }
 var pvT=0;
@@ -422,16 +476,20 @@ function act(a,q){
     var oP=E.opW==="eq"?EXP.splitPts(oT,oN):EXP.splitW(oT,EXP.wts(E.secs));E.secs.forEach(function(z,k){z.pts=oP[k]});E.stp=true;E.opT=oT;E.opN=oN}
   else if(a==="rg"){fill(s,g);if(E.ab)fill(s,g,"itB")}
   else if(a==="ri"&&isT(s)){fill(s,g);if(E.ab)fill(s,g,"itB")}
-  else if(a==="ri"){var j=+q[2];s.it[j]=mkItem(g,s.ls,s.lv,s.it.concat(s.itB||[]),"",s.pt);if(E.ab&&s.itB)s.itB[j]=mkItem(g,s.ls,s.lv,s.itB.concat(s.it),shapeOf(s.it[j]),s.pt)}   /* 🔄 → ទម្រង់ថ្មី · ខ តាមទម្រង់ ក */
-  else if(a==="up"&&i>0){E.secs.splice(i-1,0,E.secs.splice(i,1)[0])}
-  else if(a==="dn"&&i<E.secs.length-1){E.secs.splice(i+1,0,E.secs.splice(i,1)[0])}
-  else if(a==="rm"){if(!confirm("លុបផ្នែក "+EXP.RN[i]+"?"))return;E.secs.splice(i,1)}
+  else if(a==="ri"){var j=+q[2],ks=subOf(g,s),F=ks.length?filt(g,s,ks,s.it[j],j):null;s.it[j]=mkItem(g,s.ls,s.lv,s.it.concat(s.itB||[]),"",F);if(E.ab&&s.itB)s.itB[j]=mkItem(g,s.ls,s.lv,s.itB.concat(s.it),shapeOf(s.it[j]),F)}   /* 🔄 → ទម្រង់ថ្មី ក្នុងចំណុចដដែល · ខ តាម ក */
+  else if(a==="subx"){subSet(E,g,i,null,false)}
+  else if(a==="up"&&i>0){openMove(E,function(L){L.splice(i-1,0,L.splice(i,1)[0])});E.secs.splice(i-1,0,E.secs.splice(i,1)[0])}
+  else if(a==="dn"&&i<E.secs.length-1){openMove(E,function(L){L.splice(i+1,0,L.splice(i,1)[0])});E.secs.splice(i+1,0,E.secs.splice(i,1)[0])}
+  else if(a==="rm"){if(!confirm("លុបផ្នែក "+EXP.RN[i]+"?"))return;openMove(E,function(L){L.splice(i,1)});E.secs.splice(i,1)}
   else return;
   save();editor();
 }
+/* ស្ថានភាព «បើក/បិទ» របស់បញ្ជីចំណុច ផ្លាស់តាមផ្នែក */
+function openMove(E,fn){var n=E.secs.length,L=E.secs.map(function(_,k){return!!SUBOPEN[E.id+"|"+k]});fn(L);for(var k=0;k<n;k++)SUBOPEN[E.id+"|"+k]=!!L[k]}
 function onInput(e){
   var t=e.target,E=X.E;if(!E)return;
   if((t.tagName==="SELECT"||t.type==="checkbox")&&e.type!=="change")return;
+  if(t.dataset.sub){var sp=t.dataset.sub.split("|");if(!E.secs[+sp[0]])return;subSet(E,gOf(E),+sp[0],sp[1],t.checked);save();editor();return}
   if(t.dataset.ef){var f=t.dataset.ef;
     if(f==="fmt"){var wasC=E.fmt==="cam";E.fmt=t.value;if(E.fmt==="bac"&&!E.trk)E.trk="ថ្នាក់វិទ្យាសាស្ត្រពិត";
       if(E.fmt==="cam"&&!wasC){E.camg=E.camg||camDef(E);if(TITLES.indexOf(E.title)>=0||/[\u1780-\u17FF]/.test(E.title||""))E.title="Topic Test";if(/[\u1780-\u17FF]/.test(E.sub||""))E.sub="Mathematics";if(E.calc==null)E.calc=true;resetSecs(E)}
@@ -452,7 +510,7 @@ function onInput(e){
     if(k==="instB"){s.instB=t.value;save();prev();return}
     if(k==="pts"){s.pts=Math.max(0,+t.value||0);save();prev();var h3=body().querySelectorAll(".card h3 small")[0];if(h3)h3.textContent="សរុប "+kn(EXP.total(E))+" ពិន្ទុ";return}
     if(e.type!=="change")return;
-    if(k==="pt")s.pt=+t.value||0;else if(k==="ls"){s.ls=+t.value;s.pt=0;var T2=window.EXGEN&&EXGEN.list(g+"|"+s.ls);if(isT(s))s.lv=T2&&T2.length?"t:"+T2[0].id:2;else if(T2&&T2.length)s.lv="t:"+T2[0].id;if(s.lv===4&&!hasLv4(g,s.ls))s.lv=3}else if(k==="lv"){s.lv=/^t:/.test(t.value)?t.value:+t.value;if(s.pt&&(isT(s)||!ptHas(g,s.ls,s.lv,s.pt)))s.pt=0}else if(k==="n")s.n=Math.min(8,Math.max(1,+t.value||1));
+    if(k==="ls"){s.ls=+t.value;delete s.sub;delete s.pt;var T2=window.EXGEN&&EXGEN.list(g+"|"+s.ls);if(isT(s))s.lv=T2&&T2.length?"t:"+T2[0].id:2;else if(T2&&T2.length)s.lv="t:"+T2[0].id;if(s.lv===4&&!hasLv4(g,s.ls))s.lv=3}else if(k==="lv"){s.lv=/^t:/.test(t.value)?t.value:+t.value}else if(k==="n")s.n=Math.min(8,Math.max(1,+t.value||1));
     fill(s,g);if(E.ab)fill(s,g,"itB");save();editor();return}
   if(t.dataset.ei){var p=t.dataset.ei.split("|"),sc=E.secs[+p[0]],it=sc&&sc[p[2]==="b"?"itB":"it"]&&sc[p[2]==="b"?"itB":"it"][+p[1]];if(!it)return;it.q=String(t.value).slice(0,6000);t.style.height="auto";t.style.height=Math.max(36,t.scrollHeight)+"px";save();prev()}
 }
@@ -460,6 +518,7 @@ var qb=$("qzBody");
 qb.addEventListener("click",function(e){if(QVx()!=="exam")return;var b=e.target.closest("[data-ex]");if(!b||b.disabled)return;var q=b.dataset.ex.split("|");act(q[0],q)});
 qb.addEventListener("input",function(e){if(QVx()==="exam")onInput(e)});
 qb.addEventListener("change",function(e){if(QVx()==="exam")onInput(e)});
+qb.addEventListener("toggle",function(e){var d=e.target;if(X.E&&d&&d.classList&&d.classList.contains("ex-sub"))SUBOPEN[X.E.id+"|"+d.dataset.subsec]=d.open},true);
 function QVx(){return window.QUIZVIEW?QUIZVIEW():""}
-window.EXAM={gen:gen,ready:engReady,render:render,pending:function(){return!!(X.E&&X.dirty)},flush:function(){if(X.E&&X.dirty)save(true)},leave:function(){if(X.E&&X.dirty)save(true);unwatch()}};
+window.EXAM={_:{X:X,mkItem:mkItem,fill:fill,subOf:subOf,subSet:subSet,subNotes:subNotes,subHtml:subHtml,lvFor:lvFor,nForms:nForms,pub:pub},gen:gen,ready:engReady,render:render,pending:function(){return!!(X.E&&X.dirty)},flush:function(){if(X.E&&X.dirty)save(true)},leave:function(){if(X.E&&X.dirty)save(true);unwatch()}};
 })();
