@@ -200,7 +200,7 @@ this.document={getElementById:function(){return null},addEventListener:function(
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
 load("practice.js");load("practice11.js");load("practice10.js");load("practice9.js");
 /* ចំណុចកម្រិតទី១ ដែលមិនទាន់មានទម្រង់ → ទាំងមេរៀន (បញ្ជីបិទ) */
-var NOF=["9|5|1","12|11|1","12|23|3"];
+var NOF=["9|5|1","10|41|1","10|42|3","10|51|5","10|61|3","10|61|4","10|62|2","10|62|5","10|71|1","10|82|1","10|92|3","10|93|3","10|94|2","10|94|3","12|11|1","12|23|3"];
 Object.keys(PTMAP.T).forEach(function(key){
   var g=+key.split("|")[0],l=+key.split("|")[1],GL=PRACT.GR[g].G[l];
   top1(key).forEach(function(r){

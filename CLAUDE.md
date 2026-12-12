@@ -75,6 +75,13 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### 🚧 Exam by sub-point, Phase D2a: grade 10, all 26 lessons mapped (2026-12-12, committed) — `ptmap.js`, `expaper.js`, `practice9.js`, `practice.html`, `tests/examsub.js`, `tests/practice.js`, `tests/analysis.js`, `sw.js` v311
+- Lessons 41–94 (17) added: 197 of their 204 forms mapped. 7 left unmapped (closed list in `tests/practice.js`): right-triangle applications `b52_1 b52_2 s10_dep s10_hyp s10_ramp s10_shadow`, and `s10_rng` (range).
+- **Known mismatch:** all 12 lesson 94 forms (`b94_*`, `s10_inv*`) are circle inversion (`OA·OA'=r²`), but «ការបំប្លែងចាំង» is homothety (as in `lp10n.js`). Mapped under 94·1 for now; the generators need rewriting.
+- 31 leaf points in lessons 41–94 have no forms (`EMPTY10` in `tests/examsub.js`).
+- `TX()` (`expaper.js`) turns `<br>` in question text into a line break (old saved exams); `practice9.js` now uses `\n`, and `.hub-xq` is `pre-line`.
+- Tests `bad 0`; no browser test.
+
 ### ✅ Exam by sub-point, Phase D1b-4 — **Phase D1 complete for grade 11** (2026-12-12) — `practice11.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `tests/practice.js`, `sw.js` v310
 - 60 forms, 3 each (suffix `a/b/c` = keys 1/2/3): 81 (all 9 leaf points: `s81_dr ln pn dt il is ll lp pq`) · 82·2 `s82_lp` · 83·4–6 `s83_mp/pp/dh` · 84·1,4,6 `s84_vd/dp/sp` · 85·1–3,5 `s85_ov/pv/ap/tp`. No figures.
 - All 25 grade 11 lessons are mapped and `EMPTY11` is empty. The 12 old solid-volume forms of lesson 81 stay unmapped (whole-lesson draws only; listed in `FREE` in `tests/practice.js`).

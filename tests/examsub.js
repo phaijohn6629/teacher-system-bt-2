@@ -20,7 +20,13 @@ KEYS.forEach(function(key){
   rows.forEach(function(r,i){ok(tree[i]&&r.n===tree[i].t,key+"#"+r.k+" name equals the curriculum")});
 });
 /* ២) ចំណុចកម្រិតទី១ = តារាងចាស់ (practice &p= និង p24 មិនប្ដូរ) */
-eq(K10.slice().sort(),Object.keys(OLD_L1).sort(),"grade 10 ៖ same mapped lessons as before");
+/* ថ្នាក់ទី១០ ៖ ទាំង ២៦ មេរៀន · ចំណុចស្លឹកគ្មានទម្រង់ (មេរៀន ៤១–៩៤) ត្រូវតែជាបញ្ជីនេះ */
+var L10=[11,12,21,22,23,31,32,33,34,41,42,43,44,51,52,61,62,63,71,72,81,82,91,92,93,94],e10=[];
+var EMPTY10=["41|1.ក","41|1.ខ","41|1.គ","41|1.ឃ","41|2.ឃ","42|3","51|5","52|3.ខ","61|3","61|4","62|2","62|5","63|2.គ","71|1","71|3.ខ","71|4.ខ","72|1.ក","72|2.ខ","81|1.ក","81|1.គ","81|1.ឃ","81|3.ខ","81|3.គ","81|4.ក","82|1.ក","82|1.ខ","82|1.គ","92|3","93|3","94|2","94|3"];
+eq(K10,L10.map(function(l){return"10|"+l}),"grade 10 ៖ all 26 lessons mapped");
+Object.keys(OLD_L1).forEach(function(k){ok(K10.indexOf(k)>=0,k+" still mapped")});
+L10.forEach(function(l){if(l<41)return;var R=PTMAP.list(10,l);R.forEach(function(r){var leaf=!R.some(function(x){return x.k.indexOf(r.k+".")===0});if(leaf&&!PTMAP.get(10,l,r.k))e10.push(l+"|"+r.k)})});
+eq(e10,EMPTY10,"grade 10 ៖ leaf points without any form (lessons 41–94)");
 /* ថ្នាក់ទី៩ ៖ ទាំង ១៨ មេរៀន · ចំណុចគ្មានទម្រង់ត្រូវតែជាបញ្ជីនេះ (ខ្វះ ឬលើស = បរាជ័យ) */
 var EMPTY9=["5|1","12|1.2","13|2.1"],l9=[],e9=[];for(var i9=1;i9<=18;i9++)l9.push("9|"+i9);
 eq(KEYS.filter(function(k){return+k.split("|")[0]===9}),l9,"grade 9 ៖ all 18 lessons mapped");
@@ -124,4 +130,8 @@ var pub=E_.pub({secs:[{pts:4,inst:"",sub:["1.ក"],it:[{q:"q",fig:"",ans:"a",sol
 eq(JSON.parse(pub).secs[0],{pts:4,inst:"",it:[{q:"q",fig:""}]},"students receive question text and figure only");
 var css=read("style.css");ok(/\.ex-sub\{/.test(css)&&/min-height:44px/.test(css.slice(css.indexOf(".ex-sub{"),css.indexOf(".ex-inst{"))),"checklist styles with 44px phone targets");
 ok(read("expaper.js").indexOf("ex-sub")<0,"print CSS untouched");
+/* <br> ក្នុងអត្ថបទសំណួរ (វិញ្ញាសាចាស់ដែលរក្សាទុក) → ចុះបន្ទាត់ មិនបង្ហាញជាអក្សរ */
+var brS={pts:4,inst:"",it:[{q:"ក<br>ខ<BR/>គ<br />ឃ",fig:"",ans:"",sol:""}]},brH=window.EXP.html({title:"t",g:9,secs:[brS]},false);
+ok(brH.indexOf("ក<br>ខ<br>គ<br>ឃ")>=0&&!/&lt;br/i.test(brH),"<br> in question text becomes a line break");
+ok(read("practice9.js").indexOf("<br")<0,"grade 9 generators use \\n, not <br>");
 print("examsub: cells "+cells+" borrowed "+borrowed+" items "+made+" checks "+n+" bad "+bad);

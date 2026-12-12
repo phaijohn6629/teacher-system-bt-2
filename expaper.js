@@ -9,7 +9,7 @@
 var KN=function(n){return String(n).replace(/\d/g,function(d){return"០១២៣៤៥៦៧៨៩"[d]})};
 var ES=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 /* LaTeX ក្នុង $…$ · ចុះបន្ទាត់ក្នុងរូបមន្ត → \\ · ក្រៅរូបមន្ត → <br> */
-function TX(s){return ES(String(s||"").split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/).map(function(p,i){return i%2?p:p.replace(/\s+([,;:៖])(?=\s|$)/g,"\u00a0$1")}).join("").replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g,function(m){return m.replace(/\s*\\\\\s*\n\s*/g,"\\\\ ").replace(/\s*\n\s*/g,"\\\\ ")})).replace(/\n/g,"<br>")
+function TX(s){return ES(String(s||"").replace(/<br\s*\/?>/gi,"\n").split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/).map(function(p,i){return i%2?p:p.replace(/\s+([,;:៖])(?=\s|$)/g,"\u00a0$1")}).join("").replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g,function(m){return m.replace(/\s*\\\\\s*\n\s*/g,"\\\\ ").replace(/\s*\n\s*/g,"\\\\ ")})).replace(/\n/g,"<br>")
   /* កុំឱ្យដាច់ធ្លាក់៖ ជម្រើស «គ. ☐ $m=2$» នៅជាប់គ្នា · ក្បៀស/ចុចពីរនៅជាប់ពាក្យមុន (មិនចាប់ផ្ដើមជួរថ្មី) */
   .replace(/([ក-ឃ]\.)\s*(\$\\square\$|☐)\s*((?:(?!\$\\qquad\$|<br>)[^])*?)\s*(\$\\qquad\$|(?=<br>)|$)/g,"<span class=exp-op>$1 $2 $3</span>")}
 var MO=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
