@@ -199,7 +199,7 @@ this.document={getElementById:function(){return null},addEventListener:function(
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
 load("practice.js");load("practice11.js");load("practice10.js");load("practice9.js");
 /* ចំណុចកម្រិតទី១ ដែលមិនទាន់មានទម្រង់ → ទាំងមេរៀន (បញ្ជីបិទ) */
-var NOF=["11|12|3","11|13|3","11|14|4","11|14|5","11|15|3","11|15|4","11|16|2","11|31|4","11|32|3","11|33|1","11|33|2","11|34|3","11|52|5","11|53|2","11|53|3","11|63|1","11|82|2","11|83|4","11|83|5","11|83|6","11|84|1","11|84|4","11|84|6","11|85|1","11|85|2","11|85|3","11|85|5",
+var NOF=["11|12|3","11|13|3","11|14|4","11|14|5","11|15|3","11|15|4","11|16|2","11|63|1","11|82|2","11|83|4","11|83|5","11|83|6","11|84|1","11|84|4","11|84|6","11|85|1","11|85|2","11|85|3","11|85|5",
   "9|5|1","12|11|1","12|23|3"];
 Object.keys(PTMAP.T).forEach(function(key){
   var g=+key.split("|")[0],l=+key.split("|")[1],GL=PRACT.GR[g].G[l];

@@ -961,5 +961,99 @@ vx(71,2,[function(){var u=pick([2,3,4,8,9,10,-2,-3,-4,-8,-9,-10]),B=RT(u,1),n=ri
 vx(71,3,[function(){var n=pick([3,4]),r=pick([2,3]),u=pick([3,4,6,8,9,12,16,18]),R=Math.pow(r,n),t0=pa(u,12*n),t1=pa(u+24,12*n),w=U12(u);
   return K("s71_pwc","ដោះស្រាយ $z^{"+n+"}="+tf(String(R),w)+"$ ។ រកម៉ូឌុលរួម $\\rho$ នៃឫសទាំងអស់ និងអាគុយម៉ង់វិជ្ជមានតូចបំផុតពីរ $\\theta_1<\\theta_2$",[A(r,null,"num","ρ ="),A(t0[0],t0[1],"num","θ₁ ="),A(t1[0],t1[1],"num","θ₂ =")],"$z_k="+r+"\\left(\\cos\\theta_k+i\\sin\\theta_k\\right)$ ដែល $\\theta_k=\\dfrac{"+pa(u,12)[1]+"+2k\\pi}{"+n+"}$ , $k=0,\\dots,"+(n-1)+"$")}]);
 
+/* ===== D1b-2 ៖ ចំណុចដែលមិនទាន់មានទម្រង់ (៣១·៤ · ៣២·៣ · ៣៣·១–២ · ៣៤·៣ · ៥២·៥ · ៥៣·២–៣) · a/b/c = កម្រិត ១/៣/៥ ===== */
+function dv(f,x){return(f(x+1e-5)-f(x-1e-5))/2e-5}
+function dv2(f,x){return(f(x+1e-4)-2*f(x)+f(x-1e-4))/1e-8}
+function near(x,y){return Math.abs(x-y)<1e-4}
+function P$(p,q,l){var v=pa(p,q);return A(v[0],v[1],"num",l)}
+function TX(p,q){return pa(p,q)[1]}
+function fn$(a,f){return(a===1?"":a===-1?"-":a)+f}
+/* ៣១·៤ ក្រាបអនុគមន៍ត្រីកោណមាត្រ */
+vx(31,1,[function(){var a=pick([-5,-4,-3,-2,2,3,4,5]),d=nz(-5,5),c=Math.random()<.5,fun=c?Math.cos:Math.sin,y0=(c?a:0)+d,M=Math.abs(a)+d,f=fn$(a,c?"\\cos x":"\\sin x")+sg(d,0);
+  return KC("s31_gra","គេឱ្យក្រាប $(C)$ ៖ $y="+f+"$ ។ រកអរដោនេ $y_0$ នៃចំណុចប្រសព្វរវាង $(C)$ និងអ័ក្ស $(Oy)$ និងអរដោនេ $M$ នៃចំណុចខ្ពស់បំផុតរបស់ $(C)$",[A(y0,null,"num","y₀ ="),A(M,null,"num","M =")],"$x=0$ ⇒ $y_0="+y0+"$ · ចំណុចខ្ពស់បំផុត ៖ $M="+Math.abs(a)+sg(d,0)+"="+M+"$",
+    function(v){var mx=-1e9;for(var x=0;x<6.3;x+=.001)mx=Math.max(mx,a*fun(x)+d);return near(v[0],a*fun(0)+d)&&near(v[1],mx)})}]);
+vx(31,2,[function(){var a=ri(2,6),B=pick([[2,1],[3,1],[4,1],[6,1],[1,2],[1,3]]),p=B[0],q=B[1],b=fr(p,q),X=TX(q,2*p);
+  return KC("s31_grb","ក្រាបនៃអនុគមន៍ $y=a\\sin bx$ ($a>0$ , $b>0$) មានចំណុចខ្ពស់បំផុតដំបូង (ពេល $x>0$) គឺ $M\\left("+X+";"+a+"\\right)$ ។ រក $a$ និង $b$",[A(a,null,"num","a ="),A(b.s,b.t,"num","b =")],"$a="+a+"$ · $b\\cdot "+X+"=\\dfrac{\\pi}{2}$ ⇒ $b="+b.t+"$",
+    function(v){var x=Math.PI*q/(2*p);return near(v[0]*Math.sin(v[1]*x),a)&&near(v[1]*x,Math.PI/2)})}]);
+vx(31,3,[function(){var a=ri(2,6),d=nz(-6,6),b=ri(2,6),M=d+a,m=d-a,X=TX(1,b);
+  return KC("s31_grc","ក្រាបនៃអនុគមន៍ $y=a\\cos bx+d$ ($a>0$ , $b>0$) មានអរដោនេធំបំផុត $"+M+"$ អរដោនេតូចបំផុត $"+m+"$ ហើយចំណុចទាបបំផុតដំបូង (ពេល $x>0$) មានអាប់ស៊ីស $x="+X+"$ ។ រក $a,b,d$",[A(a,null,"num","a ="),A(b,null,"num","b ="),A(d,null,"num","d =")],"$a=\\dfrac{M-m}{2}="+a+"$ · $d=\\dfrac{M+m}{2}="+d+"$ · $b\\cdot "+X+"=\\pi$ ⇒ $b="+b+"$",
+    function(v){return near(v[0]+v[2],M)&&near(v[2]-v[0],m)&&near(v[1]*Math.PI/b,Math.PI)})}]);
+/* ៣២·៣ រូបមន្តបំប្លែង */
+vx(32,1,[function(){var q=ri(1,6),p=q+2*ri(1,4),s=(p+q)/2,d=(p-q)/2,T=pick([["\\cos","\\cos","\\cos","\\cos",Math.cos,Math.cos,Math.cos],["\\sin","\\sin","\\sin","\\cos",Math.sin,Math.sin,Math.cos]]),
+  L=T[0]+" "+p+"x+"+T[1]+" "+fn$(q,"x"),R="2"+T[2]+" ax\\,"+T[3]+" bx";
+  return KC("s32_tra","បំប្លែងផលបូកជាផលគុណ ៖ $"+L+"="+R+"$ ដែល $a>b>0$ ។ រក $a$ និង $b$",[A(s,null,"num","a ="),A(d,null,"num","b =")],"$a=\\dfrac{"+p+"+"+q+"}{2}="+s+"$ , $b=\\dfrac{"+p+"-"+q+"}{2}="+d+"$",
+    function(v){return[.3,1.1,2].every(function(x){return near(T[4](p*x)+T[4](q*x),2*T[5](v[0]*x)*T[6](v[1]*x))})})}]);
+vx(32,2,[function(){var R2="sqrt(2)/2",R6="sqrt(6)/2",t2="\\dfrac{\\sqrt2}{2}",t6="\\dfrac{\\sqrt6}{2}",S=Math.sin,C=Math.cos,D=Math.PI/180,
+  L=pick([["\\sin75^\\circ+\\sin15^\\circ",R6,t6,S(75*D)+S(15*D)],["\\sin75^\\circ-\\sin15^\\circ",R2,t2,S(75*D)-S(15*D)],["\\cos75^\\circ+\\cos15^\\circ",R6,t6,C(75*D)+C(15*D)],["\\cos15^\\circ-\\cos75^\\circ",R2,t2,C(15*D)-C(75*D)],
+    ["\\sin105^\\circ+\\sin15^\\circ",R6,t6,S(105*D)+S(15*D)],["\\cos105^\\circ+\\cos15^\\circ",R2,t2,C(105*D)+C(15*D)],["2\\cos75^\\circ\\cos15^\\circ","1/2","\\dfrac12",2*C(75*D)*C(15*D)],["2\\sin75^\\circ\\sin15^\\circ","1/2","\\dfrac12",2*S(75*D)*S(15*D)],
+    ["2\\sin75^\\circ\\cos15^\\circ","1+sqrt(3)/2","1+\\dfrac{\\sqrt3}{2}",2*S(75*D)*C(15*D)],["2\\cos75^\\circ\\sin15^\\circ","1-sqrt(3)/2","1-\\dfrac{\\sqrt3}{2}",2*C(75*D)*S(15*D)]]);
+  return KC("s32_trb","ប្រើរូបមន្តបំប្លែង គណនាតម្លៃពិតប្រាកដនៃ $E="+L[0]+"$",[A(L[1],L[2],"num","E =")],"បំប្លែងផលបូក ↔ ផលគុណ ⇒ $E="+L[2]+"$",function(v){return near(v[0],L[3])})}]);
+vx(32,3,[function(){var d=ri(1,3),m=d+ri(1,4),p=m-d,q=m+d,S=function(k){return"\\sin "+fn$(k,"x")},C=function(k){return"\\cos "+fn$(k,"x")},
+  T=pick([[S(p)+"+"+S(m)+"+"+S(q),C(p)+"+"+C(m)+"+"+C(q),m,function(x){return(Math.sin(p*x)+Math.sin(m*x)+Math.sin(q*x))/(Math.cos(p*x)+Math.cos(m*x)+Math.cos(q*x))}],
+    [S(q)+"-"+S(p),C(p)+"+"+C(q),d,function(x){return(Math.sin(q*x)-Math.sin(p*x))/(Math.cos(p*x)+Math.cos(q*x))}],
+    [C(p)+"-"+C(q),S(p)+"+"+S(q),d,function(x){return(Math.cos(p*x)-Math.cos(q*x))/(Math.sin(p*x)+Math.sin(q*x))}]]);
+  return KC("s32_trc","សម្រួល $E=\\dfrac{"+T[0]+"}{"+T[1]+"}$ ជារាង $\\tan kx$ ($k>0$) ពេលកន្សោមមានន័យ ។ រក $k$",[A(T[2],null,"num","k =")],"បំប្លែងភាគយក និងភាគបែងជាផលគុណ រួចសម្រួល ⇒ $E=\\tan "+fn$(T[2],"x")+"$",function(v){return[.07,.23,.41].every(function(x){return near(T[3](x),Math.tan(v[0]*x))})})}]);
+/* ៣៣·១–២ ចំនួនដែលមានកូស៊ីនុស ឬស៊ីនុសដូចគ្នា · មុំ = p/q·π */
+function firstRoot(g){var a=1e-7,ga=g(a);for(var x=.0005;x<7;x+=.0005){var gx=g(x);if(Math.abs(gx)<1e-9)return x;if(ga*gx<0){var lo=x-.0005,hi=x;for(var i=0;i<40;i++){var mid=(lo+hi)/2;if(g(lo)*g(mid)<=0)hi=mid;else lo=mid}return hi}ga=gx}return NaN}
+vx(33,1,[function(){var q=pick([5,7,8,9,11]),p=ri(1,q-1),al=TX(p,q),neg=Math.random()<.5,I=neg?["(\\pi;2\\pi)",2*q-p]:["(-\\pi;0)",-p],a=p/q*Math.PI;
+  return KC("s33_eca","រកចំនួន $t\\in "+I[0]+"$ ដែល $\\cos t=\\cos "+al+"$",[P$(I[1],q,"t =")],"$\\cos t=\\cos\\alpha$ ⇔ $t=\\pm\\alpha+2k\\pi$ ⇒ $t="+TX(I[1],q)+"$",
+    function(v){return near(Math.cos(v[0]),Math.cos(a))&&(neg?v[0]>Math.PI&&v[0]<2*Math.PI:v[0]<0&&v[0]>-Math.PI)})}]);
+vx(33,2,[function(){var q=pick([5,7,8,9]),r=ri(1,q-1),u=pick([1,-1])*r+pick([2,4,-2,-4])*q,al=TX(u,q),a=u/q*Math.PI;
+  return KC("s33_ecb","ដោះស្រាយ $\\cos x=\\cos\\left("+al+"\\right)$ ក្នុង $[0;2\\pi]$ ($x_1<x_2$)",[P$(r,q,"x₁ ="),P$(2*q-r,q,"x₂ =")],"$x=\\pm\\left("+al+"\\right)+2k\\pi$ ⇒ $x_1="+TX(r,q)+"$ , $x_2="+TX(2*q-r,q)+"$",
+    function(v){return v[0]<v[1]&&v[0]>0&&v[1]<2*Math.PI&&near(Math.cos(v[0]),Math.cos(a))&&near(Math.cos(v[1]),Math.cos(a))})}]);
+vx(33,3,[function(){var qq=ri(1,4),p=qq+ri(1,4),d=pick([3,4,5,6]),b=Math.PI/d,same=p+qq===(2*d-1)*(p-qq)?p++:0,A1=fr(1,d*(p-qq)),A2=fr(2*d-1,d*(p+qq)),m=A1.n/A1.d<A2.n/A2.d?A1:A2;
+  return KC("s33_ecc","រកឫសវិជ្ជមានតូចបំផុតនៃសមីការ $\\cos "+fn$(p,"x")+"=\\cos\\left("+fn$(qq,"x")+"+\\dfrac{\\pi}{"+d+"}\\right)$",[P$(m.n,m.d,"x =")],"$"+fn$(p,"x")+"=\\pm\\left("+fn$(qq,"x")+"+\\dfrac{\\pi}{"+d+"}\\right)+2k\\pi$ ⇒ ឫសវិជ្ជមានតូចបំផុត $x="+TX(m.n,m.d)+"$",
+    function(v){return near(v[0],firstRoot(function(x){return Math.cos(p*x)-Math.cos(qq*x+b)}))})}]);
+vx(33,1,[function(){var q=pick([5,7,8,9,11]),p=ri(1,q-1),low=Math.random()<.5,u=low?p+q:p,t=low?3*q-u:q-u;if(2*u===(low?3*q:q))u++,t--;var a=u/q*Math.PI,I=low?"(\\pi;2\\pi)":"(0;\\pi)";
+  return KC("s33_esa","រកចំនួន $t\\in "+I+"$ ខុសពី $"+TX(u,q)+"$ ដែល $\\sin t=\\sin "+TX(u,q)+"$",[P$(t,q,"t =")],"$\\sin t=\\sin\\alpha$ ⇔ $t=\\alpha+2k\\pi$ ឬ $t=\\pi-\\alpha+2k\\pi$ ⇒ $t="+TX(t,q)+"$",
+    function(v){return near(Math.sin(v[0]),Math.sin(a))&&Math.abs(v[0]-a)>.01&&(low?v[0]>Math.PI&&v[0]<2*Math.PI:v[0]>0&&v[0]<Math.PI)})}]);
+vx(33,2,[function(){var q=pick([5,7,8,9]),r=ri(1,Math.floor((q-1)/2)),neg=Math.random()<.5,base=neg?-r:r,u=(Math.random()<.5?base:q-base)+pick([2,4,-2,-4])*q,al=TX(u,q),a=u/q*Math.PI,x1=neg?q+r:r,x2=neg?2*q-r:q-r;
+  return KC("s33_esb","ដោះស្រាយ $\\sin x=\\sin\\left("+al+"\\right)$ ក្នុង $[0;2\\pi]$ ($x_1<x_2$)",[P$(x1,q,"x₁ ="),P$(x2,q,"x₂ =")],"$x="+al+"+2k\\pi$ ឬ $x=\\pi-\\left("+al+"\\right)+2k\\pi$ ⇒ $x_1="+TX(x1,q)+"$ , $x_2="+TX(x2,q)+"$",
+    function(v){return v[0]<v[1]&&v[0]>0&&v[1]<2*Math.PI&&near(Math.sin(v[0]),Math.sin(a))&&near(Math.sin(v[1]),Math.sin(a))})}]);
+vx(33,3,[function(){var qq=ri(1,4),p=qq+ri(1,4),d=pick([3,4,5,6]),b=Math.PI/d,same=p+qq===(d-1)*(p-qq)?p++:0,A1=fr(1,d*(p-qq)),A2=fr(d-1,d*(p+qq)),m=A1.n/A1.d<A2.n/A2.d?A1:A2;
+  return KC("s33_esc","រកឫសវិជ្ជមានតូចបំផុតនៃសមីការ $\\sin "+fn$(p,"x")+"=\\sin\\left("+fn$(qq,"x")+"+\\dfrac{\\pi}{"+d+"}\\right)$",[P$(m.n,m.d,"x =")],"$"+fn$(p,"x")+"="+fn$(qq,"x")+"+\\dfrac{\\pi}{"+d+"}+2k\\pi$ ឬ $"+fn$(p,"x")+"=\\pi-"+fn$(qq,"x")+"-\\dfrac{\\pi}{"+d+"}+2k\\pi$ ⇒ $x="+TX(m.n,m.d)+"$",
+    function(v){return near(v[0],firstRoot(function(x){return Math.sin(p*x)-Math.sin(qq*x+b)}))})}]);
+/* ៣៤·៣ ក្រាបអនុគមន៍ច្រាសត្រីកោណមាត្រ */
+vx(34,1,[function(){var a=pick([-4,-3,-2,2,3,4,6]),c=Math.random()<.5,l=c?a:-a,r=c?0:a,den=c?1:2,fun=c?Math.acos:Math.asin,f=fn$(a,c?"\\cos^{-1}x":"\\sin^{-1}x");
+  return KC("s34_gra","ក្រាបនៃអនុគមន៍ $y="+f+"$ មានចំណុចចុងពីរ $A(-1;y_A)$ និង $B(1;y_B)$ ។ រក $y_A$ និង $y_B$",[P$(l,den,"y_A ="),P$(r,den,"y_B =")],"$y_A="+TX(l,den)+"$ , $y_B="+TX(r,den)+"$",
+    function(v){return near(v[0],a*fun(-1))&&near(v[1],a*fun(1))})}]);
+vx(34,2,[function(){var k=pick([-4,-3,-2,-1,1,2,3,4]),m=nz(-3,3),h=Math.abs(k),y1=2*m-h,y2=2*m+h;
+  return KC("s34_grb","រកអាស៊ីមតូតដេកទាំងពីរ $y=c_1$ និង $y=c_2$ ($c_1<c_2$) នៃក្រាប $y="+fn$(k,"\\tan^{-1}x")+(m<0?"-":"+")+fn$(Math.abs(m),"\\pi")+"$",[P$(y1,2,"c₁ ="),P$(y2,2,"c₂ =")],"$\\tan^{-1}x\\to\\pm\\dfrac{\\pi}{2}$ ពេល $x\\to\\pm\\infty$ ⇒ $c_1="+TX(y1,2)+"$ , $c_2="+TX(y2,2)+"$",
+    function(v){var e=[k*Math.atan(1e9)+m*Math.PI,k*Math.atan(-1e9)+m*Math.PI].sort(function(x,y){return x-y});return near(v[0],e[0])&&near(v[1],e[1])})}]);
+vx(34,3,[function(){var p=ri(2,5),q=nz(-4,4),a=ri(2,4),c=Math.random()<.5,x1=fr(-1-q,p),x2=fr(1-q,p),M=c?[a,1]:[a,2],fun=c?Math.acos:Math.asin,f=a+(c?"\\cos^{-1}":"\\sin^{-1}")+"("+p+"x"+co(q,"")+")";
+  return KC("s34_grc","ក្រាបនៃអនុគមន៍ $y="+f+"$ ស្ថិតនៅចន្លោះបន្ទាត់ឈរ $x=x_1$ និង $x=x_2$ ($x_1<x_2$) ។ រក $x_1,x_2$ និងអរដោនេធំបំផុត $M$ នៃក្រាប",[A(x1.s,x1.t,"num","x₁ ="),A(x2.s,x2.t,"num","x₂ ="),P$(M[0],M[1],"M =")],"$-1\\le "+p+"x"+co(q,"")+"\\le1$ ⇒ $x_1="+x1.t+"$ , $x_2="+x2.t+"$ · $M="+TX(M[0],M[1])+"$",
+    function(v){return near(p*v[0]+q,-1)&&near(p*v[1]+q,1)&&near(v[2],a*fun(c?-1:1))})}]);
+/* ៥២·៥ ចំណុចរបត់ */
+vx(52,1,[function(){var h=nz(-3,3),c=ri(-5,5),d=ri(-6,6),b=-3*h,f=function(x){return x*x*x+b*x*x+c*x+d};
+  return KC("s52_fla","រកកូអរដោនេនៃចំណុចរបត់ $I$ របស់ខ្សែកោង $y="+polyT([1,b,c,d])+"$",[A(h,null,"num","x ="),A(f(h),null,"num","y =")],"$y''=6x"+sg(2*b,0)+"=0$ ⇒ $x="+h+"$ ⇒ $y="+f(h)+"$",
+    function(v){return Math.abs(dv2(f,v[0]))<1e-2&&near(v[1],f(v[0]))})}]);
+vx(52,2,[function(){var p=ri(-3,2),q=p+ri(1,4),r=ri(-5,5),co4=[1,-2*(p+q),6*p*q,r,0],f=function(x){return x*x*x*x-2*(p+q)*x*x*x+6*p*q*x*x+r*x};
+  return KC("s52_flb","រកអាប់ស៊ីសនៃចំណុចរបត់ទាំងពីរ $x_1<x_2$ របស់ខ្សែកោង $y="+polyT(co4)+"$",[A(p,null,"num","x₁ ="),A(q,null,"num","x₂ =")],"$y''=12(x"+co(-p,"")+")(x"+co(-q,"")+")=0$ ហើយ $y''$ ប្ដូរសញ្ញា ⇒ $x_1="+p+"$ , $x_2="+q+"$",
+    function(v){return v[0]<v[1]&&v.every(function(x){return Math.abs(dv2(f,x))<1e-1&&dv2(f,x-.1)*dv2(f,x+.1)<0})})}]);
+vx(52,3,[function(){var h=nz(-3,3),c=nz(-6,6),a=-3*h,b=ri(-6,6),d=ri(-6,6),k=h*h*h+a*h*h+b*h+d;
+  return KC("s52_flc","ខ្សែកោង $y=x^3+ax^2+bx"+co(d,"")+"$ មានចំណុចរបត់ $I("+h+";"+k+")$ ។ រក $a$ និង $b$",[A(a,null,"num","a ="),A(b,null,"num","b =")],"$y''("+h+")=0$ ⇒ $a="+a+"$ · $y("+h+")="+k+"$ ⇒ $b="+b+"$",
+    function(v){var f=function(x){return x*x*x+v[0]*x*x+v[1]*x+d};return Math.abs(dv2(f,h))<1e-2&&near(f(h),k)})}]);
+/* ៥៣·២ អនុគមន៍ប៊ីការេ */
+vx(53,1,[function(){var a=pick([-2,-1,1,2]),b=ri(-8,8),c=nz(-9,9),n=a*b<0?3:1;
+  return KC("s53_bqa","ខ្សែកោង $y="+polyT([a,0,b,0,c])+"$ មានចំណុចបរមាប៉ុន្មាន? រកអរដោនេ $y_0$ នៃចំណុចប្រសព្វជាមួយអ័ក្ស $(Oy)$",[A(n,null,"num","ចំនួន ="),A(c,null,"num","y₀ =")],"$y'=2x("+polyT([2*a,0,b])+")$ ⇒ ចំណុចបរមា $"+n+"$ · $y_0="+c+"$",
+    function(v){var f=function(x){return a*x*x*x*x+b*x*x+c},m=0,s=dv(f,-10.0005);for(var x=-10;x<10;x+=.001){var t=dv(f,x+.0005);if(s*t<0)m++;s=t}return v[0]===m&&near(v[1],f(0))})}]);
+vx(53,2,[function(){var p=ri(1,3),c=ri(-6,6),s=pick([1,-1]),f=function(x){return s*(x*x*x*x-2*p*p*x*x)+c},M=s>0?c:c+p*p*p*p,m=s>0?c-p*p*p*p:c;
+  return KC("s53_bqb","គេឱ្យ $f(x)="+polyT([s,0,-2*s*p*p,0,c])+"$ ។ រកតម្លៃអតិបរមាធៀប $M$ និងតម្លៃអប្បបរមាធៀប $m$",[A(M,null,"num","M ="),A(m,null,"num","m =")],"$f'(x)=0$ ⇒ $x=0,\\pm"+p+"$ · $f(0)="+c+"$ , $f(\\pm"+p+")="+f(p)+"$ ⇒ $M="+M+"$ , $m="+m+"$",
+    function(v){return near(v[0],Math.max(f(0),f(p)))&&near(v[1],Math.min(f(0),f(p)))})}]);
+vx(53,3,[function(){var a=pick([-2,-1,1,2]),p=ri(1,3),c=ri(-6,6),b=-2*a*p*p,k=c-a*p*p*p*p;
+  return KC("s53_bqc","ខ្សែកោង $y=ax^4+bx^2"+co(c,"")+"$ មានចំណុចបរមាមួយត្រង់ $E("+p+";"+k+")$ ។ រក $a$ និង $b$",[A(a,null,"num","a ="),A(b,null,"num","b =")],"$y'("+p+")=0$ ⇒ $b="+(-2*p*p)+"a$ · $y("+p+")="+k+"$ ⇒ $a="+a+"$ , $b="+b+"$",
+    function(v){var f=function(x){return v[0]*x*x*x*x+v[1]*x*x+c};return near(f(p),k)&&Math.abs(dv(f,p))<1e-2})}]);
+/* ៥៣·៣ អនុគមន៍សនិទាន y=(ax+b)/(cx+d) */
+function hy(a,b,c,d){return"\\dfrac{"+poly([a,b])+"}{"+poly([c,d])+"}"}
+vx(53,1,[function(){var a=nz(-6,6),b=ri(-7,7),c=pick([1,2,3]),d=nz(-6,6);if(a*d===b*c)b++;var va=fr(-d,c),ha=fr(a,c),f=function(x){return(a*x+b)/(c*x+d)};
+  return KC("s53_hya","រកអាស៊ីមតូតឈរ $x=m$ និងអាស៊ីមតូតដេក $y=n$ នៃក្រាប $y="+hy(a,b,c,d)+"$",[A(va.s,va.t,"num","m ="),A(ha.s,ha.t,"num","n =")],"$m=-\\dfrac{d}{c}="+va.t+"$ , $n=\\dfrac{a}{c}="+ha.t+"$",
+    function(v){return near(c*v[0]+d,0)&&Math.abs(f(1e9)-v[1])<1e-6})}]);
+vx(53,2,[function(){var a=nz(-6,6),b=nz(-8,8),d=nz(-6,6);if(a*d===b)b+=b===-1?2:1;var x0=fr(-b,a),y0=fr(b,d),up=a*d-b>0?1:0,f=function(x){return(a*x+b)/(x+d)};
+  return KC("s53_hyb","គេឱ្យ $f(x)="+hy(a,b,1,d)+"$ ។ រកអាប់ស៊ីស $x_0$ (លើ $(Ox)$) និងអរដោនេ $y_0$ (លើ $(Oy)$) នៃចំណុចប្រសព្វ ។ តើអនុគមន៍កើន ($1$) ឬចុះ ($0$) លើចន្លោះកំណត់នីមួយៗ?",[A(x0.s,x0.t,"num","x₀ ="),A(y0.s,y0.t,"num","y₀ ="),A(up,null,"num","កើន/ចុះ =")],"$x_0="+x0.t+"$ , $y_0="+y0.t+"$ · $f'(x)=\\dfrac{"+(a*d-b)+"}{(x"+co(d,"")+")^2}$ ⇒ "+(up?"កើន":"ចុះ"),
+    function(v){return near(f(v[0]),0)&&near(v[1],f(0))&&v[2]===(dv(f,-d+1)>0?1:0)})}]);
+vx(53,3,[function(){var h=nz(-4,4),k=nz(-4,4),e=nz(-4,4),m=h+nz(-3,3),n=k+e,c=-h,a=k,b=n*(m-h)-k*m;
+  return KC("s53_hyc","ក្រាប $y=\\dfrac{ax+b}{x+c}$ មានអាស៊ីមតូតឈរ $x="+h+"$ អាស៊ីមតូតដេក $y="+k+"$ ហើយកាត់តាមចំណុច $M("+m+";"+n+")$ ។ រក $a,b,c$",[A(a,null,"num","a ="),A(b,null,"num","b ="),A(c,null,"num","c =")],"$c="+c+"$ , $a="+a+"$ · $\\dfrac{a("+m+")+b}{"+m+"+c}="+n+"$ ⇒ $b="+b+"$",
+    function(v){return near(h+v[2],0)&&near(v[0],k)&&near((v[0]*m+v[1])/(m+v[2]),n)&&Math.abs(v[0]*v[2]-v[1])>.5})}]);
+
 X.reg(11,{les:LES,G:G});
 })();

@@ -75,6 +75,11 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase D1b-2: 24 grade 11 forms (2026-12-12) — `practice11.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v308
+- 3 forms each (suffix `a/b/c` = keys 1/2/3): 31·4 `s31_gr` · 32·3 `s32_tr` · 33·1 `s33_ec` · 33·2 `s33_es` · 34·3 `s34_gr` · 52·5 `s52_fl` · 53·2 `s53_bq` · 53·3 `s53_hy`. No figures (31·4 and 34·3 describe graph features in words).
+- 9,600 items checked numerically against the generator parameters (not parsed from the question text): 0 wrong. Tests `bad 0`; no browser/KaTeX/print test; new Khmer wording not yet reviewed.
+- 23 points in mapped lessons still have no forms (`EMPTY11`). **Next:** D1b-3 = 12–16·63 (11) · D1b-4 = 81–85 (20).
+
 ### ✅ Exam by sub-point, Phase D1b-1: 27 grade 11 forms (2026-12-12) — `practice11.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v307
 - 3 forms each (suffix `a/b/c` = keys 1/2/3): 21·2 `s21_rt` · 21·3 `s21_fn` · 22·1 `s22_in` · 22·3 `s22_gr` · 71·4 `s71_gm` · 71·6 `s71_tf` · 71·7 `s71_tm` · 71·8 `s71_ex` · 71·9 `s71_pw`. No figures.
 - Added with `vx` (equal share). In lesson 71 the new point 4, 6–9 forms are now over half of whole-lesson draws (user: keep).
