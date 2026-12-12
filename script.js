@@ -1983,6 +1983,129 @@ $("wex").onclick=function(){
   dlCSV(rows,"work-report-"+wmo+".csv");
 };
 
+/* ===== 💾 Backup/ស្ដារ របាយការណ៍ការងារ «របស់ខ្ញុំ» (T001 · T002) · សរសេរតែ wr/{ID ខ្លួន} តាម savW() · rules មិនប្ដូរ ===== */
+/*@WRBK*/
+var WRB_MAX=900*1024,WRB_FILE=3*1024*1024,WRB_N=5000,WRB_T="rean-wr-backup";
+function wrbBytes(s){var n=0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c<128)n++;else if(c<2048)n+=2;else if(c>=0xD800&&c<0xDC00){n+=4;i++}else n+=3}return n}
+function wrbEntry(x){
+  if(!x||typeof x!=="object"||Array.isArray(x))return null;
+  if(typeof x.u!=="string"||!/^[\w-]{1,40}$/.test(x.u))return null;
+  if(typeof x.d!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x.d))return null;
+  var e={u:x.u,d:x.d};
+  var t=["a","b"];for(var i=0;i<2;i++){var v=x[t[i]];if(v==null||v==="")v="";if(typeof v!=="string"||(v&&!/^\d{1,2}:\d{2}$/.test(v)))return null;e[t[i]]=v}
+  var s=["c","p","r"];for(var j=0;j<3;j++){var w=x[s[j]];if(w==null)w="";if(typeof w!=="string"||w.length>5000)return null;e[s[j]]=w}
+  return e;
+}
+function wrbBuild(me,name,list,now){
+  var ds=list.map(function(e){return e.d}).sort();
+  return{type:WRB_T,v:1,ownerId:me,ownerName:name||"",exportedAt:now,count:list.length,range:{from:ds[0]||"",to:ds[ds.length-1]||""},entries:list.map(function(e){return{u:e.u,d:e.d,a:e.a||"",b:e.b||"",c:e.c||"",p:e.p||"",r:e.r||""}})};
+}
+/* → {err:"json|owner|type|big", list:[…], dropped:n, other:n}  ·  list = តែកំណត់ត្រារបស់ me */
+function wrbParse(obj,me){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj))return{err:"json"};
+  var raw=null,other=0;
+  if(obj.type===WRB_T){
+    if(obj.ownerId!==me)return{err:"owner",from:typeof obj.ownerId==="string"?obj.ownerId.slice(0,20):""};
+    if(!Array.isArray(obj.entries))return{err:"json"};
+    raw=obj.entries;
+  }else if(obj.type!=null&&typeof obj.type==="string"&&/backup/.test(obj.type)&&obj.type!==WRB_T)return{err:"type"};
+  else{   /* ឯកសារ Backup ចាស់/ពេញលេញ៖ ទាញយកតែគន្លឹះ me */
+    var rr=obj.reports&&obj.reports.r;
+    if(rr&&typeof rr==="object"&&!Array.isArray(rr)){if(Array.isArray(rr[me]))raw=rr[me];other+=Object.keys(rr).filter(function(k){return k!==me}).length}
+    var cw=obj.cloud&&obj.cloud.wr;
+    if(cw&&typeof cw==="object"&&!Array.isArray(cw)){
+      Object.keys(cw).forEach(function(k){if(k!==me)other++});
+      if(!raw&&cw[me]&&typeof cw[me]==="object"&&cw[me].o===me&&typeof cw[me].j==="string"){try{var a=JSON.parse(cw[me].j);if(Array.isArray(a))raw=a}catch(e){}}
+    }
+    if(!raw)raw=[];
+  }
+  if(raw.length>WRB_N)return{err:"big"};
+  var seen={},list=[],dropped=0;
+  raw.forEach(function(x){var e=wrbEntry(x);if(!e){dropped++;return}if(seen[e.u]){dropped++;return}seen[e.u]=1;list.push(e)});
+  return{list:list,dropped:dropped,other:other};
+}
+/* បញ្ចូលរួម (Upsert តាម u) · មិនលុបអ្វី · replace=false → រក្សាកំណែដែលមានស្រាប់ */
+function wrbMerge(cur,inc,replace){
+  var list=cur.slice(),idx={},add=0,upd=0,same=0,keep=0;
+  list.forEach(function(e,i){if(e&&e.u)idx[e.u]=i});
+  inc.forEach(function(e){
+    if(idx[e.u]==null){idx[e.u]=list.length;list.push(e);add++;return}
+    var o=list[idx[e.u]];
+    if(JSON.stringify(o)===JSON.stringify(e)){same++;return}
+    if(replace){list[idx[e.u]]=e;upd++}else keep++;
+  });
+  return{list:list,add:add,upd:upd,same:same,keep:keep};
+}
+function wrbSize(me,list){return wrbBytes(JSON.stringify({o:me,j:JSON.stringify(list)}))}
+/*@WRBKEND*/
+function wrbDl(obj,name){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}},4000);
+}
+function wrbName(){var d=new Date();return"wr-"+who.id+"-"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".json"}
+$("wbk").onclick=function(){
+  if(!wrCan())return;
+  var list=(wr.r&&wr.r[who.id])||[];
+  if(!list.length){alert("មិនទាន់មានរបាយការណ៍ដើម្បី Backup ទេ។");return}
+  try{wrbDl(wrbBuild(who.id,wMyName(),list,new Date().toISOString()),wrbName());notify("បានទាញយក Backup របាយការណ៍ ("+kn(list.length)+" សកម្មភាព)")}
+  catch(e){alert("ទាញយកមិនបាន៖ "+(e.message||e))}
+};
+$("wrs").onclick=function(){
+  if(!wrCan())return;
+  if(!inputsReady(["wr"])){alert("កំពុងផ្ទុករបាយការណ៍ពី Cloud — សូមរង់ចាំបន្តិច រួចព្យាយាមម្ដងទៀត។");return}
+  $("wrfile").click();
+};
+$("wrfile").onchange=function(e){
+  var inp=e.target,file=inp.files&&inp.files[0];inp.value="";   /* កំណត់ឡើងវិញ ដើម្បីជ្រើសឯកសារដដែលម្ដងទៀតបាន */
+  if(!file||!wrCan())return;
+  if(file.size>WRB_FILE){alert("ឯកសារធំពេក (លើស ៣ MB)។");return}
+  var rd=new FileReader();
+  rd.onerror=function(){alert("អានឯកសារមិនបាន។")};
+  rd.onload=function(ev){
+    var obj=null;try{obj=JSON.parse(ev.target.result)}catch(x){}
+    var P=wrbParse(obj,who.id);
+    if(P.err==="owner"){alert("ឯកសារនេះជារបស់គណនីផ្សេង"+(P.from?" ("+P.from+")":"")+" — មិនអាចស្ដារចូលគណនី "+who.id+" បានទេ។");return}
+    if(P.err){alert("ឯកសារមិនត្រឹមត្រូវ ឬខូចទ្រង់ទ្រាយ!");return}
+    if(!P.list.length){alert("មិនមានទិន្នន័យរបាយការណ៍របស់អ្នកក្នុងឯកសារនេះទេ");return}
+    wrbDialog(P);
+  };
+  rd.readAsText(file);
+};
+function wrbDialog(P){
+  var me=who.id,ds=P.list.map(function(x){return x.d}).sort();
+  var d=document.createElement("dialog");d.className="wrbk-dlg";
+  d.innerHTML="<div class=wrbk-b><h3>⬆ ស្ដាររបាយការណ៍ការងារ</h3>"+
+    "<div class=wrbk-k>គណនី៖ <b>"+esc(wMyName())+"</b> ("+esc(me)+")</div>"+
+    "<div class=wrbk-k>ក្នុងឯកសារ៖ <b>"+kn(P.list.length)+"</b> សកម្មភាព · "+esc(kn(fdd(ds[0])))+" → "+esc(kn(fdd(ds[ds.length-1])))+"</div>"+
+    "<div class=wrbk-k id=wrbSum></div>"+
+    (P.dropped?"<div class=wrbk-w>⚠️ រំលង "+kn(P.dropped)+" ជួរដែលមិនត្រឹមត្រូវ ឬជាន់គ្នា</div>":"")+
+    (P.other?"<div class=wrbk-w>🔒 មានរបាយការណ៍របស់គណនីផ្សេង "+kn(P.other)+" ក្នុងឯកសារ — មិនត្រូវបានប៉ះពាល់</div>":"")+
+    "<label class=wrbk-c><input type=checkbox id=wrbRep><span>ជំនួសកំណែដែលមានស្រាប់</span></label>"+
+    "<p class=note>ទិន្នន័យដែលមានស្រាប់នឹងមិនត្រូវលុបទេ។ ម៉ោងក្នុង Timesheet នៃខែទាក់ទង នឹងគណនាឡើងវិញពីរបាយការណ៍។</p>"+
+    "<div class=wrbk-f><button type=button id=wrbNo>បោះបង់</button><button type=button class=primary id=wrbYes>ស្ដារ</button></div></div>";
+  document.body.appendChild(d);
+  var cur=function(){return(wr.r&&wr.r[me])||[]},M=function(){return wrbMerge(cur(),P.list,d.querySelector("#wrbRep").checked)};
+  var upd=function(){var m=M();
+    d.querySelector("#wrbSum").innerHTML="បន្ថែមថ្មី <b>"+kn(m.add)+"</b> · ជំនួស <b>"+kn(m.upd)+"</b> · រក្សាកំណែបច្ចុប្បន្ន <b>"+kn(m.keep)+"</b> · ដូចគ្នា <b>"+kn(m.same)+"</b>";
+    d.querySelector("#wrbYes").disabled=!(m.add+m.upd)};
+  var fin=function(){try{d.close()}catch(e){}d.remove()};
+  d.querySelector("#wrbRep").onchange=upd;d.querySelector("#wrbNo").onclick=fin;d.addEventListener("cancel",function(){d.remove()});
+  d.querySelector("#wrbYes").onclick=function(){
+    if(!wrCan()||who.id!==me){fin();return}
+    if(!inputsReady(["wr"])){alert("កំពុងផ្ទុករបាយការណ៍ពី Cloud — សូមរង់ចាំបន្តិច។");return}
+    var m=M();if(!(m.add+m.upd)){fin();return}
+    if(wrbSize(me,m.list)>WRB_MAX){alert("របាយការណ៍ក្រោយបញ្ចូលរួមធំពេក (លើស ~៩០០ KB · ដែនកំណត់ Firestore ១ MB) — មិនបានស្ដារទេ។ សូមស្ដារពីឯកសារតូចជាង ឬលុបសកម្មភាពចាស់។");return}
+    var before=cur();
+    if(before.length){try{wrbDl(wrbBuild(me,wMyName(),before,new Date().toISOString()),wrbName().replace(".json","-មុនស្ដារ.json"))}catch(x){console.warn("pre-restore backup:",x)}}
+    wr.r[me]=m.list;savW();
+    fin();renderW();
+    notify("✅ បានស្ដាររបាយការណ៍៖ បន្ថែម "+kn(m.add)+(m.upd?" · ជំនួស "+kn(m.upd):""));
+  };
+  upd();d.showModal();
+}
+
 
 /* ===== ផ្ទាំងទី ៩៖ តារាងស្នាដៃគ្រូបង្រៀន ===== */
 var AHC=["ធ្វើកិច្ចតែងការស្ដង់ដារ","PISA តេស្ត","សន្លឹកកិច្ចការបង្រៀន","ស្លាយបង្រៀន","ស្លាយប្រជុំបច្ចេកទេស","របាយការណ៍ប្រជុំបច្ចេកទេស","ប៉បនសិស្សខ្សោយ/ពូកែ","បង្រៀនវគ្គ Summer Course","សិក្ខាសាលា","ផ្សេងៗ"];

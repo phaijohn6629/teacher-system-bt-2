@@ -2164,3 +2164,11 @@ div.dh-leg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.8rem}div.dh-leg b
 }
 @media (max-width:760px){.dh-grid{grid-template-columns:minmax(0,1fr)}.dh-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .dh-kpis>:last-child:nth-child(odd){grid-column:1/-1}#p0 .dh-kpi{padding:10px}.dh-big{font-size:1.85rem}}
+
+/* 💾 Backup/ស្ដារ របាយការណ៍ការងារ (p9) */
+dialog.wrbk-dlg{width:min(460px,94vw);border-radius:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.wrbk-b{padding:18px}.wrbk-b h3{margin:0 0 10px}
+.wrbk-k{margin:6px 0;line-height:1.7}.wrbk-w{margin:6px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg,transparent);line-height:1.6}
+.wrbk-c{display:flex;gap:8px;align-items:center;margin:12px 0 4px}.wrbk-c input{width:auto;margin:0}
+.wrbk-f{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+@media(max-width:480px){.wrbk-f button,.wr-bk{min-height:44px}.wrbk-f{flex-wrap:wrap}.wrbk-f button{flex:1 1 120px}}
