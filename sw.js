@@ -11,7 +11,7 @@
    - រូប/ពុម្ពអក្សរក្នុងគម្រោង៖ ប្រើពីឧបករណ៍ ហើយធ្វើបច្ចុប្បន្នភាពនៅពីក្រោយ
    បិទ PWA បន្ទាន់៖ បើក index.html?nosw (លុប service worker + cache)
    ======================================================================== */
-var C = "ngs-app-v293";
+var C = "ngs-app-v294";
 var CDN_C = "ngs-cdn-v1";          /* ប្ដូរតែពេលចង់បោះចោល CDN ទាំងអស់ */
 var HTML_WAIT = 3500;
 var CDN = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.gstatic\.com)$/;
@@ -91,7 +91,7 @@ function netFirst(r, key, cached, none) {
     var done = false, finish = function (x) { if (!done && x) { done = true; resolve(x); } };
     var t = setTimeout(function () { cached().then(finish); }, HTML_WAIT);
     var fail = function (res) { clearTimeout(t); cached().then(function (m) { finish(m || none(res)); }); };
-    fetch(r).then(function (res) {
+    fetch(r, { cache: "no-cache" }).then(function (res) {   /* ផ្ទៀងផ្ទាត់ជាមួយ server ជានិច្ច (GitHub Pages max-age=600 → កុំឱ្យ HTTP cache ផ្ដល់កំណែចាស់ ១០ នាទី) */
       if (down(res)) return fail(res);
       clearTimeout(t); put(key, res); finish(res);
     }, function () { fail(null); });

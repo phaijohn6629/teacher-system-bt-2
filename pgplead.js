@@ -522,7 +522,7 @@ function printLog(){
 }
 /* ១ ទំព័រ A4៖ វាស់ក្នុង #prt ក្រៅអេក្រង់ (ទទឹង 180mm) ហើយបន្ថយអក្សរម្ដងបន្តិច · ផ្ទៃកម្ពស់ 258mm តូចជាងទំព័រ (Safari/PDF) */
 /* ១) រក្សាបន្ទាត់ដូចវាយ · ២) បើមិនល្ម → តម្រៀបឃ្លាជាកថាខណ្ឌ (compact) */
-var TRIES=[[11],[10.5],[10],[9.5],[9],[8.5],[10,1],[9.5,1],[9,1],[8.5,1],[8,1],[7.5,1]],PAGE_MM=258,SUM_MM=236,SUM_W=172;   /* SUM_MM៖ កម្ពស់អតិបរមា/ទំព័រតារាងសង្ខេប — សល់ ~33mm សម្រាប់រឹម iOS Safari + ភាពខុសគ្នាអក្សរខ្មែរ */
+var TRIES=[[11],[10.5],[10],[9.5],[9],[8.5],[10,1],[9.5,1],[9,1],[8.5,1],[8,1],[7.5,1]],PAGE_MM=258,SUM_MM=214,SUM_W=160;   /* SUM_MM៖ កម្ពស់អតិបរមា/ទំព័រតារាងសង្ខេប — សល់ ~33mm សម្រាប់រឹម iOS Safari + ភាពខុសគ្នាអក្សរខ្មែរ */
 function fitCon(rec,y){
   var d=rec.date?rec.date.split("-").map(Number):null;
   var o={school:school(),headName:headName(),day:dateTxt(rec.date),lunar:d&&root.KhCal?KhCal.fmt(d[0],d[1],d[2]):"",sig:isHead()&&root.SCHX?safeSrc(SCHX.getSig(me())):""};

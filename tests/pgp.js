@@ -155,7 +155,7 @@ ok(trs[0].indexOf("<b>ផែនការ៖</b>")>0&&trs[0].indexOf("<b>កំ�
 var st=stats(pr);
 ok(ph.indexOf("កំណត់ត្រាគន្លងអាជីព៖ ឯកភាពរួច "+kh(st.rec.ok)+" នាក់ · ត្រូវបំពេញបន្ថែម "+kh(st.rec.more)+" នាក់ · មិនទាន់ដាក់ "+kh(st.rec.none)+" នាក់")>0&&ph.indexOf("បានប្រឹក្សា "+kh(st.con.done)+" នាក់ (សរុប "+kh(st.con.times)+" ដង) · មិនទាន់ប្រឹក្សា "+kh(st.all-st.con.done)+" នាក់")>0&&ph.indexOf(sumText(summary(pr)))>0,"totals line equals screen stats()");
 ok(ph.indexOf("<b>p</b>")<0&&ph.indexOf("<i>")<0&&ph.indexOf("&lt;b&gt;p")>0&&ph.indexOf("L&lt;i&gt;")>0,"notes escaped");
-var cr=chunkRows([10,10,10,10,10,10],25,5,12,60);
+var cr=chunkRows([10,10,10,10,10,10],25,5,12,60);this.__chunk=chunkRows;
 ok(JSON.stringify(cr)==="[[0,3],[3,6]]"||cr.length>=2,"chunkRows splits");
 ok(JSON.stringify(chunkRows([10,10],5,5,12,100))==="[[0,2]]"&&JSON.stringify(chunkRows([],5,5,12,100))==="[[0,0]]","chunkRows fits one page, empty list");
 var c2=chunkRows([20,20,20],10,5,30,70);   /* 10+60=70 fits rows, end 30 does not → last row moves with the end block */
@@ -306,10 +306,37 @@ ok(mb2.box.innerHTML.indexOf("<img")<0&&mb2.box.innerHTML.indexOf("cp-me")>0,"st
 
 
 var pcs=read("style.css");
-ok(/body\.pm #prt \.pg\.pgls\{height:auto!important;min-height:0!important;break-after:page;page-break-after:always;background:#fff!important;color:#000!important;box-shadow:none!important/.test(pcs)&&pcs.indexOf("body.pm #prt .pg.pgls thead{display:table-header-group}")>0&&pcs.indexOf("body.pm #prt .pg.pgls tr{break-inside:avoid")>0,"p23 summary print: black on white, repeating header, rows not split");
-var pjs=read("pgplead.js"),mm=/SUM_MM=(\d+)/.exec(pjs);
-ok(mm&&+mm[1]>=235&&+mm[1]<=245&&pjs.indexOf("height:'+SUM_MM")<0&&/"mm'><\/div>";\s*var pg=p\.firstElementChild/.test(pjs.replace(/PAGE_MM|SUM_MM/g,"X"))&&pjs.indexOf("+SUM_MM+\"mm'")>0,"p23 summary page budget 235-245 mm for iOS Safari margins");
-ok(/SUM_W=(1[67]\d)\b/.test(pjs)&&pjs.indexOf("width:\"+SUM_W+\"mm")>0,"p23 summary measured narrower than 180 mm (iOS margins)");
+ok(/body\.pm #prt \.pg\.pgls\{width:\d+mm;max-width:100%;box-sizing:border-box;margin-left:auto!important;margin-right:auto!important;height:auto!important;min-height:0!important;break-after:page;page-break-after:always;background:#fff!important;color:#000!important;box-shadow:none!important/.test(pcs)&&pcs.indexOf("body.pm #prt .pg.pgls thead{display:table-header-group}")>0&&pcs.indexOf("body.pm #prt .pg.pgls tr{break-inside:avoid")>0,"p23 summary print: black on white, repeating header, rows not split");
+var pjs=read("pgplead.js"),mm=/SUM_MM=(\d+)/.exec(pjs),mw=/SUM_W=(\d+)/.exec(pjs);
+/* ROOT CAUSE of «row 17 still splits» (2026-12-12): the page budget was a fixed number measured at a fixed width, but real Safari/Chrome margins differ (page content box can be ~168×237 mm). Sheets taller/wider than the real box overflowed. Rule: budget ≤ 215 mm (fits a 237 mm box = 30 mm margins with slack), measured at ≤ 160 mm, and the printed sheet is PINNED to that same width so print rows == measured rows. */
+ok(mm&&+mm[1]>=190&&+mm[1]<=215&&pjs.indexOf("+SUM_MM+\"mm'")>0,"p23 summary page budget 190-215 mm (fits Safari margins up to 30 mm top/bottom)");
+ok(mw&&+mw[1]>=150&&+mw[1]<=160&&pjs.indexOf("width:\"+SUM_W+\"mm")>0,"p23 summary measured at <= 160 mm");
+ok(pcs.indexOf("body.pm #prt .pg.pgls{width:"+(mw?mw[1]:"?")+"mm;max-width:100%;box-sizing:border-box")>0,"p23 print: sheet width pinned to the measured width (print rows == measured rows)");
+ok(pjs.indexOf("PGL_NATIVE")<0,"p23: no experimental native-flow hook (WebKit splits rows and loses the repeating header in native table flow)");
+/* Auto-fit property tests on chunkRows: sparse / mixed / dense, any page height */
+(function(){
+  var px=function(mmv){return mmv*96/25.4},page=px(+mm[1]),first=px(48),th=26,end=px(52);
+  function check(h,name){
+    var c=__chunk(h,first,th,end,page),prev=0,okc=true,why="";
+    c.forEach(function(p,i){
+      if(p[0]!==prev){okc=false;why="gap"}prev=p[1];
+      var used=(i?th:first),s=0;for(var k=p[0];k<p[1];k++)s+=h[k];
+      var last=i===c.length-1;
+      if(p[1]-p[0]>1&&used+s+(last?end:0)>page+0.5){okc=false;why="overflow sheet "+i}
+      if(p[1]===p[0]&&h.length){okc=false;why="empty sheet "+i}
+    });
+    if(prev!==h.length){okc=false;why="rows lost"}
+    ok(okc,"chunkRows "+name+" ("+h.length+" rows → "+c.length+" sheets) "+why);
+  }
+  var A=[],B=[],C=[],r=12345,rnd=function(){r=(r*1103515245+12345)&0x7fffffff;return r/0x7fffffff};
+  for(var i=0;i<20;i++)A.push(91);
+  for(i=0;i<25;i++)B.push(i%3?91:60+Math.round(rnd()*200));
+  for(i=0;i<45;i++)C.push(150+Math.round(rnd()*100));
+  check(A,"A sparse 20");check(B,"B mixed 25");check(C,"C dense 45");
+  for(var z=0;z<300;z++){var n=1+Math.floor(rnd()*70),h=[];for(i=0;i<n;i++)h.push(Math.round(30+rnd()*(rnd()<.2?600:260)));check(h,"fuzz "+z)}
+  var cs=__chunk(A,first,th,end,page);
+  ok(cs.length>=2&&cs[cs.length-1][1]-cs[cs.length-1][0]>=1,"sparse 20 rows: >1 sheet, last sheet has rows (totals never alone)");
+})();
 ok(pcs.indexOf("body.pm #prt .pg.pgls:last-child{break-after:auto;page-break-after:auto}")>0,"p23 summary: no break after the last sheet");
 ok(/\.pgl,#prt\{-webkit-text-size-adjust:100%;text-size-adjust:100%\}/.test(pcs),"p23 print: iOS text-size-adjust off");
 print("pgp: checks "+n+" bad "+bad);
