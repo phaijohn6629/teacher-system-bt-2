@@ -961,6 +961,75 @@ vx12(102,2,[function(){var I=[ri(-4,4),ri(-4,4),ri(-4,4)],R=ri(1,7);return K12("
 vx12(102,3,[function(){var q=pick(QD12.slice(0,3)),d1=ri(-9,9),d2=d1+nz(-12,12),D=fr(Math.abs(d1-d2),q[3]);return K12("t102_dp","គណនាចម្ងាយរវាងប្លង់ស្រប $"+co(q[0],"x",true)+co(q[1],"y")+co(q[2],"z")+sg(d1,0)+"=0$ និង $"+co(q[0],"x",true)+co(q[1],"y")+co(q[2],"z")+sg(d2,0)+"=0$",[A(D.s,D.t,"num","=")],"$\\dfrac{|"+d1+"-("+d2+")|}{"+q[3]+"}="+D.t+"$")}]);
 Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 
+/* ---- ចំណុចរង Phase C2a ៖ ១១·៩.ក/៩.ខ · ១០១·៣.ក · ១០២·១.ក/១.គ/២.ក (ទម្រង់ ១ ក្នុងកម្រិត ១ · ៣ · ៥ = key 1,2,3) ---- */
+function c2W(m,q){var t=((m%(2*q))+2*q)%(2*q);return t>q?t-2*q:t}                      /* មុំ mπ/q → (-π;π] */
+function c2Tr(r,m,q){var a=cpxAg(m,q);if(m<0)a="\\left("+a+"\\right)";return(r===1?"":r)+"\\left(\\cos"+a+"+i\\sin"+a+"\\right)"}
+/* ផលគុណ (s=1) / ផលចែក (s=-1) ៖ ឱ្យជាទម្រង់ត្រីកោណមាត្រ រក r, θ */
+function c2Pol(s){var r2=ri(2,4),r1=s>0?ri(2,5):r2*ri(2,4),R=s>0?r1*r2:r1/r2,a=nz(-10,11),b=nz(-10,11),t=c2W(a+s*b,12);
+  return K12(s>0?"t11_tmul":"t11_tdiv","គេឱ្យ $z_1="+c2Tr(r1,a,12)+"$ និង $z_2="+c2Tr(r2,b,12)+"$ ។ រកម៉ូឌុល $r$ និងអាគុយម៉ង់ $\\theta\\in(-\\pi;\\pi]$ នៃ $"+(s>0?"z_1z_2":"\\dfrac{z_1}{z_2}")+"$",
+    [A(R,null,"num","r ="),A(cpxAe(t,12),cpxAg(t,12),"num","θ =")],(s>0?"$r=r_1r_2="+R+"$ , $\\theta=\\theta_1+\\theta_2":"$r=\\dfrac{r_1}{r_2}="+R+"$ , $\\theta=\\theta_1-\\theta_2")+"="+cpxAg(t,12)+"$ (បូក/ដក $2\\pi$ បើចាំបាច់)")}
+/* ផលគុណ/ផលចែក ៖ ឆ្លើយជាទម្រង់ a+bi */
+function c2Ab(s){var r2=ri(2,3),r1=s>0?ri(2,4):r2*ri(2,4),R=s>0?r1*r2:r1/r2,n=pick([0,1,2,3,4,5,6,7,8,9,10,11]),b=nz(-5,5),a=c2W(s>0?n-b:n+b,6),
+    re=cpxSc(cpxCS[n][0],R),im=cpxSc(cpxCS[n][1],R);
+  return K12(s>0?"t11_tmulab":"t11_tdivab","គេឱ្យ $z_1="+c2Tr(r1,a,6)+"$ និង $z_2="+c2Tr(r2,b,6)+"$ ។ សរសេរ $"+(s>0?"z_1z_2":"\\dfrac{z_1}{z_2}")+"$ ជាទម្រង់ $a+bi$ ។ រក $a$ និង $b$",
+    [A(cpxPE(re),cpxPT(re),"num","a ="),A(cpxPE(im),cpxPT(im),"num","b =")],"$r="+R+"$ , $\\theta="+cpxAg(c2W(n,6),6)+"$ ⇒ $"+cpxZT(re,im)+"$")}
+/* ឱ្យជាទម្រង់ពីជគណិត ៖ ត្រូវប្ដូរជាទម្រង់ត្រីកោណមាត្រមុន */
+function c2Alg(s){var m=pick([1,2,4,5,7,8,10,11]),k=ri(1,3),j=ri(1,3),sa=pick([1,-1]),sb=pick([1,-1]),q4=sa>0?(sb>0?1:-1):(sb>0?3:-3),
+    z1=cpxZT(cpxSc(cpxCS[m][0],2*k),cpxSc(cpxCS[m][1],2*k)),z2=cx(sa*j,sb*j),m1=c2W(2*m,12),m2=3*q4,t=c2W(m1+s*m2,12),
+    /* |z1|=2k · |z2|=j√2 */
+    f=s>0?fr(2*k*j,1):fr(k,j),rv=(f.s==="1"?"":"("+f.s+")*")+"sqrt(2)",rt=f.d===1?(f.n===1?"":f.n)+"\\sqrt2":"\\dfrac{"+(f.n===1?"":f.n)+"\\sqrt2}{"+f.d+"}";
+  return K12(s>0?"t11_tmulx":"t11_tdivx","គេឱ្យ $z_1="+z1+"$ និង $z_2="+z2+"$ ។ ដោយប្រើទម្រង់ត្រីកោណមាត្រ រកម៉ូឌុល $r$ និងអាគុយម៉ង់ $\\theta\\in(-\\pi;\\pi]$ នៃ $"+(s>0?"z_1z_2":"\\dfrac{z_1}{z_2}")+"$",
+    [A(rv,rt,"num","r ="),A(cpxAe(t,12),cpxAg(t,12),"num","θ =")],"$z_1="+c2Tr(2*k,m1,12)+"$ , $z_2="+(j===1?"":j)+"\\sqrt2\\left(\\cos\\theta_2+i\\sin\\theta_2\\right)$ ដែល $\\theta_2="+cpxAg(m2,12)+"$ ⇒ $r="+rt+"$ , $\\theta="+cpxAg(t,12)+"$")}
+mix(G[11],1,[function(){return c2Pol(1)},function(){return c2Pol(-1)}],.2);
+mix(G[11],2,[function(){return c2Ab(1)},function(){return c2Ab(-1)}],.2);
+mix(G[11],3,[function(){return c2Alg(1)},function(){return c2Alg(-1)}],.2);
+function c2X(u,v){return[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]}
+function c2D(u,v){return u[0]*v[0]+u[1]*v[1]+u[2]*v[2]}
+function c2R(a,b){return[ri(a,b),ri(a,b),ri(a,b)]}
+function c2P(a,b,s){return a.map(function(v,i){return v+(s==null?1:s)*b[i]})}
+/* មាឌប្រលេពីប៉ែត */
+mix(G[101],1,[function(){var a=nz(-6,6),b=nz(-6,6),c=nz(-6,6),w=[ri(-4,4),ri(-4,4),c],V=Math.abs(a*b*c);
+  return K12("t101_ppb","គណនាមាឌប្រលេពីប៉ែតដែលសង់លើ $\\vec u"+v3([a,0,0])+"$ , $\\vec v"+v3([0,b,0])+"$ , $\\vec w"+v3(w)+"$",[A(V,null,"num","V =")],"$V=|(\\vec u\\times\\vec v)\\cdot\\vec w|=|"+(a*b)+"\\cdot"+sgp(c)+"|="+V+"$")}],.15);
+mix(G[101],2,[function(){var u,v,w,D;do{u=c2R(-3,3);v=c2R(-3,3);w=c2R(-3,3);D=c2D(c2X(u,v),w)}while(!D);
+  return K12("t101_ppv","គណនាមាឌប្រលេពីប៉ែតដែលសង់លើ $\\vec u"+v3(u)+"$ , $\\vec v"+v3(v)+"$ , $\\vec w"+v3(w)+"$",[A(Math.abs(D),null,"num","V =")],"$\\vec u\\times\\vec v="+v3(c2X(u,v))+"$ ⇒ $V=|(\\vec u\\times\\vec v)\\cdot\\vec w|="+Math.abs(D)+"$")}],.15);
+mix(G[101],3,[function(){var u,v,w,n,D;do{u=c2R(-3,3);v=c2R(-3,3);w=c2R(-3,3);n=c2X(u,v);D=Math.abs(c2D(n,w))}while(!D);
+  var P=c2R(-3,3),n2=c2D(n,n),k=1,r=n2;for(var i=2;i*i<=r;i++)while(r%(i*i)===0){r/=i*i;k*=i}
+  var f=fr(D,k),hv=D+"/sqrt("+n2+")",ht=r===1?f.t:"\\dfrac{"+f.n+"}{"+(f.d===1?"":f.d)+"\\sqrt{"+r+"}}";
+  return K12("t101_pph","ប្រលេពីប៉ែត $ABCD.A'B'C'D'$ មាន $A"+v3(P)+"$ , $B"+v3(c2P(P,u))+"$ , $D"+v3(c2P(P,v))+"$ , $A'"+v3(c2P(P,w))+"$ ។ គណនាមាឌ $V$ និងកម្ពស់ $h$ ដែលគូសពី $A'$ ទៅបាត $ABCD$",
+    [A(D,null,"num","V ="),A(hv,ht,"num","h =")],"$\\overrightarrow{AB}\\times\\overrightarrow{AD}="+v3(n)+"$ ⇒ $V="+D+"$ · $h=\\dfrac{V}{\\|\\overrightarrow{AB}\\times\\overrightarrow{AD}\\|}="+ht+"$")}],.15);
+/* ១.ក សមីការបន្ទាត់ · ១.គ មុំរវាងប្លង់ · ២.ក ចម្ងាយពីរចំណុច */
+function c2Pl(n,d){return co(n[0],"x",true)+co(n[1],"y",!n[0])+co(n[2],"z",!n[0]&&!n[1])+(d?sg(d,0):"")+"=0"}
+function c2Perm(v,p){return[v[p[0]],v[p[1]],v[p[2]]]}
+var C2P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+mix(G[102],1,[
+ function(){var P=c2R(-4,4),u;do{u=c2R(-5,5)}while(!c2D(u,u));
+  return K12("t102_lab","បន្ទាត់ $(AB)$ កាត់តាម $A"+v3(P)+"$ និង $B"+v3(c2P(P,u))+"$ មានសមីការប៉ារ៉ាម៉ែត្រ $x="+P[0]+"+at$ , $y="+P[1]+"+bt$ , $z="+P[2]+"+ct$ (ត្រង់ $t=1$ បានចំណុច $B$) ។ រក $a,b,c$",
+    [A(u[0],null,"num","a ="),A(u[1],null,"num","b ="),A(u[2],null,"num","c =")],"$\\overrightarrow{AB}="+v3(u)+"$")},
+ function(){var s=pick([[[1,0,0],[1,1,0],45],[[1,1,0],[0,1,1],60],[[1,0,0],[0,0,1],90],[[1,1,0],[2,1,1],30]]),p=pick(C2P),g=[pick([1,-1]),pick([1,-1]),pick([1,-1])],
+    N=s.slice(0,2).map(function(n){return c2Perm(n,p).map(function(v,i){return v*g[i]})}),d1=ri(-6,6),d2=ri(-6,6),T={30:"\\dfrac{\\sqrt3}{2}",45:"\\dfrac{\\sqrt2}{2}",60:"\\dfrac12",90:"0"}[s[2]];
+  return K12("t102_angd","រកមុំស្រួច (ឬមុំកែង) $\\theta$ គិតជាដឺក្រេ រវាងប្លង់ $(P)\\colon "+c2Pl(N[0],d1)+"$ និង $(Q)\\colon "+c2Pl(N[1],d2)+"$",[A(s[2],null,"num","θ (°) =")],"$\\cos\\theta=\\dfrac{|\\vec n_1\\cdot\\vec n_2|}{\\|\\vec n_1\\|\\|\\vec n_2\\|}="+T+"$ ⇒ $\\theta="+s[2]+"^\\circ$")},
+ function(){var T=pick(TRI3),u=sgn3(c2Perm(T,pick(C2P))),P=c2R(-4,4);
+  return K12("t102_dist","គណនាចម្ងាយរវាង $A"+v3(P)+"$ និង $B"+v3(c2P(P,u))+"$",[A(T[3],null,"num","AB =")],"$\\overrightarrow{AB}="+v3(u)+"$ ⇒ $AB=\\sqrt{"+(T[3]*T[3])+"}="+T[3]+"$")}],.3);
+mix(G[102],2,[
+ function(){var H=[ri(-4,4),ri(-4,4),0],u=[ri(-3,3),ri(-3,3),nz(-3,3)],s=nz(-2,2),s2=s+pick([1,2,-1,-2]),P=c2P(H,u,s),B=c2P(H,u,s2);
+  return K12("t102_lz","រកចំណុចប្រសព្វ $I(x;y;0)$ រវាងបន្ទាត់ $(AB)$ និងប្លង់ $xOy$ ដែល $A"+v3(P)+"$ និង $B"+v3(B)+"$",[A(H[0],null,"num","x ="),A(H[1],null,"num","y =")],
+    "$\\overrightarrow{AB}="+v3(c2P(B,P,-1))+"$ ⇒ សរសេរសមីការប៉ារ៉ាម៉ែត្រ រួចដាក់ $z=0$ ⇒ $I"+v3(H)+"$")},
+ function(){var A1=pick(TRI3),B1=pick(TRI3),u=sgn3(c2Perm(A1,pick(C2P))),v=sgn3(c2Perm(B1,pick(C2P))),d=c2D(u,v),f=fr(Math.abs(d),A1[3]*B1[3]),d1=ri(-6,6),d2=ri(-6,6);
+  return K12("t102_angc","គណនា $\\cos\\theta$ ដែល $\\theta$ ជាមុំស្រួច (ឬកែង) រវាងប្លង់ $(P)\\colon "+c2Pl(u,d1)+"$ និង $(Q)\\colon "+c2Pl(v,d2)+"$",[A(f.s,f.t,"num","cos θ =")],
+    "$\\cos\\theta=\\dfrac{|\\vec n_1\\cdot\\vec n_2|}{\\|\\vec n_1\\|\\|\\vec n_2\\|}=\\dfrac{"+Math.abs(d)+"}{"+A1[3]+"\\cdot"+B1[3]+"}="+f.t+"$")},
+ function(){var z=nz(-6,6),v,w;do{v=c2R(-4,4);w=sgn3(c2Perm(v,pick(C2P)))}while(w[2]===v[2]);var M=[0,0,z],P=c2P(M,v),B=c2P(M,w);
+  return K12("t102_deq","រកចំណុច $M(0;0;z)$ លើអ័ក្ស $Oz$ ដែលស្ថិតនៅចម្ងាយស្មើគ្នាពី $A"+v3(P)+"$ និង $B"+v3(B)+"$",[A(z,null,"num","z =")],"$MA^2=MB^2$ ⇒ សមីការដឺក្រេទី១ នៃ $z$ ⇒ $z="+z+"$")}],.3);
+mix(G[102],3,[
+ function(){var H=c2R(-3,3),u,w;do{u=c2R(-2,2);w=c2X(u,c2R(-2,2))}while(!c2D(w,w));var s=ri(-2,2),P=c2P(H,u,s),M=c2P(H,w),L=function(i){return lnr(P[i],u[i])||"0"};
+  return K12("t102_lperp","បន្ទាត់ $(\\Delta)$ កាត់តាម $M"+v3(M)+"$ កាត់ និងកែងនឹងបន្ទាត់ $(L)\\colon x="+L(0)+"$ , $y="+L(1)+"$ , $z="+L(2)+"$ ត្រង់ $H$ ។ រកកូអរដោនេ $H$",
+    [A(H[0],null,"num","x ="),A(H[1],null,"num","y ="),A(H[2],null,"num","z =")],"$H\\in(L)$ និង $\\overrightarrow{MH}\\cdot\\vec u=0$ ⇒ $t="+s+"$ ⇒ $H"+v3(H)+"$")},
+ function(){var T=pick(TRI3),p=pick(C2P),n=c2Perm(T,p),k=ri(1,2),cut=[n[1]*n[2]*k,n[0]*n[2]*k,n[0]*n[1]*k],i=ri(0,2),name=["yOz","xOz","xOy"][i],f=fr(n[i],T[3]);
+  return K12("t102_angx","ប្លង់ $(P)$ កាត់តាម $A("+cut[0]+";0;0)$ , $B(0;"+cut[1]+";0)$ , $C(0;0;"+cut[2]+")$ ។ គណនា $\\cos\\theta$ ដែល $\\theta$ ជាមុំស្រួចរវាងប្លង់ $(P)$ និងប្លង់ $"+name+"$",[A(f.s,f.t,"num","cos θ =")],
+    "$(P)\\colon "+c2Pl(n,-n[0]*cut[0])+"$ ⇒ $\\vec n="+v3(n)+"$ ⇒ $\\cos\\theta="+f.t+"$")},
+ function(){var I=c2R(-4,4),d;do{d=c2R(-4,4)}while(!c2D(d,d));var P=c2P(I,d),B=c2P(I,d,-1),m=2*c2D(d,d)+2*I[2]*I[2];
+  return K12("t102_dmin","គេឱ្យ $A"+v3(P)+"$ និង $B"+v3(B)+"$ ។ រកចំណុច $M(x;y;0)$ ក្នុងប្លង់ $xOy$ ដែល $MA^2+MB^2$ តូចបំផុត ហើយរកតម្លៃតូចបំផុត $m$ នោះ",[A(I[0],null,"num","x ="),A(I[1],null,"num","y ="),A(m,null,"num","m =")],
+    "$I"+v3(I)+"$ កណ្ដាល $[AB]$ ⇒ $MA^2+MB^2=2MI^2+\\dfrac{AB^2}{2}$ ⇒ $M$ ជាចំណោលកែងនៃ $I$ ⇒ $m="+m+"$")}],.3);
+
 var LES=[
   ["ជំពូកទី១ ចំនួនកុំផ្លិច",[[11,"ចំនួនកុំផ្លិច"]]],
   ["ជំពូកទី២ លីមីត",[[22,"លីមីតនៃអនុគមន៍"],[23,"ភាពជាប់នៃអនុគមន៍"]]],

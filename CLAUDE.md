@@ -75,6 +75,13 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase C2a (2026-12-12, committed) — `practice.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v303
+- 18 new grade 12 forms (L1/L3/L5 = keys 1/2/3): 11·9.ក `t11_tmul/tmulab/tmulx`, 9.ខ `t11_tdiv/tdivab/tdivx` · 101·3.ក `t101_ppb/ppv/pph` · 102·1.ក `t102_lab/lz/lperp`, 1.គ `t102_angd/angc/angx`, 2.ក `t102_dist/deq/dmin`.
+- Added with `mix()` **after** the `kd`-labelling wrapper (`vx12` would give old forms one equal share). Share per level: lesson 11 20%, 101 15%, 102 30%.
+- 101·3.ក L3/L5 stay general parallelepipeds (user decision: standard scalar triple product in Bac II), although the curriculum title says «កែង».
+- 58k answers recomputed from the question text: 0 wrong. Tests `bad 0`; no browser test.
+- **Next:** C2b (below).
+
 ### 🚧 Exam by sub-point, Phase C1: grade 12, all 17 lessons mapped (2026-12-12, committed) — `ptmap.js`, `practice.js`, `tests/examsub.js`, `tests/practice.js`, `tests/analysis.js`, `sw.js` v302
 - `ptmap.js` covers grade 12 (117 points; PISA untagged). A new grade 12 form needs a `kd` and a row in `ptmap.js`.
 - Unmapped on purpose (no curriculum point; closed list in `tests/practice.js`): 12·32 `b32_1 t32_slope t32_tanp t32_vel tg_c tg_l tg_r op_proj`, 12·102 `b102_3`. Binomial / random-variable forms sit under 71·2.
