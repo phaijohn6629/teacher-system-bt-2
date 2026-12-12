@@ -503,15 +503,15 @@ function subPaged(list,y,o){
   var p=document.getElementById("prt");
   if(!p||typeof khSeg!=="function"||!list.length)return subHtml(list,y,o);
   if(typeof prtNow==="function")prtNow();
-  p.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:180mm";
-  p.innerHTML=khSeg(subHtml(list,y,o))+"<div style='height:"+PAGE_MM+"mm'></div>";
+  p.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:"+SUM_W+"mm";   /* ចង្អៀតជាង 180mm បន្តិច៖ iOS Safari មានរឹមធំជាង → ជួរខ្ពស់ជាង */
+  p.innerHTML=khSeg(subHtml(list,y,o))+"<div style='height:"+SUM_MM+"mm'></div>";
   var pg=p.firstElementChild,page=p.lastElementChild.getBoundingClientRect().height,r0=pg.getBoundingClientRect(),
     hs=[].map.call(pg.querySelectorAll("tbody tr"),function(r){return r.getBoundingClientRect().height}),
     th=pg.querySelector("thead").getBoundingClientRect().height,tb=pg.querySelector("table").getBoundingClientRect(),
     end=pg.querySelector(".pgl-end").getBoundingClientRect().height;
   p.style.cssText="";p.innerHTML="";
   if(!page||hs.length!==list.length)return subHtml(list,y,o);
-  var ch=chunkRows(hs,tb.top-r0.top+th,th,end,page);
+  var ch=chunkRows(hs,tb.top-r0.top+th,th,end+8,page);   /* +8px៖ padding ក្រោមទំព័រ */
   return ch.map(function(c,i){return subHtml(list.slice(c[0],c[1]),y,o,{first:i===0,last:i===ch.length-1,from:c[0],all:list})}).join("");
 }
 function printLog(){
@@ -522,7 +522,7 @@ function printLog(){
 }
 /* ១ ទំព័រ A4៖ វាស់ក្នុង #prt ក្រៅអេក្រង់ (ទទឹង 180mm) ហើយបន្ថយអក្សរម្ដងបន្តិច · ផ្ទៃកម្ពស់ 258mm តូចជាងទំព័រ (Safari/PDF) */
 /* ១) រក្សាបន្ទាត់ដូចវាយ · ២) បើមិនល្ម → តម្រៀបឃ្លាជាកថាខណ្ឌ (compact) */
-var TRIES=[[11],[10.5],[10],[9.5],[9],[8.5],[10,1],[9.5,1],[9,1],[8.5,1],[8,1],[7.5,1]],PAGE_MM=258;
+var TRIES=[[11],[10.5],[10],[9.5],[9],[8.5],[10,1],[9.5,1],[9,1],[8.5,1],[8,1],[7.5,1]],PAGE_MM=258,SUM_MM=236,SUM_W=172;   /* SUM_MM៖ កម្ពស់អតិបរមា/ទំព័រតារាងសង្ខេប — សល់ ~33mm សម្រាប់រឹម iOS Safari + ភាពខុសគ្នាអក្សរខ្មែរ */
 function fitCon(rec,y){
   var d=rec.date?rec.date.split("-").map(Number):null;
   var o={school:school(),headName:headName(),day:dateTxt(rec.date),lunar:d&&root.KhCal?KhCal.fmt(d[0],d[1],d[2]):"",sig:isHead()&&root.SCHX?safeSrc(SCHX.getSig(me())):""};

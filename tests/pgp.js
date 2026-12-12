@@ -304,7 +304,12 @@ ok(E.box.innerHTML.indexOf("cp-me")>0&&E.box.innerHTML.indexOf("cp-kpis")<0&&E.b
 var mb2=app(T5,{"pgpsub/2026_T005":{y:"2026",t:"T005",j:JSON.stringify({note:"<img src=x onerror=1>"}),lg:"{bad",r:1}});mb2.P.shell();drainMicrotasks();
 ok(mb2.box.innerHTML.indexOf("<img")<0&&mb2.box.innerHTML.indexOf("cp-me")>0,"staff view escapes text, survives a broken lg");
 
-print("pgp: checks "+n+" bad "+bad);
 
 var pcs=read("style.css");
-ok(/body\.pm #prt \.pg\.pgls\{background:#fff!important;color:#000!important;box-shadow:none!important/.test(pcs)&&pcs.indexOf("body.pm #prt .pg.pgls thead{display:table-header-group}")>0&&pcs.indexOf("body.pm #prt .pg.pgls tr{break-inside:avoid")>0,"p23 summary print: black on white, repeating header, rows not split");
+ok(/body\.pm #prt \.pg\.pgls\{height:auto!important;min-height:0!important;break-after:page;page-break-after:always;background:#fff!important;color:#000!important;box-shadow:none!important/.test(pcs)&&pcs.indexOf("body.pm #prt .pg.pgls thead{display:table-header-group}")>0&&pcs.indexOf("body.pm #prt .pg.pgls tr{break-inside:avoid")>0,"p23 summary print: black on white, repeating header, rows not split");
+var pjs=read("pgplead.js"),mm=/SUM_MM=(\d+)/.exec(pjs);
+ok(mm&&+mm[1]>=235&&+mm[1]<=245&&pjs.indexOf("height:'+SUM_MM")<0&&/"mm'><\/div>";\s*var pg=p\.firstElementChild/.test(pjs.replace(/PAGE_MM|SUM_MM/g,"X"))&&pjs.indexOf("+SUM_MM+\"mm'")>0,"p23 summary page budget 235-245 mm for iOS Safari margins");
+ok(/SUM_W=(1[67]\d)\b/.test(pjs)&&pjs.indexOf("width:\"+SUM_W+\"mm")>0,"p23 summary measured narrower than 180 mm (iOS margins)");
+ok(pcs.indexOf("body.pm #prt .pg.pgls:last-child{break-after:auto;page-break-after:auto}")>0,"p23 summary: no break after the last sheet");
+ok(/\.pgl,#prt\{-webkit-text-size-adjust:100%;text-size-adjust:100%\}/.test(pcs),"p23 print: iOS text-size-adjust off");
+print("pgp: checks "+n+" bad "+bad);

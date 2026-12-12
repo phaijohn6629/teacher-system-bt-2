@@ -1629,6 +1629,7 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .pgl-sch{text-align:left;margin:2px 0 4px;line-height:1.8}.pg .pgl-sch .moul{text-align:left;font-size:10.5pt}
 .pg.pgl h2.moul{text-align:center;font-size:12.5pt;margin:4px 0 0}
 .pgl-sub{text-align:center;margin-bottom:6px}
+.pgl,#prt{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .pg.pgl table.ct.pgl-t{table-layout:fixed;width:99.4%}
 .pg.pgl table.ct.pgl-t :is(th,td),:where(#prt,#cardBody) .pg.pgl:not(.land) table.ct.pgl-t :is(th,td){font-family:"Khmer OS Battambang","Battambang",serif;font-size:9.5pt;line-height:1.55;padding:2px 4px;white-space:normal;
   /* ❗ ហាម overflow-wrap:break-word ៖ html2canvas (PDF) គូរអក្សរខ្មែរម្ដងមួយតួ (ស្រៈ/ជើងដាច់) · «anywhere» បំបែកតែពាក្យវែងពេក ហើយ html2canvas ចាត់ទុកជា normal */
@@ -1636,8 +1637,9 @@ body.pm #prt .pgp-sheet:last-child{break-after:auto;page-break-after:auto}
 .pg.pgl table.ct.pgl-t .pgl-l{text-align:left}
 .pgl-b{font-weight:700}.pgl-sum{font-size:9.5pt;margin:1.5mm 0 0}
 .pgl-rd span{font-weight:700}.pgl-dt{white-space:nowrap}.pgl-end{display:inline-block;width:100%;vertical-align:top;break-inside:avoid;page-break-inside:avoid}.pg.pgl table.ct.pgl-t td>div+div{margin-top:.6mm}.pg.pgl table.ct.pgl-t td{vertical-align:top}.pg.pgl table.ct.pgl-t td:first-child{text-align:center}
-@media print{body.pm #prt .pg.pgls{background:#fff!important;color:#000!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body.pm #prt .pg.pgls table.ct.pgl-t{width:100%;table-layout:fixed}body.pm #prt .pg.pgls thead{display:table-header-group}body.pm #prt .pg.pgls tr{break-inside:avoid;page-break-inside:avoid}
+@media print{#prt,.pgl{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.pm #prt .pg.pgls{height:auto!important;min-height:0!important;break-after:page;page-break-after:always;background:#fff!important;color:#000!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.pm #prt .pg.pgls table.ct.pgl-t{width:100%;table-layout:fixed}body.pm #prt .pg.pgls:last-child{break-after:auto;page-break-after:auto}body.pm #prt .pg.pgls thead{display:table-header-group}body.pm #prt .pg.pgls tr{break-inside:avoid;page-break-inside:avoid}
 body.pm #prt .pg.pgls table.ct.pgl-t :is(th,td){color:#000!important;background:#fff!important;border:1px solid #000!important}body.pm #prt .pg.pgls table.ct.pgl-t th{background:#eee!important}}
 .pg.pgls .cxf .sb{min-height:20mm}.pg.pgls .cxr .sn{font-family:"Khmer OS Muol Light","Moul",serif;font-weight:400;font-size:10.5pt;line-height:1.9}
 :where(#prt,#cardBody) .pg.pglc:not(.land),.pg.pglc{font-size:var(--pgl-fs,11pt);line-height:1.7}

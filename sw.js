@@ -11,7 +11,7 @@
    - រូប/ពុម្ពអក្សរក្នុងគម្រោង៖ ប្រើពីឧបករណ៍ ហើយធ្វើបច្ចុប្បន្នភាពនៅពីក្រោយ
    បិទ PWA បន្ទាន់៖ បើក index.html?nosw (លុប service worker + cache)
    ======================================================================== */
-var C = "ngs-app-v292";
+var C = "ngs-app-v293";
 var CDN_C = "ngs-cdn-v1";          /* ប្ដូរតែពេលចង់បោះចោល CDN ទាំងអស់ */
 var HTML_WAIT = 3500;
 var CDN = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.gstatic\.com)$/;
