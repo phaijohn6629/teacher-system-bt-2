@@ -75,12 +75,17 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase C2c — **Phase C complete for grade 12** (2026-12-12, committed) — `practice.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v305
+- 15 new grade 12 forms (L1/L3/L5 = keys 1/2/3, `mix(…,.12)`): 32·2 `t32_dfa/b/c` · 32·3 `t32_mva/b/c` · 43·2 `t43_ap1/2/3` · 71·1.ក `t71_eva/b/c` · 71·1.ខ `t71_spa/b/c`.
+- Left without forms (`EMPTY12`): 11·1 · 23·3 · 51·2.ក.
+- Tests `bad 0`; one sample per form checked by hand (no bulk recomputation, no browser or print test).
+
 ### ✅ Exam by sub-point, Phase C2b (2026-12-12, committed) — `practice.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v304
 - 18 new grade 12 forms (L1/L3/L5 = keys 1/2/3): 31·5.ក `t31_d2a/b/c`, 5.ខ `t31_hda/b/c` · 41·2.ក `t41_qas/qder/qext`, 2.ខ `t41_qin1/2/3` · 22·3 `t22_op1/2/3` · 51·1 `t51_pr1/2/3`.
 - Added with `mix(…, .12 or .1)` after the C2a block: share per level ≈23% in lessons 31 and 41, 12% in 22, 10% in 51.
 - `c2bG()` draws each rational branch on its own domain so no stroke crosses a vertical asymptote.
 - 10,260 items recomputed from the question text: 0 wrong. Tests `bad 0`; no browser or print test (KaTeX and graphs not looked at).
-- Still empty (`EMPTY12`): 11·1 · 23·3 · 32·2, 32·3 · 43·2 · 51·2.ក · 71·1, 1.ក, 1.ខ. **Next:** C2c (optional).
+- Still empty (`EMPTY12`): 11·1 · 23·3 · 32·2, 32·3 · 43·2 · 51·2.ក · 71·1, 1.ក, 1.ខ. C2c is done (above).
 
 ### ✅ Exam by sub-point, Phase C2a (2026-12-12, committed) — `practice.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v303
 - 18 new grade 12 forms (L1/L3/L5 = keys 1/2/3): 11·9.ក `t11_tmul/tmulab/tmulx`, 9.ខ `t11_tdiv/tdivab/tdivx` · 101·3.ក `t101_ppb/ppv/pph` · 102·1.ក `t102_lab/lz/lperp`, 1.គ `t102_angd/angc/angx`, 2.ក `t102_dist/deq/dmin`.

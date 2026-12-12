@@ -198,7 +198,7 @@ this.document={getElementById:function(){return null},addEventListener:function(
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
 load("practice.js");load("practice10.js");load("practice9.js");
 /* ចំណុចកម្រិតទី១ ដែលមិនទាន់មានទម្រង់ → ទាំងមេរៀន (បញ្ជីបិទ) */
-var NOF=["9|5|1","12|11|1","12|23|3","12|32|2","12|32|3","12|43|2","12|71|1"];
+var NOF=["9|5|1","12|11|1","12|23|3"];
 Object.keys(PTMAP.T).forEach(function(key){
   var g=+key.split("|")[0],l=+key.split("|")[1],GL=PRACT.GR[g].G[l];
   top1(key).forEach(function(r){
