@@ -334,7 +334,7 @@ function mLog(L){
       .catch(function(e){console.error("mclog:",e)});
   }
 }
-window.addEventListener("beforeunload",function(e){if(isMon()&&M&&(Object.keys(M.D).length||mBusy)){mWrite();e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",function(e){if(!window.LEAVING&&isMon()&&M&&(Object.keys(M.D).length||mBusy)){mWrite();e.preventDefault();e.returnValue=""}});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&isMon()&&M)mWrite()});
 function monLoad(){
   var d=mcd.r[who.mk];
@@ -378,7 +378,8 @@ function migrateCls(tid,oldCn,newCn){
     return accTx(nk,tid,newCn,function(acc){out.forEach(function(x){acc[x[0]]=x[1]})});
   }).then(function(){delete mcd.r[ok];return FB.deleteDoc(FB.doc(db,"mc",ok)).catch(function(){})}).then(function(){out.forEach(function(x){showPw[nk+x[0]]=true});return out.length});
 }
-window.MONUI={apply:function(){teachApply()},j:function(){return M?M.j:null},sync:function(){tSched()},has:function(tid,cn){var d=mcd.r[mkey(tid,cn)];return d?Object.keys(d.acc||{}).length:0},migrate:migrateCls,enter:function(){
+window.MONUI={pending:function(){return isMon()&&!!M&&(Object.keys(M.D).length>0||mBusy)},flush:function(){if(isMon()&&M){clearTimeout(mTm);mWrite()}},
+  apply:function(){teachApply()},j:function(){return M?M.j:null},sync:function(){tSched()},has:function(tid,cn){var d=mcd.r[mkey(tid,cn)];return d?Object.keys(d.acc||{}).length:0},migrate:migrateCls,enter:function(){
   document.body.classList.add("mon");
   var n=$("monNav");n.hidden=false;
   n.innerHTML="<div id=monTitle class=mon-title>👤 "+esc(who.rl||"ប្រធានថ្នាក់")+" "+esc(who.mc||"")+"</div><div class=seg>"+PG.map(function(x){return"<button type=button data-mp="+x[0]+">"+x[1]+"</button>"}).join("")+"</div>";

@@ -44,7 +44,8 @@
        បិទ Tab មិនទាន់ចាកចេញ → cache នៅរក្សា ៨ ម៉ោង (១ ថ្ងៃធ្វើការ) · ហួសពីនេះ (គ្មាន Tab ណាដំណើរការ) លុបមុនចាប់ផ្ដើម
        Tab ទី២ ប្រើ cache រួមគ្នា (persistentMultipleTabManager) → មិនទាញទិន្នន័យទាំងអស់ម្ដងទៀត
        គណនីផ្សេងចូលលើឧបករណ៍ដដែល → cacheOwner() លុប cache គណនីមុន (បើលុបមិនបានព្រោះ Tab ផ្សេងកំពុងប្រើ → fsMem = memory) */
-    var IDLE_WIPE = 8 * 36e5;
+    var IDLE_WIPE = 8 * 36e5, PEND_MAX = 72 * 36e5;
+    window.PEND_MAX = PEND_MAX;
     var persist = rem, fresh = false, mem = false;
     try { mem = sessionStorage.getItem("fsMem") === "1"; } catch (e) {}
     if (!rem) {
@@ -57,6 +58,8 @@
         fresh = idle > IDLE_WIPE || (out && idle > 90000);   /* out = ធ្លាប់ «ចាកចេញ» តែ cache មិនទាន់លុបបាន (Tab ផ្សេងបើក) */
       }
     }
+    /* 📤 មានទិន្នន័យមិនទាន់ផ្ញើ (fsPend) → ពន្យារការលុប cache រហូតដល់ ៧២ ម៉ោង ក្រោយការសរសេរចុងក្រោយ */
+    if (fresh) { try { var pm = JSON.parse(localStorage.getItem("fsPend") || "null"); if (pm && Date.now() - pm.t < PEND_MAX) fresh = false; } catch (e) {} }
     if (mem) { persist = false; fresh = false; }
     var wipe = function () {
       return new Promise(function (ok) {
@@ -68,7 +71,7 @@
             }));
           }).catch(function () {}).then(function () {
             clearTimeout(t);
-            try { localStorage.removeItem("fsWipe"); for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("ttl_") === 0) localStorage.removeItem(k); } } catch (e) {}
+            try { localStorage.removeItem("fsWipe"); localStorage.removeItem("fsPend"); for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("ttl_") === 0) localStorage.removeItem(k); } } catch (e) {}
             ok();
           });
         } catch (e) { clearTimeout(t); ok(); }
@@ -85,13 +88,16 @@
     window.db = db || FS.getFirestore(app);
     window.FBPERSIST = rem && !!db;   /* «ចងចាំខ្ញុំ» (ប្រើដោយ exam.js ជ្រើស localStorage) */
     window.FBIDB = !!db;              /* មាន cache IndexedDB (រួមទាំង Tab មិនចងចាំ) */
+    /* 📤 ការសរសេរដែលចូលជួរ (queue) ក្នុង SDK → ដាក់សញ្ញា «មិនទាន់ផ្ញើ» (transaction មិនចូលជួរ) */
+    var mk = function (fn) { return function () { var p = fn.apply(null, arguments); pendMark(); return p; }; };
     window.FB = {
       auth: auth, sauth: sauth,
       doc: FS.doc, collection: FS.collection, getDoc: FS.getDoc, getDocs: FS.getDocs,
       getDocFromCache: FS.getDocFromCache, getDocsFromCache: FS.getDocsFromCache,
-      setDoc: FS.setDoc, updateDoc: FS.updateDoc, deleteDoc: FS.deleteDoc,
+      setDoc: mk(FS.setDoc), updateDoc: mk(FS.updateDoc), deleteDoc: mk(FS.deleteDoc), waitForPendingWrites: FS.waitForPendingWrites,
       query: FS.query, where: FS.where, onSnapshot: FS.onSnapshot, disableNetwork: FS.disableNetwork, enableNetwork: FS.enableNetwork,
-      runTransaction: FS.runTransaction, addDoc: FS.addDoc, serverTimestamp: FS.serverTimestamp, writeBatch: FS.writeBatch, getCountFromServer: FS.getCountFromServer,
+      runTransaction: FS.runTransaction, addDoc: mk(FS.addDoc), serverTimestamp: FS.serverTimestamp,
+      writeBatch: function (d) { var b = FS.writeBatch(d), c = b.commit; b.commit = function () { var p = c.call(b); pendMark(); return p; }; return b; }, getCountFromServer: FS.getCountFromServer,
       signInWithEmailAndPassword: AU.signInWithEmailAndPassword, signOut: AU.signOut,
       onAuthStateChanged: AU.onAuthStateChanged,
       createUserWithEmailAndPassword: AU.createUserWithEmailAndPassword,
@@ -204,6 +210,8 @@ function showLogin(){
   $("appSection").hidden=true;$("loginSection").hidden=false;
 }
 function doLogout(){
+  window.LEAVING=1;   /* កំពុងចាកចេញ → មិនសួរ «ចាកចេញពីទំព័រ?» ក្រោយលុប cache រួច */
+  pendDrop();
   stopSync();
   try{localStorage.removeItem("remUntil")}catch(e){}   /* ចាកចេញ = ឈប់ចងចាំលើឧបករណ៍នេះ */
   try{localStorage.setItem("fsWipe","1")}catch(e){}
@@ -215,6 +223,70 @@ function doLogout(){
   };
   if(window.FB&&window.FB.auth)window.FB.signOut(window.FB.auth).then(wipe,wipe).then(done,done);else wipe().then(done,done);
 }
+/*@PEND*/
+/* 📤 ទិន្នន័យមិនទាន់ផ្ញើទៅ Cloud៖ fsPend = {u:uid, t:ពេលសរសេរចុងក្រោយ, n} · តែពេលប្រើ cache IndexedDB (memory = បិទ Tab បាត់ ការពារមិនបាន)
+   លុបសញ្ញាពេល waitForPendingWrites ចប់ ហើយគ្មានការសរសេរថ្មី (ទោះពី Tab ផ្សេង) */
+function pendRead(){try{var p=JSON.parse(localStorage.getItem("fsPend")||"null");return p&&p.u&&p.t?p:null}catch(e){return null}}
+function pendUid(){var F=window.FB,u=F&&F.auth&&F.auth.currentUser;return u&&u.uid||""}
+function pendHeld(uid){var p=pendRead();return!!(p&&p.u===uid&&Date.now()-p.t<window.PEND_MAX)}
+function pendMark(){
+  if(!window.FBIDB||!pendUid())return;
+  try{localStorage.setItem("fsPend",JSON.stringify({u:pendUid(),t:Date.now(),n:Math.random()}))}catch(e){return}
+  pendWatch();
+}
+function pendWatch(){
+  var F=window.FB,p=pendRead();if(!p||p.u!==pendUid()||!window.FBIDB||!F.waitForPendingWrites)return;
+  var raw=localStorage.getItem("fsPend");
+  F.waitForPendingWrites(window.db).then(function(){try{if(localStorage.getItem("fsPend")===raw)localStorage.removeItem("fsPend")}catch(e){}},function(){});
+}
+/* ចាកចេញដោយចេតនា (cache ត្រូវលុប) → ដកសញ្ញារបស់ខ្លួនតែប៉ុណ្ណោះ */
+function pendDrop(){var p=pendRead();if(p&&p.u===pendUid())try{localStorage.removeItem("fsPend")}catch(e){}}
+
+/* 🚪 ពិនិត្យមុនចាកចេញ (ប៊ូតុងតែប៉ុណ្ណោះ)៖ ព្យាយាមរក្សាទុក → រង់ចាំ → នៅសល់ → សួរ */
+var LOGOUT_WAIT=4000,lgBusy=false;
+function unsentAuto(){   /* អាចបាត់ទៅវិញដោយស្វ័យប្រវត្តិ → ចាំបាន */
+  var any=function(o){return Object.keys(o||{}).some(function(k){return o[k]})};
+  return any(sy.dirty)||any(sy.busy)||any(sy.fail)||!!(window.EXAM&&EXAM.pending&&EXAM.pending())||!!(window.MONUI&&MONUI.pending&&MONUI.pending());
+}
+function unsentForm(){   /* ត្រូវចុចរក្សាទុកដោយដៃ → ចាំក៏គ្មានប្រយោជន៍ */
+  return!!(window.MTSAVE&&MTSAVE.dirty())||!!(window.ANX&&ANX.dirty&&ANX.dirty());
+}
+function unsentSave(){
+  Object.keys(MAP).forEach(function(k){
+    if((sy.dirty[k]||(sy.fail&&sy.fail[k]))&&!sy.busy[k]){clearTimeout(sy.t[k]);sy.dirty[k]=1;flush(k)}});
+  if(window.EXAM&&EXAM.flush)EXAM.flush();
+  if(window.MONUI&&MONUI.flush)MONUI.flush();
+}
+/* → true = នៅមានទិន្នន័យមិនទាន់ទៅដល់ Cloud */
+function unsentCheck(){
+  unsentSave();
+  var end=Date.now()+LOGOUT_WAIT;
+  return new Promise(function(done){
+    (function poll(){
+      var F=window.FB,left=end-Date.now();
+      if(unsentAuto()){if(left<=0)return done(true);return setTimeout(poll,200)}
+      var form=unsentForm();
+      if(!F||!F.waitForPendingWrites||!window.db)return done(form);
+      var over=false,tm=setTimeout(function(){over=true;done(true)},Math.max(left,500));
+      F.waitForPendingWrites(window.db).then(function(){
+        if(over)return;over=true;clearTimeout(tm);
+        if(unsentAuto()&&Date.now()<end)setTimeout(poll,200);else done(form||unsentAuto());
+      },function(){if(over)return;over=true;clearTimeout(tm);done(form)});
+    })();
+  });
+}
+function askLogout(){
+  if(lgBusy)return;lgBusy=true;
+  var note=setTimeout(function(){notify("⏳ កំពុងពិនិត្យការរក្សាទុក…")},600);
+  var go=function(left){
+    clearTimeout(note);lgBusy=false;
+    if(left&&!confirm("⚠️ មានទិន្នន័យដែលមិនទាន់រក្សាទុកក្នុង Cloud (ដាច់អ៊ីនធឺណិត កូតាពេញ ឬមិនទាន់ចុច «រក្សាទុក»)។\n\nOK = ចាកចេញ (ទិន្នន័យនោះនឹងបាត់)\nCancel = កុំចាកចេញ"))return;
+    if(pgpLogoutOk())doLogout();   /* ក្រោយសួរខាងលើ៖ បើ Cancel សេចក្ដីព្រាង p23 មិនត្រូវបានលុប */
+  };
+  unsentCheck().then(go,function(e){console.warn("logout check:",e);go(true)});
+}
+/*@PEND-END*/
+
 /* ⚡ ចូលលឿន៖ ចងចាំព័ត៌មានគណនី (id · ឈ្មោះ · តួនាទី) ក្នុងឧបករណ៍ → បើកកម្មវិធីភ្លាម ហើយផ្ទៀងផ្ទាត់ពី Cloud នៅពីក្រោយ
    បើ Cloud ខុសពីអ្វីដែលចងចាំ (ឧ. ត្រូវបានបិទសិទ្ធិ/ប្ដូរតួនាទី) → ផ្ទុកឡើងវិញ · សិទ្ធិពិតនៅតែការពារដោយ firestore.rules */
 /* 🔐 cache IndexedDB ជារបស់គណនីណា (fsUid) · គណនីផ្សេងចូល → លុប cache រួចផ្ទុកទំព័រឡើងវិញ · true = កំពុងផ្ទុកឡើងវិញ */
@@ -222,9 +294,13 @@ function cacheOwner(uid){
   var old="";try{old=localStorage.getItem("fsUid")||""}catch(e){}
   if(!window.FBIDB)return false;
   if(!old||old===uid){try{localStorage.setItem("fsUid",uid)}catch(e){}return false}
+  if(pendHeld(old)){   /* គណនីមុននៅមានទិន្នន័យមិនទាន់ផ្ញើ → មិនលុប cache · Tab នេះប្រើ memory */
+    var kept=false;try{sessionStorage.setItem("fsMem","1");kept=true}catch(e){}
+    if(kept){location.reload();return true}
+  }
   var F=window.FB,done=false;
   var go=function(cleared){if(done)return;done=true;try{
-      if(cleared){localStorage.setItem("fsUid",uid);for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ttl_")===0)localStorage.removeItem(k)}}
+      if(cleared){localStorage.setItem("fsUid",uid);localStorage.removeItem("fsPend");for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("ttl_")===0)localStorage.removeItem(k)}}
       else sessionStorage.setItem("fsMem","1");   /* Tab ផ្សេងកំពុងប្រើ cache → Tab នេះប្រើ memory */
     }catch(e){}location.reload()};
   setTimeout(function(){go(false)},3000);
@@ -233,6 +309,7 @@ function cacheOwner(uid){
 }
 function enterApp(user){
   if(cacheOwner(user.uid))return;
+  setTimeout(pendWatch,3000);   /* ការសរសេរនៅសល់ពីលើកមុន បានផ្ញើរួច → ដកសញ្ញា (ពន្យារ ឱ្យ SDK ប្ដូរអ្នកប្រើរួច) */
   var ck="profC_"+user.uid,c=null;
   try{c=JSON.parse(localStorage.getItem(ck))}catch(e){}
   var net=window.FB.getDoc(window.FB.doc(window.db,"users",user.uid)).then(function(sn){
@@ -289,7 +366,8 @@ function goApp(user,p){
   })();
 }
 function loadUsers(){
-  return window.FB.getDocs(window.FB.collection(window.db,"users")).then(function(qs){
+  var F=window.FB;   /* តែគណនីគ្រូ/Admin (មិនអានគណនីប្រធានថ្នាក់ — មិនដែលប្រើ) */
+  return F.getDocs(F.query(F.collection(window.db,"users"),F.where("role","in",["admin","member"]))).then(function(qs){
     usersById={};
     qs.forEach(function(d){var v=d.data();if(v&&v.id)usersById[String(v.id).toUpperCase()]={uid:d.id,enabled:v.enabled===true,role:v.role,name:v.name}});
   }).catch(function(e){console.error("users:",e)});
@@ -370,7 +448,7 @@ function pgpLogoutOk(){
   return true;
 }
 /*@PGPGATE-END*/
-$("btnLogout").onclick=function(){if(pgpLogoutOk())doLogout()};
+$("btnLogout").onclick=function(){askLogout()};
 /* ⚡ បង្ហាញផ្ទាំង Login ភ្លាម (មិនរង់ចាំ Firebase ទាញរួច) បើ Tab នេះមិនទាន់បាន Login */
 try{if(!((+localStorage.getItem("remUntil")||0)>Date.now())&&!Object.keys(sessionStorage).some(function(k){return k.indexOf("firebase:authUser:")===0}))$("loginSection").hidden=false}catch(e){$("loginSection").hidden=false}
 window.FBREADY.then(function(){
@@ -1406,6 +1484,7 @@ function svInit(){
 svInit();
 /* បិទ/ផ្ទុកទំព័រឡើងវិញ ខណៈទិន្នន័យមិនទាន់រក្សាទុក → ព្រមាន */
 window.addEventListener("beforeunload",function(e){
+  if(window.LEAVING)return;
   var pend=Object.keys(sy.dirty||{}).some(function(k){return sy.dirty[k]})||Object.keys(sy.busy||{}).some(function(k){return sy.busy[k]})||(window.MTSAVE&&MTSAVE.dirty());
   if(pend){e.preventDefault();e.returnValue=""}
 });
@@ -3269,7 +3348,7 @@ function pgpMount(){
     return;
   }
   if(old.length)return;
-  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=8","pgp.js?v=16"]:["pgplead.js?v=8"];
+  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=9","pgp.js?v=17"]:["pgplead.js?v=9"];
   NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.dataset.pgpm="";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);

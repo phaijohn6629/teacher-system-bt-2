@@ -67,7 +67,7 @@ $("stSave").onclick=function(){
   if(st==="ok"){notify("កាលវិភាគបានរក្សាទុករួចហើយ");return}
   clearTimeout(sy.t.sched);sy.dirty.sched=1;flush("sched");stWatch();stUI("busy");
 };
-window.addEventListener("beforeunload",function(e){if(sy.dirty.sched||sy.busy.sched){e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",function(e){if(!window.LEAVING&&(sy.dirty.sched||sy.busy.sched)){e.preventDefault();e.returnValue=""}});
 function saveT(){push("ts")}
 function canEd(id){return isAdm()||(who&&who.id===id)}
 function tname(id){var t=teacherOf(id);return t.name||id}

@@ -125,7 +125,7 @@ function save(x){
       tx.set(ref,{o:x.tid,k:x.k,m:mo,cn:x.c.n,d:d});return d;
     });
   }).then(function(d){
-    var o=A.docs[id]||(A.docs[id]={});o.d=d;o.err="";A.busy=false;A.ed=null;A.draft={};box();
+    var o=A.docs[id]||(A.docs[id]={});o.d=d;o.err="";A.busy=false;if(window.CXATT)CXATT.clear(mo);A.ed=null;A.draft={};box();
     notify("បានរក្សាទុកវត្តមាន "+pName(p).replace(/<[^>]+>/g,""));
     if(x.mon)mLog(x,day,p,old,r);
   },function(e){A.busy=false;console.error("att save:",e);box();
@@ -265,7 +265,7 @@ function migrate(tid,c){
       })}).then(function(){delete A.docs[id]})})},Promise.resolve());
   }).then(function(){
     var cc=clsOf(tid,cn);if(cc&&cc.km&&JSON.stringify(cc.km.slice(0,pend.length))===done){cc.km=cc.km.slice(pend.length);if(!cc.km.length)delete cc.km;savR()}
-    delete mig[k];box();return true;
+    delete mig[k];if(window.CXATT)CXATT.clear();box();return true;
   }).catch(function(e){delete mig[k];console.warn("att migrate:",e&&(e.code||e.message));return false});
   return mig[k];
 }

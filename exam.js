@@ -135,7 +135,7 @@ function save(now){
     E.u=new Date().toISOString();cPut(E,E.u);o.u=E.u;
     /* 📦 រក្សាទុកជាពីរឯកសារ៖ exams/{id} = សង្ខេប (បញ្ជីទាញតែនេះ · លឿន) · exams/{id}__c = ខ្លឹមសារពេញ (ទាញពេលបើក) */
     /* សង្ខេបត្រូវសរសេរជាមួយជានិច្ច (u ថ្មី → ឧបករណ៍ផ្សេងដឹងថាត្រូវទាញខ្លឹមសារថ្មី) */
-    (function(){var b=F.writeBatch(window.db);b.set(F.doc(window.db,"exams",E.id+"__c"),{o:E.o,k:"c",u:E.u,j:JSON.stringify(o)});b.set(F.doc(window.db,"exams",E.id),sumOf(E));return b.commit()})().then(function(){X.lastW[E.id]={j:jj};X.dirty=false;X.status="✅ បានរក្សាទុក";stat()},function(e){console.error("exam save:",e);X.status="⚠️ មិនទាន់រក្សាទុក ("+(e&&e.code==="permission-denied"?"សូម Admin Publish firestore.rules":"អ៊ីនធឺណិត")+")";stat()});
+    (function(){var b=F.writeBatch(window.db);b.set(F.doc(window.db,"exams",E.id+"__c"),{o:E.o,k:"c",u:E.u,j:JSON.stringify(o)});b.set(F.doc(window.db,"exams",E.id),sumOf(E));return b.commit()})().then(function(){X.lastW[E.id]={j:jj};X.dirty=false;X.status="✅ បានរក្សាទុក";if(window.ANX&&ANX.stale)ANX.stale();stat()},function(e){console.error("exam save:",e);X.status="⚠️ មិនទាន់រក្សាទុក ("+(e&&e.code==="permission-denied"?"សូម Admin Publish firestore.rules":"អ៊ីនធឺណិត")+")";stat()});
     try{localStorage.setItem("exCk",E.ck||"")}catch(e){}
   },now?0:2500);stat();
 }
@@ -392,7 +392,7 @@ function act(a,q){
   if(a==="del"){var y=(X.list||[]).filter(function(z){return z.id===q[1]})[0];if(!y||!confirm("លុបវិញ្ញាសា «"+(y.t||"")+"»?"))return;
     var e3={on:y.on};
     Promise.all([F.deleteDoc(F.doc(window.db,"exams",y.id)),F.deleteDoc(F.doc(window.db,"exams",y.id+"__c")).catch(function(){}),F.deleteDoc(F.doc(window.db,"exm",y.id)).catch(function(){}),e3.on&&e3.on.code?F.deleteDoc(F.doc(window.db,"exq",y.id+"_"+e3.on.code)).catch(function(){}):0])
-      .then(function(){X.list=X.list.filter(function(z){return z.id!==y.id});lPut();try{var st=ST();if(st)st.removeItem("exC_"+y.id)}catch(e){}render();notify("បានលុបវិញ្ញាសា")},function(){alert("មិនអាចលុបបានទេ")});return}
+      .then(function(){if(window.ANX&&ANX.stale)ANX.stale();X.list=X.list.filter(function(z){return z.id!==y.id});lPut();try{var st=ST();if(st)st.removeItem("exC_"+y.id)}catch(e){}render();notify("បានលុបវិញ្ញាសា")},function(){alert("មិនអាចលុបបានទេ")});return}
   if(!E)return;
   if(a==="back"){if(X.dirty)save(true);unwatch();upList(E);X.E=null;X.fresh=false;render();return}   /* បញ្ជីបង្ហាញភ្លាម (រួមទាំងការកែចុងក្រោយ) · ធ្វើបច្ចុប្បន្នភាពនៅពីក្រោយ */
   if(a==="pv"){X.pv=q[1]==="b"?"b":"a";editor();return}   /* ប្ដូរវិញ្ញាសាដែលកំពុងកែ + មើលជាមុន */
@@ -461,5 +461,5 @@ qb.addEventListener("click",function(e){if(QVx()!=="exam")return;var b=e.target.
 qb.addEventListener("input",function(e){if(QVx()==="exam")onInput(e)});
 qb.addEventListener("change",function(e){if(QVx()==="exam")onInput(e)});
 function QVx(){return window.QUIZVIEW?QUIZVIEW():""}
-window.EXAM={gen:gen,ready:engReady,render:render,leave:function(){if(X.E&&X.dirty)save(true);unwatch()}};
+window.EXAM={gen:gen,ready:engReady,render:render,pending:function(){return!!(X.E&&X.dirty)},flush:function(){if(X.E&&X.dirty)save(true)},leave:function(){if(X.E&&X.dirty)save(true);unwatch()}};
 })();

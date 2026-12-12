@@ -331,7 +331,7 @@ function studentReportHtml(o){
   h+="<div class=anr-cm><p><b>មតិយោបល់របស់គ្រូ៖</b></p><p class=anr-ln></p><p class=anr-ln></p></div>";
   return h+rptFoot(o.foot)+"</div>";
 }
-window.ANX={classReportHtml:classReportHtml,studentReportHtml:studentReportHtml,topicBars:topicBars,lessonCompare:lessonCompare,donutSegs:donutSegs,matchRow:matchRow,feedbackText:feedbackText,testRefs:testRefs,studentTests:studentTests,tally:tally,weakTopics:weakTopics,diagnose:diagnose,gradeOf:gradeOf,classesOfGrade:classesOfGrade,pickClass:pickClass,complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
+window.ANX={stale:stale,dirty:unsaved,classReportHtml:classReportHtml,studentReportHtml:studentReportHtml,topicBars:topicBars,lessonCompare:lessonCompare,donutSegs:donutSegs,matchRow:matchRow,feedbackText:feedbackText,testRefs:testRefs,studentTests:studentTests,tally:tally,weakTopics:weakTopics,diagnose:diagnose,gradeOf:gradeOf,classesOfGrade:classesOfGrade,pickClass:pickClass,complete:complete,band:band,secState:secState,isCore:isCore,coreLabel:coreLabel,examMonth:examMonth,entryOf:entryOf,pickDocs:pickDocs,weakOf:weakOf,weakest:weakest,report:report,practiceUrl:practiceUrl,syncPlan:syncPlan,applySync:applySync,readScore:readScore,reconcile:reconcile,totalOf:totalOf,rn:rn};
 
 if(typeof document==="undefined"||!document.getElementById("anBody"))return;
 
@@ -367,9 +367,15 @@ function calcOf(c,s){
 function weights(c){var X=MSIO.maxes(c);return{a:X.a,t:X.t,h:X.h,b:X.b,c:X.c,o:X.o}}
 
 /* ---------- អានពី Cloud (អានតែប៉ុណ្ណោះ) ---------- */
+/* cache ១០ នាទី (កំហុស = ១ នាទី) · វិញ្ញាសារក្សាទុក/លុបក្នុង Tab នេះ → stale() · ប្ដូរគ្រូ/ខែ → aged() */
+var DATA_TTL=600000,RETRY=60000,gen=0;
+function stale(){gen++;Object.keys(S.data).forEach(function(t){S.data[t].at=0})}
+function aged(){var D=S.data[S.tid];if(D&&Date.now()-D.at>=RETRY)D.at=0}
+function unsaved(){return Object.keys(S.drafts).some(function(k){return S.drafts[k]&&S.drafts[k].dirty})}
 function load(force){
   var tid=S.tid,D=S.data[tid];
-  if(!tid||S.busy[tid]||(!force&&D&&Date.now()-D.at<60000))return;
+  if(!tid||S.busy[tid]||(!force&&D&&Date.now()-D.at<(D.err?RETRY:DATA_TTL)))return;
+  var g0=gen;
   var F=window.FB;if(!F||!window.db){if(window.FBREADY)window.FBREADY.then(function(){if(window.FB)render()});return}
   S.busy[tid]=1;
   var qs=F.getDocs(F.query(F.collection(window.db,"exsc"),F.where("o","==",tid))).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});return{a:a,err:""}},
@@ -379,7 +385,7 @@ function load(force){
   Promise.all([qs,qe]).then(function(r){
     delete S.busy[tid];
     var old=S.data[tid]||{sc:[],ex:[]};
-    S.data[tid]={at:Date.now(),sc:r[0].a||old.sc,ex:r[1].a||old.ex,err:r[0].err||r[1].err};
+    S.data[tid]={at:g0===gen?Date.now():0,sc:r[0].a||old.sc,ex:r[1].a||old.ex,err:r[0].err||r[1].err};
     if(!$("p24").hidden)render();
   });
 }
@@ -1094,8 +1100,8 @@ function sync(){
 
 /* ---------- ព្រឹត្តិការណ៍ ---------- */
 function resetFilter(){S.pill="all";S.q="";S.topic="";S.allBars=false;S.incOpen=null}
-$("anT").onchange=function(){S.tid=this.value;S.ex="";S.g=0;S.cls="";S.focus=null;resetFilter();render()};
-$("anM").onchange=function(){S.mo=this.value||S.mo;S.focus=null;resetFilter();render()};
+$("anT").onchange=function(){S.tid=this.value;S.ex="";S.g=0;S.cls="";S.focus=null;aged();resetFilter();render()};
+$("anM").onchange=function(){S.mo=this.value||S.mo;S.focus=null;aged();resetFilter();render()};
 $("anG").onchange=function(){S.g=+this.value;S.cls="";S.ex="";S.focus=null;resetFilter();render()};
 $("anC").onchange=function(){S.cls=this.value;S.ex="";S.focus=null;resetFilter();render()};
 $("anF").onchange=function(){S.fmt=this.value;S.ex="";render()};
@@ -1151,6 +1157,7 @@ box().addEventListener("focusout",hideTip);
 window.addEventListener("scroll",hideTip,true);
 box().addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("an-inc"))S.incOpen=e.target.open},true);
 window.addEventListener("beforeunload",function(e){
+  if(window.LEAVING)return;
   if(Object.keys(S.drafts).some(function(k){return S.drafts[k].dirty&&Object.keys(S.drafts[k].r).length})){e.preventDefault();e.returnValue=""}
 });
 /* ពីតារាងពិន្ទុប្រចាំខែ (ប៊ូតុង «🔍 វិភាគ») */

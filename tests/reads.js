@@ -92,4 +92,42 @@ var calls=0,release;
 var mk=new Function("fetchAll","console","var loading=null;"+MJ.slice(mi,mj)+";return load")(function(){calls++;return new Promise(function(r){release=r})},console);
 var p1=mk(),p2=mk();ok(calls===1&&p1===p2,"meetings: one load while in flight");
 release();drainMicrotasks();mk();ok(calls===2,"meetings: loads again after the previous one finished");
+/* ១១) ការលុប cache ពេលទំនេរ ត្រូវពន្យារ បើមានទិន្នន័យមិនទាន់ផ្ញើ (≤ ៧២ ម៉ោង) */
+var pm=function(h){return JSON.stringify({u:"a",t:NOW-h*36e5,n:1})};
+r=B(false,{fsLive:NOW-9*36e5,fsPend:pm(9)});ok(r.persist&&!r.fresh,"unsent writes postpone the 8 h wipe");
+r=B(false,{fsWipe:"1",fsPend:pm(1)});ok(r.persist&&!r.fresh,"unsent writes of another account survive a logout flag");
+r=B(false,{fsLive:NOW-73*36e5,fsPend:pm(73)});ok(r.fresh,"after 72 h the cache is wiped");
+r=B(false,{fsLive:NOW-9*36e5,fsPend:"{bad"});ok(r.fresh,"a broken marker does not block the wipe");
+/* ១២) Admin users៖ query តែគណនី admin/member */
+var q=null,realC=FB.collection,realG=FB.getDocs,realW=FB.where,realQ=FB.query;
+FB.collection=function(d,c){return{c:c}};FB.where=function(k,o,v){return[k,o,v]};FB.query=function(c,w){return{c:c.c,w:w}};
+FB.getDocs=function(x){q=x;return Promise.resolve({forEach:function(f){f({id:"u9",data:function(){return{id:"t009",role:"member",enabled:true,name:"n"}}})}})};
+eval.call(G,grab("function loadUsers(){","/* Popup «ចូលប្រព័ន្ធជោគជ័យ»"));loadUsers();drainMicrotasks();
+ok(q&&q.c==="users"&&q.w[0]==="role"&&q.w[1]==="in"&&q.w[2].join()==="admin,member","users: filtered query, monitor accounts not read");
+ok(usersById.T009&&usersById.T009.enabled===true,"users: teacher accounts still indexed");
+/* ១៣) សម្រង់អត្ថបទ៖ cache វត្តមាន ១០ នាទី */
+var EJ=read("excerpt.js"),reads=0,fail=false;
+var attApi=new Function("FB","db","notify","console",EJ.slice(EJ.indexOf("var attC={}"),EJ.indexOf("function attOfCls("))+";return{load:attLoad,clear:attClear,aged:attAged}")(
+  {query:function(){return{}},collection:function(){return{}},where:function(){return{}},getDocs:function(){reads++;return fail?Promise.reject({code:"unavailable"}):Promise.resolve({forEach:function(){}})}},{},function(){},console);
+function att(){attApi.load("2026-11");drainMicrotasks();return reads}
+ok(att()===1,"att: first load");NOW+=9*60000;ok(att()===1,"att: cached for 9 min");NOW+=2*60000;ok(att()===2,"att: refetched after 10 min");
+NOW+=30000;attApi.aged();ok(att()===2,"att: teacher/month change within 60 s keeps cache");NOW+=31000;attApi.aged();ok(att()===3,"att: teacher/month change after 60 s refetches");
+attApi.clear("2026-11");ok(att()===4,"att: cleared after a save in this tab");attApi.clear();ok(att()===5,"att: manual refresh");
+fail=true;NOW+=11*60000;ok(att()===6,"att: error");NOW+=30000;ok(att()===6,"att: no retry within 60 s of an error");NOW+=31000;ok(att()===7,"att: retry after 60 s");
+ok(/CXATT\.clear\(mo\)/.test(read("att.js"))&&/CXATT\.clear\(\)/.test(read("att.js")),"att.js clears the excerpt cache after save and migrate");
+ok(/\$\("cxRef"\)\.onclick=function\(\)\{attClear\(\)/.test(EJ)&&/id="cxRef"/.test(read("index.html")),"p14 has a refresh button");
+/* ១៤) វិភាគ៖ cache ១០ នាទី · stale ពេលវិញ្ញាសាប្ដូរ */
+var AJ=read("analysis.js"),an=0,anErr=false;
+var anApi=new Function("window","$","render","console","S",AJ.slice(AJ.indexOf("var DATA_TTL="),AJ.indexOf("/* តេស្ត t1/t2/c"))+";return{load:load,stale:stale,aged:aged,unsaved:unsaved}");
+var AS={tid:"T001",data:{},busy:{},drafts:{}};
+var anx=anApi({db:{},FB:{query:function(){return{}},collection:function(){return{}},where:function(){return{}},getDocs:function(){an++;return anErr?Promise.reject({code:"x"}):Promise.resolve({forEach:function(){}})}}},function(){return{hidden:true}},function(){},console,AS);
+function al(){anx.load();drainMicrotasks();return an/2}
+ok(al()===1,"analysis: first load");NOW+=9*60000;ok(al()===1,"analysis: cached 9 min");NOW+=2*60000;ok(al()===2,"analysis: refetched after 10 min");
+anx.stale();ok(al()===3,"analysis: exam saved/deleted → refetch");
+NOW+=30000;anx.aged();ok(al()===3,"analysis: change within 60 s keeps cache");NOW+=31000;anx.aged();ok(al()===4,"analysis: change after 60 s refetches");
+anx.load(true);drainMicrotasks();ok(an/2===5,"analysis: 🔄 forces");
+anx.load(true);anx.stale();drainMicrotasks();ok(AS.data.T001.at===0,"analysis: a save during a load is not hidden by the older result");
+anErr=true;al();NOW+=30000;var was=al();NOW+=31000;ok(al()===was+1,"analysis: error retries after 60 s");
+AS.drafts={x:{dirty:false}};ok(!anx.unsaved(),"analysis: clean drafts");AS.drafts.x.dirty=true;ok(anx.unsaved(),"analysis: unsaved scores reported");
+ok(/ANX\.stale\(\)[\s\S]*ANX\.stale\(\)/.test(read("exam.js")),"exam save and delete mark analysis stale");
 print("reads: checks "+n+" bad "+bad);

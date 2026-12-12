@@ -552,7 +552,9 @@ function write(y,d,base,force){
 }
 function save(force){
   if(S.saving||!S.d)return;
-  var y=S.y,sent=JSON.stringify(S.d),base=S.r;
+  var y=S.y,sent=JSON.stringify(S.d),base=S.r,c=S.cloud[y];
+  if(!force&&c&&c.r===base&&JSON.stringify(clean(S.d))===JSON.stringify(clean(c.data))){   /* ដូចកំណែក្នុង Cloud → មិនសរសេរ */
+    S.dirty=false;S.err="";draftDone(y);notify("គ្មានការកែប្រែ · មិនចាំបាច់រក្សាទុក");saved(y);return}
   S.saving=true;paintStatus();
   write(y,S.d,base,force).then(function(r){
     S.saving=false;S.err="";

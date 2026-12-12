@@ -422,9 +422,19 @@ function delName(t){
   if(c)remove("pgpsub",y+"_"+t).then(done,function(e){alert("មិនអាចលុបបានទេ\n\n"+errText(e))});else done();
 }
 function stopSave(e){return/resource-exhausted|unavailable|offline|network|deadline-exceeded/.test(e&&e.code||"")}
+/* ជួរដែលកែហើយត្រឡប់ដូចដើម (ឬដូចកំណែក្នុង Cloud ហើយលេខកំណែដដែល) → មិនសរសេរ · ឈ្មោះបន្ថែមថ្មី (x_) នៅតែសរសេរ */
+function sameRow(t,e){
+  var c=S.log.cloud[t];if(!c&&(e.base||/^x_/.test(t)))return false;
+  if(c&&e.base!==c.r)return false;
+  return JSON.stringify(e.row)===JSON.stringify(cleanRow(c&&c.row))&&JSON.stringify(e.lg)===JSON.stringify(cleanLg(c&&c.lg));
+}
 function saveLog(force){
   var y=S.y,ed=S.log.ed[y]||{},ids=Object.keys(ed);
   if(S.saving||!ids.length||!lead())return;
+  if(!force&&S.log.y===y&&S.log.st==="ready"){
+    ids=ids.filter(function(t){if(!sameRow(t,ed[t]))return true;delete ed[t];return false});
+    if(!ids.length){draftSet();paint();say("គ្មានការកែប្រែ · មិនចាំបាច់រក្សាទុក");return}
+  }
   S.saving=true;paintStatus();
   var conflicts=[],fail=null,done=0;
   ids.reduce(function(p,t){return p.then(function(){
@@ -472,6 +482,9 @@ function saveCon(force){
   if(!c.rec.date){alert("សូមបញ្ចូលកាលបរិច្ឆេទប្រឹក្សា");return}
   if(conEmpty(c.rec)){alert("សូមសរសេរមតិប្រឹក្សាយ៉ាងតិចមួយប្រអប់");return}
   c.rec.tnm=tName(c.t)||c.rec.tnm;
+  var was=c.id&&S.con.list.filter(function(r){return r.id===c.id})[0];
+  if(!force&&was&&was.r===c.r&&was.y===c.y&&JSON.stringify(cleanCon(was.j))===JSON.stringify(cleanCon(c.rec))){   /* ដូចកំណែក្នុង Cloud → មិនសរសេរ */
+    c.dirty=false;draftSet();paintStatus();say("គ្មានការកែប្រែ · មិនចាំបាច់រក្សាទុក");return}
   var id=c.id||c.y+"_"+c.t+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),y=c.y,j=JSON.stringify(c.rec);
   S.saving=true;paintStatus();
   write("pgpcon",id,{y:y,t:c.t},j,c.r,force).then(function(res){

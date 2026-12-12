@@ -477,6 +477,34 @@ ok(g.r&&!("pgplDraft_T001" in g.ls)&&!("pgpDraft_T001_2026" in g.ls)&&!("pgpDraf
 ok(g.ls.pgplDraft_T0010==="other"&&g.ls.pgpDraft_T002_2026==="other"&&g.ls.keep==="1","logout keeps other accounts' data");
 g=gateRun({dirtyLead:true,dirtyOwn:true,yes:true});ok(g.r&&g.asked.length===1&&g.gone.join()==="lead,own","unsaved edits in memory are warned about and discarded");
 g=gateRun({who:{id:"T001",role:"monitor"},ls:Object.assign({},both),yes:true});ok(g.r&&!g.asked.length&&g.ls.pgplDraft_T001==="a","monitor logout never touches the teacher's drafts");
-ok(/\$\("btnLogout"\)\.onclick=function\(\)\{if\(pgpLogoutOk\(\)\)doLogout\(\)\}/.test(SJ),"logout button goes through the draft check");
+ok(/\$\("btnLogout"\)\.onclick=function\(\)\{askLogout\(\)\}/.test(SJ)&&/if\(pgpLogoutOk\(\)\)doLogout\(\);/.test(SJ),"logout button goes through the draft check");
+
+/* ===== រំលងការសរសេរដែលគ្មានអ្វីប្ដូរ ===== */
+function sent(a){return a.log.filter(function(x){return x.indexOf("write ")===0&&x.indexOf("summary")<0})}
+var s1=mkStore(),N=lead(s1);N.log.length=0;N.tries.length=0;   /* ការផ្ទុកសរសេរសង្ខេបម្ដង */
+N.P._edit("T003","note","CHANGED");N.P._edit("T003","note","NOTE-OTHER");N.P._edit("T003","n","7","lg");N.P._edit("T003","n","4","lg");N.P.save();drainMicrotasks();
+ok(!sent(N).length&&N.tries.length===0&&s1["pgpsub/2026_T003"].r===3,"revert: an edited-then-reverted row is not written");
+ok(!N.P.dirty()&&!(K in N.ls.m),"revert: draft cleared");
+N.P._edit("T001","note","a");N.P._edit("T001","note","");N.P.save();drainMicrotasks();
+ok(!sent(N).length&&!s1["pgpsub/2026_T001"],"revert: a blank row with no cloud doc creates nothing");
+N.P._edit("T003","note","x");N.P._edit("T003","note","NOTE-OTHER");N.P._edit("T002","note","REAL");N.P.save();drainMicrotasks();
+ok(sent(N).join()==="write pgpsub/2026_T002","revert: only the changed row is written: "+sent(N));
+N.log.length=0;N.P._edit("x_new1","nm","");N.P.save();drainMicrotasks();
+ok(sent(N).join()==="write pgpsub/2026_x_new1","a newly added name row is still written");
+var older=lead(mkStore(),{no:true,ls:(function(){var x=mkMem();x.m[K]=JSON.stringify({ed:{"2026":{T003:{row:JSON.parse(mkStore()["pgpsub/2026_T003"].j),lg:JSON.parse(mkStore()["pgpsub/2026_T003"].lg),dj:true,dl:true,base:2}}}});return x})()});
+older.tries.length=0;older.P.save();drainMicrotasks();
+ok(older.tries.length===1&&older.asks.length===1,"same content but older version → not skipped, conflict is asked");
+/* កំណត់ត្រាប្រឹក្សា */
+var s2=mkStore(),C2=lead(s2),rec={tnm:"គ្រូ អនុ",date:"2026-11-10",rd:"1",goals:[{title:"g",fb:"FB-OWN"},{title:"",fb:""},{title:"",fb:""}],concl:""};
+C2.S.tab="con";C2.S.con.t="T002";C2.S.con.list=[{id:"a",t:"T002",y:"2026",r:1,u:"x",ub:"T002",o:"T002",j:JSON.parse(JSON.stringify(rec))}];
+C2.S.con.cur={id:"a",t:"T002",y:"2026",r:1,dirty:true,rec:JSON.parse(JSON.stringify(rec))};C2.log.length=0;C2.tries.length=0;C2.click("savecon");
+ok(!sent(C2).length&&C2.tries.length===0&&s2["pgpcon/a"].r===1&&!C2.S.con.cur.dirty,"unchanged consultation is not written");
+C2.S.con.cur.rec.concl="NEW";C2.S.con.cur.dirty=true;C2.click("savecon");
+ok(sent(C2).join()==="write pgpcon/a"&&s2["pgpcon/a"].r===2,"changed consultation is written");
+/* ផែនការផ្ទាល់ខ្លួន */
+var s3={},G4=personal({store:s3});G4.type("info.name","FIRST");G4.save();
+var r1=s3["pgp/T001_2026"].r;G4.type("info.name","SECOND");G4.type("info.name","FIRST");G4.save();
+ok(s3["pgp/T001_2026"].r===r1&&!G4.P.dirty()&&!(PK in G4.ls.m),"personal plan: reverted edit not written, draft cleared");
+G4.type("info.name","THIRD");G4.save();ok(s3["pgp/T001_2026"].r===r1+1,"personal plan: real edit written");
 
 print("pgp: checks "+n+" bad "+bad);

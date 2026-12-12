@@ -151,7 +151,7 @@ function renderCx(){
   $("cxM").value=cxMo;
   var rec=cxRec(false),ro=!canEd(cxT),t=teacherOf(cxT),ft=(rec&&rec.ft)||{pl:"រាជធានីភ្នំពេញ"};
   $("cxM2").value=cxMonthEnd();
-  ["cxFill","cxAdd","cxCur"].forEach(function(i){$(i).style.display=ro?"none":""});
+  ["cxFill","cxAdd","cxCur","cxRef"].forEach(function(i){$(i).style.display=ro?"none":""});
   var rows=(rec&&rec.rows)||[],h="<div class=tsh><div><label>បុគ្គលិកឈ្មោះ</label><input value='"+esc(t.name||"")+"' readonly></div>"+
     "<div><label>មុខវិជ្ជា</label><input data-cf='sb' value='"+esc((rec&&rec.sb)||t.sub||"គណិតវិទ្យា")+"' "+(ro?"readonly":"")+"></div></div>";
   var b="",bad=0;
@@ -182,16 +182,21 @@ window.renderCx=renderCx;
    att/{…}.d[DD][ម៉ោង].tx = «ផៃ ចន(L), សុខា(P), ដារា(A)» · ស្វែងរកតាម cn (ថ្នាក់) + m (ខែ)
    ម៉ោងត្រួតគ្នា (ឧ. ជួរ ៣–៤ · វត្តមាន ៣ និង ៤) → រួមឈ្មោះ (មិនជាន់)
    r.aa = អត្ថបទដែលបំពេញស្វ័យប្រវត្តិលើកមុន → បើគ្រូសរសេរដោយដៃ (r.a ≠ r.aa) មិនជំនួសទេ */
-var attC={},attWarn=false;
+var attC={},attWarn=false,ATT_TTL=600000,ATT_RETRY=60000;
+/* 🔄 ឬវត្តមានរក្សាទុកក្នុង Tab នេះ → អានម្ដងទៀត · mo = "YYYY-MM" (ទទេ = គ្រប់ខែ) */
+function attClear(mo){if(mo)delete attC[mo];else attC={}}
+/* ប្ដូរគ្រូ/ខែ៖ ទិន្នន័យចាស់ជាង ១ នាទី → អានម្ដងទៀត */
+function attAged(){Object.keys(attC).forEach(function(m){var o=attC[m];if(!o.p&&Date.now()-o.t>=ATT_RETRY)o.t=0})}
+window.CXATT={clear:attClear};
 function attCk(n){return String(n||"").replace(/[^A-Za-z0-9-]/g,"")}
 /* មួយ query ក្នុងមួយខែ (m) · ផ្គូផ្គងថ្នាក់តាម cn ឬ k (ទិន្នន័យចាស់គ្មាន cn) */
 function attLoad(mo){
   var o=attC[mo];
-  if(o&&(o.p||Date.now()-o.t<60000))return o.p||Promise.resolve(o.a);   /* ចងចាំ ១ នាទី */
+  if(o&&(o.p||Date.now()-o.t<ATT_TTL))return o.p||Promise.resolve(o.a);   /* ចងចាំ ១០ នាទី */
   o=attC[mo]={t:Date.now(),a:o?o.a:[]};
   o.p=FB.getDocs(FB.query(FB.collection(db,"att"),FB.where("m","==",mo))).then(function(sn){
     var a=[];sn.forEach(function(d){a.push(d.data())});o.a=a;o.t=Date.now();o.p=null;return a;
-  },function(e){console.warn("att→សម្រង់:",mo,e&&e.code);o.p=null;
+  },function(e){console.warn("att→សម្រង់:",mo,e&&e.code);o.p=null;o.t=Date.now()-ATT_TTL+ATT_RETRY;   /* កំហុស → សាកម្ដងទៀតក្រោយ ១ នាទី */
     if(e&&e.code==="permission-denied"&&!attWarn){attWarn=true;notify("⚠️ សម្រង់អត្ថបទមិនអាចអានវត្តមានបាន — សូម Admin Publish firestore.rules កំណែថ្មី")}
     return o.a});
   return o.p;
@@ -335,8 +340,9 @@ $("cxBody").onclick=function(e){
     saveCx();renderCx();
   }
 };
-$("cxT").onchange=function(){cxT=this.value;renderCx()};
-$("cxM").onchange=function(){cxMo=this.value||cxMo;if(cxMo2<cxMo)cxMo2=cxMo;renderCx()};
+$("cxT").onchange=function(){cxT=this.value;attAged();renderCx()};
+$("cxRef").onclick=function(){attClear();notify("🔄 កំពុងទាញវត្តមានថ្មីពី Cloud");renderCx()};
+$("cxM").onchange=function(){attAged();cxMo=this.value||cxMo;if(cxMo2<cxMo)cxMo2=cxMo;renderCx()};
 $("cxM2").onchange=function(){
   cxMo2=this.value||cxMo;if(cxMo2<cxMo)cxMo2=cxMo;
   var r=cxRec(false);if(r&&canEd(cxT)){r.m2=cxMo2;saveCx()}renderCx()};
