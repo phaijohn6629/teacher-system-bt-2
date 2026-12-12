@@ -1029,6 +1029,73 @@ mix(G[102],3,[
  function(){var I=c2R(-4,4),d;do{d=c2R(-4,4)}while(!c2D(d,d));var P=c2P(I,d),B=c2P(I,d,-1),m=2*c2D(d,d)+2*I[2]*I[2];
   return K12("t102_dmin","គេឱ្យ $A"+v3(P)+"$ និង $B"+v3(B)+"$ ។ រកចំណុច $M(x;y;0)$ ក្នុងប្លង់ $xOy$ ដែល $MA^2+MB^2$ តូចបំផុត ហើយរកតម្លៃតូចបំផុត $m$ នោះ",[A(I[0],null,"num","x ="),A(I[1],null,"num","y ="),A(m,null,"num","m =")],
     "$I"+v3(I)+"$ កណ្ដាល $[AB]$ ⇒ $MA^2+MB^2=2MI^2+\\dfrac{AB^2}{2}$ ⇒ $M$ ជាចំណោលកែងនៃ $I$ ⇒ $m="+m+"$")}],.3);
+/* ===== C2b ៖ ៣១·៥.ក ៥.ខ · ៤១·២.ក ២.ខ · ២២·៣ · ៥១·១ (L1/L3/L5 = key 1/2/3) ===== */
+/* ៣១·៥.ក ដេរីវេទី២ */
+mix(G[31],1,[function(){var a=nz(-3,3),b=ri(-4,4),c=ri(-5,5),x0=ri(-3,3),v=6*a*x0+2*b;
+  return K12("t31_d2a","គណនា $f''("+x0+")$ ដែល $f(x)="+polyT([a,b,c,ri(-5,5)])+"$",[A(v,null,"num","f''("+x0+") =")],
+    "$f'(x)="+polyT([3*a,2*b,c])+"$ ⇒ $f''(x)="+polyT([6*a,2*b])+"$ ⇒ $f''("+x0+")="+v+"$")}],.12);
+mix(G[31],2,[function(){var a=nz(-3,3),p=nz(-3,3),q=ri(-4,4),al=a*a*p,be=a*a*q+2*a*p,E="e^{"+kx(a)+"}";
+  return K12("t31_d2b","គេឱ្យ $f(x)=("+polyT([p,q])+")"+E+"$ ។ ដេរីវេទី២ មានរាង $f''(x)=(\\alpha x+\\beta)"+E+"$ ។ រក $\\alpha$ និង $\\beta$",[A(al,null,"num","α ="),A(be,null,"num","β =")],
+    "$f'(x)=("+polyT([a*p,a*q+p])+")"+E+"$ ⇒ $f''(x)=("+polyT([al,be])+")"+E+"$")}],.12);
+mix(G[31],3,[function(){var r1=nz(-4,3),r2;do{r2=nz(-4,4)}while(r2===r1);var p=-(r1+r2),q=r1*r2;
+  return K12("t31_d2c","អនុគមន៍ $y=e^{"+kx(r1)+"}+e^{"+kx(r2)+"}$ ផ្ទៀងផ្ទាត់ $y''+py'+qy=0$ គ្រប់ $x$ ។ រក $p$ និង $q$",[A(p,null,"num","p ="),A(q,null,"num","q =")],
+    "គណនា $y'$ , $y''$ ⇒ $r="+r1+"$ និង $r="+r2+"$ ជាឫសនៃ $r^2+pr+q=0$ ⇒ $p=-("+r1+"+"+sgp(r2)+")="+p+"$ , $q="+q+"$")}],.12);
+/* ៣១·៥.ខ ដេរីវេលំដាប់ខ្ពស់ */
+mix(G[31],1,[function(){var a=nz(-3,3),b=ri(-4,4),x0=ri(-2,2),v=24*a*x0+6*b;
+  return K12("t31_hda","គណនា $f'''("+x0+")$ ដែល $f(x)="+polyT([a,b,ri(-4,4),ri(-4,4),ri(-4,4)])+"$",[A(v,null,"num","f'''("+x0+") =")],
+    "$f'''(x)="+polyT([24*a,6*b])+"$ ⇒ $f'''("+x0+")="+v+"$")}],.12);
+mix(G[31],2,[function(){var a=pick([-3,-2,2,3]),k=nz(-4,4),n=ri(4,5),v=k*Math.pow(a,n);
+  return K12("t31_hdb","គេឱ្យ $f(x)="+(k===1?"":k===-1?"-":k)+"e^{"+kx(a)+"}$ ។ គណនាដេរីវេលំដាប់ $"+n+"$ ត្រង់ $x=0$ គឺ $f^{("+n+")}(0)$",[A(v,null,"num","f⁽"+(n===4?"⁴":"⁵")+"⁾(0) =")],
+    "$f^{(n)}(x)="+sgp(k)+"\\cdot"+sgp(a)+"^n e^{"+kx(a)+"}$ ⇒ $f^{("+n+")}(0)="+v+"$")}],.12);
+mix(G[31],3,[function(){var a=pick([-2,2,3]),n=ri(4,6),al=Math.pow(a,n),be=n*Math.pow(a,n-1),E="e^{"+kx(a)+"}";
+  return K12("t31_hdc","គេឱ្យ $f(x)=x"+E+"$ ។ ដេរីវេលំដាប់ $"+n+"$ មានរាង $f^{("+n+")}(x)=(\\alpha x+\\beta)"+E+"$ ។ រក $\\alpha$ និង $\\beta$",[A(al,null,"num","α ="),A(be,null,"num","β =")],
+    "$f^{(n)}(x)=("+sgp(a)+"^n x+n\\cdot"+sgp(a)+"^{n-1})"+E+"$ ⇒ $\\alpha="+al+"$ , $\\beta="+be+"$")}],.12);
+/* ៤១·២.ក សិក្សា y=(ax²+bx+c)/(dx²+ex+f) */
+function c2bF(n,d){return"\\dfrac{"+polyT(n)+"}{"+polyT(d)+"}"}
+mix(G[41],1,[function(){var a=nz(-5,5),r1=ri(-5,3),r2=r1+ri(1,4),D=[1,-(r1+r2),r1*r2],N;do{N=[a,ri(-5,5),ri(-6,6)]}while(!(N[0]*r1*r1+N[1]*r1+N[2])||!(N[0]*r2*r2+N[1]*r2+N[2]));
+  return K12("t41_qas","គេឱ្យ $y="+c2bF(N,D)+"$ ។ រកអាស៊ីមតូតដេក $y=k$ និងអាស៊ីមតូតឈរ $x=x_1$ , $x=x_2$ ($x_1<x_2$)",[A(a,null,"num","k ="),A(r1,null,"num","x₁ ="),A(r2,null,"num","x₂ =")],
+    "$k=\\lim_{x\\to\\pm\\infty}y="+a+"$ · ភាគបែង $=0$ ⇒ $x="+r1+"$ ឬ $x="+r2+"$ (ភាគយកមិនស្មើ $0$)")}],.12);
+mix(G[41],2,[function(){var k=ri(1,3),b=nz(-4,4),c=ri(-4,4),x0=ri(-2,2),D0=x0*x0+k,N0=x0*x0+b*x0+c,f=fr((2*x0+b)*D0-N0*2*x0,D0*D0);
+  return K12("t41_qder","គណនា $f'("+x0+")$ ដែល $f(x)="+c2bF([1,b,c],[1,0,k])+"$",[A(f.s,f.t,"num","f'("+x0+") =")],
+    "$f'(x)=\\dfrac{u'v-uv'}{v^2}$ ដែល $u="+polyT([1,b,c])+"$ , $v="+polyT([1,0,k])+"$ ⇒ $f'("+x0+")="+f.t+"$")}],.12);
+mix(G[41],3,[function(){var q=ri(1,3),h=ri(-2,2),a=ri(-3,3),m=ri(1,4),s=pick([1,-1]),b=2*q*m*s,D=[1,-2*h,h*h+q*q],N=[a,-2*a*h+b,a*(h*h+q*q)-b*h];
+  return K12("t41_qext","អនុគមន៍ $y="+c2bF(N,D)+"$ មានតម្លៃអតិបរមា $M$ និងអប្បបរមា $m$ ។ រក $M$ និង $m$",[A(a+m,null,"num","M ="),A(a-m,null,"num","m =")],
+    "$y="+a+sg(b,0)+"\\cdot\\dfrac{X}{X^2+"+q*q+"}$ ដែល $X=x"+(h?sg(-h,0):"")+"$ ⇒ $y'=0$ ត្រង់ $X=\\pm "+q+"$ ⇒ $M="+(a+m)+"$ , $m="+(a-m)+"$")}],.12);
+/* ៤១·២.ខ ដោះស្រាយវិសមីការដោយប្រើក្រាប */
+function c2bG(n,d,po,k){var f="y=("+poly(n)+")/("+poly(d)+")",e=[-8].concat(po||[],[8]),o=[];   /* គូរមែកនីមួយៗដាច់ពីគ្នា ៖ គ្មានខ្សែកាត់អាស៊ីមតូតឈរ */
+  for(var i=0;i+1<e.length;i++)o.push(po?f+" ["+(e[i]+(i?.02:0))+","+(e[i+1]-(i+2<e.length?.02:0))+"]":f);
+  (po||[]).forEach(function(v){o.push("asym x="+v)});if(k)o.push("dash y="+k);return o.join("\n")+"\nwindow x=-8..8 y=-6..8"}
+mix(G[41],1,[function(){var r1=ri(-5,2),r2=r1+ri(1,5),k=ri(1,4),N=[1,-(r1+r2),r1*r2];
+  return K12("t41_qin1","ក្រាបនៃ $f(x)="+c2bF(N,[1,0,k])+"$ ។ ចម្លើយនៃវិសមីការ $f(x)\\le0$ គឺ $x\\in[\\alpha;\\beta]$ ។ រក $\\alpha$ និង $\\beta$",[A(r1,null,"num","α ="),A(r2,null,"num","β =")],
+    "ភាគបែងវិជ្ជមានជានិច្ច · ក្រាបនៅក្រោមអ័ក្ស $Ox$ ចន្លោះឫស ⇒ $["+r1+";"+r2+"]$",c2bG(N,[1,0,k]))}],.12);
+mix(G[41],2,[function(){var c=ri(-6,-3),a=c+ri(1,3),b=a+ri(1,3),d=b+ri(1,3),N=[1,-(a+b),a*b],D=[1,-(c+d),c*d],v=(a-c)+(d-b);
+  return K12("t41_qin2","ក្រាបនៃ $f(x)="+c2bF(N,D)+"$ ។ តើវិសមីការ $f(x)\\le0$ មានចម្លើយជាចំនួនគត់ប៉ុន្មាន?",[A(v,null,"num","ចំនួន =")],
+    "តារាងសញ្ញា ⇒ $x\\in("+c+";"+a+"]\\cup["+b+";"+d+")$ ⇒ ចំនួនគត់ $"+(a-c)+"+"+(d-b)+"="+v+"$",c2bG(N,D,[c,d]))}],.12);
+mix(G[41],3,[function(){var c=ri(-6,-3),r1=c+ri(1,2),d=r1+ri(1,3),r2=d+ri(1,3),k=nz(-2,2),m=pick([1,2]),
+    D=[1,-(c+d),c*d],N=[k+m,k*D[1]-m*(r1+r2),k*D[2]+m*r1*r2];
+  return K12("t41_qin3","ដោះស្រាយវិសមីការ $f(x)\\le "+k+"$ ដែល $f(x)="+c2bF(N,D)+"$ ។ ចម្លើយមានរាង $x\\in(p;\\alpha]\\cup(q;\\beta]$ ។ រក $p,\\alpha,q,\\beta$",[A(c,null,"num","p ="),A(r1,null,"num","α ="),A(d,null,"num","q ="),A(r2,null,"num","β =")],
+    "$f(x)-"+sgp(k)+"=\\dfrac{"+(m===1?"":m)+"(x"+sg(-r1,0)+")(x"+sg(-r2,0)+")}{(x"+sg(-c,0)+")(x"+sg(-d,0)+")}\\le0$ ⇒ $x\\in("+c+";"+r1+"]\\cup("+d+";"+r2+"]$",c2bG(N,D,[c,d],k))}],.12);
+/* ២២·៣ ប្រមាណវិធីលើលីមីត */
+function c2bL(a){return"គេឱ្យ $\\displaystyle\\lim_{x\\to "+a+"}f(x)="}
+mix(G[22],1,[function(){var x=ri(-3,3),a=nz(-6,6),b=nz(-6,6),m=nz(-4,4),n=nz(-4,4),v=m*a+n*b;
+  return K12("t22_op1",c2bL(x)+a+"$ និង $\\displaystyle\\lim_{x\\to "+x+"}g(x)="+b+"$ ។ គណនា $\\displaystyle\\lim_{x\\to "+x+"}\\big["+co(m,"f(x)",true)+co(n,"g(x)")+"\\big]$",[A(v,null,"num","លីមីត =")],
+    "លីមីតនៃផលបូក = ផលបូកលីមីត ⇒ $"+sgp(m)+"\\cdot"+sgp(a)+"+"+sgp(n)+"\\cdot"+sgp(b)+"="+v+"$")}],.12);
+mix(G[22],2,[function(){var x=ri(-3,3),a=nz(-6,6),b=nz(-6,6),c=ri(-5,5);while(!(b+c))c++;var v=fr(a*b+a*a,b+c);
+  return K12("t22_op2",c2bL(x)+a+"$ និង $\\displaystyle\\lim_{x\\to "+x+"}g(x)="+b+"$ ។ គណនា $\\displaystyle\\lim_{x\\to "+x+"}\\dfrac{f(x)g(x)+[f(x)]^2}{g(x)"+(c?sg(c,0):"")+"}$",[A(v.s,v.t,"num","លីមីត =")],
+    "លីមីតភាគបែង $="+(b+c)+"\\ne0$ ⇒ $\\dfrac{"+sgp(a)+"\\cdot"+sgp(b)+"+"+sgp(a)+"^2}{"+(b+c)+"}="+v.t+"$")}],.12);
+mix(G[22],3,[function(){var x=ri(-3,3),a=nz(-6,6),b=nz(-6,6),m=ri(2,4),S=a+b,T=m*a-b;
+  return K12("t22_op3","ដឹងថា $\\displaystyle\\lim_{x\\to "+x+"}[f(x)+g(x)]="+S+"$ និង $\\displaystyle\\lim_{x\\to "+x+"}["+m+"f(x)-g(x)]="+T+"$ (លីមីតនៃ $f,g$ មាន) ។ រក $L=\\lim f$ , $M=\\lim g$ និង $P=\\lim f(x)g(x)$",
+    [A(a,null,"num","L ="),A(b,null,"num","M ="),A(a*b,null,"num","P =")],"$L+M="+S+"$ , $"+m+"L-M="+T+"$ ⇒ $L="+a+"$ , $M="+b+"$ ⇒ $P="+(a*b)+"$")}],.12);
+/* ៥១·១ ព្រីមីទីវ */
+mix(G[51],1,[function(){var a=nz(-4,4),b=ri(-6,6),c=ri(-6,6),x=nz(-3,3),v=a*x*x+b*x+c;
+  return K12("t51_pr1","$F$ ជាព្រីមីទីវនៃ $f(x)="+polyT([2*a,b])+"$ ដែល $F(0)="+c+"$ ។ គណនា $F("+x+")$",[A(v,null,"num","F("+x+") =")],
+    "$F(x)="+polyT([a,b,0])+"+C$ · $F(0)=C="+c+"$ ⇒ $F("+x+")="+v+"$")}],.1);
+mix(G[51],2,[function(){var a=nz(-3,3),b=nz(-4,4),c=ri(-5,5),x0=nz(-2,2),d=ri(-6,6),y0=a*x0*x0*x0+b*x0*x0+c*x0+d;
+  return K12("t51_pr2","រកព្រីមីទីវ $F$ នៃ $f(x)="+polyT([3*a,2*b,c])+"$ ដែលក្រាបរបស់ $F$ កាត់តាមចំណុច $("+x0+";"+y0+")$",[A(poly([a,b,c,d]),polyT([a,b,c,d]),"expr","F(x) =")],
+    "$F(x)="+polyT([a,b,c,0])+"+C$ · $F("+x0+")="+y0+"$ ⇒ $C="+d+"$")}],.1);
+mix(G[51],3,[function(){var a=nz(-2,2),b=ri(-3,3),c=ri(-5,5),d=ri(-5,5),x0=ri(-2,2),x1=ri(-2,2),F=function(x){return a*x*x*x+b*x*x+c*x+d},p=3*a*x0*x0+2*b*x0+c,q=F(x1),x=3;
+  return K12("t51_pr3","អនុគមន៍ $F$ មាន $F''(x)="+polyT([6*a,2*b])+"$ , $F'("+x0+")="+p+"$ និង $F("+x1+")="+q+"$ ។ គណនា $F("+x+")$",[A(F(x),null,"num","F("+x+") =")],
+    "$F'(x)="+polyT([3*a,2*b,0])+"+C_1$ ⇒ $C_1="+c+"$ · $F(x)="+polyT([a,b,c,0])+"+C_2$ ⇒ $C_2="+d+"$ ⇒ $F("+x+")="+F(x)+"$")}],.1);
 
 var LES=[
   ["ជំពូកទី១ ចំនួនកុំផ្លិច",[[11,"ចំនួនកុំផ្លិច"]]],

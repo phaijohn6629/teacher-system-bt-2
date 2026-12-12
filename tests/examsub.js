@@ -25,7 +25,7 @@ eq(K10.slice().sort(),Object.keys(OLD_L1).sort(),"grade 10 ៖ same mapped lesso
 var EMPTY9=["5|1","12|1.2","13|2.1"],l9=[],e9=[];for(var i9=1;i9<=18;i9++)l9.push("9|"+i9);
 eq(KEYS.filter(function(k){return+k.split("|")[0]===9}),l9,"grade 9 ៖ all 18 lessons mapped");
 /* ថ្នាក់ទី១២ ៖ ទាំង ១៧ មេរៀន · ចំណុចគ្មានទម្រង់ត្រូវតែជាបញ្ជីនេះ */
-var L12=[11,22,23,31,32,41,42,43,51,61,62,71,81,82,83,101,102],EMPTY12=["11|1","22|3","23|3","31|5","31|5.ក","31|5.ខ","32|2","32|3","41|2.ខ","43|2","51|1","51|2.ក","71|1","71|1.ក","71|1.ខ"],e12=[];
+var L12=[11,22,23,31,32,41,42,43,51,61,62,71,81,82,83,101,102],EMPTY12=["11|1","23|3","32|2","32|3","43|2","51|2.ក","71|1","71|1.ក","71|1.ខ"],e12=[];
 eq(KEYS.filter(function(k){return+k.split("|")[0]===12}),L12.map(function(l){return"12|"+l}),"grade 12 ៖ all 17 lessons mapped");
 eq(KEYS.length,l9.length+K10.length+L12.length,"no other grade is mapped yet");
 L12.forEach(function(l){PTMAP.list(12,l).forEach(function(r){if(!PTMAP.get(12,l,r.k))e12.push(l+"|"+r.k)})});
