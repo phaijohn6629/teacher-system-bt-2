@@ -1055,5 +1055,137 @@ vx(53,3,[function(){var h=nz(-4,4),k=nz(-4,4),e=nz(-4,4),m=h+nz(-3,3),n=k+e,c=-h
   return KC("s53_hyc","ក្រាប $y=\\dfrac{ax+b}{x+c}$ មានអាស៊ីមតូតឈរ $x="+h+"$ អាស៊ីមតូតដេក $y="+k+"$ ហើយកាត់តាមចំណុច $M("+m+";"+n+")$ ។ រក $a,b,c$",[A(a,null,"num","a ="),A(b,null,"num","b ="),A(c,null,"num","c =")],"$c="+c+"$ , $a="+a+"$ · $\\dfrac{a("+m+")+b}{"+m+"+c}="+n+"$ ⇒ $b="+b+"$",
     function(v){return near(h+v[2],0)&&near(v[0],k)&&near((v[0]*m+v[1])/(m+v[2]),n)&&Math.abs(v[0]*v[2]-v[1])>.5})}]);
 
+/* ===== D1b-3 ៖ ១២·៣ · ១៣·៣ · ១៤·៤–៥ · ១៥·៣–៤ · ១៦·២ · ៦៣·១.១–១.៣ · ៦៣·៣.១ · a/b/c = កម្រិត ១/៣/៥ ===== */
+function PF(f){return[A(f.s,f.t,"num","P =")]}
+/* ១២·៣ ផលបូកតួស្មើចម្ងាយពីតួចុង */
+vx(12,1,[function(){var u1=ri(-5,9),d=nz(-4,5),n=ri(10,20),k=ri(2,4),a=u1+(k-1)*d,b=u1+(n-k)*d;
+  return KC("s12_eqa","ស្វ៊ីតនព្វន្តមាន $"+n+"$ តួ ដែល $u_{"+k+"}="+a+"$ និង $u_{"+(n+1-k)+"}="+b+"$ ។ គណនា $u_1+u_{"+n+"}$",[A(a+b,null,"num","=")],"តួស្មើចម្ងាយពីតួចុងមានផលបូកថេរ ⇒ $u_1+u_{"+n+"}=u_{"+k+"}+u_{"+(n+1-k)+"}="+(a+b)+"$",
+    function(v){return v[0]===u1+(u1+(n-1)*d)})}]);
+vx(12,2,[function(){var u1=ri(1,9),d=ri(2,5),n=2*ri(5,20),k=ri(3,4),T=2*u1+(n-1)*d,S=n*T/2;
+  return KC("s12_eqb","ស្វ៊ីតនព្វន្តមាន $n$ តួ ដែល $u_{"+k+"}+u_{n-"+(k-1)+"}="+T+"$ និងផលបូកតួទាំងអស់ $S_n="+S+"$ ។ រកចំនួនតួ $n$",[A(n,null,"num","n =")],"$u_1+u_n=u_{"+k+"}+u_{n-"+(k-1)+"}="+T+"$ · $S_n=\\dfrac{n(u_1+u_n)}{2}$ ⇒ $n="+n+"$",
+    function(v){var s=0;for(var i=0;i<v[0];i++)s+=u1+i*d;return s===S&&(u1+(k-1)*d)+(u1+(v[0]-k)*d)===T})}]);
+vx(12,3,[function(){var u1=ri(1,9),d=ri(2,5),n=ri(8,25),P=3*u1+3*d,Qn=3*u1+3*(n-2)*d,S=n*(2*u1+(n-1)*d)/2;
+  return KC("s12_eqc","ស្វ៊ីតនព្វន្តមួយមានផលបូកបីតួដំបូងស្មើ $"+P+"$ ផលបូកបីតួចុងក្រោយស្មើ $"+Qn+"$ និងផលបូកតួទាំងអស់ស្មើ $"+S+"$ ។ រកចំនួនតួ $n$ និងគណនា $u_1+u_n$",[A(n,null,"num","n ="),A((P+Qn)/3,null,"num","u₁+uₙ =")],"$3(u_1+u_n)="+P+"+"+Qn+"$ ⇒ $u_1+u_n="+(P+Qn)/3+"$ · $n=\\dfrac{2S_n}{u_1+u_n}="+n+"$",
+    function(v){var s=0;for(var i=0;i<v[0];i++)s+=u1+i*d;return s===S&&v[1]===2*u1+(v[0]-1)*d})}]);
+/* ១៣·៣ ផលគុណតួស្មើចម្ងាយពីតួចុង */
+function gprod(u1,q,n){var p=1;for(var i=0;i<n;i++)p*=u1*Math.pow(q,i);return p}
+vx(13,1,[function(){var u1=ri(1,3),q=pick([2,3]),n=ri(6,8),k=ri(2,3),a=u1*Math.pow(q,k-1),b=u1*Math.pow(q,n-k);
+  return KC("s13_eqa","ស្វ៊ីតធរណីមាត្រមាន $"+n+"$ តួ ដែល $u_{"+k+"}="+a+"$ និង $u_{"+(n+1-k)+"}="+b+"$ ។ គណនា $u_1\\cdot u_{"+n+"}$",[A(a*b,null,"num","=")],"តួស្មើចម្ងាយពីតួចុងមានផលគុណថេរ ⇒ $u_1u_{"+n+"}=u_{"+k+"}u_{"+(n+1-k)+"}="+(a*b)+"$",
+    function(v){return v[0]===u1*(u1*Math.pow(q,n-1))})}]);
+vx(13,2,[function(){var T=pick([[1,2,6],[1,2,4],[1,3,4],[2,2,4],[3,2,4],[1,4,4]]),u1=T[0],q=T[1],n=T[2],P=u1*u1*Math.pow(q,n-1),r=gprod(u1,q,n);
+  if(Math.abs(r-Math.pow(P,n/2))>1e-6)r=NaN;
+  return KC("s13_eqb","ស្វ៊ីតធរណីមាត្រមានតួវិជ្ជមាន $"+n+"$ តួ ដែល $u_1\\cdot u_{"+n+"}="+P+"$ ។ គណនាផលគុណតួទាំងអស់ $\\Pi_{"+n+"}=u_1u_2\\cdots u_{"+n+"}$",[A(r,null,"num","Π =")],"$\\Pi_n=(u_1u_n)^{\\frac n2}="+P+"^{"+(n/2)+"}="+r+"$",
+    function(v){return v[0]===gprod(u1,q,n)})}]);
+vx(13,3,[function(){var c=pick([2,3,5]),m=ri(1,3),n=ri(7,13),E=m*n,P=Math.pow(c,2*m);
+  return KC("s13_eqc","ស្វ៊ីតធរណីមាត្រមានតួវិជ្ជមាន $n$ តួ ដែល $u_3\\cdot u_{n-2}="+P+"$ និងផលគុណតួទាំងអស់ស្មើ $"+c+"^{"+E+"}$ ។ រកចំនួនតួ $n$",[A(n,null,"num","n =")],"$\\Pi_n=(u_3u_{n-2})^{\\frac n2}=\\left("+c+"^{"+(2*m)+"}\\right)^{\\frac n2}="+c+"^{"+(m===1?"":m)+"n}$ ⇒ $n="+n+"$",
+    function(v){return Math.abs(Math.pow(P,v[0]/2)/Math.pow(c,E)-1)<1e-9})}]);
+/* ១៤·៤ និមិត្តសញ្ញា ∏ */
+function prod(a,b,f){var p=1;for(var k=a;k<=b;k++)p*=f(k);return p}
+vx(14,1,[function(){var n=ri(3,5),c=ri(0,4),a=pick([1,2,3]),f=function(k){return a*k+c},r=prod(1,n,f),E=co(a,"k",true)+(c?sg(c,0):"");
+  return KC("s14_pra","គណនា $\\displaystyle\\prod_{k=1}^{"+n+"}"+(c?"("+E+")":E)+"$",[A(r,null,"num","=")],"$="+Array.from({length:n},function(_,i){return f(i+1)}).join("\\cdot")+"="+r+"$",
+    function(v){return v[0]===prod(1,n,f)})}]);
+vx(14,2,[function(){var c=ri(1,5),n=ri(8,40),r=fr(n+c,c);
+  return KC("s14_prb","គណនា $\\displaystyle\\prod_{k=1}^{"+n+"}\\dfrac{k+"+c+"}{"+(c>1?"k+"+(c-1):"k")+"}$",[A(r.s,r.t,"num","=")],"តួកណ្ដាលសម្រួលគ្នាអស់ ⇒ $\\dfrac{"+(n+c)+"}{"+c+"}"+(r.d===c?"":"="+r.t)+"$",
+    function(v){return Math.abs(v[0]-prod(1,n,function(k){return(k+c)/(k+c-1)}))<1e-9})}]);
+vx(14,3,[function(){var m=ri(2,6),n=m+ri(5,30),r=fr((m-1)*(n+1),m*n);
+  return KC("s14_prc","គណនា $\\displaystyle\\prod_{k="+m+"}^{"+n+"}\\left(1-\\dfrac{1}{k^2}\\right)$",[A(r.s,r.t,"num","=")],"$1-\\dfrac1{k^2}=\\dfrac{k-1}{k}\\cdot\\dfrac{k+1}{k}$ ⇒ $\\dfrac{"+(m-1)+"}{"+n+"}\\cdot\\dfrac{"+(n+1)+"}{"+m+"}="+r.t+"$",
+    function(v){return Math.abs(v[0]-prod(m,n,function(k){return 1-1/(k*k)}))<1e-9})}]);
+/* ១៤·៥ តួទី n តាមផលសងតួ */
+function quad(){var a=ri(1,3),b=ri(-2,4),c=ri(-3,5);return{a:a,b:b,c:c,f:function(n){return a*n*n+b*n+c}}}
+function list(f,m){return Array.from({length:m},function(_,i){return f(i+1)}).join(",\\ ")+",\\ \\dots"}
+vx(14,1,[function(){var q=quad();
+  return KC("s14_dfa","ស្វ៊ីត $"+list(q.f,5)+"$ មានផលសងតួជាស្វ៊ីតនព្វន្ត ។ រកតួ $u_6$",[A(q.f(6),null,"num","u₆ =")],"ផលសងតួកើនម្ដង $"+2*q.a+"$ ⇒ $u_6="+q.f(5)+"+"+sgp(q.f(6)-q.f(5))+"="+q.f(6)+"$",
+    function(v){var u=[1,2,3,4,5].map(q.f);return v[0]-u[4]===(u[4]-u[3])+(u[4]-2*u[3]+u[2])})}]);
+vx(14,2,[function(){var q=quad(),a=q.a,T=polyT([a,q.b,q.c]).replace(/x/g,"n"),d0=q.f(2)-q.f(1);
+  return KC("s14_dfb","ស្វ៊ីត $"+list(q.f,5)+"$ ។ ប្រើផលសងតួ រកតួទូទៅ $u_n$",[A(poly([a,q.b,q.c]).replace(/x/g,"n"),T,"expr","uₙ =")],"ផលសងតួ $b_n=u_{n+1}-u_n="+polyT([2*a,d0-2*a]).replace(/x/g,"n")+"$ · $u_n=u_1+\\displaystyle\\sum_{k=1}^{n-1}b_k="+T+"$",
+    function(v,u){return[1,2,3,4,5,9].every(function(n){return near(u(n),q.f(n))})})}]);
+vx(14,3,[function(){var qq=pick([2,3]),k=ri(1,4)*(qq-1),c=ri(-4,6),m=k/(qq-1),r=c-m,f=function(n){var s=c;for(var i=1;i<n;i++)s+=k*Math.pow(qq,i-1);return s},
+  tx=(m===1?"":m+"\\cdot ")+qq+"^{n-1}"+(r?sg(r,0):"");
+  return KC("s14_dfc","គេឱ្យ $u_1="+c+"$ និង $u_{n+1}-u_n="+(k===1?"":k+"\\cdot ")+qq+"^{n-1}$ ។ រកតួទូទៅ $u_n$",[A(m+"*"+qq+"^(n-1)+("+r+")",tx,"expr","uₙ =")],"$u_n=u_1+\\displaystyle\\sum_{i=1}^{n-1}"+(k===1?"":k+"\\cdot ")+qq+"^{i-1}="+c+"+"+k+"\\cdot\\dfrac{"+qq+"^{n-1}-1}{"+(qq-1)+"}="+tx+"$",
+    function(v,u){return[1,2,3,5,7].every(function(n){return near(u(n),f(n))})})}]);
+/* ១៥·៣ ទំនាក់ទំនងរវាង aₙ និង Sₙ */
+function snT(a,b,c){return polyT([a,b,c]).replace(/x/g,"n")}
+vx(15,1,[function(){var a=nz(-3,4),b=ri(-5,5),k=ri(3,10),S=function(n){return a*n*n+b*n},uk=S(k)-S(k-1);
+  return KC("s15_sna","ស្វ៊ីត $(a_n)$ មានផលបូក $n$ តួដំបូង $S_n="+snT(a,b,0)+"$ ។ គណនា $a_1$ និង $a_{"+k+"}$",[A(S(1),null,"num","a₁ ="),A(uk,null,"num","a"+k+" =")],"$a_1=S_1="+S(1)+"$ · $a_{"+k+"}=S_{"+k+"}-S_{"+(k-1)+"}="+uk+"$",
+    function(v){var s=v[0];for(var n=2;n<k;n++)s+=2*a*n+b-a;return v[0]===S(1)&&s+v[1]===S(k)})}]);
+vx(15,2,[function(){var a=nz(-3,4),b=ri(-5,5),c=nz(-6,6),S=function(n){return a*n*n+b*n+c},T=polyT([2*a,b-a]).replace(/x/g,"n");
+  return KC("s15_snb","ស្វ៊ីត $(a_n)$ មាន $S_n="+snT(a,b,c)+"$ ។ រក $a_1$ និងតួទូទៅ $a_n$ ចំពោះ $n\\ge 2$",[A(S(1),null,"num","a₁ ="),A(poly([2*a,b-a]).replace(/x/g,"n"),T,"expr","aₙ =")],"$a_1=S_1="+S(1)+"$ · $a_n=S_n-S_{n-1}="+T+"$ $(n\\ge2)$",
+    function(v,u){var s=v[0];for(var n=2;n<=6;n++){s+=u(n);if(!near(s,S(n)))return false}return v[0]===S(1)})}]);
+vx(15,3,[function(){var T=pick([[2,2,1],[3,3,2],[-1,1,2],[-2,2,3]]),p=T[0],qn=T[1],qd=T[2],u1=nz(-4,4)*(T[0]===-1?8:T[0]===-2?27:T[0]===3?8:1),c=(1-p)*u1,q=fr(qn,qd),u4=u1*qn*qn*qn/(qd*qd*qd);
+  return KC("s15_snc","ស្វ៊ីត $(a_n)$ ផ្ទៀងផ្ទាត់ $S_n="+co(p,"a_n",true)+sg(c,0)+"$ គ្រប់ $n\\ge1$ ។ រក $a_1$ ផលធៀប $q=\\dfrac{a_{n+1}}{a_n}$ និង $a_4$",[A(u1,null,"num","a₁ ="),A(q.s,q.t,"num","q ="),A(u4,null,"num","a₄ =")],"$a_1="+co(p,"a_1",true)+sg(c,0)+"$ ⇒ $a_1="+u1+"$ · $a_{n+1}=S_{n+1}-S_n="+co(p,"(a_{n+1}-a_n)",true)+"$ ⇒ $q="+q.t+"$ · $a_4=a_1q^3="+u4+"$",
+    function(v){var s=0,a=v[0];for(var n=1;n<=5;n++){s+=a;if(!near(s,p*a+c))return false;if(n===4&&!near(a,v[2]))return false;a*=v[1]}return true})}]);
+/* ១៥·៤ aₙ₊₂ + p aₙ₊₁ + q aₙ = 0 */
+function rec(p,q){return"a_{n+2}"+co(p,"a_{n+1}")+co(q,"a_n")+"=0"}
+function seq2(p,q,u1,u2,m){var u=[u1,u2];while(u.length<m)u.push(-p*u[u.length-1]-q*u[u.length-2]);return u}
+function roots2(){var r1=nz(-3,3),r2=nz(-3,4);while(Math.abs(r2)===Math.abs(r1))r2=nz(-3,4);return r1<r2?[r1,r2]:[r2,r1]}
+vx(15,1,[function(){var p=nz(-3,3),q=nz(-3,3),u1=ri(-3,4),u2=ri(-3,4),u=seq2(p,q,u1,u2,4);if(!u1&&!u2){u2=1;u=seq2(p,q,u1,u2,4)}
+  return KC("s15_c2a","គេឱ្យ $a_1="+u1+"$ , $a_2="+u2+"$ និង $"+rec(p,q)+"$ ។ គណនា $a_3$ និង $a_4$",[A(u[2],null,"num","a₃ ="),A(u[3],null,"num","a₄ =")],"$a_{n+2}="+co(-p,"a_{n+1}",true)+co(-q,"a_n")+"$ ⇒ $a_3="+u[2]+"$ , $a_4="+u[3]+"$",
+    function(v){return v[0]+p*u2+q*u1===0&&v[1]+p*v[0]+q*u2===0})}]);
+vx(15,2,[function(){var R=roots2(),r1=R[0],r2=R[1],Ac=nz(-3,3),B=nz(-3,3),p=-(r1+r2),q=r1*r2,u1=Ac+B,u2=Ac*r1+B*r2;
+  return KC("s15_c2b","គេឱ្យ $a_1="+u1+"$ , $a_2="+u2+"$ និង $"+rec(p,q)+"$ ។ តួទូទៅសរសេរជា $a_n=A\\,r_1^{\\,n-1}+B\\,r_2^{\\,n-1}$ ($r_1<r_2$) ។ រក $r_1,r_2,A,B$",[A(r1,null,"num","r₁ ="),A(r2,null,"num","r₂ ="),A(Ac,null,"num","A ="),A(B,null,"num","B =")],"សមីការសម្គាល់ $r^2"+co(p,"r")+co(q,"")+"=0$ ⇒ $r_1="+r1+"$ , $r_2="+r2+"$ · $A+B="+u1+"$ , $Ar_1+Br_2="+u2+"$ ⇒ $A="+Ac+"$ , $B="+B+"$",
+    function(v){var u=seq2(p,q,u1,u2,6);return v[0]<v[1]&&u.every(function(x,i){return near(x,v[2]*Math.pow(v[0],i)+v[3]*Math.pow(v[1],i))})})}]);
+vx(15,3,[function(){var r=pick([2,3,4]),al=ri(-3,4),be=nz(-3,3),p=-2*r,q=r*r,u1=al,u2=(al+be)*r,c=al-be,
+  ex="("+be+"*n+("+c+"))*"+r+"^(n-1)",tx="("+polyT([be,c]).replace(/x/g,"n")+")\\cdot "+r+"^{n-1}";
+  return KC("s15_c2c","គេឱ្យ $a_1="+u1+"$ , $a_2="+u2+"$ និង $"+rec(p,q)+"$ ។ រកតួទូទៅ $a_n$",[A(ex,tx,"expr","aₙ =")],"សមីការសម្គាល់មានឫសឌុប $r="+r+"$ ⇒ $a_n=(\\alpha n+\\beta)"+r+"^{n-1}$ · ប្រើ $a_1,a_2$ ⇒ $a_n="+tx+"$",
+    function(v,u){return seq2(p,q,u1,u2,6).every(function(x,i){return near(u(i+1),x)})})}]);
+/* ១៦·២ ទ្រឹស្តីបទទ្វេធា និងត្រីកោណប៉ាស្កាល់ */
+function pascal(n){var r=[1];for(var i=0;i<n;i++)r=[1].concat(r.slice(1).map(function(x,j){return x+r[j]}),[1]);return r}
+vx(16,1,[function(){var n=ri(5,9),k=ri(2,n-2),row=pascal(n);
+  return KC("s16_pa","ក្នុងត្រីកោណប៉ាស្កាល់ ជួរ $n="+(n-1)+"$ គឺ $"+pascal(n-1).join("\\ \\ ")+"$ ។ រកលេខទី $"+(k+1)+"$ (រាប់ពីឆ្វេង) នៃជួរ $n="+n+"$ និងផលបូកលេខទាំងអស់ក្នុងជួរ $n="+n+"$",[A(row[k],null,"num","លេខ ="),A(Math.pow(2,n),null,"num","ផលបូក =")],"លេខនីមួយៗ = ផលបូកលេខពីរខាងលើ ⇒ $"+pascal(n-1)[k-1]+"+"+pascal(n-1)[k]+"="+row[k]+"$ · ផលបូក $=2^{"+n+"}="+Math.pow(2,n)+"$",
+    function(v){return v[0]===cnk(n,k)&&v[1]===row.reduce(function(a,b){return a+b},0)})}]);
+vx(16,2,[function(){var a=nz(-3,3),n=4,c=[1,2,3,4].map(function(k){return cnk(n,k)*Math.pow(a,k)}),B="(x"+sg(a,0)+")^4";
+  return KC("s16_pb","ពន្លាត $"+B+"=x^4+Ax^3+Bx^2+Cx+D$ ។ រក $A,B,C,D$",[A(c[0],null,"num","A ="),A(c[1],null,"num","B ="),A(c[2],null,"num","C ="),A(c[3],null,"num","D =")],"ជួរ $n=4$ ៖ $1\\ 4\\ 6\\ 4\\ 1$ ⇒ $"+B+"="+polyT([1,c[0],c[1],c[2],c[3]])+"$",
+    function(v){return[.5,1.7,-2.2].every(function(x){return near(Math.pow(x+a,4),x*x*x*x+v[0]*x*x*x+v[1]*x*x+v[2]*x+v[3])})})}]);
+vx(16,3,[function(){var a=nz(-2,3),T=pick([[1,4],[1,6],[1,8],[2,6],[2,9]]),m=T[0],n=T[1],k=m===1?n/2:2*n/3,r=cnk(n,k)*Math.pow(a,k),
+  base="\\left("+(m===1?"x":"x^2")+(a<0?"-":"+")+"\\dfrac{"+Math.abs(a)+"}{x}\\right)^{"+n+"}";
+  return KC("s16_pc","រកតួដែលមិនមាន $x$ ក្នុងពន្លាតនៃ $"+base+"$",[A(r,null,"num","=")],"តួទូទៅ $C_{"+n+"}^{k}x^{"+(m===1?"":"2")+"("+n+"-k)}\\left(\\dfrac{"+a+"}{x}\\right)^k$ · និទស្សន្តនៃ $x$ ស្មើ $0$ ⇒ $k="+k+"$ ⇒ $C_{"+n+"}^{"+k+"}\\cdot("+a+")^{"+k+"}="+r+"$",
+    function(v){var s=0;for(var j=0;j<=n;j++)if(m*(n-j)===j)s+=pascal(n)[j]*Math.pow(a,j);return v[0]===s})}]);
+/* ៦៣·១.១ ពិសោធន៍ចៃដន្យ-វិញ្ញាសា */
+var XR=["បោះកាក់មួយ ហើយសង្កេតមុខដែលចេញ","បោះគ្រាប់ឡុកឡាក់មួយ ហើយកត់ត្រាលេខដែលចេញ","ចាប់ឆ្នោតមួយសន្លឹកពីប្រអប់ដែលមានឆ្នោតត្រូវ និងឆ្នោតខុស ដោយមិនមើល","ដកសន្លឹកបៀមួយពីហ៊ូដែលច្របល់ហើយ ដោយមិនមើល","ចាប់ឃ្លីមួយពីថង់ដែលមានឃ្លីក្រហម និងខៀវ ដោយមិនមើល"],
+  XD=["ទម្លាក់ដុំថ្មពីដៃ ហើយសង្កេតថាវាធ្លាក់ចុះ ឬហោះឡើង","ចាប់ឃ្លីមួយពីថង់ដែលមានតែឃ្លីក្រហម ហើយសង្កេតពណ៌","គណនាផលបូក $2+3$ ហើយកត់ត្រាលទ្ធផល","រាប់ចំនួនជ្រុងរបស់ត្រីកោណមួយ","បោះគ្រាប់ឡុកឡាក់ដែលគ្រប់មុខសរសេរលេខ $5$ ហើយកត់ត្រាលេខ"];
+function some(L,m){var c=L.slice(),o=[];while(o.length<m)o.push(c.splice(Math.floor(Math.random()*c.length),1)[0]);return o}
+vx(63,1,[function(){var m=ri(1,3),L=some(XR,m).concat(some(XD,4-m)).sort(function(){return Math.random()-.5});
+  return KC("s63_exa","ក្នុងសកម្មភាពខាងក្រោម តើមានប៉ុន្មានជាពិសោធន៍ចៃដន្យ?\n"+L.map(function(t,i){return"("+(i+1)+") "+t}).join("\n"),[A(m,null,"num","ចំនួន =")],"ពិសោធន៍ចៃដន្យ ៖ មិនអាចដឹងលទ្ធផលជាមុន ទោះដឹងលទ្ធផលដែលអាចកើតមានទាំងអស់ ⇒ មាន $"+m+"$",
+    function(v){return v[0]===L.filter(function(t){return XR.indexOf(t)>=0}).length})}]);
+vx(63,2,[function(){var c=ri(1,3),d=ri(1,2),r=Math.pow(2,c)*Math.pow(6,d),w=["","មួយ","ពីរ","បី"];
+  return KC("s63_exb","ពិសោធន៍មួយ ៖ បោះកាក់"+w[c]+" និងគ្រាប់ឡុកឡាក់"+w[d]+" (វត្ថុនីមួយៗខុសគ្នា) ។ រកចំនួនលទ្ធផលដែលអាចកើតមាន",[A(r,null,"num","ចំនួន =")],"គោលការណ៍គុណ ៖ $2^{"+c+"}\\cdot 6^{"+d+"}="+r+"$",
+    function(v){var L=[1];for(var i=0;i<c+d;i++){var nx=[];L.forEach(function(x){for(var j=0;j<(i<c?2:6);j++)nx.push(x)});L=nx}return v[0]===L.length})}]);
+vx(63,3,[function(){var n=ri(5,12);
+  return KC("s63_exc","ថង់មួយមានឃ្លី $"+n+"$ គ្រាប់ចុះលេខ $1$ ដល់ $"+n+"$ ។ ចាប់ឃ្លី ២ គ្រាប់ ។ រកចំនួនលទ្ធផលដែលអាចកើតមាន ៖ (ក) ចាប់ម្ដងមួយ ដាក់វិញ (ខ) ចាប់ម្ដងមួយ មិនដាក់វិញ (គ) ចាប់ព្រមគ្នា",[A(n*n,null,"num","ក ="),A(n*(n-1),null,"num","ខ ="),A(n*(n-1)/2,null,"num","គ =")],"(ក) $"+n+"^2="+n*n+"$ (ខ) $A_{"+n+"}^2="+n*(n-1)+"$ (គ) $C_{"+n+"}^2="+n*(n-1)/2+"$",
+    function(v){var a=0,b=0,c=0;for(var i=0;i<n;i++)for(var j=0;j<n;j++){a++;if(i!==j)b++;if(i<j)c++}return v[0]===a&&v[1]===b&&v[2]===c})}]);
+/* ៦៣·១.២ លំហសំណាក */
+vx(63,1,[function(){var m=ri(3,12);
+  return KC("s63_ssa","កង់វិលមួយចែកជា $"+m+"$ ចំណែកស្មើគ្នា ចុះលេខ $1$ ដល់ $"+m+"$ ។ បង្វិលកង់ម្ដង រួចបោះកាក់ម្ដង ។ រកចំនួនធាតុ $n(S)$ នៃលំហសំណាក",[A(2*m,null,"num","n(S) =")],"$n(S)="+m+"\\times2="+2*m+"$",
+    function(v){var s=0;for(var i=0;i<m;i++)for(var j=0;j<2;j++)s++;return v[0]===s})}]);
+vx(63,2,[function(){var k=ri(4,7),z=Math.random()<.5,D=some([1,2,3,4,5,6,7,8,9],z?k-1:k).concat(z?[0]:[]).sort(),r=z?(k-1)*(k-1):k*(k-1);
+  return KC("s63_ssb","ចាប់បង្កើតចំនួនមានលេខពីរខ្ទង់ ដែលមានលេខខុសគ្នា ពីលេខ $\\{"+D.join(";")+"\\}$ ។ រកចំនួនធាតុ $n(S)$ នៃលំហសំណាក",[A(r,null,"num","n(S) =")],(z?"ខ្ទង់ដប់មិនអាចជា $0$ ៖ $"+(k-1)+"\\times"+(k-1):"$"+k+"\\times"+(k-1))+"="+r+"$",
+    function(v){var s=0;D.forEach(function(a){D.forEach(function(b){if(a!==b&&a!==0)s++})});return v[0]===s})}]);
+vx(63,3,[function(){var m=ri(1,5),j=ri(1,3),r=m*Math.pow(2,j)+(6-m)*6;
+  return KC("s63_ssc","បោះគ្រាប់ឡុកឡាក់មួយ ។ បើចេញលេខមិនលើស $"+m+"$ ត្រូវបោះកាក់ $"+j+"$ ដង បើមិនដូច្នោះទេ ត្រូវបោះគ្រាប់ឡុកឡាក់ម្ដងទៀត ។ រកចំនួនធាតុ $n(S)$ នៃលំហសំណាក",[A(r,null,"num","n(S) =")],"$n(S)="+m+"\\cdot 2^{"+j+"}+"+(6-m)+"\\cdot 6="+r+"$",
+    function(v){var s=0;for(var d=1;d<=6;d++)s+=d<=m?Math.pow(2,j):6;return v[0]===s})}]);
+/* ៦៣·១.៣ ព្រឹត្តិការណ៍ និងព្រឹត្តិការណ៍សមាស */
+function cntN(N,f){var c=0;for(var i=1;i<=N;i++)if(f(i))c++;return c}
+vx(63,1,[function(){var N=ri(10,30),m=ri(2,5),c=Math.floor(N/m);
+  return KC("s63_eva","ចាប់កាតមួយពីកាតចុះលេខ $1$ ដល់ $"+N+"$ ។ $A$ ៖ «បានពហុគុណនៃ $"+m+"$» ។ រក $n(A)$ និង $n(\\bar A)$ ($\\bar A$ ជាព្រឹត្តិការណ៍ផ្ទុយ)",[A(c,null,"num","n(A) ="),A(N-c,null,"num","n(Ā) =")],"$n(A)="+c+"$ · $n(\\bar A)="+N+"-"+c+"="+(N-c)+"$",
+    function(v){return v[0]===cntN(N,function(i){return i%m===0})&&v[0]+v[1]===N})}]);
+vx(63,2,[function(){var N=pick([20,30,40,50,60]),P=pick([[2,3,6],[2,5,10],[3,4,12],[3,5,15],[4,6,12]]),a=P[0],b=P[1],l=P[2],x=Math.floor(N/a),y=Math.floor(N/b),i=Math.floor(N/l);
+  return KC("s63_evb","ចាប់កាតមួយពីកាតចុះលេខ $1$ ដល់ $"+N+"$ ។ $A$ ៖ «បានពហុគុណនៃ $"+a+"$» , $B$ ៖ «បានពហុគុណនៃ $"+b+"$» ។ រក $n(A\\cap B)$ និង $n(A\\cup B)$",[A(i,null,"num","n(A∩B) ="),A(x+y-i,null,"num","n(A∪B) =")],"$n(A)="+x+"$ , $n(B)="+y+"$ , $n(A\\cap B)="+i+"$ ⇒ $n(A\\cup B)="+x+"+"+y+"-"+i+"="+(x+y-i)+"$",
+    function(v){return v[0]===cntN(N,function(k){return k%a===0&&k%b===0})&&v[1]===cntN(N,function(k){return k%a===0||k%b===0})})}]);
+function dice2(f){var c=0;for(var a=1;a<=6;a++)for(var b=1;b<=6;b++)if(f(a,b))c++;return c}
+vx(63,3,[function(){var s=ri(4,10),k=ri(1,6),fa=function(a,b){return a+b===s},fb=function(a,b){return a===k||b===k},x=dice2(fa),y=dice2(fb),i=dice2(function(a,b){return fa(a,b)&&fb(a,b)}),ex=i?0:1;
+  return KC("s63_evc","បោះគ្រាប់ឡុកឡាក់ពីរ ។ $A$ ៖ «ផលបូកស្មើ $"+s+"$» , $B$ ៖ «យ៉ាងតិចមួយគ្រាប់ចេញលេខ $"+k+"$» ។ រក $n(A\\cap B)$ , $n(A\\cup B)$ ហើយប្រាប់ថា $A$ និង $B$ មិនចុះសម្រុងគ្នា ($1$) ឬទេ ($0$)",[A(i,null,"num","n(A∩B) ="),A(x+y-i,null,"num","n(A∪B) ="),A(ex,null,"num","=")],"$n(A)="+x+"$ , $n(B)="+y+"$ , $n(A\\cap B)="+i+"$ ⇒ $n(A\\cup B)="+(x+y-i)+"$ · "+(ex?"$A\\cap B=\\varnothing$ ⇒ មិនចុះសម្រុងគ្នា":"$A\\cap B\\ne\\varnothing$"),
+    function(v){return v[0]===i&&v[1]===dice2(function(a,b){return fa(a,b)||fb(a,b)})&&v[2]===(v[0]?0:1)})}]);
+/* ៦៣·៣.១ ប្រូបាបដោយប្រើចម្លាស់ */
+function perms(n,f){var c=0,t=0,p=[],u=[];(function go(){if(p.length===n){t++;if(f(p))c++;return}for(var i=0;i<n;i++)if(!u[i]){u[i]=1;p.push(i);go();p.pop();u[i]=0}})();return c/t}
+vx(63,1,[function(){var n=ri(4,7),ev2=Math.random()<.5,m=ev2?Math.floor(n/2):Math.ceil(n/2),r=fr(m,n);
+  return KC("s63_pma","រៀបលេខ $1$ ដល់ $"+n+"$ ទាំងអស់ (មិនសរសេរលេខដដែល) បង្កើតជាចំនួនមាន $"+n+"$ ខ្ទង់ ដោយចៃដន្យ ។ រកប្រូបាបដែលបានចំនួន"+(ev2?"គូ":"សេស"),PF(r),"$P=\\dfrac{"+m+"\\cdot "+(n-1)+"!}{"+n+"!}="+r.t+"$",
+    function(v){return near(v[0],perms(n,function(p){return(p[n-1]+1)%2===(ev2?0:1)}))})}]);
+vx(63,2,[function(){var n=ri(4,7),adj=Math.random()<.5,r=fr(adj?2:n-2,n);
+  return KC("s63_pmb","មនុស្ស $"+n+"$ នាក់ (មាន សុខា និង ដារា) ឈរតម្រៀបជាជួរដោយចៃដន្យ ។ រកប្រូបាបដែល សុខា និង ដារា "+(adj?"ឈរជាប់គ្នា":"មិនឈរជាប់គ្នា"),PF(r),adj?"$P=\\dfrac{2\\cdot "+(n-1)+"!}{"+n+"!}="+r.t+"$":"$P=1-\\dfrac{2}{"+n+"}="+r.t+"$",
+    function(v){return near(v[0],perms(n,function(p){return(Math.abs(p.indexOf(0)-p.indexOf(1))===1)===adj}))})}]);
+vx(63,3,[function(){var b=ri(2,4),g=ri(2,3),n=b+g,x=fr(fact(g)*fact(b+1),fact(n)),y=fr(b*(b-1),n*(n-1));
+  return KC("s63_pmc","សិស្សប្រុស $"+b+"$ នាក់ និងសិស្សស្រី $"+g+"$ នាក់ អង្គុយតម្រៀបជាជួរដោយចៃដន្យ ។ រកប្រូបាប ៖ (ក) សិស្សស្រីអង្គុយជាប់គ្នាទាំងអស់ (ខ) ចុងទាំងសងខាងជាសិស្សប្រុស",[A(x.s,x.t,"num","ក ="),A(y.s,y.t,"num","ខ =")],"(ក) $\\dfrac{"+g+"!\\cdot "+(b+1)+"!}{"+n+"!}="+x.t+"$ (ខ) $\\dfrac{A_{"+b+"}^2\\cdot "+(n-2)+"!}{"+n+"!}="+y.t+"$",
+    function(v){return near(v[0],perms(n,function(p){var pos=p.map(function(z,i){return z>=b?i:-1}).filter(function(i){return i>=0});return pos[pos.length-1]-pos[0]===g-1}))&&near(v[1],perms(n,function(p){return p[0]<b&&p[n-1]<b}))})}]);
+
 X.reg(11,{les:LES,G:G});
 })();
