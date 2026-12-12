@@ -75,6 +75,16 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase B: grade 9, all 18 lessons (2026-12-12) — `ptmap.js`, `curriculum9.js`, `tests/examsub.js`, `tests/analysis.js`, `tests/lpmap.js`, `sw.js` v301
+- `ptmap.js` now covers grade 9: 85 points, all 543 level 1–5 forms listed once; PISA untagged. No generator, rules or CSS change. A new grade 9 form must be added to `ptmap.js` (`tests/practice.js` fails otherwise).
+- `curriculum9.js`: lesson 5 lines numbered «1.» «2.». `9_5#1`/`#2` have no written lesson plan yet (automatic plan; exempt in `tests/lpmap.js`).
+- Points without forms (checkbox disabled; asserted in `tests/examsub.js`): 5·1, 12·1.2, 13·2.1.
+- 127 of 410 point × level (1–5) cells borrow the nearest level with a visible note.
+- `&p=` practice links and p24 remedial buttons work at main-point level only (`&p=3` includes 3.1–3.6). Grade 9 exams have no old `s.pt`, so there is no `OLD` table for them.
+- In 12 lessons the editor still defaults to the exam template, which ignores sub-points.
+- Verified: tests `bad 0`; headless Chrome (desktop, 390 px): exam editor in a stubbed harness, real `practice.html` with Firebase blocked (195 links). Not tested: real app login, Safari, real phone, print, online exam, exam checklist in Light theme. Guide book not updated.
+- **Next:** Phase C = grade 12 (add forms to thin lessons while tagging).
+
 ### ✅ Exam by sub-point, Phase A: grade 10, 9 mapped lessons (2026-12-12) — `ptmap.js`, `exam.js`, `style.css`, `tests/examsub.js`, `tests/ptsnap.js`, `sw.js` v300
 - **One point map:** `ptmap.js` serves the exam editor, `practice.html` (`&p=`) and p24; `PTK` in `exam.js` is gone. Keys = `CURTREE` keys (`2`, `2.ក`); each `kd` is listed once under its deepest point; a parent includes its children. Level-1 unions equal the old practice sets. API: `list`/`get`/`set`/`legacy`.
 - **Saved data:** section field `s.sub=[keys]` (empty = whole lesson). ❗ `s.pts` is the section **score**: never use it for sub-points. Old `s.pt` is translated by `PTMAP.legacy` and removed only when the teacher edits the ticks. Six forms moved to the curriculum's point (`s10_deg`, `g10l_tt`, `set10_pw`, `set10_pwr`, `b22_2`, `set10_cm`); old points 10·12 #1 and #2 both → `1.ក`.

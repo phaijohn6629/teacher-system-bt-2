@@ -195,11 +195,12 @@ Object.keys(PTMAP.T).forEach(function(key){
 });
 this.document={getElementById:function(){return null},addEventListener:function(){}};
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
-load("practice.js");load("practice10.js");
+load("practice.js");load("practice10.js");load("practice9.js");
 Object.keys(PTMAP.T).forEach(function(key){
-  var l=+key.split("|")[1],GL=PRACT.GR[10].G[l];
+  var g=+key.split("|")[0],l=+key.split("|")[1],GL=PRACT.GR[g].G[l];
   top1(key).forEach(function(r){
-    var set=PTMAP.set(10,l,+r.k),found=[1,5,2,6,3].some(function(v){for(var i=0;i<300;i++){var q=GL[v]();if(q.kd&&set[q.kd])return true}return false});
+    if(key==="9|5"&&r.k==="1"){ok(!PTMAP.set(g,l,1),"9·5 point 1 has no forms yet → whole lesson");return}
+    var set=PTMAP.set(g,l,+r.k),found=[1,5,2,6,3].some(function(v){for(var i=0;i<300;i++){var q=GL[v]();if(q.kd&&set[q.kd])return true}return false});
     ok(found,key+"#"+r.k+" has real exercises on the practice page");
   });
 });

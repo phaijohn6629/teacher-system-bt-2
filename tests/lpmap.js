@@ -200,7 +200,9 @@ ok(/LPN=\{9:"lp9n\.js\?v=\d+",10:"lp10n\.js\?v=\d+"\}/.test(read("script.js"))&&
   T18.list.forEach(function(N){ok(!!D9["9_18#"+N.k],"9_18#"+N.k+" has its own plan (no automatic plan)")});
   ok(!!D9["9_9#1"]&&!!D9["9_4#4"],"9_9#1 and 9_4#4 have their own plans");
   [T,T2,T3].forEach(function(TT,i){var l=[1,2,3][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 2)")})});
-  [T4,T5,T6,T7].forEach(function(TT,i){var l=[4,5,6,7][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 3)")})});
+  /* ៥#១ · ៥#២ ទើបដាក់លេខក្នុង curriculum9.js (ចំណុចរងនៃវិញ្ញាសា) ៖ មិនទាន់មានកិច្ចតែងការផ្ទាល់ (ប្រើផែនការស្វ័យប្រវត្តិ) */
+  var NOPLAN={"9_5#1":1,"9_5#2":1};
+  [T4,T5,T6,T7].forEach(function(TT,i){var l=[4,5,6,7][i];TT.list.forEach(function(N){if(NOPLAN["9_"+l+"#"+N.k])return;ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 3)")})});
   [T8,T10,T11].forEach(function(TT,i){var l=[8,10,11][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 4)")})});
   T9.list.forEach(function(N){ok(!!D9["9_9#"+N.k],"9_9#"+N.k+" has its own plan (Batch 4)")});
   /* Batch 5 ៖ ១២ · ១៣ — គ្រប់ចំណុចរងមានផែនការ ហើយចំណុចរងថ្មីទាំងអស់ (លើកលែងម្តាយ ១២#១ · ១៣#២ ដែលនៅជាផែនការចាស់ lp9.js) ជាផែនការថ្មីក្នុង lp9n.js */
