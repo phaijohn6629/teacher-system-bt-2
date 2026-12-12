@@ -4,7 +4,7 @@ var H=function(){return P};var P=new Proxy(H,{get:function(t,k){if(k===Symbol.to
 var window=this;var document=P,localStorage={getItem:function(){return null},setItem:function(){}},location={hash:"",search:""},navigator={},setInterval=function(){},setTimeout=function(){},addEventListener=function(){},console={log:print,error:print,warn:print};
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;if(bad<30)print("FAIL "+m)}}
 function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
-["practice.js","pisa12.js","practice11.js","practice10.js","practice9.js","practice8.js","practice7.js","khcal.js","curriculum7.js","curriculum9.js","curriculum10.js","curriculum11.js","curriculum12.js","curtree.js","exgen.js","ptmap.js","expaper.js","tests/ptsnap.js"].forEach(function(f){load(f)});
+["practice.js","pisa12.js","practice11.js","practice10.js","practice9.js","practice8.js","practice7.js","khcal.js","curriculum7.js","curriculum8.js","curriculum9.js","curriculum10.js","curriculum11.js","curriculum12.js","curtree.js","exgen.js","ptmap.js","expaper.js","tests/ptsnap.js"].forEach(function(f){load(f)});
 var $=function(){return P},inf=function(){return{school:"S"}},kn=function(x){return String(x)},esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;")};
 load("exam.js");
 var E_=window.EXAM._,G=PRACT.GR[10].G,LV=[1,5,2,6,3];
@@ -22,11 +22,16 @@ KEYS.forEach(function(key){
 /* ២) ចំណុចកម្រិតទី១ = តារាងចាស់ (practice &p= និង p24 មិនប្ដូរ) */
 /* ថ្នាក់ទី១០ ៖ ទាំង ២៦ មេរៀន · ចំណុចស្លឹកគ្មានទម្រង់ (មេរៀន ៤១–៩៤) ត្រូវតែជាបញ្ជីនេះ */
 var L10=[11,12,21,22,23,31,32,33,34,41,42,43,44,51,52,61,62,63,71,72,81,82,91,92,93,94],e10=[];
-var EMPTY10=["41|1.ក","41|1.ខ","41|1.គ","41|1.ឃ","41|2.ឃ","42|3","51|5","52|3.ខ","61|3","61|4","62|2","62|5","63|2.គ","71|1","71|3.ខ","71|4.ខ","72|1.ក","72|2.ខ","81|1.ក","81|1.គ","81|1.ឃ","81|3.ខ","81|3.គ","81|4.ក","82|1.ក","82|1.ខ","82|1.គ","92|3","93|3","94|2","94|3"];
+var EMPTY10=["41|1.ក","41|1.ខ","41|1.គ","41|1.ឃ","41|2.ឃ","42|3","51|5","52|3.ខ","61|3","61|4","62|2","62|5","63|2.គ","71|1","71|3.ខ","71|4.ខ","72|1.ក","72|2.ខ","81|1.ក","81|1.គ","81|1.ឃ","81|3.ខ","81|3.គ","81|4.ក","82|1.ក","82|1.ខ","82|1.គ","92|3","93|3"];
 eq(K10,L10.map(function(l){return"10|"+l}),"grade 10 ៖ all 26 lessons mapped");
 Object.keys(OLD_L1).forEach(function(k){ok(K10.indexOf(k)>=0,k+" still mapped")});
 L10.forEach(function(l){if(l<41)return;var R=PTMAP.list(10,l);R.forEach(function(r){var leaf=!R.some(function(x){return x.k.indexOf(r.k+".")===0});if(leaf&&!PTMAP.get(10,l,r.k))e10.push(l+"|"+r.k)})});
 eq(e10,EMPTY10,"grade 10 ៖ leaf points without any form (lessons 41–94)");
+/* ថ្នាក់ទី៨ ៖ ទាំង ១៩ មេរៀន · ចំណុចស្លឹកគ្មានទម្រង់ត្រូវតែជាបញ្ជីនេះ */
+var EMPTY8=["1|2.2","2|4.2","2|4.5","2|4.6","2|4.7","4|2","5|1.1","5|1.2","5|1.3","5|1.6","5|2.1","5|2.2","5|2.3","5|2.5","5|3.2","6|5.2","6|6","7|1","7|3","8|1.2","8|2.1","10|1.2","10|3.4","12|1.2.ក","12|1.2.ខ","12|1.2.គ","12|1.3.ក","12|1.3.ខ","12|3.1","12|3.2","12|4.1","12|4.2","14|2","16|1.2","16|2.1","16|2.2","17|2","17|3","18|1","18|2","19|1"],L8=[],e8=[];for(var i8=1;i8<=19;i8++)L8.push("8|"+i8);
+eq(KEYS.filter(function(k){return+k.split("|")[0]===8}),L8,"grade 8 ៖ all 19 lessons mapped");
+for(var a8=1;a8<=19;a8++){var R8=PTMAP.list(8,a8);R8.forEach(function(r){var leaf=!R8.some(function(x){return x.k.indexOf(r.k+".")===0});if(leaf&&!PTMAP.get(8,a8,r.k))e8.push(a8+"|"+r.k)})}
+eq(e8,EMPTY8,"grade 8 ៖ leaf points without any form");
 /* ថ្នាក់ទី៩ ៖ ទាំង ១៨ មេរៀន · ចំណុចគ្មានទម្រង់ត្រូវតែជាបញ្ជីនេះ (ខ្វះ ឬលើស = បរាជ័យ) */
 var EMPTY9=["5|1","12|1.2","13|2.1"],l9=[],e9=[];for(var i9=1;i9<=18;i9++)l9.push("9|"+i9);
 eq(KEYS.filter(function(k){return+k.split("|")[0]===9}),l9,"grade 9 ៖ all 18 lessons mapped");
@@ -39,7 +44,7 @@ var EMPTY11=[];
 eq(KEYS.filter(function(k){return+k.split("|")[0]===11}),L11.map(function(l){return"11|"+l}),"grade 11 ៖ all 25 lessons mapped");
 L11.forEach(function(l){PTMAP.list(11,l).forEach(function(r){if(!PTMAP.get(11,l,r.k))e11.push(l+"|"+r.k)})});
 eq(e11,EMPTY11,"grade 11 ៖ points without any form");
-eq(KEYS.length,l9.length+K10.length+L11.length+L12.length,"no other grade is mapped yet");
+eq(KEYS.length,L8.length+l9.length+K10.length+L11.length+L12.length,"no other grade is mapped yet");
 L12.forEach(function(l){PTMAP.list(12,l).forEach(function(r){if(!PTMAP.get(12,l,r.k))e12.push(l+"|"+r.k)})});
 eq(e12,EMPTY12,"grade 12 ៖ points without any form");
 for(var l=1;l<=18;l++)PTMAP.list(9,l).forEach(function(r){if(!PTMAP.get(9,l,r.k))e9.push(l+"|"+r.k)});
@@ -69,7 +74,7 @@ ok(s0.it.length===4&&s0.it.every(function(x){return!("sp"in x)&&!("lv"in x)&&!("
 eq(E_.subNotes(10,s0,false),[],"nothing ticked → no notes");
 
 /* ៥) គ្រប់មេរៀន · គ្រប់ចំណុច · គ្រប់កម្រិត ៖ លំហាត់នៅក្នុងចំណុចជានិច្ច · ខ = ចំណុចនិងទម្រង់ដូច ក */
-var cells=0,borrowed=0,made=0,pg={9:[0,0],10:[0,0],11:[0,0],12:[0,0]};
+var cells=0,borrowed=0,made=0,pg={8:[0,0],9:[0,0],10:[0,0],11:[0,0],12:[0,0]};
 KEYS.forEach(function(key){var g=+key.split("|")[0],ls=+key.split("|")[1];
   PTMAP.list(g,ls).forEach(function(r){if(!PTMAP.get(g,ls,r.k))return;
     LV.concat([4]).forEach(function(lv){cells++;
@@ -79,7 +84,7 @@ KEYS.forEach(function(key){var g=+key.split("|")[0],ls=+key.split("|")[1];
       s.it.concat(s.itB).forEach(function(x){made++;ok(inSet(x,r.k,ls,g)&&x.sp===r.k&&x.lv===use&&!x.fb,key+" "+r.k+" L"+lv+" item stays in the point ("+x.kd+")")});
       s.it.forEach(function(x,j){pg[g][1]++;if(x.kd===s.itB[j].kd)pg[g][0]++;ok(s.itB[j].sp===x.sp&&s.itB[j].lv===x.lv,key+" "+r.k+" paper ខ same point and level")});
       var notes=E_.subNotes(g,s,true);ok(use===lv?!notes.some(function(t){return/ខ្ចី/.test(t)}):notes.some(function(t){return/ខ្ចី/.test(t)}),key+" "+r.k+" L"+lv+" borrow note shown only when borrowing")})})});
-[9,10,11,12].forEach(function(g){ok(pg[g][0]/pg[g][1]>0.95,"grade "+g+" paper ខ uses the same form as paper ក ("+pg[g].join("/")+")")});
+[8,9,10,11,12].forEach(function(g){ok(pg[g][0]/pg[g][1]>0.95,"grade "+g+" paper ខ uses the same form as paper ក ("+pg[g].join("/")+")")});
 /* កម្រិតខ្ចី = ជិតបំផុត */
 eq(E_.lvFor(10,11,2,"1.ក"),5,"10·11 ឯកធា has no level 3 → nearest lower (key 5)");
 

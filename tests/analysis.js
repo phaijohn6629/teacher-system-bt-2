@@ -182,7 +182,8 @@ eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1","table not loaded
 load("ptmap.js");
 eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1&p=3","mapped sub-topic → &p=");
 eq(A.practiceUrl(10,11,"review",0),"practice.html#g=10&l=11&v=5","no sub-topic → whole lesson");
-eq(A.practiceUrl(8,1,"fail",1),"practice.html#g=8&l=1&v=1","unmapped lesson → whole lesson");
+eq(A.practiceUrl(7,1,"fail",1),"practice.html#g=7&l=1&v=1","unmapped lesson → whole lesson");
+eq(A.practiceUrl(8,1,"fail",1),"practice.html#g=8&l=1&v=1&p=1","grade 8 mapped point → &p=");
 eq(A.practiceUrl(11,81,"fail",1),"practice.html#g=11&l=81&v=1&p=1","grade 11 lesson 81 is mapped → &p=");
 eq(A.practiceUrl(11,22,"fail",4),"practice.html#g=11&l=22&v=1&p=4","grade 11 mapped point → &p=");
 eq(A.practiceUrl(12,22,"fail",4),"practice.html#g=12&l=22&v=1&p=4","grade 12 mapped point → &p=");
@@ -198,9 +199,9 @@ Object.keys(PTMAP.T).forEach(function(key){
 });
 this.document={getElementById:function(){return null},addEventListener:function(){}};
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
-load("practice.js");load("practice11.js");load("practice10.js");load("practice9.js");
+load("practice.js");load("practice11.js");load("practice10.js");load("practice9.js");load("practice8.js");
 /* ចំណុចកម្រិតទី១ ដែលមិនទាន់មានទម្រង់ → ទាំងមេរៀន (បញ្ជីបិទ) */
-var NOF=["9|5|1","10|41|1","10|42|3","10|51|5","10|61|3","10|61|4","10|62|2","10|62|5","10|71|1","10|82|1","10|92|3","10|93|3","10|94|2","10|94|3","12|11|1","12|23|3"];
+var NOF=["9|5|1","10|41|1","10|42|3","10|51|5","10|61|3","10|61|4","10|62|2","10|62|5","10|71|1","10|82|1","10|92|3","10|93|3","8|4|2","8|6|6","8|7|1","8|7|3","8|12|3","8|12|4","8|14|2","8|17|2","8|17|3","8|18|1","8|18|2","8|19|1","12|11|1","12|23|3"];
 Object.keys(PTMAP.T).forEach(function(key){
   var g=+key.split("|")[0],l=+key.split("|")[1],GL=PRACT.GR[g].G[l];
   top1(key).forEach(function(r){

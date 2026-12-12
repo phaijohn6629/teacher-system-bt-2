@@ -52,9 +52,10 @@ if(window.FIG){var KM3="10:s10_even,10:s10_hv,10:s10_pli,10:s10_proj_62,10:s10_s
   KM3.forEach(function(k){if(!km3[k])B("KM3NOFIG "+k)});print("km3 figs "+m3+" forms "+KM3.length)}
 /* 🎯 ptmap.js (ចំណុចរង)៖ គ្រប់ kd ក្នុងម៉ាស៊ីន (កម្រិត 1,5,2,6,3) ត្រូវមានក្នុងចំណុចតែមួយ · kd ក្នុងផែនទីត្រូវមានពិតក្នុងម៉ាស៊ីន */
 (function(){load("ptmap.js");
+  /* ថ្នាក់ទី៨ ៖ ទម្រង់ ១១ ក្រៅចំណុចរបស់កម្មវិធីសិក្សា */
   /* ថ្នាក់ទី១១ ៖ ទម្រង់ ១១ ក្រៅកម្មវិធីសិក្សា ឬជារបស់មេរៀនផ្សេង (រួមទាំង ១២ ក្នុងមេរៀន ៨១ = ២៣) */
   /* ថ្នាក់ទី១២ ៖ ទម្រង់ ៩ ដែលគ្មានចំណុចក្នុងកម្មវិធីសិក្សា (បន្ទាត់ប៉ះ · ល្បឿន ក្នុងមេរៀន ៣២ · ផ្ទៃត្រីកោណ ក្នុង ១០២) — បញ្ជីបិទ៖ ត្រូវមានក្នុងម៉ាស៊ីន ហើយមិននៅក្នុងផែនទី */
-  var FREE={"10|52":"b52_1 b52_2 s10_dep s10_hyp s10_ramp s10_shadow","10|72":"s10_rng","11|11":"sl","11|81":"b81_1 b81_2 b81_3 s81_cd s81_cone s81_cub s81_cyl s81_lat s81_pyr s81_ratio s81_rev s81_sph","11|32":"s32_comp s32_tan","11|53":"s53_mono s53_quad s53_abs","11|82":"s82_n s82_on s82_dpt s82_dot s82_o",
+  var FREE={"8|15":"s8_tri s8_comp b15_3 s8_frame s8_cost s8_path","8|17":"s8_midl s8_mx s8_perim","8|18":"s8_cyl s8_cyls","10|52":"b52_1 b52_2 s10_dep s10_hyp s10_ramp s10_shadow","10|72":"s10_rng","11|11":"sl","11|81":"b81_1 b81_2 b81_3 s81_cd s81_cone s81_cub s81_cyl s81_lat s81_pyr s81_ratio s81_rev s81_sph","11|32":"s32_comp s32_tan","11|53":"s53_mono s53_quad s53_abs","11|82":"s82_n s82_on s82_dpt s82_dot s82_o",
     "12|32":"b32_1 t32_slope t32_tanp t32_vel tg_c tg_l tg_r op_proj","12|102":"b102_3"};
   var n=0,gap=0;Object.keys(window.PTMAP.T).forEach(function(key){var a=key.split("|"),g=+a[0],l=+a[1],G=GR[g]&&GR[g].G[l];if(!G){B("PTMAP no lesson "+key);return}
     var seen={},map={};PTMAP.list(g,l).forEach(function(r){if(!r.n)B("PTMAP noname "+key+"#"+r.k);if(!PTMAP.get(g,l,r.k))gap++;r.own.forEach(function(z){if(map[z])B("PTMAP dup "+key+" "+z);map[z]=r.k})});
