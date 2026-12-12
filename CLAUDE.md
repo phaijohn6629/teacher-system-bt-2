@@ -75,6 +75,12 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase D1b-1: 27 grade 11 forms (2026-12-12) — `practice11.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v307
+- 3 forms each (suffix `a/b/c` = keys 1/2/3): 21·2 `s21_rt` · 21·3 `s21_fn` · 22·1 `s22_in` · 22·3 `s22_gr` · 71·4 `s71_gm` · 71·6 `s71_tf` · 71·7 `s71_tm` · 71·8 `s71_ex` · 71·9 `s71_pw`. No figures.
+- Added with `vx` (equal share). In lesson 71 the new point 4, 6–9 forms are now over half of whole-lesson draws (user: keep).
+- Answers recomputed from the question text by a one-off script: 0 wrong. Tests `bad 0`; no browser/KaTeX test; new Khmer wording not yet reviewed.
+- 31 points in mapped lessons still have no forms (`EMPTY11`). **Next:** D1b-2 = 31–34·52·53 (8) · D1b-3 = 12–16·63 (11) · D1b-4 = 81–85 (20).
+
 ### ✅ Exam by sub-point, Phase D1a: grade 11, 24 lessons mapped (2026-12-12) — `ptmap.js`, `practice11.js`, `tests/examsub.js`, `tests/practice.js`, `tests/analysis.js`, `sw.js` v306
 - `ptmap.js` covers grade 11 except lesson 81 (its forms are solid volumes, which the curriculum puts in 83·1). A new grade 11 form needs a `kd` and a row in `ptmap.js`.
 - 23 forms unmapped on purpose (closed lists in `tests/practice.js`): 12 in lesson 81, 11·11 `sl`, 11·32 `s32_comp s32_tan`, 11·53 `s53_mono s53_quad s53_abs`, 11·82 `s82_n s82_on s82_dpt s82_dot s82_o`.

@@ -866,5 +866,100 @@ vx(82,3,[
  function(){var k=ri(1,9),h=ri(-9,-1);return K("s82_z0","គណនាចម្ងាយរវាងប្លង់ $z="+k+"$ និងប្លង់ $z="+h+"$",[A(k-h,null,"num","d =")],"$|"+k+"-("+h+")|="+(k-h)+"$")},
  function(){var N=pick(QD),d1=ri(-9,9),r=ri(1,5),d2=d1+r*N[3];return K("s82_k","ចម្ងាយរវាងប្លង់ស្របគ្នា $"+pl(N)+co(d1,"")+"=0$ និង $"+pl(N)+co(d2,"")+"=0$ ស្មើប៉ុន្មាន?",[A(r,null,"num","d =")],"$d=\\dfrac{|"+d1+"-"+sgp(d2)+"|}{"+N[3]+"}="+r+"$")}]);
 
+/* ===== D1b-1 ៖ ចំណុចរងគ្មានទម្រង់ (២១·២,៣ · ២២·១,៣ · ៧១·៤,៦–៩) · a/b/c = កម្រិត ១/៣/៥ ===== */
+/* pπ/q → [parse, TeX] · U12 ៖ បង្រួមមុំ (ឯកតា π/12) ទៅ (-π,π] */
+function pa(p,q){var f=fr(p,q);if(!f.n)return["0","0"];var a=Math.abs(f.n),s=f.n<0?"-":"",n=a===1?"":String(a);
+  return[s+(n?n+"*":"")+"pi"+(f.d===1?"":"/"+f.d),s+(f.d===1?n+"\\pi":"\\dfrac{"+n+"\\pi}{"+f.d+"}")]}
+function U12(u){u=((u%24)+24)%24;return u>12?u-24:u}
+/* x = k√m (m = 1,2,3) → [parse, TeX, k, m] */
+function sd(x){var m=1,k=Math.round(x);[1,2,3].some(function(j){var c=x/Math.sqrt(j);if(Math.abs(c-Math.round(c))<1e-7){m=j;k=Math.round(c);return true}return false});
+  if(m===1||!k)return[String(k),String(k),k,1];var a=Math.abs(k),s=k<0?"-":"";
+  return[s+(a===1?"":a+"*")+"sqrt("+m+")",s+(a===1?"":a)+"\\sqrt{"+m+"}",k,m]}
+/* a+bi ពី sd() */
+function zx(a,b){var im=b[2]?(Math.abs(b[2])===1&&b[3]===1?"":b[1].replace("-",""))+(b[3]>1?"\\,i":"i"):"";
+  return!b[2]?a[1]:(a[2]?a[1]+(b[2]<0?"-":"+"):(b[2]<0?"-":""))+im}
+function ang(t){return t.charAt(0)==="-"||t.indexOf("frac")>=0?"\\left("+t+"\\right)":" "+t}
+function tf(r,u){var t=pa(u,12)[1];return(r==="1"?"":r)+"\\left(\\cos"+ang(t)+"+i\\sin"+ang(t)+"\\right)"}
+function ef(r,u){var t=pa(u,12)[1],s=t.charAt(0)==="-";return(r==="1"?"":r)+"e^{"+(u?(s?"-":"")+"i"+(s?t.slice(1):t).replace("\\dfrac","\\frac"):"0")+"}"}
+function RT(u,kk){   /* ចំណុចមុំពិសេស u (π/12) ៖ → {r:[..], a:[..], b:[..]} ដែល a,b ជាពហុគុណគត់នៃ 1,√2,√3 */
+  var rv=u%6===0?kk:u%3===0?kk*Math.SQRT2:2*kk,t=u*Math.PI/12;return{r:sd(rv),a:sd(rv*Math.cos(t)),b:sd(rv*Math.sin(t))}}
+function N(s,l){return A(s[0],s[1],"num",l)}
+function bs(b){return b==="1/2"?"\\left(\\dfrac12\\right)":b==="1/3"?"\\left(\\dfrac13\\right)":b}
+function pw(b,n){return b==="1/2"?fr(n<0?Math.pow(2,-n):1,n<0?1:Math.pow(2,n)):b==="1/3"?fr(n<0?Math.pow(3,-n):1,n<0?1:Math.pow(3,n)):fr(n<0?1:Math.pow(+b,n),n<0?Math.pow(+b,-n):1)}
+
+/* ២១·២ ឬសទី n */
+vx(21,1,[function(){var n=pick([3,4,5]),b=ri(2,n===3?6:n===4?5:3),neg=n%2&&Math.random()<.5,v=neg?-b:b;
+  return K("s21_rta","គណនា $\\sqrt["+n+"]{"+Math.pow(v,n)+"}$",[A(v,null,"num","=")],"$"+Math.pow(v,n)+"="+sgp(v)+"^{"+n+"}$ ⇒ $\\sqrt["+n+"]{"+Math.pow(v,n)+"}="+v+"$")}]);
+vx(21,2,[function(){var m=pick([2,3,5]),p=ri(2,4),q=ri(1,3);if(p===2&&q<3){p=3;q=1}var L=[1,2,3,4,5,6].filter(function(x){return x<p+q&&x!==p&&x!==q}),r=pick(L),k=p+q-r;
+  function c(x){return"\\sqrt[3]{"+(x*x*x*m)+"}"}
+  return K("s21_rtb","សម្រួល $"+c(p)+"+"+c(q)+"-"+c(r)+"$",[A((k===1?"":k+"*")+"cbrt("+m+")",(k===1?"":k)+"\\sqrt[3]{"+m+"}","num","=")],"$"+c(p)+"="+(p===1?"":p)+"\\sqrt[3]{"+m+"}$ ជាដើម ⇒ $("+p+"+"+q+"-"+r+")\\sqrt[3]{"+m+"}="+(k===1?"":k)+"\\sqrt[3]{"+m+"}$")}]);
+vx(21,3,[function(){var m=pick([2,3,4]),n=pick([2,3]),p=ri(1,5),r=pick(n===2?[1,3,5]:[1,2,4,5]),f=fr(p*n+r,m*n),ix=function(j){return j===2?"":"["+j+"]"},xp=function(e){return e===1?"x":"x^{"+e+"}"};
+  return K("s21_rtc","គេឱ្យ $x>0$ ។ សរសេរ $\\sqrt"+ix(m)+"{"+xp(p)+"\\sqrt"+ix(n)+"{"+xp(r)+"}}$ ជារាង $x^{k}$ ។ រក $k$",[A(f.s,f.t,"num","k =")],"$\\sqrt"+ix(n)+"{"+xp(r)+"}=x^{\\frac{"+r+"}{"+n+"}}$ ⇒ $k=\\dfrac{1}{"+m+"}\\left("+p+"+\\dfrac{"+r+"}{"+n+"}\\right)="+f.t+"$")}]);
+/* ២១·៣ អនុគមន៍អិចស្ប៉ូណង់ស្យែល */
+vx(21,1,[function(){var b=pick(["2","3","5","1/2","1/3"]),a=ri(2,5),n=pick([-2,-1,2,3]),P=pw(b,n),v=fr(a*P.n,P.d);
+  return K("s21_fna","គេឱ្យអនុគមន៍ $f(x)="+a+"\\cdot "+bs(b)+"^x$ ។ គណនា $f("+n+")$",[A(v.s,v.t,"num","f("+n+") =")],"$f("+n+")="+a+"\\cdot "+bs(b)+"^{"+n+"}="+v.t+"$")}]);
+vx(21,2,[function(){var b=pick(["2","3","4","1/2","1/3"]),a=ri(2,9),P=pw(b,1),y1=fr(a*P.n,P.d),B=pw(b,1);
+  return K("s21_fnb","ក្រាបនៃអនុគមន៍ $f(x)=k\\cdot a^x$ ($a>0$) កាត់តាមចំណុច $A(0;"+a+")$ និង $B\\left(1;"+y1.t+"\\right)$ ។ រក $k$ និង $a$",[A(a,null,"num","k ="),A(B.s,B.t,"num","a =")],"$f(0)=k="+a+"$ · $f(1)=ka="+y1.t+"$ ⇒ $a="+B.t+"$")}]);
+vx(21,3,[function(){var b=pick(["2","3","1/2","1/3"]),h=pick([-3,-2,-1,1,2,3]),k=nz(-5,5),P=pw(b,-h),y0=fr(P.n+k*P.d,P.d);
+  return K("s21_fnc","គេឱ្យអនុគមន៍ $f(x)="+bs(b)+"^{x"+co(-h,"")+"}"+co(k,"")+"$ ។ រកអាស៊ីមតូតដេក $y=c$ និងអរដោនេ $y_0$ នៃចំណុចប្រសព្វរវាងក្រាប និងអ័ក្ស $(Oy)$",[A(k,null,"num","c ="),A(y0.s,y0.t,"num","y₀ =")],"$"+bs(b)+"^{x"+co(-h,"")+"}\\to0$ ⇒ $c="+k+"$ · $y_0=f(0)="+bs(b)+"^{"+(-h)+"}"+co(k,"")+"="+y0.t+"$")}]);
+/* ២២·១ អនុគមន៍ច្រាស */
+vx(22,1,[function(){var a=pick([-5,-4,-3,-2,2,3,4,5]),b=nz(-9,9),top="x"+co(-b,""),v=a<0?"-\\dfrac{"+top+"}{"+(-a)+"}":"\\dfrac{"+top+"}{"+a+"}";
+  return K("s22_ina","គេឱ្យ $f(x)="+co(a,"x",true)+co(b,"")+"$ ។ រកអនុគមន៍ច្រាស $f^{-1}(x)$",[A("("+top+")/("+a+")",v,"expr","f⁻¹(x) =")],"តាង $y="+co(a,"x",true)+co(b,"")+"$ ⇒ $x=\\dfrac{y"+co(-b,"")+"}{"+a+"}$ ⇒ $f^{-1}(x)="+v+"$")}]);
+vx(22,2,[function(){var a=pick([-4,-3,-2,2,3,4]),c=nz(-5,5),d=nz(-7,7),b=a*c+d;   /* ac−b = −d ≠ 0 */
+  var num=b?String(b)+co(-c,"x"):co(-c,"x",true),den="x"+co(-a,""),f="\\dfrac{"+co(a,"x",true)+co(b,"")+"}{x"+co(c,"")+"}",v="\\dfrac{"+num+"}{"+den+"}";
+  return K("s22_inb","គេឱ្យ $f(x)="+f+"$ ដែល $x\\ne "+(-c)+"$ ។ រកអនុគមន៍ច្រាស $f^{-1}(x)$",[A("("+num+")/("+den+")",v,"expr","f⁻¹(x) =")],"$y(x"+co(c,"")+")="+co(a,"x",true)+co(b,"")+"$ ⇒ $x(y"+co(-a,"")+")="+b+co(-c,"y")+"$ ⇒ $f^{-1}(x)="+v+"$")}]);
+vx(22,3,[function(){var b=pick([2,3,5]),h=nz(-3,3),k=nz(-6,6),m=ri(1,b===2?5:3),Y=Math.pow(b,m)+k,x=m+h,ex=b+"^{x"+co(-h,"")+"}";
+  return K("s22_inc","គេឱ្យ $f(x)="+ex+co(k,"")+"$ ។ ដែនកំណត់នៃ $f^{-1}$ គឺ $x>c$ ។ រក $c$ និងគណនា $f^{-1}("+Y+")$",[A(k,null,"num","c ="),A(x,null,"num","f⁻¹("+Y+") =")],"ដែនកំណត់នៃ $f^{-1}$ = សំណុំតម្លៃនៃ $f$ ⇒ $c="+k+"$ · $"+ex+co(k,"")+"="+Y+"$ ⇒ $x"+co(-h,"")+"="+m+"$ ⇒ $x="+x+"$")}]);
+/* ២២·៣ ក្រាប និងលក្ខណៈអនុគមន៍លោការីត */
+vx(22,1,[function(){var b=pick([2,3,5,10]),h=nz(-6,6),g="y=\\log_{"+b+"}(x"+co(-h,"")+")";
+  return K("s22_gra","គេឱ្យក្រាប $(C)$ ៖ $"+g+"$ ។ រកអាស៊ីមតូតឈរ $x=a$ និងអាប់ស៊ីសចំណុចប្រសព្វរវាង $(C)$ និងអ័ក្ស $(Ox)$",[A(h,null,"num","a ="),A(h+1,null,"num","x =")],"$x"+co(-h,"")+">0$ ⇒ អាស៊ីមតូតឈរ $x="+h+"$ · $y=0$ ⇒ $x"+co(-h,"")+"=1$ ⇒ $x="+(h+1)+"$")}]);
+vx(22,2,[function(){var b=pick(["2","3","4","5","1/2","1/3"]),m=pick([2,3]),P=pw(b,m),B=pw(b,1),up=b.indexOf("/")<0?1:0;
+  return K("s22_grb","ក្រាបនៃអនុគមន៍ $y=\\log_a x$ កាត់តាមចំណុច $M\\left("+P.t+";"+m+"\\right)$ ។ រក $a$ ។ តើអនុគមន៍នេះកើន ($1$) ឬចុះ ($0$)?",[A(B.s,B.t,"num","a ="),A(up,null,"num","កើន/ចុះ =")],"$a^{"+m+"}="+P.t+"$ ($a>0$) ⇒ $a="+B.t+"$ · "+(up?"$a>1$ ⇒ អនុគមន៍កើន":"$0<a<1$ ⇒ អនុគមន៍ចុះ"))}]);
+vx(22,3,[function(){var b=pick([2,3]),p=pick([2,3,4]),q=nz(-6,6),r=pick([-2,-1,1,2]),P=pw(String(b),-r),x0=fr(P.n-q*P.d,p*P.d),as=fr(-q,p),g="y=\\log_{"+b+"}("+p+"x"+co(q,"")+")"+co(r,"");
+  return K("s22_grc","គេឱ្យក្រាប $(C)$ ៖ $"+g+"$ ។ រកអាស៊ីមតូតឈរ $x=a$ និងអាប់ស៊ីសចំណុចប្រសព្វរវាង $(C)$ និងអ័ក្ស $(Ox)$",[A(as.s,as.t,"num","a ="),A(x0.s,x0.t,"num","x =")],"$"+p+"x"+co(q,"")+">0$ ⇒ $a="+as.t+"$ · $y=0$ ⇒ $"+p+"x"+co(q,"")+"="+b+"^{"+(-r)+"}="+P.t+"$ ⇒ $x="+x0.t+"$")}]);
+/* ៧១·៤ ការតាងបែបធរណីមាត្រ */
+vx(71,1,[function(){var a=nz(-6,6),b=nz(-6,6),conj=Math.random()<.5;
+  return K("s71_gma","ក្នុងប្លង់កុំផ្លិច រកកូអរដោនេនៃចំណុច $M$ ដែលតាងចំនួនកុំផ្លិច $"+(conj?"\\bar z$ បើ $z="+cx(a,b):"z="+cx(a,b))+"$",[A(a,null,"num","x ="),A(conj?-b:b,null,"num","y =")],(conj?"$\\bar z="+cx(a,-b)+"$ ⇒ ":"")+"$M("+a+";"+(conj?-b:b)+")$")}]);
+vx(71,2,[function(){var m=ri(-4,4),n=ri(-4,4),u=nz(-4,4),v=nz(-4,4),z1=cx(m-u,n-v),z2=cx(m+u,n+v);
+  return K("s71_gmb","ចំណុច $A$ និង $B$ តាងរៀងគ្នានូវ $z_A="+z1+"$ និង $z_B="+z2+"$ ។ រកចំនួនកុំផ្លិច $z_I$ ដែលតាងចំណុចកណ្ដាល $I$ នៃ $[AB]$",[A(m,null,"num","Re ="),A(n,null,"num","Im =")],"$z_I=\\dfrac{z_A+z_B}{2}="+cx(m,n)+"$")}]);
+vx(71,3,[function(){var T=pick([[3,4,5],[4,3,5],[6,8,10],[5,12,13],[8,6,10]]),a=ri(-4,4),b=ri(-4,4),s=pick([1,-1]),t=pick([1,-1]),bx=a+s*T[0],by=b+t*T[1],cxx=bx+nz(-5,5),cy=by+nz(-5,5),dx=a+cxx-bx,dy=b+cy-by;
+  return K("s71_gmc","ចំណុច $A,B,C$ តាងរៀងគ្នានូវ $z_A="+cx(a,b)+"$ , $z_B="+cx(bx,by)+"$ , $z_C="+cx(cxx,cy)+"$ ។ រក $z_D$ ដើម្បីឱ្យ $ABCD$ ជាប្រលេឡូក្រាម និងគណនាប្រវែង $AB$",[A(dx,null,"num","Re z_D ="),A(dy,null,"num","Im z_D ="),A(T[2],null,"num","AB =")],"$z_D=z_A+z_C-z_B="+cx(dx,dy)+"$ · $AB=|z_B-z_A|="+T[2]+"$")}]);
+/* ៧១·៦ ទម្រង់ត្រីកោណមាត្រ */
+function polarQ(kd,u,kk,lead){var P=RT(u,kk),z=zx(P.a,P.b),th=pa(U12(u),12);
+  return K(kd,lead(z),[N(P.r,"r ="),A(th[0],th[1],"num","θ =")],"$r=|z|="+P.r[1]+"$ · $\\cos\\theta=\\dfrac{a}{r}$ , $\\sin\\theta=\\dfrac{b}{r}$ ⇒ $\\theta="+th[1]+"$ ⇒ $z="+tf(P.r[1],U12(u))+"$")}
+function askT(z){return"សរសេរ $z="+z+"$ ជាទម្រង់ត្រីកោណមាត្រ $r(\\cos\\theta+i\\sin\\theta)$ ដែល $-\\pi<\\theta\\le\\pi$ ។ រក $r$ និង $\\theta$"}
+vx(71,1,[function(){return polarQ("s71_tfa",pick([0,6,12,-6,3,9,-3,-9]),ri(1,6),askT)}]);
+vx(71,2,[function(){return polarQ("s71_tfb",pick([2,4,8,10,-2,-4,-8,-10]),ri(1,5),askT)}]);
+vx(71,3,[function(){var d=pick([5,7,8,9]),r=ri(2,9),al="\\dfrac{\\pi}{"+d+"}",c="\\cos"+ang(al),s="\\sin"+ang(al),
+  F=pick([["-"+r+"\\left("+c+"+i"+s+"\\right)",1-d,d,"-\\cos\\alpha=\\cos(\\alpha-\\pi)"],
+    [r+"\\left("+c+"-i"+s+"\\right)",-1,d,"-\\sin\\alpha=\\sin(-\\alpha)"],
+    [r+"\\left("+s+"+i"+c+"\\right)",d-2,2*d,"\\sin\\alpha=\\cos\\left(\\frac{\\pi}{2}-\\alpha\\right)"],
+    ["-"+r+"\\left("+c+"-i"+s+"\\right)",d-1,d,"-\\cos\\alpha=\\cos(\\pi-\\alpha)"]]),th=pa(F[1],F[2]);
+  return K("s71_tfc",askT(F[0]),[A(r,null,"num","r ="),A(th[0],th[1],"num","θ =")],"ប្រើ $"+F[3]+"$ ដែល $\\alpha="+al+"$ ⇒ $r="+r+"$ , $\\theta="+th[1]+"$")}]);
+/* ៧១·៧ ផលគុណ និងផលចែកទម្រង់ត្រីកោណមាត្រ */
+function two(z1,z2){return"គេឱ្យ $z_1="+z1+"$ និង $z_2="+z2+"$ ។ "}
+var US=[1,2,3,4,6,8,9,-1,-2,-3,-4,-6,-8,-9];
+vx(71,1,[function(){var r1=ri(2,6),r2=ri(2,6),u=pick(US),v=pick(US),th=pa(U12(u+v),12);
+  return K("s71_tma",two(tf(String(r1),u),tf(String(r2),v))+"រកម៉ូឌុល $r$ និងអាគុយម៉ង់ $\\theta\\in(-\\pi;\\pi]$ នៃ $z_1z_2$",[A(r1*r2,null,"num","r ="),A(th[0],th[1],"num","θ =")],"$z_1z_2="+tf(String(r1*r2),U12(u+v))+"$ (គុណម៉ូឌុល បូកអាគុយម៉ង់)")}]);
+vx(71,2,[function(){var r1=ri(2,12),r2=ri(2,6),u=pick(US),v=pick(US),f=fr(r1,r2),th=pa(U12(u-v),12);
+  return K("s71_tmb",two(tf(String(r1),u),tf(String(r2),v))+"រកម៉ូឌុល $r$ និងអាគុយម៉ង់ $\\theta\\in(-\\pi;\\pi]$ នៃ $\\dfrac{z_1}{z_2}$",[A(f.s,f.t,"num","r ="),A(th[0],th[1],"num","θ =")],"$\\dfrac{z_1}{z_2}="+tf(f.t,U12(u-v))+"$ (ចែកម៉ូឌុល ដកអាគុយម៉ង់)")}]);
+vx(71,3,[function(){var t=pick([2,3,4,8,9,10,-2,-3,-4,-8,-9,-10,6,-6,12]),u=pick(US),v=pick(US),w=U12(u+v-t),kk=ri(1,3),P=RT(t,kk),r2=ri(2,4),k=pick([2,3]),R=P.r,r1=(R[3]>1?R[2]*k+"\\sqrt{"+R[3]+"}":String(R[2]*k));
+  return K("s71_tmc","គេឱ្យ $z_1="+tf(r1,u)+"$ , $z_2="+tf(String(r2),v)+"$ និង $z_3="+tf(String(r2*k),w)+"$ ។ សរសេរ $\\dfrac{z_1z_2}{z_3}$ ជាទម្រង់ $a+bi$",[N(P.a,"a ="),N(P.b,"b =")],"$\\dfrac{z_1z_2}{z_3}="+tf(R[1],t)+"="+zx(P.a,P.b)+"$")}]);
+/* ៧១·៨ ទម្រង់អិចស្ប៉ូណង់ស្យែល */
+var SP=[2,3,4,6,8,9,10,12,-2,-3,-4,-6,-8,-9,-10];
+vx(71,1,[function(){var u=pick(SP),P=RT(u,ri(1,5));
+  return K("s71_exa","សរសេរ $z="+ef(P.r[1],u)+"$ ជាទម្រង់ពីជគណិត $a+bi$",[N(P.a,"a ="),N(P.b,"b =")],"$e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ ⇒ $z="+zx(P.a,P.b)+"$")}]);
+vx(71,2,[function(){var u=pick(SP),P=RT(u,ri(1,5)),th=pa(u,12);
+  return K("s71_exb","សរសេរ $z="+zx(P.a,P.b)+"$ ជាទម្រង់អិចស្ប៉ូណង់ស្យែល $re^{i\\theta}$ ដែល $-\\pi<\\theta\\le\\pi$ ។ រក $r$ និង $\\theta$",[N(P.r,"r ="),A(th[0],th[1],"num","θ =")],"$r="+P.r[1]+"$ , $\\theta="+th[1]+"$ ⇒ $z="+ef(P.r[1],u)+"$")}]);
+vx(71,3,[function(){var h=pick([2,3,4]),s=pick([1,-1]),kk=ri(1,5),r=sd(kk*2*Math.cos(h*Math.PI/12)),th=pa(s*h,12),e=ef("1",2*s*h),z=kk===1?"1+"+e:kk+"\\left(1+"+e+"\\right)";
+  return K("s71_exc","គេឱ្យ $z="+z+"$ ។ រកម៉ូឌុល $r$ និងអាគុយម៉ង់ $\\theta\\in(-\\pi;\\pi]$ នៃ $z$",[N(r,"r ="),A(th[0],th[1],"num","θ =")],"$1+e^{i\\alpha}=2\\cos\\dfrac{\\alpha}{2}\\,e^{i\\alpha/2}$ ដែល $\\alpha="+pa(2*s*h,12)[1]+"$ ⇒ $r="+r[1]+"$ , $\\theta="+th[1]+"$")}]);
+/* ៧១·៩ ស្វ័យគុណទី n និងឬសទី n */
+vx(71,1,[function(){var r=pick([2,3]),n=ri(3,5),u=pick(US),th=pa(U12(n*u),12);
+  return K("s71_pwa","គេឱ្យ $z="+tf(String(r),u)+"$ ។ រកម៉ូឌុល $R$ និងអាគុយម៉ង់ $\\theta\\in(-\\pi;\\pi]$ នៃ $z^{"+n+"}$",[A(Math.pow(r,n),null,"num","R ="),A(th[0],th[1],"num","θ =")],"ដឺម័រ ៖ $z^{"+n+"}="+r+"^{"+n+"}\\left(\\cos "+n+"\\alpha+i\\sin "+n+"\\alpha\\right)="+tf(String(Math.pow(r,n)),U12(n*u))+"$")}]);
+vx(71,2,[function(){var u=pick([2,3,4,8,9,10,-2,-3,-4,-8,-9,-10]),B=RT(u,1),n=ri(3,u%3===0&&u%6?8:6),rv=u%6===0?1:u%3===0?Math.SQRT2:2,R=Math.pow(rv,n),t=n*u*Math.PI/12,a=sd(R*Math.cos(t)),b=sd(R*Math.sin(t));
+  return K("s71_pwb","គណនា $\\left("+zx(B.a,B.b)+"\\right)^{"+n+"}$ ជាទម្រង់ $a+bi$",[N(a,"a ="),N(b,"b =")],"$"+zx(B.a,B.b)+"="+tf(B.r[1],u)+"$ · ដឺម័រ ⇒ $"+zx(a,b)+"$")}]);
+vx(71,3,[function(){var n=pick([3,4]),r=pick([2,3]),u=pick([3,4,6,8,9,12,16,18]),R=Math.pow(r,n),t0=pa(u,12*n),t1=pa(u+24,12*n),w=U12(u);
+  return K("s71_pwc","ដោះស្រាយ $z^{"+n+"}="+tf(String(R),w)+"$ ។ រកម៉ូឌុលរួម $\\rho$ នៃឫសទាំងអស់ និងអាគុយម៉ង់វិជ្ជមានតូចបំផុតពីរ $\\theta_1<\\theta_2$",[A(r,null,"num","ρ ="),A(t0[0],t0[1],"num","θ₁ ="),A(t1[0],t1[1],"num","θ₂ =")],"$z_k="+r+"\\left(\\cos\\theta_k+i\\sin\\theta_k\\right)$ ដែល $\\theta_k=\\dfrac{"+pa(u,12)[1]+"+2k\\pi}{"+n+"}$ , $k=0,\\dots,"+(n-1)+"$")}]);
+
 X.reg(11,{les:LES,G:G});
 })();
