@@ -177,7 +177,7 @@ function ascDlg(){
   var used={},rows=ts.map(function(t){var m=ASCPDF.match(t,ascRes);if(m)used[m.page]=(used[m.page]||0)+1;return{t:t,m:m}});
   var h="<table class=ct style='width:100%'><thead><tr><th></th><th>គ្រូ</th><th>ទំព័រក្នុង PDF</th><th>ម៉ោង/សប្ដាហ៍ (ចាស់ → ថ្មី)</th></tr></thead><tbody>";
   rows.forEach(function(r,i){var old=(sch.r[r.t.id]&&sch.r[r.t.id].s||[]).length,pg=r.m?r.m.page:"";
-    h+="<tr><td><input type=checkbox data-ai="+i+(r.m?" checked":"")+"></td><td>"+esc(r.t.name)+(r.t.ph?"<br><small class=mu>"+esc(r.t.ph)+"</small>":"")+(r.m&&used[r.m.page]>1?"<br><small style='color:#b91c1c'>⚠️ ទំព័រនេះត្រូវនឹងគ្រូច្រើននាក់</small>":"")+"</td>"+
+    h+="<tr><td><input type=checkbox data-ai="+i+(r.m?" checked":"")+"></td><td>"+esc(r.t.name)+(r.t.ph?"<br><small class=mu>"+esc(r.t.ph)+"</small>":"")+(r.m&&used[r.m.page]>1?"<br><small style='color:var(--danger)'>⚠️ ទំព័រនេះត្រូវនឹងគ្រូច្រើននាក់</small>":"")+"</td>"+
       "<td><select data-ap="+i+" style='max-width:100%'><option value=''>— មិននាំចូល —</option>"+ascRes.map(function(p){return"<option value="+p.page+(p.page===pg?" selected":"")+">"+esc(ascOpt(p))+"</option>"}).join("")+"</select></td>"+
       "<td data-an="+i+">"+kh(old)+" → "+(r.m?"<b>"+kh(r.m.s.length)+"</b>":"—")+"</td></tr>"});
   $("ascBody").innerHTML=h+"</tbody></table>";
@@ -408,7 +408,7 @@ function renderTS(){
     "<div><label>កាលបរិច្ឆេទ (គ្រិស្តសករាជ)</label><input type=date data-f='ft.md' value='"+esc(ft.md||"")+"' "+(ro?"readonly":"")+"></div>"+
     khDateHtml("m",ft.md,ft.mk,ro)+"</fieldset>"+
     "<fieldset><legend>ហត្ថលេខារបស់ខ្ញុំ (រូបភាព)</legend>"+
-    "<div style='min-height:64px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:8px;background:#fff;padding:4px'>"+(getSig(tsT)?"<img src='"+safeSrc(getSig(tsT))+"' alt='' style='max-height:60px;max-width:100%'>":"<span class=note style='margin:0;color:#666'>មិនទាន់មានហត្ថលេខា</span>")+"</div>"+
+    "<div style='min-height:64px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:8px;background:#fff;padding:4px'>"+(getSig(tsT)?"<img src='"+safeSrc(getSig(tsT))+"' alt='' style='max-height:60px;max-width:100%'>":"<span class=note style='margin:0;color:#4b5563'>មិនទាន់មានហត្ថលេខា</span>")+"</div>"+
     "<div class=kh-row><button type=button data-sg=up "+(ro?"disabled":"")+">📤 ផ្ទុករូបហត្ថលេខា</button><button type=button data-sg=draw "+(ro?"disabled":"")+">✍️ គូរហត្ថលេខា</button>"+(getSig(tsT)?"<button type=button class=danger data-sg=del "+(ro?"disabled":"")+">លុប</button>":"")+"</div>"+
     "<label style='display:flex;gap:6px;align-items:center'><input type=checkbox data-sgo "+(ft.sgo==="0"?"":"checked")+" "+(ro?"disabled":"")+" style='width:auto;margin:0'> បោះពុម្ពជាមួយហត្ថលេខា</label>"+
     "<p class=note style='margin:0'>ហត្ថលេខាត្រូវរក្សាទុកម្ដង ហើយប្រើរាល់ខែ។ រូបដែលមានផ្ទៃសខ្មៅ ឬរូបថតក្រដាសសអាចប្រើបាន (ផ្ទៃសត្រូវបានលុបឱ្យថ្លា)។</p></fieldset></div>";
