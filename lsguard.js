@@ -5,7 +5,8 @@
        (ចម្លើយមិនទាន់ផ្ញើ pend_… មិនលុបជាដាច់ខាត) · សន្ទស្សន៍ lsT = {id: ពេលបើកចុងក្រោយ}
    - LSG.ttl(prefix,days)៖ លុប cache ចាស់ (hub…) តាមពេលវេលាក្នុង JSON {t}
    - LSG.usage()៖ ទំហំប្រើ (bytes · UTF-16) សម្រាប់ផ្ទាំងការកំណត់ Admin
-   មិនដែលលុប៖ ចម្លើយមិនទាន់ផ្ញើ · ព័ត៌មាន Login (firebase:*) · ការកំណត់អ្នកប្រើ
+   - LSG.draft៖ សេចក្ដីព្រាងមិនទាន់រក្សាទុក (p23)
+   មិនដែលលុប៖ ចម្លើយមិនទាន់ផ្ញើ · សេចក្ដីព្រាង · ព័ត៌មាន Login (firebase:*) · ការកំណត់អ្នកប្រើ
    ======================================================================== */
 (function(){
 "use strict";
@@ -51,5 +52,16 @@ function ttl(re,days,st){
   st=S(st);if(!st)return;var lim=Date.now()-days*DAY;
   keys(st).forEach(function(k){if(!re.test(k))return;var t=0;try{t=(JSON.parse(st.getItem(k))||{}).t||0}catch(e){}if(t&&t<lim)del(st,k)});
 }
-window.LSG={set:set,free:free,sweep:sweep,ttl:ttl,keys:keys,usage:function(){var a=0,b=0;try{a=bytes(localStorage)}catch(e){}try{b=bytes(sessionStorage)}catch(e){}return{local:a,session:b}}};
+/* 📝 សេចក្ដីព្រាងមិនទាន់រក្សាទុក៖ localStorage (នៅរស់ក្រោយបិទ Tab) · ពេញ → sessionStorage · ព្រាងចាស់ក្នុង sessionStorage ផ្លាស់មកស្វ័យប្រវត្តិ
+   delIf៖ លុបតែពេលខ្លឹមសារនៅដូចដែល Tab នេះបានសរសេរ → មិនលុបព្រាងរបស់ Tab ផ្សេង */
+function SS(){try{return sessionStorage}catch(e){return null}}
+function rd(st,k){try{return st.getItem(k)}catch(e){return null}}
+var draft={
+  get:function(k){var v=rd(S(),k);if(v!=null)return v;var o=rd(SS(),k);if(o!=null&&set(S(),k,o))del(SS(),k);return o},
+  set:function(k,v){if(set(S(),k,v)){del(SS(),k);return true}del(S(),k);return set(SS(),k,v)},
+  del:function(k){del(S(),k);del(SS(),k)},
+  delIf:function(k,v){if(v!=null&&draft.get(k)===v)draft.del(k)},
+  keys:function(p){var m={};[S(),SS()].forEach(function(st){if(st)keys(st).forEach(function(k){if(k&&k.indexOf(p)===0)m[k]=1})});return Object.keys(m)}
+};
+window.LSG={draft:draft,set:set,free:free,sweep:sweep,ttl:ttl,keys:keys,usage:function(){var a=0,b=0;try{a=bytes(localStorage)}catch(e){}try{b=bytes(sessionStorage)}catch(e){}return{local:a,session:b}}};
 })();

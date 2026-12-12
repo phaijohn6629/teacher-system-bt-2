@@ -86,4 +86,10 @@ r=B(false,{fsWipe:"1",fsLive:NOW-5000});ok(r.persist&&!r.fresh,"never wipes whil
 r=B(false,{fsLive:NOW-9*36e5},{fsSess:"1"});ok(r.persist&&!r.fresh,"same-tab reload keeps cache");
 r=B(false,{},{fsMem:"1"});ok(!r.persist&&!r.fresh,"other account with shared cache locked → memory");
 r=B(true,{});ok(r.persist&&!r.fresh,"remember-me always persistent");
+/* ១០) meetings.js ៖ ការគូរឡើងវិញពេលកំពុងផ្ទុក មិន query ស្ទួន */
+var MJ=read("meetings.js"),mi=MJ.indexOf("function load(){"),mj=MJ.indexOf("function fetchAll(){");
+var calls=0,release;
+var mk=new Function("fetchAll","console","var loading=null;"+MJ.slice(mi,mj)+";return load")(function(){calls++;return new Promise(function(r){release=r})},console);
+var p1=mk(),p2=mk();ok(calls===1&&p1===p2,"meetings: one load while in flight");
+release();drainMicrotasks();mk();ok(calls===2,"meetings: loads again after the previous one finished");
 print("reads: checks "+n+" bad "+bad);

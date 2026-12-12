@@ -355,7 +355,22 @@ $("btnLogin").onclick=function(){
     .then(function(){btn.disabled=false});
 };
 ["loginId","loginPass"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")$("btnLogin").onclick()}});
-$("btnLogout").onclick=doLogout;
+/*@PGPGATE*/
+/* 📝 ចុច «ចាកចេញ» ពេលមានសេចក្ដីព្រាង «គន្លងអាជីព» (p23) → សួរមុនលុប · ការបង្ខំចាកចេញ (doLogout) មិនលុបព្រាងទេ
+   គណនីប្រធានថ្នាក់មាន who.id = ID គ្រូ → មិនប៉ះព្រាងគ្រូ */
+function pgpLogoutOk(){
+  if(!who||who.role==="monitor")return true;
+  var D=window.LSG&&window.LSG.draft,P=window.PGPL,Q=window.PGP,lk="pgplDraft_"+who.id;
+  var ks=D?D.keys("pgpDraft_"+who.id+"_").concat(D.keys(lk).filter(function(k){return k===lk})):[];
+  if(!ks.length&&!(P&&P.dirty&&P.dirty())&&!(Q&&Q.dirty&&Q.dirty()))return true;
+  if(!confirm("⚠️ មានសេចក្ដីព្រាង «គន្លងអាជីព» ដែលមិនទាន់រក្សាទុកក្នុង Cloud។\n\nOK = លុបសេចក្ដីព្រាង ហើយចាកចេញ\nCancel = កុំចាកចេញ (ត្រឡប់ទៅរក្សាទុកសិន)"))return false;
+  if(P&&P.discard)P.discard();
+  if(Q&&Q.discard)Q.discard();
+  ks.forEach(function(k){D.del(k)});
+  return true;
+}
+/*@PGPGATE-END*/
+$("btnLogout").onclick=function(){if(pgpLogoutOk())doLogout()};
 /* ⚡ បង្ហាញផ្ទាំង Login ភ្លាម (មិនរង់ចាំ Firebase ទាញរួច) បើ Tab នេះមិនទាន់បាន Login */
 try{if(!((+localStorage.getItem("remUntil")||0)>Date.now())&&!Object.keys(sessionStorage).some(function(k){return k.indexOf("firebase:authUser:")===0}))$("loginSection").hidden=false}catch(e){$("loginSection").hidden=false}
 window.FBREADY.then(function(){
@@ -2253,7 +2268,7 @@ $("lbG").onclick=function(e){
 
 /* មុខងារប្ដូរផ្ទាំង (Tabs) */
 /* ទាញយក JavaScript តែពេលបើកផ្ទាំងដែលត្រូវការ (Lazy Loading) · បន្ទាប់ពីទំព័រទំនេរ ទាញទុកជាមុនដើម្បីប្ដូរផ្ទាំងបានលឿន */
-var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=16"],tm:["tmstage.js?v=7","teachmethods.js?v=11"],lps:["lpstore.js?v=5"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
+var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=1", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=17"],tm:["tmstage.js?v=7","teachmethods.js?v=11"],lps:["lpstore.js?v=5"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
 var NEED={p21:["cur","tm","lps"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p24:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
 function lazy(g){
   if(lzP[g])return lzP[g];
@@ -3254,7 +3269,7 @@ function pgpMount(){
     return;
   }
   if(old.length)return;
-  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=7","pgp.js?v=15"]:["pgplead.js?v=7"];
+  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=8","pgp.js?v=16"]:["pgplead.js?v=8"];
   NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.dataset.pgpm="";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);

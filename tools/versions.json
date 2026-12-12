@@ -160,12 +160,12 @@
   "v": 5
  },
  "lsguard.js": {
-  "hash": "35c285186489024c5ec07bcaaf90c9561b03cc51",
-  "v": 2
+  "hash": "f39ffd98b9a45a8f9128f7ecfc0fdb12d60e8cc0",
+  "v": 3
  },
  "meetings.js": {
-  "hash": "0ad077861f1149d2fdecbb53c8140c3c2d4c399d",
-  "v": 16
+  "hash": "f262650ab68f0a060b5c39e870d36bd6045cfe15",
+  "v": 17
  },
  "modern.css": {
   "hash": "5426ccfc00eec4919278a72254bf8ef66b536bcf",
@@ -192,12 +192,12 @@
   "v": 6
  },
  "pgp.js": {
-  "hash": "8536a327641d41825c608d7a69af85127676027f",
-  "v": 15
+  "hash": "f9052d4a89f64ad8a9e8ae707710f9f361987500",
+  "v": 16
  },
  "pgplead.js": {
-  "hash": "03390bef1a00827d9de37f4cfbaee4021ea2bf6a",
-  "v": 7
+  "hash": "cffe906f1a9f9f1c21529be1c05b4b9912b759ee",
+  "v": 8
  },
  "pisa12.js": {
   "hash": "6bb48c733ac5f9532b191bf3dd337074c4cb8bc0",
@@ -276,8 +276,8 @@
   "v": 36
  },
  "script.js": {
-  "hash": "c5f6712e93e1d2f06f63ea086c36a6e9aa12b183",
-  "v": 345
+  "hash": "5376555cd56a54282282d0e9f372bdad4abc5e5f",
+  "v": 346
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",

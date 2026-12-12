@@ -339,4 +339,144 @@ ok(pjs.indexOf("PGL_NATIVE")<0,"p23: no experimental native-flow hook (WebKit sp
 })();
 ok(pcs.indexOf("body.pm #prt .pg.pgls:last-child{break-after:auto;page-break-after:auto}")>0,"p23 summary: no break after the last sheet");
 ok(/\.pgl,#prt\{-webkit-text-size-adjust:100%;text-size-adjust:100%\}/.test(pcs),"p23 print: iOS text-size-adjust off");
+/* ===== សេចក្ដីព្រាង localStorage · កូតាពេញ · សង្ខេបពី memory · ចាកចេញ ===== */
+var LG=read("lsguard.js"),PJ=read("pgp.js"),SJ=read("script.js");
+function mkMem(o){var m=o||{};return{m:m,getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},key:function(i){return Object.keys(m)[i]},get length(){return Object.keys(m).length}}}
+function mkLSG(ls,ss){var w={};new Function("window","localStorage","sessionStorage",LG)(w,ls,ss);return w.LSG}
+/* LSG.draft */
+var ls=mkMem(),ss=mkMem({k1:"OLD"}),D=mkLSG(ls,ss).draft;
+ok(D.get("k1")==="OLD"&&ls.m.k1==="OLD"&&!("k1" in ss.m),"draft: sessionStorage draft migrates to localStorage");
+ok(D.set("k2","v2")&&ls.m.k2==="v2"&&!("k2" in ss.m),"draft: written to localStorage");
+D.delIf("k2","other");ok(ls.m.k2==="v2","draft: delIf keeps content this tab did not write");D.delIf("k2","v2");ok(!("k2" in ls.m),"draft: delIf removes own content");
+var full=mkMem({k3:"STALE"}),ss3=mkMem();full.setItem=function(){throw new Error("Quota")};
+var D3=mkLSG(full,ss3).draft;ok(D3.set("k3","NEW")&&ss3.m.k3==="NEW"&&D3.get("k3")==="NEW","draft: localStorage full → sessionStorage, no stale copy");
+ss.m.x_1="a";ls.m.x_2="b";ok(D.keys("x_").sort().join()==="x_1,x_2","draft: keys from both storages");
+mkLSG(ls,ss).free(ls);ok(ls.m.x_2==="b","draft: cache cleanup keeps drafts");
+
+/* pgplead.js ជាមួយ LSG ពិត */
+function lead(store,env){
+  env=env||{};var ls=env.ls||mkMem(),ss=env.ss||mkMem(),timers=[],on={},tries=[],log=[],alerts=[];
+  var asks=[];
+  var box={innerHTML:"",isConnected:true,addEventListener:function(t,f){on[t]=f},querySelector:function(){return null},querySelectorAll:function(){return[]}};
+  var ui={lastChild:box,getAttribute:function(){return""},querySelector:function(){return{addEventListener:function(){}}}};
+  var p23={innerHTML:"",firstChild:ui,contains:function(){return false},querySelector:function(){return null}};
+  var snap=function(p){var v=store[p];return{id:p.split("/")[1],exists:function(){return !!v},data:function(){return v&&JSON.parse(JSON.stringify(v))}}};
+  var FB={
+    doc:function(db,c,id){return{path:c+"/"+id}},collection:function(db,c){return c},where:function(k,o,v){return{k:k,v:v}},query:function(c,w){return{c:c,w:w}},
+    getDoc:function(r){return Promise.resolve(snap(r.path))},
+    getDocs:function(q){log.push("query "+q.c);return Promise.resolve({forEach:function(f){Object.keys(store).filter(function(p){return p.indexOf(q.c+"/")===0&&store[p][q.w.k]===q.w.v}).forEach(function(p){f(snap(p))})}})},
+    runTransaction:function(db,fn){
+      var ops=[];
+      return fn({get:function(r){tries.push(r.path);return env.fail&&env.fail(r.path)?Promise.reject(env.fail(r.path)):Promise.resolve(snap(r.path))},
+        set:function(r,d){ops.push([r,d,false])},update:function(r,d){ops.push([r,d,true])}}).then(function(res){
+        ops.forEach(function(o){store[o[0].path]=o[2]?Object.assign({},store[o[0].path],o[1]):o[1];log.push("write "+o[0].path)});return res});
+    },
+    deleteDoc:function(r){delete store[r.path];return Promise.resolve()}
+  };
+  var win={FB:FB,db:{},scrollY:0,scrollTo:function(){},LSG:mkLSG(ls,ss)};
+  new Function("window","who","data","document","notify","alert","confirm","setTimeout","clearTimeout","console",Q)(
+    win,{id:"T001",name:"គ្រូ ប្រធាន",role:"admin"},[{id:"T001",name:"គ្រូ ប្រធាន"},{id:"T002",name:"គ្រូ អនុ"},{id:"T003",name:"គ្រូ ផ្សេង"}],{getElementById:function(){return p23}},
+    function(){},function(m){alerts.push(m)},function(){asks.push(1);return !env.no},function(f){timers.push(f);return timers.length},function(i){if(i)timers[i-1]=null},{error:function(){},log:function(){}});
+  var A={asks:asks,P:win.PGPL,S:win.PGPL._state,ls:ls,ss:ss,log:log,tries:tries,alerts:alerts,box:box};
+  A.S.y="2026";A.P.shell();drainMicrotasks();
+  A.tick=function(){timers.splice(0,timers.length).forEach(function(f){if(f)f()})};
+  A.click=function(la,id){on.click({target:{closest:function(sel){return sel==="button[data-la]"?{dataset:{la:la,id:id},classList:{add:function(){}}}:null}}});drainMicrotasks()};
+  return A;
+}
+var K="pgplDraft_T001";
+var A1=lead(mkStore());A1.P._edit("T003","note","DRAFT-TEXT");A1.tick();
+ok((A1.ls.m[K]||"").indexOf("DRAFT-TEXT")>0&&!(K in A1.ss.m),"lead draft goes to localStorage");
+var A2=lead(mkStore(),{ls:A1.ls});   /* បិទ Tab រួចបើកថ្មី */
+ok(A2.S.log.ed["2026"].T003.row.note==="DRAFT-TEXT"&&A2.P.dirty(),"lead draft restored after tab close");
+ok(A2.S.log.ed["2026"].T003.base===3,"restored draft keeps the version it was edited from");
+A2.P.save();drainMicrotasks();
+ok(!(K in A2.ls.m)&&!A2.P.dirty(),"lead draft removed after a successful save");
+var ssOld=mkMem();ssOld.m[K]=A1.ss.m[K]||JSON.stringify({ed:{"2026":{T002:{row:{note:"FROM-SESSION"},lg:{},dj:true,dl:false,base:3}}},cur:null});
+var A3=lead(mkStore(),{ss:ssOld});
+ok(A3.S.log.ed["2026"].T002.row.note==="FROM-SESSION"&&(K in A3.ls.m)&&!(K in ssOld.m),"old sessionStorage draft migrated and restored");
+/* Tab ស្អាតមួយទៀតរក្សាទុក → មិនលុបព្រាងរបស់ Tab ទី១ */
+var shared=mkMem(),TB=lead(mkStore(),{ls:shared}),TA=lead(mkStore(),{ls:shared});
+TA.P._edit("T003","note","TAB-A");TA.tick();TB.P._edit("T002","note","TAB-B");TB.P.save();drainMicrotasks();
+ok((shared.m[K]||"").indexOf("TAB-A")>0,"a second tab does not delete the first tab's draft");
+/* កំណែផ្ទៀងផ្ទាត់នៅដដែល៖ Cloud ថ្មីជាង → មិនសរសេរជាន់ដោយស្ងាត់ */
+var newer=mkStore();newer["pgpsub/2026_T003"].r=9;
+var V=lead(newer,{no:true,ls:(function(){var x=mkMem();x.m[K]=JSON.stringify({ed:{"2026":{T003:{row:{note:"STALE"},lg:{},dj:true,dl:false,base:3}}}});return x})()});
+V.P.save();drainMicrotasks();
+ok(V.asks.length===1&&newer["pgpsub/2026_T003"].r===9&&newer["pgpsub/2026_T003"].j.indexOf("STALE")<0,"a restored stale draft asks first and does not overwrite on Cancel");
+ok((V.ls.m[K]||"").indexOf("STALE")>0,"the draft stays after Cancel");
+
+/* កូតាពេញ → ឈប់ក្រោយជួរទី ១ */
+function editThree(a){["T001","T002","T003"].forEach(function(t){a.P._edit(t,"note","N-"+t)})}
+[["resource-exhausted",1],["unavailable",1],["permission-denied",3]].forEach(function(c){
+  var a=lead(mkStore(),{fail:function(){return{code:c[0],message:"Quota exceeded."}}});editThree(a);a.log.length=0;a.tries.length=0;a.P.save();drainMicrotasks();
+  ok(a.alerts.length===1,c[0]+": one alert");
+  ok(a.tries.length===c[1],c[0]+": "+c[1]+" row attempt(s), got "+a.tries.length);
+  ok(Object.keys(a.S.log.ed["2026"]).length===3&&(a.ls.m[K]||"").indexOf("N-T003")>0&&!a.S.saving,c[0]+": every unsaved row stays in the draft");
+});
+/* សារកូតាច្បាស់ · «ឯកសារធំពេក» មិនមែនកូតា */
+function alertFor(e){var a=lead(mkStore(),{fail:function(){return e}});a.P._edit("T003","note","x");a.P.save();drainMicrotasks();return a.alerts.join("\n")}
+var m1=alertFor({code:"resource-exhausted",message:"Quota exceeded."}),m2=alertFor({code:"resource-exhausted",message:"Document exceeds the maximum size"});
+ok(m1.indexOf("ពេញកូតាប្រចាំថ្ងៃ")>0&&m1.indexOf("នៅរក្សាក្នុងឧបករណ៍នេះ")>0&&m1.indexOf("(resource-exhausted)")>0&&m1.indexOf("កំហុស Cloud")<0,"quota message is clear and keeps the code");
+ok(m2.indexOf("ពេញកូតា")<0&&m2.indexOf("កំហុស Cloud")>0,"document-too-large is not reported as quota");
+
+/* សង្ខេបពី memory៖ គ្មាន query ក្រោយរក្សាទុក / លុប / ប្រឹក្សា */
+var st=mkStore(),M=lead(st);
+function totals(){return JSON.parse(st["pgpsub/2026_summary"].j)}
+function noQuery(what){ok(!M.log.some(function(x){return x.indexOf("query")===0}),what+": no re-query");M.log.length=0}
+M.log.length=0;M.P._edit("T003","s1","rev");M.P.save();drainMicrotasks();
+ok(totals().plan.ok===1&&totals().plan.rev===1,"summary updated from memory after a row save");noQuery("row save");
+M.S.tab="con";M.S.con.t="T001";M.S.con.cur={id:"",t:"T001",y:"2026",r:0,dirty:true,rec:{tnm:"x",date:"2026-12-01",rd:"1",goals:[{title:"g",fb:"ok"},{title:"",fb:""},{title:"",fb:""}],concl:""}};
+M.log.length=0;M.click("savecon");
+ok(totals().con.times===3&&totals().con.done===3,"summary counts a new consultation from memory");noQuery("consultation save");
+var cid=M.S.con.cur.id;M.click("delrec",cid);
+ok(totals().con.times===2&&totals().con.done===2,"summary drops a deleted consultation");noQuery("consultation delete");
+M.click("hide","T003");ok(totals().all===2,"summary follows hide");noQuery("hide");
+
+/* ផែនការផ្ទាល់ខ្លួន (pgp.js) */
+function personal(env){
+  var ls=env.ls||mkMem(),ss=env.ss||mkMem(),timers=[],on={},alerts=[],store=env.store||{};
+  var p23={innerHTML:"",firstChild:null,contains:function(){return true},querySelector:function(){return null},querySelectorAll:function(){return[]},addEventListener:function(t,f){on[t]=f}};
+  var FB={doc:function(db,c,id){return{path:c+"/"+id}},collection:function(db,c){return c},where:function(){return{}},query:function(c){return c},
+    getDocs:function(){return Promise.resolve({forEach:function(f){Object.keys(store).forEach(function(p){f({data:function(){return store[p]}})})}})},
+    runTransaction:function(db,fn){var ops=[];return fn({get:function(r){if(env.fail)return Promise.reject(env.fail);var v=store[r.path];return Promise.resolve({exists:function(){return !!v},data:function(){return v}})},
+      set:function(r,d){ops.push([r,d])},update:function(r,d){ops.push([r,Object.assign({},store[r.path],d)])}}).then(function(x){ops.forEach(function(o){store[o[0].path]=o[1]});return x})}};
+  var doc={getElementById:function(i){return i==="p23"?p23:null},addEventListener:function(){},fonts:null};
+  var win={FB:FB,db:{},document:doc,scrollY:0,scrollTo:function(){},addEventListener:function(){},LSG:mkLSG(ls,ss)};
+  new Function("window","who","data","document","isAdm","syStart","notify","alert","confirm","setTimeout","clearTimeout","console","fetch",PJ)(
+    win,{id:"T001",name:"គ្រូ",role:"admin"},[],doc,function(){return true},function(){return"2026-10-01"},function(){},function(m){alerts.push(m)},function(){return true},
+    function(f,ms){timers.push(ms<1000?f:null);return timers.length},function(i){if(i)timers[i-1]=null},{error:function(){},log:function(){}},function(){return new Promise(function(){})});
+  win.renderPgp();drainMicrotasks();
+  return{P:win.PGP,S:win.PGP._state,ls:ls,ss:ss,alerts:alerts,store:store,
+    type:function(k,v){on.input({target:{dataset:{k:k},value:v}});timers.splice(0,timers.length).forEach(function(f){if(f)f()})},
+    save:function(){on.click({target:{closest:function(){return{dataset:{a:"save"}}}}});drainMicrotasks()}};
+}
+var PK="pgpDraft_T001_2026";
+var G1=personal({fail:{code:"resource-exhausted",message:"Quota exceeded."}});G1.type("info.name","MY-DRAFT");
+ok((G1.ls.m[PK]||"").indexOf("MY-DRAFT")>0&&!(PK in G1.ss.m),"personal draft goes to localStorage");
+G1.save();ok((G1.alerts[0]||"").indexOf("ពេញកូតាប្រចាំថ្ងៃ")>0&&(PK in G1.ls.m),"personal plan: quota message and draft kept");
+var G2=personal({ls:G1.ls});ok(G2.S.d.info.name==="MY-DRAFT"&&G2.P.dirty(),"personal draft restored after tab close");
+G2.save();ok(!(PK in G2.ls.m)&&!G2.P.dirty()&&!!G2.store["pgp/T001_2026"],"personal draft removed after a successful save");
+var oldSS=mkMem();oldSS.m[PK]=G1.ss.m[PK]||JSON.stringify({d:{info:{name:"SESSION-PLAN"}},r:0});
+var G3=personal({ss:oldSS});ok(G3.S.d.info.name==="SESSION-PLAN"&&(PK in G3.ls.m)&&!(PK in oldSS.m),"old personal sessionStorage draft migrated");
+G3.P.discard();ok(!G3.P.dirty(),"discard clears the in-memory draft state");
+
+/* ចាកចេញ */
+var gi=SJ.indexOf("/*@PGPGATE*/"),gj=SJ.indexOf("/*@PGPGATE-END*/");
+var gate=new Function("who","window","confirm",SJ.slice(gi,gj)+";return pgpLogoutOk()");
+function gateRun(o){
+  var ls=mkMem(o.ls||{}),ss=mkMem(o.ss||{}),asked=[],gone=[];
+  var w={LSG:mkLSG(ls,ss),PGPL:o.dirtyLead?{dirty:function(){return true},discard:function(){gone.push("lead")}}:undefined,PGP:o.dirtyOwn?{dirty:function(){return true},discard:function(){gone.push("own")}}:undefined};
+  var r=gate(o.who||{id:"T001"},w,function(m){asked.push(m);return !!o.yes});
+  return{r:r,ls:ls.m,ss:ss.m,asked:asked,gone:gone};
+}
+var both={pgplDraft_T001:"a",pgpDraft_T001_2026:"b",pgplDraft_T0010:"other",pgpDraft_T002_2026:"other",keep:"1"};
+var g=gateRun({ls:{keep:"1"}});ok(g.r&&!g.asked.length,"logout without a draft does not ask");
+g=gateRun({ls:Object.assign({},both)});ok(!g.r&&g.asked.length===1&&g.ls.pgplDraft_T001==="a"&&g.ls.pgpDraft_T001_2026==="b","logout Cancel keeps drafts and stays signed in");
+g=gateRun({ls:Object.assign({},both),ss:{pgpDraft_T001_2027:"c"},yes:true});
+ok(g.r&&!("pgplDraft_T001" in g.ls)&&!("pgpDraft_T001_2026" in g.ls)&&!("pgpDraft_T001_2027" in g.ss),"logout OK deletes this account's drafts");
+ok(g.ls.pgplDraft_T0010==="other"&&g.ls.pgpDraft_T002_2026==="other"&&g.ls.keep==="1","logout keeps other accounts' data");
+g=gateRun({dirtyLead:true,dirtyOwn:true,yes:true});ok(g.r&&g.asked.length===1&&g.gone.join()==="lead,own","unsaved edits in memory are warned about and discarded");
+g=gateRun({who:{id:"T001",role:"monitor"},ls:Object.assign({},both),yes:true});ok(g.r&&!g.asked.length&&g.ls.pgplDraft_T001==="a","monitor logout never touches the teacher's drafts");
+ok(/\$\("btnLogout"\)\.onclick=function\(\)\{if\(pgpLogoutOk\(\)\)doLogout\(\)\}/.test(SJ),"logout button goes through the draft check");
+
 print("pgp: checks "+n+" bad "+bad);

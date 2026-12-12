@@ -53,7 +53,7 @@ var SEEDS={
       "# (២) ផ្សេងៗ",
       "លោកគ្រូ ផៃ ចន ប្រធានអង្គប្រជុំ បានណែនាំឱ្យសមាជិកសមាជិកាយកចិត្តទុកដាក់អនុវត្តតាមបំណែងចែកខាងលើឱ្យមានប្រសិទ្ធភាព និងទំនួលខុសត្រូវខ្ពស់។ លើសពីនេះ លោកប្រធានក៏បានផ្តែផ្តាំឱ្យសមាជិកសមាជិកត្រៀមខ្លួនជានិច្ច ចំពោះការផ្លាស់ប្តូរកាលវិភាគបង្រៀននៅសប្តាហ៍ក្រោយ។"].join("\n")}
 };
-var mts={},loaded=false,cur=null,edit=null;
+var mts={},loaded=false,loading=null,cur=null,edit=null;
 
 function nk(s){return String(s||"").replace(/[\s​]/g,"")}
 function idByName(n){var k=nk(n),t=data.filter(function(x){return nk(x.name)===k})[0];return t?t.id:""}
@@ -82,7 +82,12 @@ function myAt(){var x=data.filter(function(q){return q.id===who.id})[0];return{t
 function nextN(ty,skip){return Object.keys(mts).filter(function(id){return !mts[id].x&&id!==skip&&tyOf(mts[id])===ty&&((ty!=="p"&&!isDL(ty))||mine(id))}).reduce(function(s,id){return Math.max(s,+mts[id].n||0)},0)+1}
 function list(){return Object.keys(mts).filter(function(id){return !mts[id].x&&tyOf(mts[id])===fTy}).sort(function(a,b){return isDL(fTy)?(String(mts[b].d).localeCompare(mts[a].d)||(mts[b].n-mts[a].n)):((mts[b].n-mts[a].n)||String(mts[b].d).localeCompare(mts[a].d))})}
 
+/* កំពុងផ្ទុក → ប្រើ promise ដដែល (ការគូរឡើងវិញមិនអានស្ទួន) */
 function load(){
+  if(!loading)loading=fetchAll().then(function(){loading=null},function(e){loading=null;console.error("mt load",e)});
+  return loading;
+}
+function fetchAll(){
   mts={};Object.keys(SEEDS).forEach(function(id){mts[id]=JSON.parse(JSON.stringify(SEEDS[id]))});
   if(!window.db||!window.FB)return Promise.resolve();
   var F=window.FB,db=window.db,mv=[];

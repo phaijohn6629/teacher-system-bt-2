@@ -251,30 +251,35 @@ function norm(s){return String(s||"").replace(/[​‌‍\s]/g,"")}
 function teachers(){return(typeof data!=="undefined"&&data||[]).map(function(t){var x=typeof tinfo==="function"?tinfo(t):t;return{id:String(t.id),name:x.name||t.name||t.id,rl:t.rl||""}})}
 function tsig(){return teachers().map(function(t){return t.id+":"+t.name+":"+t.rl}).join("|")}
 function say(m){if(typeof notify==="function")notify(m)}
-function errText(e){
+/* saving = បរាជ័យពេលរក្សាទុក (មានសេចក្ដីព្រាងក្នុងឧបករណ៍) · «ឯកសារធំពេក» មិនមែនកូតាប្រចាំថ្ងៃ */
+function errText(e,saving){
   var c=e&&e.code||"";
+  if(/resource-exhausted/.test(c)&&!/too large|exceeds/i.test(String(e.message||"")))return"⏳ Cloud ពេញកូតាប្រចាំថ្ងៃ។ "+(saving?"ការកែរបស់អ្នកនៅរក្សាក្នុងឧបករណ៍នេះ។ សូមចុច «💾 រក្សាទុក» ម្ដងទៀត":"សូមសាកម្ដងទៀត")+"ក្រោយម៉ោង ១៥:០០ (រដូវក្តៅអាមេរិក៖ ១៤:០០)។ (resource-exhausted)";
   if(/permission-denied/.test(c))return"Cloud បដិសេធ (permission-denied)៖ Admin ត្រូវ Publish «firestore.rules» ថ្មីក្នុង Firebase Console";
   if(/unavailable|offline|network/.test(c))return"មិនអាចភ្ជាប់ Cloud បានទេ · សូមពិនិត្យអ៊ីនធឺណិត";
   return"កំហុស Cloud៖ "+(c||e&&e.message||e);
 }
-/* ---------- សេចក្ដីព្រាង (sessionStorage · លុបពេលចាកចេញ) ---------- */
+/* ---------- សេចក្ដីព្រាង (LSG.draft · ចាកចេញ = សួរមុនលុប · script.js) ---------- */
 function dkey(){return"pgplDraft_"+me()}
-var dT=null,restored=false;
+var dT=null,restored=false,lastV=null;
+function store(){return root.LSG&&root.LSG.draft}
 function dirtyLog(){return Object.keys(S.log.ed).some(function(y){return Object.keys(S.log.ed[y]).length})}
 function dirty(){return dirtyLog()||!!(S.con.cur&&S.con.cur.dirty)}
 function draftSet(){
-  clearTimeout(dT);dT=null;if(!who)return;
+  clearTimeout(dT);dT=null;if(!who||!store())return;
   try{
-    if(!dirty()){sessionStorage.removeItem(dkey());return}
+    if(!dirty()){store().delIf(dkey(),lastV);return}
     var v=JSON.stringify({ed:S.log.ed,cur:S.con.cur&&S.con.cur.dirty?S.con.cur:null});
-    if(root.LSG)LSG.set(sessionStorage,dkey(),v);else sessionStorage.setItem(dkey(),v);
+    store().set(dkey(),v);lastV=v;
   }catch(e){}
 }
+/* ចាកចេញដោយយល់ព្រមបោះបង់ → សម្អាតក្នុង memory ដែរ (កុំឱ្យ beforeunload សរសេរព្រាងឡើងវិញ) */
+function discard(){clearTimeout(dT);dT=null;S.log.ed={};S.con.cur=null;lastV=null}
 function draftSoon(){clearTimeout(dT);dT=setTimeout(draftSet,400)}
 function draftLoad(){
-  if(restored||!lead())return;restored=true;
+  if(restored||!lead()||!store())return;restored=true;
   try{
-    var o=JSON.parse(sessionStorage.getItem(dkey()));if(!o)return;
+    var raw=store().get(dkey()),o=JSON.parse(raw);if(!o)return;lastV=raw;
     Object.keys(o.ed||{}).forEach(function(y){if(!okYear(y))return;Object.keys(o.ed[y]).forEach(function(t){var e=o.ed[y][t];(S.log.ed[y]||(S.log.ed[y]={}))[t]={row:cleanRow(e.row),lg:cleanLg(e.lg),dj:e.dj!==false,dl:e.dl===true,base:e.base|0}})});
     if(o.cur&&o.cur.t&&okYear(o.cur.y)){S.con.cur={id:o.cur.id||"",t:String(o.cur.t),y:String(o.cur.y),r:o.cur.r|0,rec:cleanCon(o.cur.rec),dirty:true};S.con.t=S.con.cur.t}
   }catch(e){}
@@ -288,14 +293,14 @@ function unpack(res,y){
   var o={cloud:{},cons:[],hide:null,sum:null};
   res[0].forEach(function(d){var v=d.data();if(d.id===y+"_"+SUMT){o.sum=v&&v.j||null;return}var x=parse(d);if(x&&d.id!==HID)o.cloud[x.t]={r:x.r,row:cleanRow(x.j),lg:cleanLg(v.lg)}});
   var hc=null;res[1].forEach(function(d){if(d.id===HID){var x=parse(d);if(x)hc=x.j}});o.hide=cleanHide(hc);
-  res[2].forEach(function(d){var x=parse(d);if(x)o.cons.push({t:x.t,date:cleanCon(x.j).date})});
+  res[2].forEach(function(d){var x=parse(d);if(x)o.cons.push({id:x.id,t:x.t,date:cleanCon(x.j).date})});
   return o;
 }
 function loadLog(){
   var L=S.log,y=S.y;L.y=y;L.st="loading";L.err="";L.cloud={};L.cons=[];paint();
   return readYear(y).then(function(res){
     var o=unpack(res,y);
-    if(L.y!==y)return;L.cloud=o.cloud;L.cons=o.cons;L.st="ready";applyHide(o.hide);paint();
+    if(L.y!==y)return;L.cloud=o.cloud;L.cons=o.cons;L.sum=o.sum;L.st="ready";applyHide(o.hide);paint();
     putSummary(y,o);
   },function(e){if(L.y!==y)return;console.error("pgpsub load",e&&e.code);L.err=errText(e);L.st="error";paint()});
 }
@@ -313,11 +318,14 @@ function putSummary(y,o){
       var doc={j:j,r:(sn.exists()?sn.data().r|0:0)+1,u:new Date().toISOString(),ub:me()};
       if(sn.exists())tx.update(ref,doc);else{doc.y=y;doc.t=SUMT;tx.set(ref,doc)}
     });
-  }).catch(function(e){console.error("pgpsub summary",e&&e.code);say("⚠️ មិនអាចធ្វើបច្ចុប្បន្នភាពចំនួនសរុបសម្រាប់គ្រូបានទេ")});
+  }).then(function(){if(S.log.y===y)S.log.sum=j}).catch(function(e){console.error("pgpsub summary",e&&e.code);say("⚠️ មិនអាចធ្វើបច្ចុប្បន្នភាពចំនួនសរុបសម្រាប់គ្រូបានទេ")});
 }
-function syncSummary(y){
+/* ឆ្នាំដែលកំពុងបើក → គណនាពី memory (មិនអាន ៣ query ម្ដងទៀត) · ឆ្នាំផ្សេង ឬ fresh (មានជម្លោះកំណែ) → អានពី Cloud */
+function syncSummary(y,fresh){
   if(!lead())return Promise.resolve();
-  return readYear(y).then(function(res){var o=unpack(res,y);if(S.log.y===y&&S.log.st==="ready")S.log.cons=o.cons;return putSummary(y,o)},function(e){console.error("pgpsub summary",e&&e.code)});
+  var L=S.log;
+  if(!fresh&&L.y===y&&L.st==="ready")return putSummary(y,{cloud:L.cloud,cons:L.cons,hide:S.hide,sum:L.sum});
+  return readYear(y).then(function(res){var o=unpack(res,y);if(S.log.y===y&&S.log.st==="ready"){S.log.cons=o.cons;S.log.sum=o.sum}return putSummary(y,o)},function(e){console.error("pgpsub summary",e&&e.code)});
 }
 function loadCon(){
   var C=S.con,t=C.t;if(!t)return;C.st="loading";C.err="";C.list=[];paint();
@@ -413,12 +421,14 @@ function delName(t){
   var done=function(){delete S.log.cloud[t];if(S.log.ed[y])delete S.log.ed[y][t];draftSet();paint();if(c)syncSummary(y)};
   if(c)remove("pgpsub",y+"_"+t).then(done,function(e){alert("មិនអាចលុបបានទេ\n\n"+errText(e))});else done();
 }
+function stopSave(e){return/resource-exhausted|unavailable|offline|network|deadline-exceeded/.test(e&&e.code||"")}
 function saveLog(force){
   var y=S.y,ed=S.log.ed[y]||{},ids=Object.keys(ed);
   if(S.saving||!ids.length||!lead())return;
   S.saving=true;paintStatus();
   var conflicts=[],fail=null,done=0;
   ids.reduce(function(p,t){return p.then(function(){
+    if(fail&&stopSave(fail))return;   /* កូតាពេញ/ដាច់បណ្ដាញ → ជួរបន្ទាប់ក៏បរាជ័យដែរ · នៅក្នុងសេចក្ដីព្រាង */
     var e=ed[t],sent=JSON.stringify(e);
     return writeRow(y,t,e,force).then(function(res){
       done++;if(S.log.y===y)S.log.cloud[t]=res;
@@ -426,8 +436,8 @@ function saveLog(force){
     },function(x){if(x&&x.pgplConflict)conflicts.push(t);else fail=x});
   })},Promise.resolve()).then(function(){
     S.saving=false;draftSet();paint();
-    if(done)syncSummary(y);
-    if(fail){alert("រក្សាទុកបាន "+kh(done)+"/"+kh(ids.length)+" ជួរ · សេចក្ដីព្រាងនៅដដែល\n\n"+errText(fail));return}
+    if(done&&!(fail&&stopSave(fail)))syncSummary(y,conflicts.length>0);
+    if(fail){alert("រក្សាទុកបាន "+kh(done)+"/"+kh(ids.length)+" ជួរ · សេចក្ដីព្រាងនៅដដែល\n\n"+errText(fail,true));return}
     if(conflicts.length){
       var names=allRows().filter(function(x){return conflicts.indexOf(x.t)>=0}).map(function(x){return"• "+x.nm}).join("\n");
       if(confirm("ជួរខាងក្រោមត្រូវបានកែពីឧបករណ៍ ឬអ្នកផ្សេង៖\n"+names+"\n\nOK = សរសេរជាន់ដោយទិន្នន័យលើអេក្រង់\nCancel = កុំរក្សាទុក (ចុច «↻ ទាញពី Cloud» ដើម្បីមើលកំណែថ្មី)"))saveLog(true);
@@ -469,6 +479,8 @@ function saveCon(force){
     var old=S.con.list.filter(function(r){return r.id===id})[0];
     c.id=id;c.r=res.r;if(JSON.stringify(c.rec)===j&&c.y===y)c.dirty=false;
     if(S.con.t===c.t)S.con.list=sortCon(S.con.list.filter(function(r){return r.id!==id}).concat([{id:id,t:c.t,y:y,r:res.r,u:res.u,ub:me(),o:old?old.o:me(),j:cleanCon(JSON.parse(j))}]));
+    S.log.cons=S.log.cons.filter(function(r){return r.id!==id});
+    if(S.log.y===y)S.log.cons.push({id:id,t:c.t,date:cleanCon(JSON.parse(j)).date});
     draftSet();paintHistory();paintStatus();say("✅ បានរក្សាទុកកំណត់ត្រាប្រឹក្សា");
     syncSummary(y);if(old&&old.y!==y)syncSummary(old.y);
   },function(e){
@@ -477,7 +489,7 @@ function saveCon(force){
       if(confirm("កំណត់ត្រានេះត្រូវបានកែ ឬលុបពីឧបករណ៍ ឬអ្នកផ្សេង។\n\nOK = សរសេរជាន់ដោយទិន្នន័យលើអេក្រង់\nCancel = កុំរក្សាទុក"))saveCon(true);
       return;
     }
-    alert("មិនបានរក្សាទុកទេ (សេចក្ដីព្រាងនៅដដែល)\n\n"+errText(e));
+    alert("មិនបានរក្សាទុកទេ (សេចក្ដីព្រាងនៅដដែល)\n\n"+errText(e,true));
   });
 }
 function canDelRec(){return lead()}
@@ -486,6 +498,7 @@ function delRec(id){
   if(!confirm("លុបកំណត់ត្រាប្រឹក្សា "+(dateTxt(x.j.date)||"")+" (លើកទី "+kh(x.j.rd)+") ជាអចិន្ត្រៃយ៍?"))return;
   remove("pgpcon",id).then(function(){
     S.con.list=S.con.list.filter(function(r){return r.id!==id});
+    S.log.cons=S.log.cons.filter(function(r){return r.id!==id});
     if(S.con.cur&&S.con.cur.id===id)S.con.cur=blankCur(S.con.t);
     draftSet();paint();say("🗑️ បានលុប");syncSummary(x.y);
   },function(e){alert("មិនអាចលុបបានទេ\n\n"+errText(e))});
@@ -764,5 +777,5 @@ if(root.document&&root.addEventListener){
   root.addEventListener("beforeunload",function(e){if(who&&dirty()){draftSet();e.preventDefault();e.returnValue=""}});
   if(!root.renderPgp)root.renderPgp=shell;
 }
-root.PGPL={tabs:TABS,mount:mount,sync:sync,shell:shell,save:saveLog,_state:S,_fit:fitCon,_edit:editRow};
+root.PGPL={dirty:dirty,discard:discard,tabs:TABS,mount:mount,sync:sync,shell:shell,save:saveLog,_state:S,_fit:fitCon,_edit:editRow};
 })(typeof window!=="undefined"?window:this);
