@@ -114,13 +114,49 @@ function head(school,title,sub){
 }
 function stCell(date,s,list){return(date?"<div>"+dmy(date)+"</div>":"")+"<div"+(s==="ok"?" class=pgl-b":"")+">"+stName(s,list)+"</div>"}
 /* foot = ជើងហត្ថលេខាស្តង់ដារ (wpFoot) */
-function subHtml(rows,y,o){
+function dd(s){return"<span class=pgl-dt>"+dmy(s)+"</span>"}
+function rdCell(n,date,txt){return"<div class=pgl-rd><span>ទី "+n+"</span>"+(date?" "+dd(date):"")+"</div><div"+(txt.b?" class=pgl-b":"")+">"+txt.t+"</div>"}
+/* កំណត់សម្គាល់៖ មានតែមួយ → បង្ហាញត្រង់ៗ · មានទាំងពីរ → ដាក់ស្លាក «ផែនការ៖» / «កំណត់ត្រា៖» */
+function noteCell(pn,ln){
+  if(pn&&ln)return"<div><b>ផែនការ៖</b> "+h(pn)+"</div><div><b>កំណត់ត្រា៖</b> "+h(ln)+"</div>";
+  return pn||ln?"<div>"+h(pn||ln)+"</div>":"";
+}
+function recCell(g){
+  if(!g.s&&!g.n&&!g.d)return"<div>"+stName("",LGS)+"</div>";
+  return"<div"+(g.s==="ok"?" class=pgl-b":"")+">"+stName(g.s,LGS)+"</div>"+(g.n?"<div>"+kh(g.n)+" ដង</div>":"")+(g.d?"<div>"+dd(g.d)+"</div>":"");
+}
+function conCell(c){return c.n?"<div>"+kh(c.n)+" ដង</div>"+(c.last?"<div>"+dd(c.last)+"</div>":""):"<div>—</div>"}
+function totalsHtml(rows){
+  var s=stats(rows);
+  return"<div class=pgl-tot><p class=pgl-sum>"+sumText(summary(rows))+"</p>"+
+    "<p class=pgl-sum>កំណត់ត្រាគន្លងអាជីព៖ ឯកភាពរួច "+kh(s.rec.ok)+" នាក់ · ត្រូវបំពេញបន្ថែម "+kh(s.rec.more)+" នាក់ · មិនទាន់ដាក់ "+kh(s.rec.none)+" នាក់</p>"+
+    "<p class=pgl-sum>ការប្រឹក្សា៖ បានប្រឹក្សា "+kh(s.con.done)+" នាក់ (សរុប "+kh(s.con.times)+" ដង) · មិនទាន់ប្រឹក្សា "+kh(s.all-s.con.done)+" នាក់</p></div>";
+}
+/* foot = ជើងហត្ថលេខាស្តង់ដារ (wpFoot) · ៦ ជួរឈរ A4 បញ្ឈរ (ត្រូវនឹងអេក្រង់ ១ ទល់ ១) */
+function subHtml(rows,y,o,pg){
+  pg=pg||{};var first=pg.first!==false,last=pg.last!==false,from=pg.from|0,all=pg.all||rows;
   var body=rows.map(function(x,i){var r=x.row,skip=r.s1==="ok"&&!r.s2&&!r.d2;   /* ឯកភាពតាំងពីលើកទី ១ → លើកទី ២ មិនចាំបាច់ */
-    return"<tr><td>"+kh(i+1)+"</td><td class=pgl-l>"+h(x.nm)+"</td><td>"+stCell(r.d1,r.s1,ST1)+"</td><td>"+(skip?"—":stCell(r.d2,r.s2,ST2))+"</td><td class=pgl-l>"+h(r.note)+"</td></tr>"}).join("");
-  return"<div class='pg rpt pgl pgls'>"+head(o.school,T_SUB,"ឆ្នាំសិក្សា "+yearLabel(y))+
-    "<table class='ct pgl-t'><colgroup><col style='width:7%'><col style='width:24%'><col style='width:23%'><col style='width:22%'><col style='width:24%'></colgroup>"+
-    "<thead><tr><th>ល.រ</th><th>ឈ្មោះលោកគ្រូ-អ្នកគ្រូ</th><th>លើកទី ១</th><th>លើកទី ២</th><th>កំណត់សម្គាល់</th></tr></thead><tbody>"+(body||"<tr><td colspan=5>—</td></tr>")+"</tbody></table>"+
-    "<p class=pgl-sum>"+sumText(summary(rows))+"</p>"+(o.foot||"")+"</div>";
+    return"<tr><td>"+kh(from+i+1)+"</td><td class=pgl-l>"+h(x.nm)+"</td><td class=pgl-l>"+rdCell("១",r.d1,{t:stName(r.s1,ST1),b:r.s1==="ok"})+
+      (skip?"<div class=pgl-rd><span>ទី ២</span></div><div>—</div>":rdCell("២",r.d2,{t:stName(r.s2,ST2),b:r.s2==="ok"}))+"</td><td>"+recCell(x.lg)+"</td><td>"+conCell(x.con)+"</td><td class=pgl-l>"+noteCell(r.note,x.lg.note)+"</td></tr>"}).join("");
+  return"<div class='pg rpt pgl pgls'>"+(first?head(o.school,T_SUB,"ឆ្នាំសិក្សា "+yearLabel(y)):"")+
+    "<table class='ct pgl-t'><colgroup><col style='width:5%'><col style='width:19%'><col style='width:21%'><col style='width:19%'><col style='width:15%'><col style='width:21%'></colgroup>"+
+    "<thead><tr><th>ល.រ</th><th>ឈ្មោះលោកគ្រូ-អ្នកគ្រូ</th><th>ផែនការ</th><th>កំណត់ត្រាគន្លងអាជីព</th><th>ការប្រឹក្សា</th><th>កំណត់សម្គាល់</th></tr></thead><tbody>"+(body||"<tr><td colspan=6>—</td></tr>")+"</tbody></table>"+
+    (last?"<div class=pgl-end>"+totalsHtml(all)+(o.foot||"")+"</div>":"")+"</div>";
+}
+/* បែងជាទំព័រច្បាស់លាស់ (Safari/WebKit មិនគោរព break-inside លើ <tr>)៖ h = កម្ពស់ជួរ · first = កម្ពស់មុនជួរទី ១ · th = កម្ពស់ក្បាលតារាង · end = កម្ពស់ចុងបញ្ចប់ (សរុប+ហត្ថលេខា) · page = កម្ពស់ទំព័រ */
+function chunkRows(h,first,th,end,page){
+  var out=[],i=0,n=h.length;
+  while(i<n||!out.length){
+    var used=out.length?th:first,j=i;
+    while(j<n&&used+h[j]<=page){used+=h[j];j++}
+    if(j===i&&i<n)j=i+1;   /* ជួរខ្ពស់ជាងទំព័រ → ទុកតែឯង */
+    out.push([i,j]);i=j;
+    if(i>=n){
+      if(used+end>page&&j-out[out.length-1][0]>1){var l=out.pop();out.push([l[0],j-1]);out.push([j-1,j])}   /* ចុងបញ្ចប់មិនល្មម → ទាញជួរចុងក្រោយទៅទំព័រថ្មី */
+      break;
+    }
+  }
+  return out;
 }
 /* ជើងហត្ថលេខា ៣ ជួរ (ស្តង់ដារ .rsg)៖ ឆ្វេង គណៈគ្រប់គ្រង · កណ្ដាល គ្រូ · ស្ដាំ ប្រធានក្រុម + កាលបរិច្ឆេទ */
 function sgCol(n,top,title,img,name){return"<div class='rc rc"+n+"'>"+top+"<div class='rb moul'>"+title+"</div><div class=rs>"+img+"</div>"+(name===null?"":"<div class=rn>"+(h(name)||"&nbsp;")+"</div>")+"</div>"}
@@ -463,11 +499,26 @@ function headName(){var t=teachers().filter(function(x){return norm(x.rl)==="ប
 function ready(fn){
   if(root.SCHX&&!(typeof FONTS_READY!=="undefined"&&FONTS_READY))SCHX.fontsOk().then(fn);else fn();   /* Safari៖ ហ្វុងរួចរាល់ → បោះពុម្ពភ្លាមក្នុង click */
 }
+function subPaged(list,y,o){
+  var p=document.getElementById("prt");
+  if(!p||typeof khSeg!=="function"||!list.length)return subHtml(list,y,o);
+  if(typeof prtNow==="function")prtNow();
+  p.style.cssText="display:block;position:absolute;left:-10000px;top:0;width:180mm";
+  p.innerHTML=khSeg(subHtml(list,y,o))+"<div style='height:"+PAGE_MM+"mm'></div>";
+  var pg=p.firstElementChild,page=p.lastElementChild.getBoundingClientRect().height,r0=pg.getBoundingClientRect(),
+    hs=[].map.call(pg.querySelectorAll("tbody tr"),function(r){return r.getBoundingClientRect().height}),
+    th=pg.querySelector("thead").getBoundingClientRect().height,tb=pg.querySelector("table").getBoundingClientRect(),
+    end=pg.querySelector(".pgl-end").getBoundingClientRect().height;
+  p.style.cssText="";p.innerHTML="";
+  if(!page||hs.length!==list.length)return subHtml(list,y,o);
+  var ch=chunkRows(hs,tb.top-r0.top+th,th,end,page);
+  return ch.map(function(c,i){return subHtml(list.slice(c[0],c[1]),y,o,{first:i===0,last:i===ch.length-1,from:c[0],all:list})}).join("");
+}
 function printLog(){
   if(S.log.st!=="ready")return;
   var list=rows();if(!list.length){alert("មិនទាន់មានគ្រូក្នុងបញ្ជីទេ");return}
   if(Object.keys(S.log.ed[S.y]||{}).length&&!confirm("មានការកែដែលមិនទាន់រក្សាទុក · បោះពុម្ពតាមទិន្នន័យលើអេក្រង់?"))return;
-  ready(function(){doPrint(subHtml(list,S.y,{school:school(),foot:wpFoot(isHead()?me():"",who.name,L_HEAD)}))});
+  ready(function(){doPrint(subPaged(list,S.y,{school:school(),foot:wpFoot(isHead()?me():"",who.name,L_HEAD)}))});
 }
 /* ១ ទំព័រ A4៖ វាស់ក្នុង #prt ក្រៅអេក្រង់ (ទទឹង 180mm) ហើយបន្ថយអក្សរម្ដងបន្តិច · ផ្ទៃកម្ពស់ 258mm តូចជាងទំព័រ (Safari/PDF) */
 /* ១) រក្សាបន្ទាត់ដូចវាយ · ២) បើមិនល្ម → តម្រៀបឃ្លាជាកថាខណ្ឌ (compact) */

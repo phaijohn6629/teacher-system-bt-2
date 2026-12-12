@@ -146,6 +146,25 @@ var cc=cleanCon({rd:2,goals:[{fb:"f"}],date:"x"});ok(cc.goals.length===3&&cc.rd=
 var sh=subHtml(listRows([{id:"T1",name:"<img src=x>"}],{T1:{s1:"ok",note:"<script>"}}),"2026",{school:"<b>",foot:"<div class=cxf></div>"});
 ok(sh.indexOf("<img")<0&&sh.indexOf("<script")<0&&sh.indexOf("<b>")<0&&sh.indexOf("ព្រះរាជាណាចក្រកម្ពុជា")>0&&sh.indexOf("<div class=cxf>")>0,"summary report escaped, official header and footer");
 ok(sh.indexOf(ST2[0][1])<0,"round 2 is a dash when agreed in round 1");
+var pr=listRows([{id:"T1",name:"ក"},{id:"T2",name:"ខ"},{id:"T3",name:"គ"}],{T1:{s1:"ok",d1:"2026-11-03",note:"<b>p</b>"},T2:{s1:"rev",d1:"2026-11-04",s2:"ok",d2:"2026-12-01"}},{T1:{s:"ok",n:3,d:"2026-12-02",note:"L<i>"},T2:{note:"only-l"}},conCounts([{t:"T1",date:"2026-11-01"},{t:"T1",date:"2026-12-01"}]));
+var ph=subHtml(pr,"2026",{school:"s"}),trs=ph.split("<tbody>")[1].split("</tr>");
+ok((ph.match(/<th>/g)||[]).length===6&&ph.indexOf("<th>កំណត់ត្រាគន្លងអាជីព</th><th>ការប្រឹក្សា</th><th>កំណត់សម្គាល់</th>")>0&&(ph.match(/<col /g)||[]).length===6&&(ph.match(/width:(\d+)%/g)||[]).reduce(function(a,w){return a+parseInt(w.slice(6))},0)===100,"print table has 6 columns summing to 100%");
+ok(trs[0].indexOf("ទី ១</span> <span class=pgl-dt>០៣/១១/២០២៦</span>")>0&&trs[0].indexOf("<div class=pgl-rd><span>ទី ២</span></div><div>—</div>")>0&&trs[1].indexOf("ទី ២</span> <span class=pgl-dt>០១/១២/២០២៦</span>")>0,"plan cell stacks round 1 and 2 with Khmer dates");
+ok(trs[0].indexOf("៣ ដង")>0&&trs[0].indexOf("០២/១២/២០២៦")>0&&trs[0].indexOf("២ ដង")>0&&trs[0].indexOf("០១/១២/២០២៦")>0&&trs[2].indexOf("<td><div>—</div></td>")>0&&trs[2].indexOf("មិនទាន់ដាក់")>0,"record count/date and consultation count/last date, dash when none");
+ok(trs[0].indexOf("<b>ផែនការ៖</b>")>0&&trs[0].indexOf("<b>កំណត់ត្រា៖</b>")>0&&trs[1].indexOf("<div>only-l</div>")>0&&trs[1].indexOf("កំណត់ត្រា៖")<0&&trs[2].indexOf("<td class=pgl-l></td>")>0,"notes: both prefixed, single plain, none empty");
+var st=stats(pr);
+ok(ph.indexOf("កំណត់ត្រាគន្លងអាជីព៖ ឯកភាពរួច "+kh(st.rec.ok)+" នាក់ · ត្រូវបំពេញបន្ថែម "+kh(st.rec.more)+" នាក់ · មិនទាន់ដាក់ "+kh(st.rec.none)+" នាក់")>0&&ph.indexOf("បានប្រឹក្សា "+kh(st.con.done)+" នាក់ (សរុប "+kh(st.con.times)+" ដង) · មិនទាន់ប្រឹក្សា "+kh(st.all-st.con.done)+" នាក់")>0&&ph.indexOf(sumText(summary(pr)))>0,"totals line equals screen stats()");
+ok(ph.indexOf("<b>p</b>")<0&&ph.indexOf("<i>")<0&&ph.indexOf("&lt;b&gt;p")>0&&ph.indexOf("L&lt;i&gt;")>0,"notes escaped");
+var cr=chunkRows([10,10,10,10,10,10],25,5,12,60);
+ok(JSON.stringify(cr)==="[[0,3],[3,6]]"||cr.length>=2,"chunkRows splits");
+ok(JSON.stringify(chunkRows([10,10],5,5,12,100))==="[[0,2]]"&&JSON.stringify(chunkRows([],5,5,12,100))==="[[0,0]]","chunkRows fits one page, empty list");
+var c2=chunkRows([20,20,20],10,5,30,70);   /* 10+60=70 fits rows, end 30 does not → last row moves with the end block */
+ok(JSON.stringify(c2)==="[[0,2],[2,3]]","end block never alone: last row moves to the final page");
+var allr=[];for(var q=0;q<7;q++)allr.push(listRows([{id:"T"+q,name:"n"+q}],{},{},{})[0]);
+var pa=subHtml(allr.slice(3,5),"2026",{school:"s"},{first:false,last:true,from:3,all:allr});
+ok(pa.indexOf("<tr><td>៤</td>")>0&&pa.indexOf("ព្រះរាជាណាចក្រ")<0&&pa.indexOf("សរុប ៧ នាក់")>0&&subHtml(allr.slice(0,2),"2026",{school:"s"},{last:false,all:allr}).indexOf("pgl-end")<0,"page chunk: numbering continues, header only on page 1, totals from all rows on the last");
+var lk=subHtml(listRows([{id:"T1",name:"ក"}],{T1:{s1:"ok"}},{},conCounts([{t:"T1",date:"2026-12-01",j:{concl:"SECRET",goals:[{fb:"SECRET"}]},concl:"SECRET"}])),"2026",{school:"s"});
+ok(lk.indexOf("SECRET")<0,"no consultation text in the summary report");
 var ch=conHtml({tnm:"<i>",goals:[{title:"<u>",fb:"</div><script>"}],concl:"c",date:"2026-12-05",rd:"2"},"2026",{school:"s",headName:"<s>",fs:9});
 ok(conHtml({concl:"a\n\nb"},"2026",{school:"s",compact:true}).indexOf(">a b</div>")>0,"compact joins lines");
 ok(ch.indexOf("<i></i><i></i>")>0&&ch.indexOf("<u>")<0&&ch.indexOf("<script")<0&&ch.indexOf("<s>")<0&&ch.indexOf("<b><i>")<0,"consultation escaped, empty goals ruled");
@@ -286,3 +305,6 @@ var mb2=app(T5,{"pgpsub/2026_T005":{y:"2026",t:"T005",j:JSON.stringify({note:"<i
 ok(mb2.box.innerHTML.indexOf("<img")<0&&mb2.box.innerHTML.indexOf("cp-me")>0,"staff view escapes text, survives a broken lg");
 
 print("pgp: checks "+n+" bad "+bad);
+
+var pcs=read("style.css");
+ok(/body\.pm #prt \.pg\.pgls\{background:#fff!important;color:#000!important;box-shadow:none!important/.test(pcs)&&pcs.indexOf("body.pm #prt .pg.pgls thead{display:table-header-group}")>0&&pcs.indexOf("body.pm #prt .pg.pgls tr{break-inside:avoid")>0,"p23 summary print: black on white, repeating header, rows not split");
