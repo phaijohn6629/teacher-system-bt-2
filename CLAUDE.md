@@ -75,6 +75,14 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase D1a: grade 11, 24 lessons mapped (2026-12-12) — `ptmap.js`, `practice11.js`, `tests/examsub.js`, `tests/practice.js`, `tests/analysis.js`, `sw.js` v306
+- `ptmap.js` covers grade 11 except lesson 81 (its forms are solid volumes, which the curriculum puts in 83·1). A new grade 11 form needs a `kd` and a row in `ptmap.js`.
+- 23 forms unmapped on purpose (closed lists in `tests/practice.js`): 12 in lesson 81, 11·11 `sl`, 11·32 `s32_comp s32_tan`, 11·53 `s53_mono s53_quad s53_abs`, 11·82 `s82_n s82_on s82_dpt s82_dot s82_o`.
+- 40 points in mapped lessons have no forms (`EMPTY11` in `tests/examsub.js`). Keys 5/6 are still `fill56` back-fill.
+- Fixed `b82_1` (5 true/false statements), `b82_2`, `b71_3` (exact surds), `s85_pp`, `s53_cnt`, the `s71_quad` discriminant display and signs like `+-`, `0i`, `1x`, `+0`, `--`.
+- Tests `bad 0`; no browser test. New Khmer text in `b82_1` not yet reviewed.
+- **Next:** D1b optional forms (3 per point): 21·22·71 (9) · 31–34·52·53 (8) · 12–16·63 (11) · 81–85 (20).
+
 ### ✅ Exam by sub-point, Phase C2c — **Phase C complete for grade 12** (2026-12-12, committed) — `practice.js`, `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v305
 - 15 new grade 12 forms (L1/L3/L5 = keys 1/2/3, `mix(…,.12)`): 32·2 `t32_dfa/b/c` · 32·3 `t32_mva/b/c` · 43·2 `t43_ap1/2/3` · 71·1.ក `t71_eva/b/c` · 71·1.ខ `t71_spa/b/c`.
 - Left without forms (`EMPTY12`): 11·1 · 23·3 · 51·2.ក.

@@ -52,8 +52,10 @@ if(window.FIG){var KM3="10:s10_even,10:s10_hv,10:s10_pli,10:s10_proj_62,10:s10_s
   KM3.forEach(function(k){if(!km3[k])B("KM3NOFIG "+k)});print("km3 figs "+m3+" forms "+KM3.length)}
 /* 🎯 ptmap.js (ចំណុចរង)៖ គ្រប់ kd ក្នុងម៉ាស៊ីន (កម្រិត 1,5,2,6,3) ត្រូវមានក្នុងចំណុចតែមួយ · kd ក្នុងផែនទីត្រូវមានពិតក្នុងម៉ាស៊ីន */
 (function(){load("ptmap.js");
+  /* ថ្នាក់ទី១១ ៖ ទម្រង់ ១១ ក្រៅកម្មវិធីសិក្សា ឬជារបស់មេរៀនផ្សេង (+ ១២ ក្នុងមេរៀន ៨១ ខាងក្រោម = ២៣) */
   /* ថ្នាក់ទី១២ ៖ ទម្រង់ ៩ ដែលគ្មានចំណុចក្នុងកម្មវិធីសិក្សា (បន្ទាត់ប៉ះ · ល្បឿន ក្នុងមេរៀន ៣២ · ផ្ទៃត្រីកោណ ក្នុង ១០២) — បញ្ជីបិទ៖ ត្រូវមានក្នុងម៉ាស៊ីន ហើយមិននៅក្នុងផែនទី */
-  var FREE={"12|32":"b32_1 t32_slope t32_tanp t32_vel tg_c tg_l tg_r op_proj","12|102":"b102_3"};
+  var FREE={"11|11":"sl","11|32":"s32_comp s32_tan","11|53":"s53_mono s53_quad s53_abs","11|82":"s82_n s82_on s82_dpt s82_dot s82_o",
+    "12|32":"b32_1 t32_slope t32_tanp t32_vel tg_c tg_l tg_r op_proj","12|102":"b102_3"};
   var n=0,gap=0;Object.keys(window.PTMAP.T).forEach(function(key){var a=key.split("|"),g=+a[0],l=+a[1],G=GR[g]&&GR[g].G[l];if(!G){B("PTMAP no lesson "+key);return}
     var seen={},map={};PTMAP.list(g,l).forEach(function(r){if(!r.n)B("PTMAP noname "+key+"#"+r.k);if(!PTMAP.get(g,l,r.k))gap++;r.own.forEach(function(z){if(map[z])B("PTMAP dup "+key+" "+z);map[z]=r.k})});
     [1,5,2,6,3].forEach(function(v){if(!G[v])return;for(var i=0;i<400;i++){var q=G[v]();if(q.kd)seen[q.kd]=1}});
@@ -62,5 +64,10 @@ if(window.FIG){var KM3="10:s10_even,10:s10_hv,10:s10_pli,10:s10_proj_62,10:s10_s
     [1,5,2,6,3].forEach(function(v){if(!G[v]||!miss().length)return;for(var i=0;i<3000&&miss().length;i++){var q=G[v]();if(q.kd)seen[q.kd]=1}});
     var free=FREE[key]?FREE[key].split(" "):[];free.forEach(function(z){if(map[z])B("PTMAP exception mapped "+key+" "+z);if(!seen[z])B("PTMAP exception stale "+key+" "+z)});
     Object.keys(seen).forEach(function(z){n++;if(!map[z]&&free.indexOf(z)<0)B("PTMAP unmapped "+key+" "+z)});Object.keys(map).forEach(function(z){if(!seen[z])B("PTMAP stale "+key+" "+z)})});
+  /* ថ្នាក់ទី១១ មេរៀន ៨១ ៖ មិនទាន់ផ្គូផ្គង (ទម្រង់ ១២) · បញ្ជីបិទ — បន្ថែមទម្រង់ថ្មីត្រូវកែបញ្ជីនេះ */
+  if(window.PTMAP.T["11|81"])B("PTMAP 11|81 should stay unmapped");
+  var k81={};[1,5,2,6,3].forEach(function(v){for(var i=0;i<600;i++){var q=GR[11].G[81][v]();k81[q.kd]=1}});
+  var w81="b81_1 b81_2 b81_3 s81_cd s81_cone s81_cub s81_cyl s81_lat s81_pyr s81_ratio s81_rev s81_sph";
+  if(Object.keys(k81).sort().join(" ")!==w81)B("PTMAP 11|81 forms "+Object.keys(k81).sort().join(" "));
   print("ptmap forms "+n+" points without forms "+gap+" bad "+bad)})();
 print("practice: grades "+Object.keys(GR).length+" made "+tot+" figs "+figN+" bad "+bad);
