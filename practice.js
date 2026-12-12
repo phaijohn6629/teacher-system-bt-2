@@ -157,11 +157,11 @@ var G={};
 /* ---- ១. ចំនួនកុំផ្លិច ---- */
 G[11]={1:function(){
     var a=nz(-6,6),b=nz(-6,6),c=nz(-6,6),d=nz(-6,6),t=pick(["+","-","*"]),r=t==="+"?[a+c,b+d]:t==="-"?[a-c,b-d]:[a*c-b*d,a*d+b*c];
-    return Q("គណនា $("+cx(a,b)+")"+(t==="*"?"(":t+"(")+cx(c,d)+")$",[A(cx(r[0],r[1]),null,"num","z =")],
+    return KQ(t==="*"?"b11_1m":"b11_1","គណនា $("+cx(a,b)+")"+(t==="*"?"(":t+"(")+cx(c,d)+")$",[A(cx(r[0],r[1]),null,"num","z =")],
       t==="*"?"$("+cx(a,b)+")("+cx(c,d)+")="+(a*c)+sg(a*d,0)+"i"+sg(b*c,0)+"i"+sg(b*d,0)+"i^2$ ដោយ $i^2=-1$ ⇒ $"+cx(r[0],r[1])+"$":"បូក/ដក ផ្នែកពិតជាមួយផ្នែកពិត និងផ្នែកនិម្មិតជាមួយផ្នែកនិម្មិត ⇒ $"+cx(r[0],r[1])+"$");
   },2:function(){
     if(Math.random()<.5){var T=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10]]),sa=pick([1,-1]),sb=pick([1,-1]),a=sa*T[0],b=sb*T[1];
-      return Q("ចំណុច $M$ ក្នុងប្លង់កុំផ្លិចតំណាងឱ្យ $z$ ។ រក $z$ និងម៉ូឌុល $|z|$",[A(cx(a,b),null,"num","z ="),A(T[2],null,"num","|z| =")],
+      return KQ("b11_2p","ចំណុច $M$ ក្នុងប្លង់កុំផ្លិចតំណាងឱ្យ $z$ ។ រក $z$ និងម៉ូឌុល $|z|$",[A(cx(a,b),null,"num","z ="),A(T[2],null,"num","|z| =")],
         "$z="+cx(a,b)+"$ · $|z|=\\sqrt{"+(a*a)+"+"+(b*b)+"}="+T[2]+"$","complex M="+a+(b<0?"":"+")+b+"i\nwindow x="+(Math.min(0,a)-1)+".."+(Math.max(0,a)+1)+" y="+(Math.min(0,b)-1)+".."+(Math.max(0,b)+1))}
     var a=nz(-5,5),b=nz(-5,5),c=nz(-4,4),d=nz(-4,4),den=c*c+d*d,re=fr(a*c+b*d,den),im=fr(b*c-a*d,den);
     return Q("សរសេរ $\\dfrac{"+cx(a,b)+"}{"+cx(c,d)+"}$ ជាទម្រង់ $a+bi$",[A(cxf(re,im),cxT(re,im),"num","z =")],
@@ -173,7 +173,7 @@ G[11]={1:function(){
     var P=pick([["2","pi/6","\\frac{\\pi}{6}","\\sqrt3+i"],["2","pi/3","\\frac{\\pi}{3}","1+\\sqrt3\\,i"],["2","2pi/3","\\frac{2\\pi}{3}","-1+\\sqrt3\\,i"],["2","5pi/6","\\frac{5\\pi}{6}","-\\sqrt3+i"],
       ["sqrt(2)","pi/4","\\frac{\\pi}{4}","1+i"],["sqrt(2)","3pi/4","\\frac{3\\pi}{4}","-1+i"],["4","pi/3","\\frac{\\pi}{3}","2+2\\sqrt3\\,i"],["4","pi/6","\\frac{\\pi}{6}","2\\sqrt3+2i"],["3","pi/2","\\frac{\\pi}{2}","3i"],["2","pi/4","\\frac{\\pi}{4}","\\sqrt2+\\sqrt2\\,i"]]);
     var r=ev(parse(P[0]))[0],th=ev(parse(P[1]))[0],c=r*Math.cos(th),sn=r*Math.sin(th),rt=P[0]==="sqrt(2)"?"\\sqrt2":P[0];
-    return Q("គេឱ្យ $z="+P[3]+"$ ។ រកម៉ូឌុល $r=|z|$ និងអាគុយម៉ង់ $\\theta$ (រ៉ាដ្យង់ ក្នុង $(0;\\pi]$)",[A(P[0],rt,"num","r ="),A(P[1],P[2],"num","θ =")],
+    return KQ("b11_3a","គេឱ្យ $z="+P[3]+"$ ។ រកម៉ូឌុល $r=|z|$ និងអាគុយម៉ង់ $\\theta$ (រ៉ាដ្យង់ ក្នុង $(0;\\pi]$)",[A(P[0],rt,"num","r ="),A(P[1],P[2],"num","θ =")],
       "$r=|z|="+rt+"$ · $\\cos\\theta=\\frac{"+(+c.toFixed(3))+"}{"+rt+"}$ និង $\\sin\\theta>0$ ⇒ $\\theta="+P[2]+"$","complex z="+c.toFixed(2)+(sn<0?"":"+")+sn.toFixed(2)+"i\ncircle O "+r.toFixed(3)+" gray\nA(1,0)\nangle A O z θ");
   }};
 /* ---- ២. លីមីត ---- */
@@ -238,20 +238,20 @@ var LM3={
    [function(){return LQ("u","\\pi","\\dfrac{\\sin x}{x-\\pi}",["-1","-1"],"តាង $t=x-\\pi\\to0$ ⇒ $\\sin x=-\\sin t$ ⇒ $-1$")}],
    [function(){return LQ("u","\\frac{\\pi}{2}","\\dfrac{\\cos x}{x-\\frac{\\pi}{2}}",["-1","-1"],"តាង $t=x-\\frac\\pi2$ ⇒ $\\cos x=-\\sin t$ ⇒ $-1$")}],
    [function(){return LQ("u","+\\infty","x\\sin\\dfrac{"+a+"}{x}",[String(a),String(a)],"តាង $t=\\frac1x\\to0^+$ ⇒ $\\frac{\\sin "+a+"t}{t}\\to"+a+"$")}],
-   [function(){return LQ("u","+\\infty","x\\left(e^{\\frac{"+a+"}{x}}-1\\right)",[String(a),String(a)],"តាង $t=\\frac1x$ ⇒ $\\frac{e^{"+a+"t}-1}{t}\\to"+a+"$")}],
-   [function(){return LQ("u","+\\infty","x\\ln\\left(1+\\dfrac{"+a+"}{x}\\right)",[String(a),String(a)],"តាង $t=\\frac1x$ ⇒ $\\frac{\\ln(1+"+a+"t)}{t}\\to"+a+"$")}],
+   [function(){return LQ("ue","+\\infty","x\\left(e^{\\frac{"+a+"}{x}}-1\\right)",[String(a),String(a)],"តាង $t=\\frac1x$ ⇒ $\\frac{e^{"+a+"t}-1}{t}\\to"+a+"$")}],
+   [function(){return LQ("ul","+\\infty","x\\ln\\left(1+\\dfrac{"+a+"}{x}\\right)",[String(a),String(a)],"តាង $t=\\frac1x$ ⇒ $\\frac{\\ln(1+"+a+"t)}{t}\\to"+a+"$")}],
    [function(){var f=fr(1,2*a);return LQ("u",a,"\\dfrac{\\sin(x-"+a+")}{x^2-"+a*a+"}",FA(f),"តាង $t=x-"+a+"$ ⇒ $\\frac{\\sin t}{t}\\cdot\\frac{1}{x+"+a+"}\\to"+f.t+"$")}],
    [function(){return LQ("u",0,"\\dfrac{\\sin "+kx(a)+"}{\\sqrt{1+x}-1}",[String(2*a),String(2*a)],"គុណកន្សោមឆ្លាស់ ⇒ $\\frac{\\sin "+a+"x}{x}(\\sqrt{1+x}+1)\\to"+2*a+"$")}]]);return L[0]()},
  c:function(){var n=ri(1,3),k=ri(2,4),L=pick([["+\\infty","\\dfrac{e^{x}}{x^{"+n+"}}",INF,"$e^x$ កើនលឿនជាង $x^n$"],["+\\infty","\\dfrac{\\ln x}{x^{"+n+"}}",["0","0"],"$x^n$ កើនលឿនជាង $\\ln x$"],
    ["+\\infty","x^{"+n+"}e^{-x}",["0","0"],"$\\frac{x^n}{e^x}\\to0$"],["0^{+}","x\\ln x",["0","0"],"លីមីតគោល $x\\ln x\\to0$"],["-\\infty","x e^{x}",["0","0"],"លីមីតគោល $xe^x\\to0$"],
    ["+\\infty","\\dfrac{(\\ln x)^2}{x}",["0","0"],"តាង $x=t^2$ ⇒ $\\frac{4(\\ln t)^2}{t^2}=4\\left(\\frac{\\ln t}{t}\\right)^2\\to0$"],["+\\infty","\\left(e^{x}-x^{"+k+"}\\right)",INF,"$x^"+k+"\\left(\\frac{e^x}{x^"+k+"}-1\\right)\\to+\\infty$"],
-   ["+\\infty","\\left(x-\\ln x\\right)",INF,"$x\\left(1-\\frac{\\ln x}{x}\\right)\\to+\\infty$"]]);return LQ("c",L[0],L[1],L[2],L[3])},
+   ["+\\infty","\\left(x-\\ln x\\right)",INF,"$x\\left(1-\\frac{\\ln x}{x}\\right)\\to+\\infty$"]]);return LQ(/\\ln/.test(L[1])?"cl":"ce",L[0],L[1],L[2],L[3])},
  m:function(){var a=ri(1,5),b=ri(1,5),t=ri(0,4);
    if(t===0)return LQ("m",0,"\\dfrac{1-\\cos "+kx(a)+"}{x\\sin "+kx(b)+"}",FA(fr(a*a,2*b)),"$\\frac{1-\\cos ax}{x^2}\\cdot\\frac{x}{\\sin bx}\\to\\frac{a^2}{2}\\cdot\\frac1b$");
    if(t===1)return LQ("m",0,"\\dfrac{\\tan x-\\sin x}{x^3}",FA(fr(1,2)),"$\\tan x(1-\\cos x)$ ⇒ $1\\cdot\\frac12$");
    if(t===2){while(b===a)b=ri(1,5);return LQ("m",0,"\\dfrac{\\sin "+kx(a)+"-\\sin "+kx(b)+"}{x}",[String(a-b),String(a-b)],"$\\frac{\\sin ax}{x}-\\frac{\\sin bx}{x}\\to a-b$")}
-   if(t===3)return LQ("m",0,"\\dfrac{e^{x^2}-\\cos "+kx(a)+"}{x^2}",FA(fr(2+a*a,2)),"$\\frac{e^{x^2}-1}{x^2}+\\frac{1-\\cos ax}{x^2}\\to1+\\frac{a^2}{2}$");
-   return LQ("m",0,"\\dfrac{\\ln(1+"+kx(a)+")}{\\tan "+kx(b)+"}",FA(fr(a,b)),"$\\frac{\\ln(1+ax)}{ax}\\cdot\\frac{bx}{\\tan bx}\\cdot\\frac ab$")},
+   if(t===3)return LQ("mx",0,"\\dfrac{e^{x^2}-\\cos "+kx(a)+"}{x^2}",FA(fr(2+a*a,2)),"$\\frac{e^{x^2}-1}{x^2}+\\frac{1-\\cos ax}{x^2}\\to1+\\frac{a^2}{2}$");
+   return LQ("mx",0,"\\dfrac{\\ln(1+"+kx(a)+")}{\\tan "+kx(b)+"}",FA(fr(a,b)),"$\\frac{\\ln(1+ax)}{ax}\\cdot\\frac{bx}{\\tan bx}\\cdot\\frac ab$")},
  ab:function(){var r=nz(-3,3),L=nz(-5,5),a=L-2*r,b=r*r-r*L;
    var q=Q("រកចំនួនពិត $a$ និង $b$ ដែល $\\displaystyle\\lim_{x\\to "+r+"}\\dfrac{x^2+ax+b}{x"+sg(-r,0)+"}="+L+"$",[A(a,null,"num","a ="),A(b,null,"num","b =")],
      "ភាគយកត្រូវស្មើ $0$ ត្រង់ $x="+r+"$ ⇒ $"+r*r+(r<0?"":"+")+r+"a+b=0$ · លីមីត $=2("+r+")+a="+L+"$ ⇒ $a="+a+"$ , $b="+b+"$");q.kd="ab";return q}};
@@ -292,13 +292,13 @@ G[31]={1:function(){var n=ri(2,5),a=nz(-5,5),b=ri(-6,6),c=ri(-6,6),f=co(a,"x^"+n
     if(t===0){var a=nz(-4,4),b=ri(-5,5),c=nz(-4,4),d=ri(-5,5);var e=[2*a*c,a*d+b*c];
       return Q("គណនា $f'(x)$ នៃ $f(x)=("+poly([a,b])+")("+poly([c,d])+")$",[A(poly(e),polyT(e),"expr","f'(x) =")],"$(uv)'=u'v+uv'="+a+"("+poly([c,d])+")"+(c<0?"":"+")+c+"("+poly([a,b])+")="+polyT(e)+"$")}
     if(t===1){var k=nz(2,6),f=pick(["sin","cos"]);
-      return Q("គណនា $f'(x)$ នៃ $f(x)=\\"+f+" "+k+"x$",[A((f==="sin"?"":"-")+k+(f==="sin"?"cos":"sin")+"("+k+"x)",(f==="sin"?"":"-")+k+"\\"+(f==="sin"?"cos":"sin")+" "+k+"x","expr","f'(x) =")],"$(\\sin u)'=u'\\cos u$ · $(\\cos u)'=-u'\\sin u$")}
+      return KQ("b31_2s","គណនា $f'(x)$ នៃ $f(x)=\\"+f+" "+k+"x$",[A((f==="sin"?"":"-")+k+(f==="sin"?"cos":"sin")+"("+k+"x)",(f==="sin"?"":"-")+k+"\\"+(f==="sin"?"cos":"sin")+" "+k+"x","expr","f'(x) =")],"$(\\sin u)'=u'\\cos u$ · $(\\cos u)'=-u'\\sin u$")}
     var a=nz(-3,3),b=ri(-4,4),c=nz(-3,3),d=ri(-4,4);if(a*d-b*c===0)d+=1;var x0=ri(-2,2);while(c*x0+d===0)x0++;var v=fr(a*d-b*c,(c*x0+d)*(c*x0+d));
     return Q("គណនា $f'("+x0+")$ នៃ $f(x)=\\dfrac{"+poly([a,b])+"}{"+poly([c,d])+"}$",[A(v.s,v.t)],"$f'(x)=\\dfrac{"+(a*d-b*c)+"}{("+poly([c,d])+")^2}$ ⇒ $f'("+x0+")="+v.t+"$")},
   3:function(){var t=ri(0,3),a=nz(-4,4),b=nz(-5,5),n=ri(2,5);
     if(t===0)return Q("គណនា $f'(x)$ នៃ $f(x)=("+poly([a,b])+")^{"+n+"}$",[A((n*a)+"("+poly([a,b])+")^"+(n-1),(n*a)+"("+poly([a,b])+")^{"+(n-1)+"}","expr","f'(x) =")],"$(u^n)'=nu'u^{n-1}$");
-    if(t===1)return Q("គណនា $f'(x)$ នៃ $f(x)=e^{"+co(a,"x",true)+sg(b,0)+"}$",[A(a+"e^("+poly([a,b])+")",a+"e^{"+polyT([a,b])+"}","expr","f'(x) =")],"$(e^u)'=u'e^u$");
-    if(t===2){a=Math.abs(a);return Q("គណនា $f'(x)$ នៃ $f(x)=\\ln("+poly([a,b])+")$",[A(a+"/("+poly([a,b])+")","\\frac{"+a+"}{"+poly([a,b])+"}","expr","f'(x) =")],"$(\\ln u)'=\\frac{u'}{u}$")}
+    if(t===1)return KQ("b31_3e","គណនា $f'(x)$ នៃ $f(x)=e^{"+co(a,"x",true)+sg(b,0)+"}$",[A(a+"e^("+poly([a,b])+")",a+"e^{"+polyT([a,b])+"}","expr","f'(x) =")],"$(e^u)'=u'e^u$");
+    if(t===2){a=Math.abs(a);return KQ("b31_3ln","គណនា $f'(x)$ នៃ $f(x)=\\ln("+poly([a,b])+")$",[A(a+"/("+poly([a,b])+")","\\frac{"+a+"}{"+poly([a,b])+"}","expr","f'(x) =")],"$(\\ln u)'=\\frac{u'}{u}$")}
     a=Math.abs(a);return Q("គណនា $f'(x)$ នៃ $f(x)=\\sqrt{"+poly([a,Math.abs(b)])+"}$",[A(a+"/(2sqrt("+poly([a,Math.abs(b)])+"))","\\frac{"+a+"}{2\\sqrt{"+poly([a,Math.abs(b)])+"}}","expr","f'(x) =")],"$(\\sqrt u)'=\\frac{u'}{2\\sqrt u}$")}};
 /* ---- ៣.២ អនុវត្តដេរីវេ ---- */
 G[32]={1:function(){var a=nz(-2,2),b=ri(-4,4),c=ri(-3,3),x0=ri(-2,2),y0=a*x0*x0+b*x0+c,m=2*a*x0+b,p=y0-m*x0,f=poly([a,b,c]);
@@ -370,12 +370,12 @@ var IN3={
  ar:function(){var k=ri(1,4),v=fr(k*k*k,6);return IQ("ar","គណនាផ្ទៃក្រឡាដែនខណ្ឌដោយ $y="+(k===1?"":k)+"x$ និង $y=x^2$",[A(v.s,v.t)],"ចំណុចប្រសព្វ $x=0$ និង $x="+k+"$ · $S=\\int_0^{"+k+"}("+(k===1?"":k)+"x-x^2)dx="+v.t+"$","y="+k+"x\ny=x^2 red\narea y="+k+"x | y=x^2 [0,"+k+"]")}};
 G[51]={1:function(){return lpick(IN1)},2:function(){return lpick(IN2)},3:function(){return lpick(IN3)}};
 /* ---- ដេរីវេ៖ ផលគុណ · ផលចែក · e^x · ln · tan (បន្ថែមលើកម្រិត ៣) ---- */
-var D3=[function(){var a=nz(-3,3);return Q("គណនា $f'(x)$ នៃ $f(x)="+kx(a)+"e^{x}$",[A(a+"(x+1)e^x",(a===1?"":a===-1?"-":a)+"(x+1)e^{x}","expr","f'(x) =")],"$(uv)'=u'v+uv'$")},
- function(){return Q("គណនា $f'(x)$ នៃ $f(x)=x\\ln x$",[A("ln(x)+1","\\ln x+1","expr","f'(x) =")],"$(uv)'=1\\cdot\\ln x+x\\cdot\\frac1x$")},
- function(){return Q("គណនា $f'(x)$ នៃ $f(x)=e^{x}\\sin x$",[A("e^x(sin(x)+cos(x))","e^x(\\sin x+\\cos x)","expr","f'(x) =")],"$(uv)'=e^x\\sin x+e^x\\cos x$")},
- function(){return Q("គណនា $f'(x)$ នៃ $f(x)=\\dfrac{\\ln x}{x}$",[A("(1-ln(x))/x^2","\\frac{1-\\ln x}{x^2}","expr","f'(x) =")],"$\\left(\\frac uv\\right)'=\\frac{u'v-uv'}{v^2}$")},
- function(){var a=ri(2,5);return Q("គណនា $f'(x)$ នៃ $f(x)=\\tan "+a+"x$",[A(a+"/(cos("+a+"x))^2","\\frac{"+a+"}{\\cos^2"+a+"x}","expr","f'(x) =")],"$(\\tan u)'=\\frac{u'}{\\cos^2u}$")},
- function(){var a=ri(1,3);return Q("គណនា $f'(x)$ នៃ $f(x)=\\dfrac{e^{x}}{x+"+a+"}$",[A("(x+"+(a-1)+")e^x/(x+"+a+")^2","\\frac{(x"+(a-1?"+"+(a-1):"")+")e^{x}}{(x+"+a+")^2}","expr","f'(x) =")],"$\\left(\\frac uv\\right)'=\\frac{e^x(x+"+a+")-e^x}{(x+"+a+")^2}$")}];
+var D3=[function(){var a=nz(-3,3);return KQ("b31_3e","គណនា $f'(x)$ នៃ $f(x)="+kx(a)+"e^{x}$",[A(a+"(x+1)e^x",(a===1?"":a===-1?"-":a)+"(x+1)e^{x}","expr","f'(x) =")],"$(uv)'=u'v+uv'$")},
+ function(){return KQ("b31_3ln","គណនា $f'(x)$ នៃ $f(x)=x\\ln x$",[A("ln(x)+1","\\ln x+1","expr","f'(x) =")],"$(uv)'=1\\cdot\\ln x+x\\cdot\\frac1x$")},
+ function(){return KQ("b31_3e","គណនា $f'(x)$ នៃ $f(x)=e^{x}\\sin x$",[A("e^x(sin(x)+cos(x))","e^x(\\sin x+\\cos x)","expr","f'(x) =")],"$(uv)'=e^x\\sin x+e^x\\cos x$")},
+ function(){return KQ("b31_3ln","គណនា $f'(x)$ នៃ $f(x)=\\dfrac{\\ln x}{x}$",[A("(1-ln(x))/x^2","\\frac{1-\\ln x}{x^2}","expr","f'(x) =")],"$\\left(\\frac uv\\right)'=\\frac{u'v-uv'}{v^2}$")},
+ function(){var a=ri(2,5);return KQ("b31_3tan","គណនា $f'(x)$ នៃ $f(x)=\\tan "+a+"x$",[A(a+"/(cos("+a+"x))^2","\\frac{"+a+"}{\\cos^2"+a+"x}","expr","f'(x) =")],"$(\\tan u)'=\\frac{u'}{\\cos^2u}$")},
+ function(){var a=ri(1,3);return KQ("b31_3e","គណនា $f'(x)$ នៃ $f(x)=\\dfrac{e^{x}}{x+"+a+"}$",[A("(x+"+(a-1)+")e^x/(x+"+a+")^2","\\frac{(x"+(a-1?"+"+(a-1):"")+")e^{x}}{(x+"+a+")^2}","expr","f'(x) =")],"$\\left(\\frac uv\\right)'=\\frac{e^x(x+"+a+")-e^x}{(x+"+a+")^2}$")}];
 (function(){var o=G[31][3];G[31][3]=function(){return Math.random()<.5?pick(D3)():o()}})();
 /* ---- បន្ថែម៖ ភាពជាប់ · e^x · ln (លាយជាមួយទម្រង់ចាស់) ---- */
 function KQ(kd,q,a,s,fig){var o=Q(q,a,s,fig);o.kd=kd;return o}
@@ -759,17 +759,17 @@ function cnkSq(v,h){return h?"("+v+sg(-h,0)+")^{2}":v+"^{2}"}
 function cnkGen(A0,C0,D0,E0,F0){var t="";[[A0,"x^{2}"],[C0,"y^{2}"],[D0,"x"],[E0,"y"]].forEach(function(p){if(p[0])t+=co(p[0],p[1],!t)});return t+sc(F0)}
 mix(G[81],1,[
  function(){var p=nz(-4,4),o=Math.random()<.5;
-   return KQ("cnk_p1","ប៉ារ៉ាបូល $"+(o?"y":"x")+"^2="+kx(4*p,o?"x":"y")+"$ មានកំពូល $O$ ។ រកកំណុំ $F"+(o?"(x_F;0)":"(0;y_F)")+"$ និងបន្ទាត់ប្រាប់ទិស $"+(o?"x":"y")+"=d$",[A(p,null,"num",(o?"x_F":"y_F")+" ="),A(-p,null,"num","d =")],"$"+(o?"y":"x")+"^2=4p"+(o?"x":"y")+"$ ⇒ $4p="+4*p+"$ ⇒ $p="+p+"$ · $F"+(o?"("+p+";0)":"(0;"+p+")")+"$ · $"+(o?"x":"y")+"="+(-p)+"$",(o?"y^2=":"x^2=")+(4*p)+(o?"x":"y"))},
+   return KQ(o?"cnk_p1":"cnk_p1v","ប៉ារ៉ាបូល $"+(o?"y":"x")+"^2="+kx(4*p,o?"x":"y")+"$ មានកំពូល $O$ ។ រកកំណុំ $F"+(o?"(x_F;0)":"(0;y_F)")+"$ និងបន្ទាត់ប្រាប់ទិស $"+(o?"x":"y")+"=d$",[A(p,null,"num",(o?"x_F":"y_F")+" ="),A(-p,null,"num","d =")],"$"+(o?"y":"x")+"^2=4p"+(o?"x":"y")+"$ ⇒ $4p="+4*p+"$ ⇒ $p="+p+"$ · $F"+(o?"("+p+";0)":"(0;"+p+")")+"$ · $"+(o?"x":"y")+"="+(-p)+"$",(o?"y^2=":"x^2=")+(4*p)+(o?"x":"y"))},
  function(){var p=nz(-5,5),o=Math.random()<.5;
-   return KQ("cnk_p2","ប៉ារ៉ាបូលមានកំពូល $O$ និងកំណុំ $F"+(o?"("+p+";0)":"(0;"+p+")")+"$ ។ សមីការគឺ $"+(o?"y":"x")+"^2=K"+(o?"x":"y")+"$ ។ រក $K$",[A(4*p,null,"num","K =")],"$K=4p=4\\cdot"+sgp(p)+"="+4*p+"$")}],.55);
+   return KQ(o?"cnk_p2":"cnk_p2v","ប៉ារ៉ាបូលមានកំពូល $O$ និងកំណុំ $F"+(o?"("+p+";0)":"(0;"+p+")")+"$ ។ សមីការគឺ $"+(o?"y":"x")+"^2=K"+(o?"x":"y")+"$ ។ រក $K$",[A(4*p,null,"num","K =")],"$K=4p=4\\cdot"+sgp(p)+"="+4*p+"$")}],.55);
 mix(G[82],1,[
  function(){var T=pick(ELT),o=Math.random()<.5,a2=T[0]*T[0],b2=T[1]*T[1];
-   return KQ("cnk_e1","អេលីប $\\dfrac{x^2}{"+(o?a2:b2)+"}+\\dfrac{y^2}{"+(o?b2:a2)+"}=1$ ($a>b>0$) ។ រក $a$ , $b$ និង $c$",[A(T[0],null,"num","a ="),A(T[1],null,"num","b ="),A(T[2],null,"num","c =")],"$a^2="+a2+"$ , $b^2="+b2+"$ ⇒ $c^2=a^2-b^2="+T[2]*T[2]+"$ ⇒ $c="+T[2]+"$")},
+   return KQ(o?"cnk_e1":"cnk_e1y","អេលីប $\\dfrac{x^2}{"+(o?a2:b2)+"}+\\dfrac{y^2}{"+(o?b2:a2)+"}=1$ ($a>b>0$) ។ រក $a$ , $b$ និង $c$",[A(T[0],null,"num","a ="),A(T[1],null,"num","b ="),A(T[2],null,"num","c =")],"$a^2="+a2+"$ , $b^2="+b2+"$ ⇒ $c^2=a^2-b^2="+T[2]*T[2]+"$ ⇒ $c="+T[2]+"$")},
  function(){var T=pick(ELT),e=fr(T[2],T[0]);
    return KQ("cnk_e2","អេលីបមានផ្ចិត $O$ កំពូលធំ $A(\\pm"+T[0]+";0)$ និងចំណាកផ្ចិត $e="+e.t+"$ ។ រក $c$ និង $b^2$",[A(T[2],null,"num","c ="),A(T[1]*T[1],null,"num","b² =")],"$c=ea="+T[2]+"$ · $b^2=a^2-c^2="+T[0]*T[0]+"-"+T[2]*T[2]+"="+T[1]*T[1]+"$")}],.55);
 mix(G[83],1,[
  function(){var T=pick(HYT),o=Math.random()<.5,a2=T[0]*T[0],b2=T[1]*T[1];
-   return KQ("cnk_h1","អ៊ីពែបូល $"+(o?"\\dfrac{x^2}{"+a2+"}-\\dfrac{y^2}{"+b2+"}":"\\dfrac{y^2}{"+a2+"}-\\dfrac{x^2}{"+b2+"}")+"=1$ ។ រក $a$ , $b$ និង $c$ ($c^2=a^2+b^2$)",[A(T[0],null,"num","a ="),A(T[1],null,"num","b ="),A(T[2],null,"num","c =")],"$a^2="+a2+"$ , $b^2="+b2+"$ ⇒ $c^2="+(a2+b2)+"$ ⇒ $c="+T[2]+"$")},
+   return KQ(o?"cnk_h1":"cnk_h1y","អ៊ីពែបូល $"+(o?"\\dfrac{x^2}{"+a2+"}-\\dfrac{y^2}{"+b2+"}":"\\dfrac{y^2}{"+a2+"}-\\dfrac{x^2}{"+b2+"}")+"=1$ ។ រក $a$ , $b$ និង $c$ ($c^2=a^2+b^2$)",[A(T[0],null,"num","a ="),A(T[1],null,"num","b ="),A(T[2],null,"num","c =")],"$a^2="+a2+"$ , $b^2="+b2+"$ ⇒ $c^2="+(a2+b2)+"$ ⇒ $c="+T[2]+"$")},
  function(){var T=pick(HYT),m=fr(T[1],T[0]),e=fr(T[2],T[0]);
    return KQ("cnk_h2","អ៊ីពែបូល $\\dfrac{x^2}{"+T[0]*T[0]+"}-\\dfrac{y^2}{"+T[1]*T[1]+"}=1$ ។ អាស៊ីមតូតមានសមីការ $y=\\pm mx$ ។ រក $m>0$ និងចំណាកផ្ចិត $e$",[A(m.s,m.t,"num","m ="),A(e.s,e.t,"num","e =")],"$m=\\dfrac{b}{a}=\\dfrac{"+T[1]+"}{"+T[0]+"}="+m.t+"$ · $e=\\dfrac{c}{a}=\\dfrac{"+T[2]+"}{"+T[0]+"}="+e.t+"$")}],.55);
 mix(G[81],2,[
@@ -778,7 +778,7 @@ mix(G[81],2,[
 mix(G[82],2,[
  function(){var T=pick(ELT),a=T[0],b=T[1],c=T[2],h=nz(-3,3),kk=nz(-3,3),o=Math.random()<.5,A0=o?b*b:a*a,C0=o?a*a:b*b;
    var F0=A0*h*h+C0*kk*kk-a*a*b*b;
-   return KQ("cnk_es","អេលីប $"+cnkGen(A0,C0,-2*A0*h,-2*C0*kk,F0)+"=0$ ។ រកផ្ចិត $I(h;k)$ និងចម្ងាយកំណុំ $c$ (កំណុំម្ខាងពីផ្ចិត)",[A(h,null,"num","h ="),A(kk,null,"num","k ="),A(c,null,"num","c =")],"បំពេញការ៉េ ៖ $"+A0+cnkSq("x",h)+"+"+C0+cnkSq("y",kk)+"="+a*a*b*b+"$ ⇒ $\\dfrac{"+cnkSq("x",h)+"}{"+(o?a*a:b*b)+"}+\\dfrac{"+cnkSq("y",kk)+"}{"+(o?b*b:a*a)+"}=1$ ⇒ $I("+h+";"+kk+")$ · $c^2="+a*a+"-"+b*b+"="+c*c+"$ ⇒ $c="+c+"$")}],.55);
+   return KQ(o?"cnk_es":"cnk_esy","អេលីប $"+cnkGen(A0,C0,-2*A0*h,-2*C0*kk,F0)+"=0$ ។ រកផ្ចិត $I(h;k)$ និងចម្ងាយកំណុំ $c$ (កំណុំម្ខាងពីផ្ចិត)",[A(h,null,"num","h ="),A(kk,null,"num","k ="),A(c,null,"num","c =")],"បំពេញការ៉េ ៖ $"+A0+cnkSq("x",h)+"+"+C0+cnkSq("y",kk)+"="+a*a*b*b+"$ ⇒ $\\dfrac{"+cnkSq("x",h)+"}{"+(o?a*a:b*b)+"}+\\dfrac{"+cnkSq("y",kk)+"}{"+(o?b*b:a*a)+"}=1$ ⇒ $I("+h+";"+kk+")$ · $c^2="+a*a+"-"+b*b+"="+c*c+"$ ⇒ $c="+c+"$")}],.55);
 mix(G[83],2,[
  function(){var T=pick(HYT),a=T[0],b=T[1],c=T[2],h=nz(-3,3),kk=nz(-3,3),F0=b*b*h*h-a*a*kk*kk-a*a*b*b;
    return KQ("cnk_hs","អ៊ីពែបូល $"+cnkGen(b*b,-a*a,-2*b*b*h,2*a*a*kk,F0)+"=0$ ។ រកផ្ចិត $I(h;k)$ និងចម្ងាយកំណុំ $c$",[A(h,null,"num","h ="),A(kk,null,"num","k ="),A(c,null,"num","c =")],"បំពេញការ៉េ ៖ $"+b*b+cnkSq("x",h)+"-"+a*a+cnkSq("y",kk)+"="+a*a*b*b+"$ ⇒ $\\dfrac{"+cnkSq("x",h)+"}{"+a*a+"}-\\dfrac{"+cnkSq("y",kk)+"}{"+b*b+"}=1$ ⇒ $I("+h+";"+kk+")$ · $c^2="+a*a+"+"+b*b+"="+c*c+"$ ⇒ $c="+c+"$")}],.55);
@@ -791,8 +791,8 @@ mix(G[81],3,[
  function(){var pp=ri(1,5),j=ri(1,3),r=2*pp*j,d=pp*j*j;
    return KQ("cnk_dish","📡 ចានទទួលសញ្ញាផ្កាយរណបមានផ្នែកកាត់ជាប៉ារ៉ាបូល $x^2=4py$ (កំពូលនៅ $O$) ។ ចានមានអង្កត់ផ្ចិត $"+2*r+"$ cm និងជម្រៅ $"+d+"$ cm ។ ត្រូវដាក់ឧបករណ៍ទទួលនៅកំណុំ ។ រកចម្ងាយពីកំពូលដល់កំណុំ $p$ (cm)",[A(pp,null,"num","p =")],"ចំណុចគែមចាន $("+r+";"+d+")$ ⇒ $"+r*r+"=4p\\cdot"+d+"$ ⇒ $p=\\dfrac{"+r*r+"}{"+4*d+"}="+pp+"$ cm")}],.55);
 mix(G[82],3,[
- function(){var a=5*ri(1,3),b=5*ri(1,3),sx=pick([1,-1]),sy=pick([1,-1]),x0=sx*3*a/5,y0=sy*4*b/5,m=fr(-3*b*sx*sy,4*a),bb=fr(5*b*sy,4);
-   return KQ("cnk_et","អេលីប $\\dfrac{x^2}{"+a*a+"}+\\dfrac{y^2}{"+b*b+"}=1$ ។ សរសេរសមីការបន្ទាត់ប៉ះត្រង់ចំណុច $M("+x0+";"+y0+")$ ជាទម្រង់ $y=mx+b$ ។ រក $m$ និង $b$",[A(m.s,m.t,"num","m ="),A(bb.s,bb.t,"num","b =")],"បន្ទាត់ប៉ះ ៖ $\\dfrac{"+x0+"x}{"+a*a+"}+\\dfrac{"+y0+"y}{"+b*b+"}=1$ ⇒ $m="+m.t+"$ , $b="+bb.t+"$")},
+ function(){var a=5*ri(1,3),b=5*((a/5+ri(0,1))%3+1),sx=pick([1,-1]),sy=pick([1,-1]),x0=sx*3*a/5,y0=sy*4*b/5,m=fr(-3*b*sx*sy,4*a),bb=fr(5*b*sy,4);
+   return KQ(a>=b?"cnk_et":"cnk_ety","អេលីប $\\dfrac{x^2}{"+a*a+"}+\\dfrac{y^2}{"+b*b+"}=1$ ។ សរសេរសមីការបន្ទាត់ប៉ះត្រង់ចំណុច $M("+x0+";"+y0+")$ ជាទម្រង់ $y=mx+b$ ។ រក $m$ និង $b$",[A(m.s,m.t,"num","m ="),A(bb.s,bb.t,"num","b =")],"បន្ទាត់ប៉ះ ៖ $\\dfrac{"+x0+"x}{"+a*a+"}+\\dfrac{"+y0+"y}{"+b*b+"}=1$ ⇒ $m="+m.t+"$ , $b="+bb.t+"$")},
  function(){var T=pick(ELT),K=ri(1,3);
    return KQ("cnk_gal","🏛️ សាលមួយមានជញ្ជាំងរាងអេលីប (Whispering Gallery) ប្រវែង $"+2*T[0]*K+"$ m ទទឹង $"+2*T[1]*K+"$ m ។ មនុស្សពីរនាក់ឈរត្រង់កំណុំទាំងពីរ ទើបឮសំឡេងខ្សឹបគ្នា ។ តើពួកគេឈរឆ្ងាយពីគ្នាប៉ុន្មានម៉ែត្រ?",[A(2*T[2]*K,null,"num","d =")],"$a="+T[0]*K+"$ , $b="+T[1]*K+"$ ⇒ $c=\\sqrt{a^2-b^2}="+T[2]*K+"$ ⇒ $FF'=2c="+2*T[2]*K+"$ m")}],.55);
 /* ---- ប្រូបាប (prb_)៖ ចំនួនករណី · លក្ខខណ្ឌ · ប៊ែរនូយី · ប៊េយេស · អថេរចៃដន្យ — បង្កើតចំនួន/ប្រភាគស្អាតមុន ---- */
@@ -834,7 +834,7 @@ mix(G[71],3,[
 mix(G[81],2,[function(){var h=ri(-3,3),k=ri(-3,3),p=nz(-3,3);
    if(Math.random()<.5)return KQ("pd","ប៉ារ៉ាបូលមានកំពូល $S("+h+";"+k+")$ និងបន្ទាត់ប្រាប់ទិស $y="+(k-p)+"$ ។ សរសេរជា $"+sqx("x",h)+"=K"+lfx("y",k)+"$ រក $K$ និងកំណុំ $F$",[A(4*p,null,"num","K ="),A(h,null,"num","F: x ="),A(k+p,null,"num","F: y =")],
      "$p=y_S-y_d="+p+"$ ⇒ $K=4p="+4*p+"$ · $F(h;k+p)=("+h+";"+(k+p)+")$");
-   return KQ("pd","ប៉ារ៉ាបូលមានកំពូល $S("+h+";"+k+")$ និងបន្ទាត់ប្រាប់ទិស $x="+(h-p)+"$ ។ សរសេរជា $"+sqx("y",k)+"=K"+lfx("x",h)+"$ រក $K$ និងកំណុំ $F$",[A(4*p,null,"num","K ="),A(h+p,null,"num","F: x ="),A(k,null,"num","F: y =")],
+   return KQ("pdx","ប៉ារ៉ាបូលមានកំពូល $S("+h+";"+k+")$ និងបន្ទាត់ប្រាប់ទិស $x="+(h-p)+"$ ។ សរសេរជា $"+sqx("y",k)+"=K"+lfx("x",h)+"$ រក $K$ និងកំណុំ $F$",[A(4*p,null,"num","K ="),A(h+p,null,"num","F: x ="),A(k,null,"num","F: y =")],
      "$p=x_S-x_d="+p+"$ ⇒ $K=4p="+4*p+"$ · $F(h+p;k)=("+(h+p)+";"+k+")$")}],.35);
 mix(G[82],2,[function(){var T=pick(TRI),a=T[2],c=T[0],e=fr(c,a);
    return KQ("en","អេលីបផ្ចិត $O$ មានកំពូល $(\\pm"+a+";0)$ និងចំណាកផ្ចិត $e="+e.t+"$ ។ រក $b^2$",[A(a*a-c*c,null,"num","b² =")],"$c=ea="+c+"$ · $b^2=a^2-c^2="+a*a+"-"+c*c+"="+(a*a-c*c)+"$")}],.35);
@@ -880,7 +880,7 @@ vx12(31,1,[
 vx12(31,2,[
  function(){var a=nz(-6,6);return K12("t31_exp","$f(x)=e^{"+co(a,"x",true)+"}$ ។ គណនា $f'(0)$",[A(a,null,"num","=")],"$f'(x)="+a+"e^{"+co(a,"x",true)+"}$ ⇒ $"+a+"$")},
  function(){var a=nz(-6,6),b=ri(1,9),v=fr(a,b);return K12("t31_ln","$f(x)=\\ln("+poly([a,b])+")$ ។ គណនា $f'(0)$",[A(v.s,v.t,"num","=")],"$f'(x)=\\dfrac{"+a+"}{"+poly([a,b])+"}$ ⇒ $"+v.t+"$")},
- function(){var a=nz(-6,6),f=pick(["sin","tan"]);return K12("t31_sin","$f(x)=\\"+f+"("+co(a,"x",true)+")$ ។ គណនា $f'(0)$",[A(a,null,"num","=")],"$f'(0)="+a+"\\cdot"+(f==="sin"?"\\cos0":"(1+\\tan^20)")+"="+a+"$")}]);
+ function(){var a=nz(-6,6),f=pick(["sin","tan"]);return K12(f==="tan"?"t31_tan":"t31_sin","$f(x)=\\"+f+"("+co(a,"x",true)+")$ ។ គណនា $f'(0)$",[A(a,null,"num","=")],"$f'(0)="+a+"\\cdot"+(f==="sin"?"\\cos0":"(1+\\tan^20)")+"="+a+"$")}]);
 vx12(31,3,[
  function(){var a=ri(-5,5);return K12("t31_prod","$f(x)=(x"+(a?sg(a,0):"")+")e^x$ ។ គណនា $f'(0)$",[A(1+a,null,"num","=")],"$f'(x)=e^x+(x"+(a?sg(a,0):"")+")e^x$ ⇒ $1"+sg(a,0)+"="+(1+a)+"$")},
  function(){var a=nz(-5,5),b=ri(-6,6),c=nz(-4,4),v=fr(a*c-b,c*c);return K12("t31_quot","$f(x)=\\dfrac{"+poly([a,b])+"}{x"+sg(c,0)+"}$ ។ គណនា $f'(0)$",[A(v.s,v.t,"num","=")],"$f'(x)=\\dfrac{"+a+"(x"+sg(c,0)+")-("+poly([a,b])+")}{(x"+sg(c,0)+")^2}$ ⇒ $\\dfrac{"+(a*c-b)+"}{"+(c*c)+"}="+v.t+"$")},
@@ -922,7 +922,7 @@ vx12(61,3,[function(){var h=pick([2,3,5,8,10]);return K12("t61_half","សារ�
 vx12(62,1,[
  function(){var w=ri(1,6);return K12("t62_cx","ចម្លើយទូទៅនៃ $y''"+co(w*w,"y")+"=0$ គឺ $y=C_1\\cos\\omega x+C_2\\sin\\omega x$ ។ រក $\\omega>0$",[A(w,null,"num","ω =")],"$r^2+"+(w*w)+"=0$ ⇒ $r=\\pm"+w+"i$ ⇒ $\\omega="+w+"$")},
  function(){var r1=nz(-5,5),r2=nz(-5,5),b=-(r1+r2),c=r1*r2;return K12("t62_sum","សមីការសម្គាល់នៃ $y''"+co(b,"y'")+(c?co(c,"y"):"")+"=0$ មានឫស $r_1,r_2$ ។ គណនា $r_1+r_2$ និង $r_1r_2$",[A(r1+r2,null,"num","S ="),A(c,null,"num","P =")],"$r^2"+co(b,"r")+(c?sg(c,0):"")+"=0$ ⇒ $S="+(r1+r2)+"$ , $P="+c+"$")}]);
-vx12(62,3,[function(){var w=ri(1,4),A0=nz(-5,5),B0=nz(-5,5);return K12("t62_ivp","ដោះស្រាយ $y''"+co(w*w,"y")+"=0$ ដែល $y(0)="+A0+"$ និង $y'(0)="+(B0*w)+"$ ។ សរសេរ $y=C_1\\cos"+(w===1?"":w)+"x+C_2\\sin"+(w===1?"":w)+"x$ រក $C_1,C_2$",[A(A0,null,"num","C₁ ="),A(B0,null,"num","C₂ =")],"$y(0)=C_1="+A0+"$ · $y'(0)="+w+"C_2="+(B0*w)+"$ ⇒ $C_2="+B0+"$")}]);
+vx12(62,3,[function(){var w=ri(1,4),A0=nz(-5,5),B0=nz(-5,5);return K12("t62_ivp","ដោះស្រាយ $y''"+co(w*w,"y")+"=0$ ដែល $y(0)="+A0+"$ និង $y'(0)="+(B0*w)+"$ ។ សរសេរ $y=C_1\\cos "+(w===1?"":w)+"x+C_2\\sin "+(w===1?"":w)+"x$ រក $C_1,C_2$",[A(A0,null,"num","C₁ ="),A(B0,null,"num","C₂ =")],"$y(0)=C_1="+A0+"$ · $y'(0)="+w+"C_2="+(B0*w)+"$ ⇒ $C_2="+B0+"$")}]);
 /* ៧.២ ប្រូបាប */
 vx12(71,2,[function(){var n=ri(3,6),k=ri(0,n),p=fr(cnk(n,k),Math.pow(2,n));return K12("t71_bin","បោះកាក់ $"+n+"$ ដង ។ $X$ = ចំនួនដងចេញ «ក្បាល» ។ គណនា $P(X="+k+")$",[A(p.s,p.t,"num","P =")],"ច្បាប់ទ្វេធា ៖ $C_{"+n+"}^{"+k+"}\\left(\\tfrac12\\right)^{"+n+"}="+p.t+"$")}]);
 /* ៨.១ ប៉ារ៉ាបូល */

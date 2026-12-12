@@ -52,12 +52,15 @@ if(window.FIG){var KM3="10:s10_even,10:s10_hv,10:s10_pli,10:s10_proj_62,10:s10_s
   KM3.forEach(function(k){if(!km3[k])B("KM3NOFIG "+k)});print("km3 figs "+m3+" forms "+KM3.length)}
 /* 🎯 ptmap.js (ចំណុចរង)៖ គ្រប់ kd ក្នុងម៉ាស៊ីន (កម្រិត 1,5,2,6,3) ត្រូវមានក្នុងចំណុចតែមួយ · kd ក្នុងផែនទីត្រូវមានពិតក្នុងម៉ាស៊ីន */
 (function(){load("ptmap.js");
+  /* ថ្នាក់ទី១២ ៖ ទម្រង់ ៩ ដែលគ្មានចំណុចក្នុងកម្មវិធីសិក្សា (បន្ទាត់ប៉ះ · ល្បឿន ក្នុងមេរៀន ៣២ · ផ្ទៃត្រីកោណ ក្នុង ១០២) — បញ្ជីបិទ៖ ត្រូវមានក្នុងម៉ាស៊ីន ហើយមិននៅក្នុងផែនទី */
+  var FREE={"12|32":"b32_1 t32_slope t32_tanp t32_vel tg_c tg_l tg_r op_proj","12|102":"b102_3"};
   var n=0,gap=0;Object.keys(window.PTMAP.T).forEach(function(key){var a=key.split("|"),g=+a[0],l=+a[1],G=GR[g]&&GR[g].G[l];if(!G){B("PTMAP no lesson "+key);return}
     var seen={},map={};PTMAP.list(g,l).forEach(function(r){if(!r.n)B("PTMAP noname "+key+"#"+r.k);if(!PTMAP.get(g,l,r.k))gap++;r.own.forEach(function(z){if(map[z])B("PTMAP dup "+key+" "+z);map[z]=r.k})});
     [1,5,2,6,3].forEach(function(v){if(!G[v])return;for(var i=0;i<400;i++){var q=G[v]();if(q.kd)seen[q.kd]=1}});
     /* បន្ថែម៖ បើទម្រង់ក្នុងផែនទីនៅមិនទាន់ឃើញ ចាប់ទៀតរហូតដល់ឃើញគ្រប់ (ឈប់ភ្លាមពេលគ្រប់) · ≤ ៣០០០ ដងក្នុងមួយកម្រិត ទើបរាយការណ៍ stale */
     var miss=function(){return Object.keys(map).filter(function(z){return !seen[z]})};
     [1,5,2,6,3].forEach(function(v){if(!G[v]||!miss().length)return;for(var i=0;i<3000&&miss().length;i++){var q=G[v]();if(q.kd)seen[q.kd]=1}});
-    Object.keys(seen).forEach(function(z){n++;if(!map[z])B("PTMAP unmapped "+key+" "+z)});Object.keys(map).forEach(function(z){if(!seen[z])B("PTMAP stale "+key+" "+z)})});
+    var free=FREE[key]?FREE[key].split(" "):[];free.forEach(function(z){if(map[z])B("PTMAP exception mapped "+key+" "+z);if(!seen[z])B("PTMAP exception stale "+key+" "+z)});
+    Object.keys(seen).forEach(function(z){n++;if(!map[z]&&free.indexOf(z)<0)B("PTMAP unmapped "+key+" "+z)});Object.keys(map).forEach(function(z){if(!seen[z])B("PTMAP stale "+key+" "+z)})});
   print("ptmap forms "+n+" points without forms "+gap+" bad "+bad)})();
 print("practice: grades "+Object.keys(GR).length+" made "+tot+" figs "+figN+" bad "+bad);

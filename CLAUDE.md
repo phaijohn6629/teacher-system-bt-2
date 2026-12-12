@@ -75,6 +75,15 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### 🚧 Exam by sub-point, Phase C1: grade 12, all 17 lessons mapped (2026-12-12, committed) — `ptmap.js`, `practice.js`, `tests/examsub.js`, `tests/practice.js`, `tests/analysis.js`, `sw.js` v302
+- `ptmap.js` covers grade 12 (117 points; PISA untagged). A new grade 12 form needs a `kd` and a row in `ptmap.js`.
+- Unmapped on purpose (no curriculum point; closed list in `tests/practice.js`): 12·32 `b32_1 t32_slope t32_tanp t32_vel tg_c tg_l tg_r op_proj`, 12·102 `b102_3`. Binomial / random-variable forms sit under 71·2.
+- 16 mixed `kd` labels were split (labels only, no question changes); `t62_ivp` LaTeX `\cos x` fixed.
+- 22 points have no forms (`EMPTY12` in `tests/examsub.js`). All grade 12 sections default to an exam template, which ignores sub-points.
+- `cnk_et` now always draws a ≠ b (before, a = b gave a circle worded as an ellipse).
+- Tests `bad 0`; no browser test for C1.
+- **Next:** C2a = 3 forms each for 11·9.ក, 9.ខ · 102·1.ក, 1.គ, 2.ក · 101·3.ក; C2b = 31·5.ក, 5.ខ · 41·2.ក, 2.ខ · 22·3 · 51·1; C2c optional = 32·2, 32·3 · 43·2 · 71·1.ក, 1.ខ.
+
 ### ✅ Exam by sub-point, Phase B: grade 9, all 18 lessons (2026-12-12) — `ptmap.js`, `curriculum9.js`, `tests/examsub.js`, `tests/analysis.js`, `tests/lpmap.js`, `sw.js` v301
 - `ptmap.js` now covers grade 9: 85 points, all 543 level 1–5 forms listed once; PISA untagged. No generator, rules or CSS change. A new grade 9 form must be added to `ptmap.js` (`tests/practice.js` fails otherwise).
 - `curriculum9.js`: lesson 5 lines numbered «1.» «2.». `9_5#1`/`#2` have no written lesson plan yet (automatic plan; exempt in `tests/lpmap.js`).

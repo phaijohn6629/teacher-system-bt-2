@@ -182,10 +182,11 @@ eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1","table not loaded
 load("ptmap.js");
 eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1&p=3","mapped sub-topic → &p=");
 eq(A.practiceUrl(10,11,"review",0),"practice.html#g=10&l=11&v=5","no sub-topic → whole lesson");
-eq(A.practiceUrl(12,22,"fail",1),"practice.html#g=12&l=22&v=1","unmapped lesson → whole lesson");
+eq(A.practiceUrl(11,22,"fail",1),"practice.html#g=11&l=22&v=1","unmapped lesson → whole lesson");
+eq(A.practiceUrl(12,22,"fail",4),"practice.html#g=12&l=22&v=1&p=4","grade 12 mapped point → &p=");
 eq(A.practiceUrl(10,11,"fail",9),"practice.html#g=10&l=11&v=1","unknown sub-topic → whole lesson");
 /* លេខចំណុចកម្រិតទី១ ត្រូវដូច CUR[g].W (ដូច q.pt) · ពិនិត្យលម្អិត key/kd នៅ tests/examsub.js */
-load("khcal.js");[7,8,9,10].forEach(function(g){load("curriculum"+g+".js")});
+load("khcal.js");[7,8,9,10,12].forEach(function(g){load("curriculum"+g+".js")});
 function curPts(g,l){var o={};(CUR[g].W||[]).forEach(function(w){(w.x||[]).forEach(function(s){if(s.t!=="L"||+s.n!==l)return;(s.s||[]).forEach(function(t){var m=/^\s*(\d+)\s*[.)]\s*(.+)$/.exec(t);if(m&&!o[m[1]])o[m[1]]=m[2].trim()})})});return o}
 function top1(key){var p=key.split("|");return PTMAP.list(+p[0],+p[1]).filter(function(r){return r.d===1})}
 Object.keys(PTMAP.T).forEach(function(key){
@@ -196,10 +197,12 @@ Object.keys(PTMAP.T).forEach(function(key){
 this.document={getElementById:function(){return null},addEventListener:function(){}};
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
 load("practice.js");load("practice10.js");load("practice9.js");
+/* ចំណុចកម្រិតទី១ ដែលមិនទាន់មានទម្រង់ → ទាំងមេរៀន (បញ្ជីបិទ) */
+var NOF=["9|5|1","12|11|1","12|11|9","12|22|3","12|23|3","12|31|5","12|32|2","12|32|3","12|43|2","12|51|1","12|71|1"];
 Object.keys(PTMAP.T).forEach(function(key){
   var g=+key.split("|")[0],l=+key.split("|")[1],GL=PRACT.GR[g].G[l];
   top1(key).forEach(function(r){
-    if(key==="9|5"&&r.k==="1"){ok(!PTMAP.set(g,l,1),"9·5 point 1 has no forms yet → whole lesson");return}
+    if(NOF.indexOf(key+"|"+r.k)>=0){ok(!PTMAP.set(g,l,+r.k),key+"#"+r.k+" has no forms yet → whole lesson");return}
     var set=PTMAP.set(g,l,+r.k),found=[1,5,2,6,3].some(function(v){for(var i=0;i<300;i++){var q=GL[v]();if(q.kd&&set[q.kd])return true}return false});
     ok(found,key+"#"+r.k+" has real exercises on the practice page");
   });
