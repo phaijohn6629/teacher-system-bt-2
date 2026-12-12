@@ -315,7 +315,10 @@ Object.keys(P4).forEach(function(l){var L=P4[l];G[l][4]=function(){return pick(L
 /* ===== ពិពិធកម្មទម្រង់លំហាត់ (២០២៦-១១) — មេរៀន×កម្រិតនីមួយៗ ≥ ៤ ទម្រង់ · គណនាផ្ទាល់ · រកអញ្ញាត · បញ្ហាជីវិតពិត · ត្រិះរិះ =====
    ជ្រើសចម្លើយមុន រួចបង្កើតទិន្នន័យ · kd = s7_… · vx(l,lv,[…]) → ទម្រង់ថ្មីនីមួយៗមានឱកាសស្មើទម្រង់ដើម */
 function K(kd,q,a,s,f){var o=Q(q,a,s,f);o.kd=kd;return o}
-function vx(l,lv,L){var o=G[l][lv];G[l][lv]=function(){var i=Math.floor(Math.random()*(L.length+1));return i<L.length?L[i]():o()}}
+var VXF={};   /* បញ្ជីរាបស្មើ (flat) ៖ ទម្រង់ដើម + ទម្រង់ vx ទាំងអស់ក្នុងមេរៀន×កម្រិតតែមួយ ជ្រើសស្មើគ្នា — មិនរុំជាន់ៗ (ជាន់ក្នុង ឱកាសធ្លាក់ 1/(n+1)ⁿ) */
+function vx(l,lv,L){if(!G[l])G[l]={};var k=l+"_"+lv,r=VXF[k],cur=G[l][lv];
+  if(!r||r.fn!==cur){r={L:cur?[cur]:[],fn:null};r.fn=function(){return r.L[Math.floor(Math.random()*r.L.length)]()};VXF[k]=r;G[l][lv]=r.fn}
+  r.L=r.L.concat(L)}
 function ang(v){return v+"^\\circ"}
 function mo(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,"\\,")}
 function fsum(n,N){var f;do{f=[];var r=N;for(var i=0;i<n-1;i++){var v=ri(1,Math.max(1,Math.floor(r/(n-i))*2-1));f.push(v);r-=v}f.push(r)}while(f.some(function(v){return v<1}));return f}
@@ -611,7 +614,7 @@ vx(22,3,[
  function(){var a=18*ri(2,6),b=18*ri(2,6),c=18*ri(2,6),d=360-a-b-c;while(d<18){a=18*ri(2,5);b=18*ri(2,5);c=18*ri(2,5);d=360-a-b-c}return K("s7_rest","ក្រាបចំណិតមាន $4$ ផ្នែក ។ មុំផ្ចិតបីផ្នែកគឺ $"+ang(a)+"$ , $"+ang(b)+"$ , $"+ang(c)+"$ ។ គណនាមុំផ្ចិតផ្នែកទីបួន និងភាគរយរបស់វា",[A(d,null,"num","មុំ ="),A(d*5/18,null,"num","% =")],"$360-"+a+"-"+b+"-"+c+"="+ang(d)+"$ ⇒ $\\dfrac{"+d+"}{360}\\times100="+(d*5/18)+"\\%$")},
  function(){var a=18*ri(1,19);return K("s7_ap","ផ្នែកមួយក្នុងក្រាបចំណិត មានមុំផ្ចិត $"+ang(a)+"$ ។ តើវាតំណាងប៉ុន្មានភាគរយ?",[A(a*5/18,null,"num","% =")],"$\\dfrac{"+a+"}{360}\\times100="+(a*5/18)+"\\%$")}]);
 /* គំរូដើម (គ្មាន kd) → kd = b{មេរៀន}_{កម្រិត} (ម៉ាស៊ីនប្រឡងស្គាល់ទម្រង់ច្បាស់) */
-Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var o=G[l][v];if(o)G[l][v]=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x}})});
+Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 
 var LES=[
   ["ចំនួន",[[1,"ចំនួនគត់"],[2,"គូចែក និងពហុគុណ"],[3,"ចំនួនគត់រ៉ឺឡាទីប"],[4,"ប្រភាគ"],[5,"ចំនួនទសភាគ"],[6,"ភាគរយ"],[7,"ង្វាស់រង្វាល់"]]],

@@ -55,6 +55,9 @@ if(window.FIG){var KM3="10:s10_even,10:s10_hv,10:s10_pli,10:s10_proj_62,10:s10_s
   var n=0,gap=[];Object.keys(K).forEach(function(key){var a=key.split("|"),g=+a[0],l=+a[1],G=GR[g]&&GR[g].G[l];if(!G){B("PTK no lesson "+key);return}
     var seen={},map={};Object.keys(K[key]).forEach(function(pt){var o=K[key][pt];if(!o.n)B("PTK noname "+key+"#"+pt);if(!o.k.length)gap.push(key+"#"+pt);o.k.forEach(function(z){if(map[z])B("PTK dup "+key+" "+z);map[z]=pt})});
     [1,5,2,6,3].forEach(function(v){if(!G[v])return;for(var i=0;i<400;i++){var q=G[v]();if(q.kd)seen[q.kd]=1}});
+    /* បន្ថែម៖ បើទម្រង់ក្នុងផែនទីនៅមិនទាន់ឃើញ ចាប់ទៀតរហូតដល់ឃើញគ្រប់ (ឈប់ភ្លាមពេលគ្រប់) · ≤ ៣០០០ ដងក្នុងមួយកម្រិត ទើបរាយការណ៍ stale */
+    var miss=function(){return Object.keys(map).filter(function(z){return !seen[z]})};
+    [1,5,2,6,3].forEach(function(v){if(!G[v]||!miss().length)return;for(var i=0;i<3000&&miss().length;i++){var q=G[v]();if(q.kd)seen[q.kd]=1}});
     Object.keys(seen).forEach(function(z){n++;if(!map[z])B("PTK unmapped "+key+" "+z)});Object.keys(map).forEach(function(z){if(!seen[z])B("PTK stale "+key+" "+z)})});
   print("ptk forms "+n+" gaps "+gap.join(",")+" bad "+bad)})();
 print("practice: grades "+Object.keys(GR).length+" made "+tot+" figs "+figN+" bad "+bad);

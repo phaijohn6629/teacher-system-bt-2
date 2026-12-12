@@ -380,10 +380,10 @@ Object.keys(P4).forEach(function(l){var L=P4[l];if(G[l])G[l][4]=function(){retur
 /* ===== ពិពិធកម្មទម្រង់លំហាត់ (២០២៦-១១) — មេរៀន×កម្រិតនីមួយៗ ≥ ៤ ទម្រង់ · គណនាផ្ទាល់ · រកអញ្ញាត · បញ្ហាជីវិតពិត · ត្រិះរិះ =====
    ជ្រើសចម្លើយមុន រួចបង្កើតទិន្នន័យ · kd = s10_… · vx(l,lv,[…]) → ទម្រង់ថ្មីនីមួយៗមានឱកាសស្មើទម្រង់ដើម · តក្កវិទ្យា ៖ 1 = ពិត · 0 = មិនពិត */
 function K(kd,q,a,s,f){var o=Q(q,a,s,f);o.kd=kd;return o}
-var VXF={};   /* មេរៀន ២.៣ មានទម្រង់ច្រើន ⇒ បញ្ចូលក្នុងបញ្ជីតែមួយ (ឱកាសស្មើគ្នា) ជំនួសឱ្យការរុំជាន់ៗ ដែលធ្វើឱ្យទម្រង់ចាស់កម្រលេចមុខ */
-function vx(l,lv,L){if(!G[l])G[l]={};
-  if(l===23){var key=lv;if(!VXF[key]){VXF[key]={L:[]};G[l][lv]=function(){var S=VXF[key];return S.L[Math.floor(Math.random()*S.L.length)]()}}VXF[key].L=VXF[key].L.concat(L);return}
-  if(!G[l][lv])G[l][lv]=function(){};var o=G[l][lv];G[l][lv]=function(){var i=Math.floor(Math.random()*(L.length+1));return i<L.length?L[i]():o()}}
+var VXF={};   /* បញ្ជីរាបស្មើ (flat) ៖ ទម្រង់ដើម + ទម្រង់ vx ទាំងអស់ក្នុងមេរៀន×កម្រិតតែមួយ ជ្រើសស្មើគ្នា — មិនរុំជាន់ៗ (ជាន់ក្នុង ឱកាសធ្លាក់ 1/(n+1)ⁿ) */
+function vx(l,lv,L){if(!G[l])G[l]={};var k=l+"_"+lv,r=VXF[k],cur=G[l][lv];
+  if(!r||r.fn!==cur){r={L:cur?[cur]:[],fn:null};r.fn=function(){return r.L[Math.floor(Math.random()*r.L.length)]()};VXF[k]=r;G[l][lv]=r.fn}
+  r.L=r.L.concat(L)}
 function ang(v){return v+"^\\circ"}
 function mo(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,"\\,")}
 function fx(f){return f.d===1?String(f.n):(f.n<0?"-":"")+"\\dfrac{"+Math.abs(f.n)+"}{"+f.d+"}"}
@@ -1289,7 +1289,7 @@ vx(94,3,[
  function(){var P=[nz(-4,4),ri(-4,4)];return K("s10_inv9","ការបំប្លែងចាំងផ្ចិត $O$ កាំ $r=2$ បំប្លែង $A"+pt(P)+"$ ទៅ $A'(x';y')$ ។ រក $x'^2+y'^2$",
     [A(16/(P[0]*P[0]+P[1]*P[1]),null,"num","x'^2+y'^2 =")],"$OA'=4/OA \\Rightarrow OA'^2=16/OA^2$")}]);
 
-Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var o=G[l][v];if(o)G[l][v]=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x}})});
+Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 
 var LES=[
   ["ជំពូកទី១ ពហុធា",[[11,"ពហុធា"],[12,"ប្រមាណវិធីចែកពហុធា"]]],

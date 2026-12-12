@@ -357,7 +357,10 @@ Object.keys(P4).forEach(function(l){var L=P4[l];if(G[l])G[l][4]=function(){retur
 /* ===== ពិពិធកម្មទម្រង់លំហាត់ (២០២៦-១១) — មេរៀន×កម្រិតនីមួយៗ ≥ ៤ ទម្រង់ · គណនាផ្ទាល់ · រកអញ្ញាត · បញ្ហាជីវិតពិត · ត្រិះរិះ =====
    ជ្រើសចម្លើយមុន រួចបង្កើតទិន្នន័យ · kd = s11_… · vx(l,lv,[…]) → ទម្រង់ថ្មីនីមួយៗមានឱកាសស្មើទម្រង់ដើម */
 function K(kd,q,a,s,f){var o=Q(q,a,s,f);o.kd=kd;return o}
-function vx(l,lv,L){var o=G[l][lv];G[l][lv]=function(){var i=Math.floor(Math.random()*(L.length+1));return i<L.length?L[i]():o()}}
+var VXF={};   /* បញ្ជីរាបស្មើ (flat) ៖ ទម្រង់ដើម + ទម្រង់ vx ទាំងអស់ក្នុងមេរៀន×កម្រិតតែមួយ ជ្រើសស្មើគ្នា — មិនរុំជាន់ៗ (ជាន់ក្នុង ឱកាសធ្លាក់ 1/(n+1)ⁿ) */
+function vx(l,lv,L){if(!G[l])G[l]={};var k=l+"_"+lv,r=VXF[k],cur=G[l][lv];
+  if(!r||r.fn!==cur){r={L:cur?[cur]:[],fn:null};r.fn=function(){return r.L[Math.floor(Math.random()*r.L.length)]()};VXF[k]=r;G[l][lv]=r.fn}
+  r.L=r.L.concat(L)}
 function fx(f){return f.d===1?String(f.n):(f.n<0?"-":"")+"\\dfrac{"+Math.abs(f.n)+"}{"+f.d+"}"}
 function FA(f){return[f.s,f.t]}
 var QD=[[1,2,2,3],[2,3,6,7],[1,4,8,9],[4,4,7,9],[2,6,9,11],[2,10,11,15]];
@@ -806,7 +809,7 @@ vx(85,3,[
  function(){var C=pick([[[1,0,0],[0,1,0],90],[[1,1,0],[1,0,0],45],[[1,0,1],[0,1,0],90],[[2,0,0],[1,1,0],45],[[0,0,3],[0,1,1],45]]);return K("s85_ang","រកមុំ (ដឺក្រេ) រវាងប្លង់ពីរដែលមានវ៉ិចទ័រណរម៉ាល់ $\\vec n_1"+v3(C[0])+"$ និង $\\vec n_2"+v3(C[1])+"$",[A(C[2],null,"num","=")],"$\\cos\\theta=\\dfrac{|\\vec n_1\\cdot\\vec n_2|}{\\|\\vec n_1\\|\\|\\vec n_2\\|}$ ⇒ $"+C[2]+"^\\circ$")},
  function(){var A0=[ri(-3,3),ri(-3,3),ri(-3,3)],u=[nz(-3,3),nz(-3,3),nz(-3,3)],B=[A0[0]+u[0],A0[1]+u[1],A0[2]+u[2]],d=-(u[0]*A0[0]+u[1]*A0[1]+u[2]*A0[2]);return K("s85_eqp","ប្លង់កាត់តាម $A"+v3(A0)+"$ ហើយកែងនឹង $(AB)$ ដែល $B"+v3(B)+"$ មានសមីការ $"+co(u[0],"x",true)+co(u[1],"y")+co(u[2],"z")+"+d=0$ ។ រក $d$",[A(d,null,"num","d =")],"$\\vec n=\\overrightarrow{AB}$ ⇒ $d=-("+(u[0]*A0[0]+u[1]*A0[1]+u[2]*A0[2])+")="+d+"$")},
  function(){var q=pick(QD.slice(0,3)),n=[q[0],q[1],q[2]],d1=ri(-9,9),d2=d1+nz(-12,12),D=fr(Math.abs(d1-d2),q[3]);return K("s85_dpp","គណនាចម្ងាយរវាងប្លង់ស្របពីរ $"+co(n[0],"x",true)+co(n[1],"y")+co(n[2],"z")+sg(d1,0)+"=0$ និង $"+co(n[0],"x",true)+co(n[1],"y")+co(n[2],"z")+sg(d2,0)+"=0$",[A(D.s,D.t,"num","=")],"$\\dfrac{|"+d1+"-("+d2+")|}{"+q[3]+"}="+D.t+"$")}]);
-Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var o=G[l][v];if(o)G[l][v]=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x}})});
+Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 
 var LES=[
   ["ជំពូកទី១ ស្វ៊ីត",[[11,"ស្វ៊ីតចំនួនពិត"],[12,"ស្វ៊ីតនព្វន្ត"],[13,"ស្វ៊ីតធរណីមាត្រ"],[14,"ផលបូកតួនៃស្វ៊ីតផ្សេងៗ"],[15,"ទំនាក់ទំនងកំណើននៃស្វ៊ីត"],[16,"វិចារអនុមានរួម"]]],

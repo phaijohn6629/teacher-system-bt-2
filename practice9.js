@@ -603,7 +603,10 @@ mx(18,3,[function(){var C=pick([[30,"\\sqrt3","sqrt(3)",0],[45,"1","1",1],[60,"\
 /* ===== ពិពិធកម្មទម្រង់លំហាត់ (២០២៦-១១) — មេរៀន×កម្រិតនីមួយៗ ≥ ៥ ទម្រង់ · គណនាផ្ទាល់ · រកអញ្ញាត · អនុវត្ត · ត្រិះរិះ =====
    គោលការណ៍៖ ជ្រើសចម្លើយមុន រួចបង្កើតទិន្នន័យពីចម្លើយ (ចម្លើយត្រឹមត្រូវជានិច្ច) · kd = n_… (ម៉ាស៊ីនប្រឡងប្រើ kd ដើម្បីកុំឱ្យទម្រង់ដដែលៗ)
    vx(l,lv,[…]) → ទម្រង់ថ្មីនីមួយៗ មានឱកាសស្មើទម្រង់ចាស់ (ទម្រង់ចាស់ទាំងមូល = ១ ចំណែក) */
-function vx(l,lv,L){var o=G[l][lv];G[l][lv]=function(){var i=Math.floor(Math.random()*(L.length+1));return i<L.length?L[i]():o()}}
+var VXF={};   /* បញ្ជីរាបស្មើ (flat) ៖ ទម្រង់ដើម + ទម្រង់ vx ទាំងអស់ក្នុងមេរៀន×កម្រិតតែមួយ ជ្រើសស្មើគ្នា — មិនរុំជាន់ៗ (ជាន់ក្នុង ឱកាសធ្លាក់ 1/(n+1)ⁿ) */
+function vx(l,lv,L){if(!G[l])G[l]={};var k=l+"_"+lv,r=VXF[k],cur=G[l][lv];
+  if(!r||r.fn!==cur){r={L:cur?[cur]:[],fn:null};r.fn=function(){return r.L[Math.floor(Math.random()*r.L.length)]()};VXF[k]=r;G[l][lv]=r.fn}
+  r.L=r.L.concat(L)}
 function tb2(xs,fs){return tbl(["x","f"],[xs,fs])}
 function distinctMax(f){var m=Math.max.apply(null,f);return f.filter(function(v){return v===m}).length===1}
 function sorted(a){return a.slice().sort(function(x,y){return x-y})}
@@ -1007,7 +1010,7 @@ vx(8,1,[
  function(){var C=pick([["ចេញលេខ $7$",0,"គ្មានមុខណាមានលេខ $7$ ⇒ ព្រឹត្តិការណ៍មិនអាច"],["ចេញលេខតូចជាង $7$",1,"គ្រប់មុខ $1$ ដល់ $6$ តូចជាង $7$ ⇒ ព្រឹត្តិការណ៍ប្រាកដ"],["ចេញលេខ $0$",0,"គ្មានមុខលេខ $0$ ⇒ ព្រឹត្តិការណ៍មិនអាច"],["ចេញលេខធំជាង $0$",1,"គ្រប់មុខធំជាង $0$ ⇒ ព្រឹត្តិការណ៍ប្រាកដ"]]);
    return K("n_imp","បោះគ្រាប់ឡុកឡាក់មួយ (មុខ $1$ ដល់ $6$) ។ គណនាប្រូបាបដែល"+C[0],[A(C[1],null,"num","P =")],C[2]+" ⇒ $P="+C[1]+"$")}]);
 /* គំរូដើម (គ្មាន kd) → kd = b{មេរៀន}_{កម្រិត} ដើម្បីឱ្យម៉ាស៊ីនប្រឡងស្គាល់ទម្រង់ច្បាស់ (មិនពឹងលើពាក្យក្នុងសំណួរ) */
-Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var o=G[l][v];if(o)G[l][v]=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x}})});
+Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 
 /* ===== ៥ កម្រិត + PISA (២០២៦-១១) — ថ្នាក់ទី៩ ៖ កម្រិត ២ (គន្លឹះ 5) និង កម្រិត ៤ (គន្លឹះ 6) មានទម្រង់ផ្ទាល់ ≥ ៦ · កម្រិត ១/៣/៥ ≥ ៦ · PISA ≥ ៦ =====
    kd = g9_{មេរៀន}_… · PISA kd = g9p_{មេរៀន}_… · ជ្រើសចម្លើយមុន រួចបង្កើតទិន្នន័យ */

@@ -862,7 +862,10 @@ mix(G[102],3,[function(){var A0=[ri(-3,3),ri(-3,3),ri(-3,3)],u,M,w,c,n2,u2;
 /* ===== ពិពិធកម្មទម្រង់លំហាត់ ថ្នាក់ទី១២ (២០២៦-១១) — បំពេញក្រឡាដែលមានតិចជាង ៤ ទម្រង់ · kd = t…_… =====
    ជ្រើសចម្លើយមុន រួចបង្កើតទិន្នន័យ · vx12(l,lv,[…]) → ទម្រង់ថ្មីនីមួយៗមានឱកាសស្មើទម្រង់ដើម */
 function K12(kd,q,a,s,f){var o=Q(q,a,s,f);o.kd=kd;return o}
-function vx12(l,lv,L){var o=G[l][lv];G[l][lv]=function(){var i=Math.floor(Math.random()*(L.length+1));return i<L.length?L[i]():o()}}
+var VXF={};   /* បញ្ជីរាបស្មើ (flat) ៖ ទម្រង់ដើម + ទម្រង់ vx ទាំងអស់ក្នុងមេរៀន×កម្រិតតែមួយ ជ្រើសស្មើគ្នា — មិនរុំជាន់ៗ (ជាន់ក្នុង ឱកាសធ្លាក់ 1/(n+1)ⁿ) */
+function vx12(l,lv,L){if(!G[l])G[l]={};var k=l+"_"+lv,r=VXF[k],cur=G[l][lv];
+  if(!r||r.fn!==cur){r={L:cur?[cur]:[],fn:null};r.fn=function(){return r.L[Math.floor(Math.random()*r.L.length)]()};VXF[k]=r;G[l][lv]=r.fn}
+  r.L=r.L.concat(L)}
 var TR12=[[3,4,5],[6,8,10],[5,12,13],[8,15,17]],QD12=[[1,2,2,3],[2,3,6,7],[1,4,8,9],[4,4,7,9]];
 function fct(n){var r=1;for(var i=2;i<=n;i++)r*=i;return r}
 /* ២.៣ ភាពជាប់ */
@@ -956,7 +959,7 @@ vx12(101,3,[
 vx12(102,1,[function(){var n=[nz(-4,4),nz(-4,4),nz(-4,4)],P=[ri(-3,3),ri(-3,3),ri(-3,3)],d=n[0]*P[0]+n[1]*P[1]+n[2]*P[2];return K12("t102_pt","ប្លង់ $"+co(n[0],"x",true)+co(n[1],"y")+co(n[2],"z")+"=d$ កាត់តាម $M"+v3(P)+"$ ។ រក $d$",[A(d,null,"num","d =")],"ជំនួស ⇒ $d="+d+"$")}]);
 vx12(102,2,[function(){var I=[ri(-4,4),ri(-4,4),ri(-4,4)],R=ri(1,7);return K12("t102_sph","ស្វ៊ែ $(x"+(I[0]?sg(-I[0],0):"")+")^2+(y"+(I[1]?sg(-I[1],0):"")+")^2+(z"+(I[2]?sg(-I[2],0):"")+")^2="+(R*R)+"$ ។ រកផ្ចិត និងកាំ",[A(I[0],null,"num","x ="),A(I[1],null,"num","y ="),A(I[2],null,"num","z ="),A(R,null,"num","R =")],"$I"+v3(I)+"$ , $R="+R+"$")}]);
 vx12(102,3,[function(){var q=pick(QD12.slice(0,3)),d1=ri(-9,9),d2=d1+nz(-12,12),D=fr(Math.abs(d1-d2),q[3]);return K12("t102_dp","គណនាចម្ងាយរវាងប្លង់ស្រប $"+co(q[0],"x",true)+co(q[1],"y")+co(q[2],"z")+sg(d1,0)+"=0$ និង $"+co(q[0],"x",true)+co(q[1],"y")+co(q[2],"z")+sg(d2,0)+"=0$",[A(D.s,D.t,"num","=")],"$\\dfrac{|"+d1+"-("+d2+")|}{"+q[3]+"}="+D.t+"$")}]);
-Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var o=G[l][v];if(o)G[l][v]=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x}})});
+Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 
 var LES=[
   ["ជំពូកទី១ ចំនួនកុំផ្លិច",[[11,"ចំនួនកុំផ្លិច"]]],

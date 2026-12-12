@@ -275,7 +275,10 @@ Object.keys(P4).forEach(function(l){var L=P4[l];G[l][4]=function(){return pick(L
 /* ===== ពិពិធកម្មទម្រង់លំហាត់ (២០២៦-១១) — មេរៀន×កម្រិតនីមួយៗ ≥ ៤ ទម្រង់ · គណនាផ្ទាល់ · រកអញ្ញាត · បញ្ហាជីវិតពិត · ត្រិះរិះ =====
    ជ្រើសចម្លើយមុន រួចបង្កើតទិន្នន័យ · kd = s8_… · vx(l,lv,[…]) → ទម្រង់ថ្មីនីមួយៗមានឱកាសស្មើទម្រង់ដើម */
 function K(kd,q,a,s,f){var o=Q(q,a,s,f);o.kd=kd;return o}
-function vx(l,lv,L){var o=G[l][lv];G[l][lv]=function(){var i=Math.floor(Math.random()*(L.length+1));return i<L.length?L[i]():o()}}
+var VXF={};   /* បញ្ជីរាបស្មើ (flat) ៖ ទម្រង់ដើម + ទម្រង់ vx ទាំងអស់ក្នុងមេរៀន×កម្រិតតែមួយ ជ្រើសស្មើគ្នា — មិនរុំជាន់ៗ (ជាន់ក្នុង ឱកាសធ្លាក់ 1/(n+1)ⁿ) */
+function vx(l,lv,L){if(!G[l])G[l]={};var k=l+"_"+lv,r=VXF[k],cur=G[l][lv];
+  if(!r||r.fn!==cur){r={L:cur?[cur]:[],fn:null};r.fn=function(){return r.L[Math.floor(Math.random()*r.L.length)]()};VXF[k]=r;G[l][lv]=r.fn}
+  r.L=r.L.concat(L)}
 function ang(v){return v+"^\\circ"}
 function mo(v){return String(v).replace(/\B(?=(\d{3})+(?!\d))/g,"\\,")}
 function lcm(a,b){return a/gcd(a,b)*b}
@@ -532,7 +535,7 @@ vx(19,3,[
  function(){var a=pick([10000,20000,50000]),b=pick([100000,200000,250000]),c=ri(1,10)*b/a;return K("s8_combo","ចម្ងាយមួយ លើផែនទីមាត្រដ្ឋាន $1:"+mo(a)+"$ វាស់បាន $"+c+"$ cm ។ លើផែនទីមាត្រដ្ឋាន $1:"+mo(b)+"$ វាស់បានប៉ុន្មាន cm?",[A(c*a/b,null,"num","cm =")],"ចម្ងាយពិត $="+mo(c*a)+"$ cm ⇒ $\\dfrac{"+mo(c*a)+"}{"+mo(b)+"}="+(c*a/b)+"$")},
  function(){var k=ri(2,5),V=ri(2,10);return K("s8_vk","រូបរឹងពីរដូចគ្នា ផលធៀបប្រវែង $1:"+k+"$ ។ មាឌរូបតូច $"+V+"$ ។ មាឌរូបធំ?",[A(V*k*k*k,null,"num","=")],"ផលធៀបមាឌ $=1:"+(k*k*k)+"$ ⇒ $"+(V*k*k*k)+"$")}]);
 /* គំរូដើម (គ្មាន kd) → kd = b{មេរៀន}_{កម្រិត} */
-Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var o=G[l][v];if(o)G[l][v]=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x}})});
+Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 
 var LES=[
   ["ចំនួន",[[1,"ចំនួនសនិទាន"],[2,"ស្វ័យគុណ"],[3,"ទំហំសមាមាត្រ និងភាគរយ"],[4,"រង្វាស់រង្វាល់"]]],
