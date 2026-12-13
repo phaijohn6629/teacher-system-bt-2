@@ -75,9 +75,19 @@
 
 ## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
 
+### ✅ Exam by sub-point, Phase D2c (final): grade 7, all 22 lessons mapped — **grades 7–12 are 100% mapped by lesson** (2026-12-13, committed) — `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v313
+- All 264 grade 7 forms in `practice7.js` are listed once; none left unmapped. No generator, rules, print CSS or exam preset change. A new grade 7 form needs a row in `ptmap.js`.
+- 86 leaf points have no forms (`EMPTY7` in `tests/examsub.js`); their checkboxes are disabled. Many are definition / construction points (e.g. lesson 14: 1–3, 5, 6, 8, 9; lesson 15: polygons, quadrilaterals, rectangle, square).
+- Judgement calls: lesson 1 mixed operations with powers (`s7_pw`, `s7_frc`) sit under 6, not 8.1 · complement / supplement / vertical angles under 13·4.1 «មុំផ្គុំ» · speed forms (`s7_v`, `s7_dt`) under 7·2.
+- Tests `bad 0`; no browser test.
+
+### ✅ Exam by sub-point, Phase D2b: grade 8, all 19 lessons mapped + grade 10 lesson 94 rewritten (committed `3eea458`, pushed) — `ptmap.js`, `practice10.js`, `exam.js`, tests, `sw.js` v312
+- `ptmap.js` covers grade 8; 11 forms have no curriculum point (closed lists in `tests/practice.js`, lessons 15, 17, 18). Empty leaf points = `EMPTY8` in `tests/examsub.js`.
+- Lesson 94 forms are now true homothety (the circle-inversion mismatch noted under D2a is fixed).
+
 ### 🚧 Exam by sub-point, Phase D2a: grade 10, all 26 lessons mapped (2026-12-12, committed) — `ptmap.js`, `expaper.js`, `practice9.js`, `practice.html`, `tests/examsub.js`, `tests/practice.js`, `tests/analysis.js`, `sw.js` v311
 - Lessons 41–94 (17) added: 197 of their 204 forms mapped. 7 left unmapped (closed list in `tests/practice.js`): right-triangle applications `b52_1 b52_2 s10_dep s10_hyp s10_ramp s10_shadow`, and `s10_rng` (range).
-- **Known mismatch:** all 12 lesson 94 forms (`b94_*`, `s10_inv*`) are circle inversion (`OA·OA'=r²`), but «ការបំប្លែងចាំង» is homothety (as in `lp10n.js`). Mapped under 94·1 for now; the generators need rewriting.
+- **Known mismatch (fixed in D2b):** all 12 lesson 94 forms (`b94_*`, `s10_inv*`) are circle inversion (`OA·OA'=r²`), but «ការបំប្លែងចាំង» is homothety (as in `lp10n.js`). Mapped under 94·1 for now; the generators need rewriting.
 - 31 leaf points in lessons 41–94 have no forms (`EMPTY10` in `tests/examsub.js`).
 - `TX()` (`expaper.js`) turns `<br>` in question text into a line break (old saved exams); `practice9.js` now uses `\n`, and `.hub-xq` is `pre-line`.
 - Tests `bad 0`; no browser test.

@@ -182,7 +182,8 @@ eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1","table not loaded
 load("ptmap.js");
 eq(A.practiceUrl(10,11,"fail",3),"practice.html#g=10&l=11&v=1&p=3","mapped sub-topic → &p=");
 eq(A.practiceUrl(10,11,"review",0),"practice.html#g=10&l=11&v=5","no sub-topic → whole lesson");
-eq(A.practiceUrl(7,1,"fail",1),"practice.html#g=7&l=1&v=1","unmapped lesson → whole lesson");
+eq(A.practiceUrl(7,1,"fail",6),"practice.html#g=7&l=1&v=1&p=6","grade 7 mapped point → &p=");
+eq(A.practiceUrl(7,1,"fail",1),"practice.html#g=7&l=1&v=1","grade 7 point without forms → whole lesson");
 eq(A.practiceUrl(8,1,"fail",1),"practice.html#g=8&l=1&v=1&p=1","grade 8 mapped point → &p=");
 eq(A.practiceUrl(11,81,"fail",1),"practice.html#g=11&l=81&v=1&p=1","grade 11 lesson 81 is mapped → &p=");
 eq(A.practiceUrl(11,22,"fail",4),"practice.html#g=11&l=22&v=1&p=4","grade 11 mapped point → &p=");
@@ -199,9 +200,9 @@ Object.keys(PTMAP.T).forEach(function(key){
 });
 this.document={getElementById:function(){return null},addEventListener:function(){}};
 this.localStorage={getItem:function(){return null},setItem:function(){}};this.location={hash:"",search:""};this.addEventListener=function(){};this.setInterval=function(){};
-load("practice.js");load("practice11.js");load("practice10.js");load("practice9.js");load("practice8.js");
+load("practice.js");load("practice11.js");load("practice10.js");load("practice9.js");load("practice8.js");load("practice7.js");
 /* ចំណុចកម្រិតទី១ ដែលមិនទាន់មានទម្រង់ → ទាំងមេរៀន (បញ្ជីបិទ) */
-var NOF=["9|5|1","10|41|1","10|42|3","10|51|5","10|61|3","10|61|4","10|62|2","10|62|5","10|71|1","10|82|1","10|92|3","10|93|3","8|4|2","8|6|6","8|7|1","8|7|3","8|12|3","8|12|4","8|14|2","8|17|2","8|17|3","8|18|1","8|18|2","8|19|1","12|11|1","12|23|3"];
+var NOF=["7|1|1","7|1|2","7|1|3","7|1|4","7|1|7","7|1|8","7|2|3","7|3|1","7|3|3","7|4|2","7|5|7","7|6|1","7|9|1","7|9|2","7|11|3","7|13|1","7|13|2","7|14|1","7|14|2","7|14|3","7|14|5","7|14|6","7|14|8","7|14|9","7|15|1","7|15|3","7|15|4","7|15|5","7|17|1","7|18|1","7|20|1","7|20|2","7|20|5","7|21|2","9|5|1","10|41|1","10|42|3","10|51|5","10|61|3","10|61|4","10|62|2","10|62|5","10|71|1","10|82|1","10|92|3","10|93|3","8|4|2","8|6|6","8|7|1","8|7|3","8|12|3","8|12|4","8|14|2","8|17|2","8|17|3","8|18|1","8|18|2","8|19|1","12|11|1","12|23|3"];
 Object.keys(PTMAP.T).forEach(function(key){
   var g=+key.split("|")[0],l=+key.split("|")[1],GL=PRACT.GR[g].G[l];
   top1(key).forEach(function(r){
