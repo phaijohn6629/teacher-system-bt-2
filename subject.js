@@ -54,6 +54,42 @@ function myDeptRole(){return typeof who!=="undefined"&&who&&who.role!=="monitor"
 function canDept(tid){return isAdm()||(myDeptRole()!=="teacher"&&subjOf(tid)===mySj())}
 /* ព័ត៌មានគ្រូ (ប្រវត្តិរូប)៖ Admin · ប្រធាន នៃមុខវិជ្ជាដដែល · មិនរួមគណនី Login */
 function canHead(tid){return isAdm()||(myDeptRole()==="subject_head"&&subjOf(tid)===mySj())}
+/* កម្មវិធីសិក្សាមុខវិជ្ជាក្រៅគណិត (qbls) កែបាន៖ Admin · ប្រធាន · អនុប្រធាន នៃមុខវិជ្ជានោះ (rules៖ sylLead) */
+function canSyl(sj){return sj!=="math"&&(isAdm()||(myDeptRole()!=="teacher"&&mySj()===sj))}
+
+/* ---------- 📋 នាំចូលកម្មវិធីសិក្សា · «ថ្នាក់ | ជំពូក | មេរៀន | ចំណងជើងរង» (សុទ្ធ · tests/subject.js) ----------
+   qbls.ls = {លេខ:{n:មេរៀន,c:ជំពូក,s:[ចំណងជើងរង]}} · q.pt = ទីតាំងក្នុង s (ពី ១) → បន្ថែមតែនៅចុង មិនតម្រៀបឡើងវិញ
+   គ្មានថ្នាក់ក្នុងបន្ទាត់ → ថ្នាក់ដែលកំពុងជ្រើស (def) · ២ ផ្នែក = ថ្នាក់|មេរៀន ឬ ជំពូក|មេរៀន · ៣ = ថ្នាក់|ជំពូក|មេរៀន ឬ ជំពូក|មេរៀន|ចំណងជើងរង */
+function sylTxt(s){return String(s||"").replace(/[​‌‍﻿]/g,"").replace(/\s+/g," ").trim()}
+function sylKey(s){return sylTxt(s).normalize("NFC").replace(/ /g,"").toLowerCase()}
+function sylParse(text,def){
+  var rows=[],errs=[];
+  String(text||"").split("\n").forEach(function(line,i){
+    var p=line.split("|").map(sylTxt);
+    if(!p.join("")||p[0]==="ថ្នាក់")return;   /* ទទេ · ក្បាលតារាង */
+    var num=p[0].replace(/[០-៩]/g,function(d){return d.charCodeAt(0)-6112}),m=/^(?:ថ្នាក់ ?(?:ទី)? ?|grade ?)?(\d+)$/i.exec(num),g=+def||0;
+    if(m&&p.length>1){g=+m[1];p.shift();if(p.length===1)p.unshift("")}else if(p.length<3){while(p.length<2)p.unshift("");}
+    var c=(p[0]||"").slice(0,150),n=(p[1]||"").slice(0,150),s=(p[2]||"").slice(0,150);
+    var why=p.length>3?"ច្រើនជាង ៤ ផ្នែក":!(g>=7&&g<=12)?"ថ្នាក់ត្រូវនៅចន្លោះ ៧–១២":!n?"គ្មានឈ្មោះមេរៀន":"";
+    if(why)errs.push({line:i+1,why:why});else rows.push({g:g,c:c,n:n,s:s});
+  });
+  return{rows:rows,errs:errs};
+}
+/* បញ្ចូល rows (ថ្នាក់តែមួយ) ទៅ ls · មិនកែវត្ថុដើម · រំលងស្ទួន → {ls, lessons, subs, dup} */
+function sylMerge(ls,rows){
+  var m={},out={ls:m,lessons:0,subs:0,dup:0},top=0;
+  Object.keys(ls||{}).forEach(function(k){var x=ls[k];m[k]={n:x.n||"",c:x.c||""};if(x.s)m[k].s=x.s.slice();top=Math.max(top,+k)});
+  rows.forEach(function(r){
+    var same=Object.keys(m).filter(function(k){return sylKey(m[k].n)===sylKey(r.n)}),
+      k=same.filter(function(k){return sylKey(m[k].c)===sylKey(r.c)})[0]||(!r.c&&same.length===1?same[0]:"");
+    var made=!k;if(made){k=String(++top);m[k]={n:r.n,c:r.c};out.lessons++}
+    if(!r.s){if(!made)out.dup++;return}
+    var x=m[k],S=x.s||(x.s=[]);
+    if(S.some(function(t){return sylKey(t)===sylKey(r.s)}))out.dup++;else{S.push(r.s);out.subs++}
+  });
+  return out;
+}
+
 /* សម្រាប់ cfg/klead (Rules)៖ sc = ប្រធាន/អនុប្រធានក្រៅគណិត → គ្រូក្នុងមុខវិជ្ជា · hd = ប្រធានគ្រប់មុខវិជ្ជា → គ្រូក្នុងមុខវិជ្ជា (មិនរួម Admin) */
 function deptScopes(skip){
   var sc={},hd={};

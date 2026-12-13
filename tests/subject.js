@@ -93,4 +93,20 @@ form("khmer",[10,20,15,15,20,20],G0,{},false);ok(sjPanelSave()&&!("12" in SCFG.k
 sjLoaded=false;form("phys",[10,20,15,15,20,20],G0,{},false);ok(!sjPanelSave()&&!SCFG.phys,"no write before cloud load");
 adm=false;sjLoaded=true;form("khmer",W0,G0,{12:60},false);ok(!sjPanelSave()&&sjPanel()==="","non-admin blocked");
 ok(S.indexOf("sjPanelOpen()")>0&&M.indexOf("window.MSCFG=cfg")>0,"panel wiring");
+/* ---------- 📋 កម្មវិធីសិក្សា៖ សិទ្ធិ · ញែកបន្ទាត់ · រំលងស្ទួន ---------- */
+adm=false;who={id:"K3"};ok(!canSyl("khmer"),"member read-only");
+who={id:"K1",rl:"ប្រធាន"};ok(canSyl("khmer")&&!canSyl("phys")&&!canSyl("math"),"head own subject only");
+who={id:"K2",rl:"អនុ\u200bប្រធាន"};ok(canSyl("khmer"),"deputy");
+who={id:"M1",rl:"ប្រធាន"};ok(!canSyl("math")&&!canSyl("khmer"),"math lead has no syllabus edit");
+adm=true;ok(canSyl("chem")&&!canSyl("math"),"admin, never math");
+var P=sylParse("ថ្នាក់ | ជំពូក | មេរៀន | ចំណងជើងរង\n10|C|L|S\nថ្នាក់ទី១១ | C | L\n12 | L\nC|L|S\nC|L\nL\n10||L|S\n6|C|L\n10|a|b|c|d\n10|C|",9);
+eq(P.rows.map(function(r){return[r.g,r.c,r.n,r.s].join("/")}),["10/C/L/S","11/C/L/","12//L/","9/C/L/S","9/C/L/","9//L/","10//L/S"],"parse shapes");
+eq(P.errs.map(function(e){return e.line}),[9,10,11],"bad lines");
+eq(sylParse("C|L",0).errs.length,1,"no grade selected");
+var old={"3":{n:"L",c:"C",s:["S"]}},M=sylMerge(old,sylParse("C|L|S\nC|L| s2\nC| l |s2\nL\nD|L\nC|N",9).rows);
+eq([M.lessons,M.subs,M.dup],[2,1,3],"merge counts");
+eq(M.ls["3"].s,["S","s2"],"sub-topics appended");eq([M.ls["4"],M.ls["5"]],[{n:"L",c:"D"},{n:"N",c:"C"}],"new lessons");
+eq(old["3"].s,["S"],"input untouched");
+ok(R.indexOf("isAdmin() || sylLead(request.resource.data.sj)")>0&&/function sylLead[\s\S]{0,200}'sc'/.test(R),"rules limit syllabus writes to leads");
+
 print("subject: checks "+n+" bad "+bad);

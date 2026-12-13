@@ -32,7 +32,7 @@ function qCol(){return isMath()?"qbq":"qbs"}
 function iCol(){return isMath()?"qimg":"qbsimg"}
 function tsj(t){return sjKey(t.sj)}   /* តេស្តគ្មាន sj = គណិតវិទ្យា */
 function lsMap(d){
-  var LS={},ch=[];Object.keys(d||{}).sort(function(a,b){return a-b}).forEach(function(k){var x=d[k]||{},c=x.c||"";if(c&&ch.indexOf(c)<0)ch.push(c);LS[k]=[x.n||"",0,"",c?ch.indexOf(c)+1:0,c,+k]});
+  var LS={},ch=[];Object.keys(d||{}).sort(function(a,b){return a-b}).forEach(function(k){var x=d[k]||{},c=x.c||"";if(c&&ch.indexOf(c)<0)ch.push(c);LS[k]=[x.n||"",0,"",c?ch.indexOf(c)+1:0,c,+k,x.s||[]]});
   return LS;
 }
 function cur(g){return isMath()?window.CUR&&window.CUR[g]:{LS:lsMap(LSD&&LSD[g]),W:[]}}
@@ -62,30 +62,53 @@ function lsSave(g,fn){
     if(d.exists())tx.update(ref,u);else tx.set(ref,Object.assign({sj:s,g:g},u));
   })}).then(function(){if(s===curSj){(LSD=LSD||{})[g]=out;PTC={}}},function(e){alert("មិនអាចរក្សាទុកមេរៀនបានទេ · "+qErr(e));throw e});
 }
+function sylCan(){return canSyl(qsj())}
+/* 📋 នាំចូលកម្មវិធីសិក្សា (Admin · ប្រធាន · អនុប្រធាន) */
 function lsDlg(){
-  var g=fG;if(!g){alert("សូមជ្រើសថ្នាក់ជាមុន");return}
+  if(!sylCan())return;
   var d=$("qzLs");if(!d){d=document.createElement("dialog");d.id="qzLs";d.className="wide";document.body.appendChild(d)}
-  d.innerHTML="<div class=dlgb><h2 style='margin:0 0 6px'>＋ បន្ថែមមេរៀន · "+esc(sjName(qsj()))+" · ថ្នាក់ទី"+kn(g)+"</h2><p class=note>មួយបន្ទាត់ = មួយមេរៀន · បើមានជំពូក សរសេរ <code>ឈ្មោះជំពូក | ឈ្មោះមេរៀន</code></p><textarea id=lsT rows=8></textarea></div>"+
+  d.innerHTML="<div class=dlgb><h2 style='margin:0 0 6px'>📋 នាំចូលកម្មវិធីសិក្សា · "+esc(sjName(qsj()))+"</h2><p class=note>មួយបន្ទាត់៖ <code>ថ្នាក់ | ជំពូក | មេរៀន | ចំណងជើងរង</code><br>"+
+    "៣ ផ្នែក = <code>ថ្នាក់ | ជំពូក | មេរៀន</code> · ២ ផ្នែក = <code>ថ្នាក់ | មេរៀន</code> · គ្មានថ្នាក់ = "+(fG?"ថ្នាក់ទី"+kn(fG):"ត្រូវជ្រើសថ្នាក់ជាមុន")+" · ស្ទួននឹងត្រូវរំលង</p>"+
+    "<textarea id=lsT rows=12 placeholder='10 | ជំពូកទី១ ឈ្មោះ | មេរៀនទី១ ឈ្មោះ | ចំណងជើងរង'></textarea><p class=note id=lsP></p></div>"+
     "<div class=dlgf><button type=button id=lsX>បោះបង់</button><button type=button class=primary id=lsOK>💾 រក្សាទុក</button></div>";
+  function info(){
+    var P=sylParse($("lsT").value,fG);
+    $("lsP").textContent=$("lsT").value.trim()?"បន្ទាត់ត្រឹមត្រូវ "+kn(P.rows.length)+(P.errs.length?" · ⚠️ "+P.errs.slice(0,5).map(function(e){return"បន្ទាត់ "+kn(e.line)+"៖ "+e.why}).join(" · ")+(P.errs.length>5?" …":""):""):"";
+    return P;
+  }
+  $("lsT").oninput=info;
   $("lsX").onclick=function(){d.close()};
   $("lsOK").onclick=function(){
-    var L=$("lsT").value.split("\n").map(function(x){var p=x.split("|"),n=p.pop().trim();return{n:n.slice(0,150),c:p.join("|").trim().slice(0,150)}}).filter(function(x){return x.n});
-    if(!L.length){alert("សូមសរសេរឈ្មោះមេរៀនយ៉ាងតិចមួយ");return}
-    if(L.length>100){alert("អតិបរមា ១០០ មេរៀន ក្នុងមួយដង");return}
+    var P=info();
+    if(P.errs.length){alert("សូមកែបន្ទាត់ដែលខុសជាមុន");return}
+    if(!P.rows.length){alert("សូមសរសេរមេរៀនយ៉ាងតិចមួយ");return}
+    if(P.rows.length>600){alert("អតិបរមា ៦០០ បន្ទាត់ ក្នុងមួយដង");return}
     var b=$("lsOK");b.disabled=true;
-    lsSave(g,function(m){var top=Math.max.apply(null,[0].concat(Object.keys(m).map(Number)));L.forEach(function(x){m[++top]=x})})
-      .then(function(){d.close();renderQuiz();notify("បានបន្ថែមមេរៀន "+kn(L.length))},function(){b.disabled=false});
+    var by={},sum={lessons:0,subs:0,dup:0};P.rows.forEach(function(r){(by[r.g]=by[r.g]||[]).push(r)});
+    Object.keys(by).reduce(function(p,g){return p.then(function(){var res;
+      return lsSave(+g,function(m){res=sylMerge(m,by[g]);Object.assign(m,res.ls)}).then(function(){for(var k in sum)sum[k]+=res[k]});
+    })},Promise.resolve()).then(function(){d.close();renderQuiz();notify("មេរៀនថ្មី "+kn(sum.lessons)+" · ចំណងជើងរង "+kn(sum.subs)+" · រំលងស្ទួន "+kn(sum.dup))},function(){b.disabled=false;renderQuiz()});
   };
   d.showModal();
 }
+/* ✏️ ចំណងជើងរង · លុប = ទុកកន្លែងទទេ (q.pt របស់លំហាត់ផ្សេងមិនរំកិល) */
+function subRename(){
+  var g=fG,ls=fL,i=fP-1,x=LSD&&LSD[g]&&LSD[g][ls];if(!sylCan()||!x||!(x.s||[])[i])return;
+  var n=prompt("ចំណងជើងរង (ទុកទទេ = លុប)",x.s[i]);if(n===null)return;n=sylTxt(n).slice(0,150);
+  if(!n){
+    if(allQ().some(function(q){return q.g===g&&String(q.ls)===String(ls)&&+q.pt===i+1})){alert("ចំណងជើងរងនេះមានលំហាត់ · សូមលុប ឬផ្លាស់លំហាត់ចេញសិន");return}
+    if(!confirm("លុប «"+x.s[i]+"»?"))return;
+  }
+  lsSave(g,function(m){var y=Object.assign({},m[ls]),S=(y.s||[]).slice();S[i]=n;y.s=S;m[ls]=y}).then(function(){if(!n)fP=-1;renderQuiz()},function(){});
+}
 function lsRename(){
-  var g=fG,ls=fL,x=LSD&&LSD[g]&&LSD[g][ls];if(!x)return;
+  var g=fG,ls=fL,x=LSD&&LSD[g]&&LSD[g][ls];if(!sylCan()||!x)return;
   var n=prompt("ឈ្មោះមេរៀន (ទុកទទេ = លុបមេរៀន)",x.n);if(n===null)return;n=n.trim().slice(0,150);
   if(!n){
     if(allQ().some(function(q){return q.g===g&&String(q.ls)===String(ls)})){alert("មេរៀននេះមានលំហាត់ · សូមលុប ឬផ្លាស់លំហាត់ចេញសិន");return}
     if(!confirm("លុបមេរៀន «"+x.n+"»?"))return;
   }
-  lsSave(g,function(m){if(!n)delete m[ls];else m[ls]={n:n,c:(m[ls]||x).c||""}}).then(function(){if(!n)fL="";renderQuiz()},function(){});
+  lsSave(g,function(m){if(!n)delete m[ls];else m[ls]=Object.assign({},m[ls]||x,{n:n})}).then(function(){if(!n)fL="";renderQuiz()},function(){});
 }
 
 /* ---------- ជំនួយ ---------- */
@@ -277,6 +300,7 @@ var PTC={};
 function ptsOf(g,ls){
   var k=g+"|"+ls;if(PTC[k])return PTC[k];
   var C=cur(g),o=[],seen={};if(!C)return o;
+  if(!isMath()){((C.LS[ls]||[])[6]||[]).forEach(function(t,i){if(t)o.push([i+1,t])});return PTC[k]=o}   /* ចំណងជើងរងពី qbls */
   (C.W||[]).forEach(function(w){(w.x||[]).forEach(function(s){if(s.t!=="L"||+s.n!==+ls)return;
     (s.s||[]).forEach(function(t){var m=/^\s*(\d+)\s*[.)]\s*(.+)$/.exec(t);if(m&&!seen[m[1]]){seen[m[1]]=1;o.push([+m[1],m[2].trim()])}})})});
   o.sort(function(a,b){return a[0]-b[0]});return PTC[k]=o;
@@ -329,7 +353,7 @@ function editMany(L,fn){var by={};L.forEach(function(x){var nq=Object.assign({},
 function bankIdx(){
   if(!fG)return"<div class=qz-gidx>"+grades().map(function(g){return"<button type=button data-qa=g data-g="+g+">ថ្នាក់ទី"+kn(g)+"</button>"}).join("")+"</div><p class=note>ជ្រើសថ្នាក់ ដើម្បីមើលមេរៀន និងចំនួនលំហាត់។</p>";
   var C=cur(fG);if(!C)return"<p class=note>ថ្នាក់នេះមិនទាន់មានកម្មវិធីសិក្សា។</p>";
-  if(!isMath()&&!lsOf(fG).length)return"<p class=note>📭 "+esc(sjName(qsj()))+" · ថ្នាក់ទី"+kn(fG)+" មិនទាន់មានមេរៀន និងលំហាត់ទេ។ ចុច «＋ មេរៀន» ដើម្បីចាប់ផ្ដើម រួចបន្ថែម ឬនាំចូលលំហាត់។</p>";
+  if(!isMath()&&!lsOf(fG).length)return"<p class=note>📭 "+esc(sjName(qsj()))+" · ថ្នាក់ទី"+kn(fG)+" មិនទាន់មានមេរៀន និងលំហាត់ទេ។ "+(sylCan()?"ចុច «📋 នាំចូលកម្មវិធីសិក្សា» ដើម្បីចាប់ផ្ដើម។":"សូមប្រធាន ឬអនុប្រធានក្រុមបញ្ចូលកម្មវិធីសិក្សាជាមុន។")+"</p>";
   if(!CNT[fG])loadCnt(fG);
   var wait=CNT[fG]&&!CNT[fG].ok&&!CNT[fG].fail,fail=CNT[fG]&&CNT[fG].fail,grp={},order=[],tot=0;
   lsOf(fG).forEach(function(n){var l=C.LS[n],k=chKey(l);if(!grp[k]){grp[k]=[];order.push(k)}grp[k].push(n)});
@@ -351,7 +375,7 @@ function renderBank(){
     "<label>កម្រិត៖</label><select id=qfV><option value=0>ទាំងអស់</option>"+[1,2,3].map(function(v){return"<option value="+v+(v===fV?" selected":"")+">"+LV[v]+"</option>"}).join("")+"</select>"+
     (pts.length?"<label>ចំណុច៖</label><select id=qfP style='max-width:280px'><option value=-1>ទាំងអស់</option>"+pts.map(function(x){return"<option value="+x[0]+(fP===x[0]?" selected":"")+">"+kn(x[0])+". "+esc(x[1])+" ("+kn(pc[x[0]]||0)+")</option>"}).join("")+"<option value=0"+(fP===0?" selected":"")+">⚠️ មិនទាន់កំណត់ចំណុច ("+kn(pc[0]||0)+")</option></select>":"")+
     "<label style='display:flex;gap:6px;align-items:center'><input type=checkbox id=qfM "+(mine?"checked":"")+" style='width:auto;margin:0'> តែរបស់ខ្ញុំ</label>"+
-    (!isMath()&&fG?"<button type=button data-qa=lsadd>＋ មេរៀន</button>"+(fL?"<button type=button data-qa=lsren>✏️ ឈ្មោះមេរៀន</button>":""):"")+
+    (sylCan()?"<button type=button data-qa=lsadd>📋 នាំចូលកម្មវិធីសិក្សា</button>"+(fG&&fL?"<button type=button data-qa=lsren>✏️ ឈ្មោះមេរៀន</button>"+(fP>0?"<button type=button data-qa=subren>✏️ ចំណងជើងរង</button>":""):""):"")+
     "<button type=button class=primary data-qa=new>＋ បន្ថែមលំហាត់</button><button type=button data-qa=tex>📥 នាំចូលពី LaTeX (.tex)</button>"+(isAdm()&&isMath()&&!legDone()?"<button type=button data-qa=qbdone title='ពិនិត្យថា qb/ ចាស់ផ្ទេររួច រួចបង្កើត cfg/qbdone (បញ្ឈប់ការស្កេន qb/ គ្រប់ Session)'>✔ បញ្ចប់ការផ្ទេរលំហាត់ចាស់</button>":"")+"</div>"+
     (qbErr?"<p class=cxwarn>⚠️ "+esc(qbErr)+" <button type=button data-qa=reload>🔄 ផ្ទុកម្ដងទៀត</button></p>":"");
   /* មិនទាន់ជ្រើសមេរៀន → បង្ហាញតែចំនួនលំហាត់តាមមេរៀន (មិនទាញខ្លឹមសារ ដើម្បីសន្សំការអាន) */
@@ -385,7 +409,7 @@ function autoDlg(){
   var list=allQ().filter(function(q){return q.g===g&&String(q.ls)===String(ls)&&!(+q.pt)&&(q.by===who.id||isAdm())});
   if(!list.length){notify("គ្មានលំហាត់មិនទាន់កំណត់ចំណុចទេ");return}
   var S={},onlyU=false,C={h:"🟢",m:"🟡",l:"🟠",n:"⚪"};
-  list.forEach(function(q){var r=window.PTAUTO?PTAUTO.guess(q,pts,key):null;S[q.by+"|"+q.id]={q:q,pt:r?r.pt:0,c:r?r.conf:"n"}});
+  list.forEach(function(q){var r=window.PTAUTO?PTAUTO.guess(q,pts,isMath()?key:qsj()+"|"+key):null;S[q.by+"|"+q.id]={q:q,pt:r?r.pt:0,c:r?r.conf:"n"}});
   var d=$("qzAuto");if(!d){d=document.createElement("dialog");d.id="qzAuto";d.className="wide";document.body.appendChild(d)}
   function sum(){var c={},n0=0;Object.keys(S).forEach(function(k){var p=S[k].pt;if(p)c[p]=(c[p]||0)+1;else n0++});
     return pts.map(function(x){return"<span class=pa-s>"+kn(x[0])+". "+esc(x[1])+" <b>"+kn(c[x[0]]||0)+"</b></span>"}).join("")+(n0?"<span class='pa-s pa-s0'>⚪ មិនទាន់ជ្រើស <b>"+kn(n0)+"</b></span>":"")}
@@ -591,7 +615,7 @@ function texPreview(Q,fname){
   function curPts(){var G=$("txG")?+$("txG").value:g,L=$("txL")?+$("txL").value:+fL;return L?ptsOf(G,L):[]}
   function ptSel(){var pts=curPts();return pts.length?"<label>ចំណុច (សម្រាប់លំហាត់ទាំងអស់)</label><select id=txP><option value=0>— មិនកំណត់ (ទាំងមេរៀន) —</option>"+pts.map(function(x){return"<option value="+x[0]+(x[0]===P0?" selected":"")+">"+kn(x[0])+". "+esc(x[1])+"</option>"}).join("")+"<option value=-2>🤖 ស្វ័យប្រវត្តិ (ប្រព័ន្ធទាយតាមខ្លឹមសារ · ពិនិត្យម្ដងមួយៗខាងក្រោម)</option></select>":""}
   function ptAll(v){var pts=curPts(),G=$("txG")?+$("txG").value:g,L=$("txL")?+$("txL").value:0;
-    Q.forEach(function(q){if(v===-2){var r=window.PTAUTO&&pts.length?PTAUTO.guess(q,pts,G+"|"+L):null;q.pt=r?r.pt:0}else q.pt=v})}
+    Q.forEach(function(q){if(v===-2){var r=window.PTAUTO&&pts.length?PTAUTO.guess(q,pts,isMath()?G+"|"+L:qsj()+"|"+G+"|"+L):null;q.pt=r?r.pt:0}else q.pt=v})}
   function body(){
     var pts=curPts();
     var miss=Q.filter(function(q){return q.t==="mc"?q.a<0:!q.a}).length;
@@ -1359,7 +1383,7 @@ $("qzBody").addEventListener("click",function(e){
     b.disabled=true;Promise.all(L.map(function(x){return resetSt(t,x.sid).then(function(){return 0},function(){return 1})})).then(function(r){var bad=r.reduce(function(p,q){return p+q},0);b.disabled=false;notify(bad?"✅ "+kn(L.length-bad)+" នាក់ · ⚠️ បរាជ័យ "+kn(bad):"✅ អនុញ្ញាតឱ្យ "+kn(L.length)+" នាក់ធ្វើម្ដងទៀតបាន")});return}
   if(/^pc/.test(a)){pcAct(a);return}
   if(a==="qbdone"){qbDoneNow();return}
-  if(a==="reload"){Object.keys(qkU).forEach(function(k){try{qkU[k]()}catch(x){}});try{localStorage.removeItem("qbLegDone")}catch(x){}qbErr="";qkP={};qkU={};CNT={};legP=null;LSD=null;lsdP=null;[7,8,9,10,11,12].forEach(function(g){try{localStorage.removeItem(cntKey(g))}catch(e){}});renderQuiz();return}
+  if(a==="reload"){Object.keys(qkU).forEach(function(k){try{qkU[k]()}catch(x){}});try{localStorage.removeItem("qbLegDone")}catch(x){}qbErr="";qkP={};qkU={};CNT={};legP=null;LSD=null;lsdP=null;PTC={};[7,8,9,10,11,12].forEach(function(g){try{localStorage.removeItem(cntKey(g))}catch(e){}});renderQuiz();return}
   if(a==="sdel"){var L=selQ();if(!L.length)return;if(!confirm("លុបលំហាត់ "+kn(L.length)+" ដែលបានជ្រើស?\n\n⚠️ លុបហើយមិនអាចយកមកវិញបានទេ"))return;
     b.disabled=true;b.textContent="កំពុងលុប…";delMany(L).then(function(){SEL={};renderBank();notify("🗑️ បានលុប "+kn(L.length)+" លំហាត់")},function(){renderBank()});return}
   if(a==="ls"){fL=b.dataset.ls;fP=-1;qbShow=QB_PAGE;renderQuiz();window.scrollTo(0,0);return}
@@ -1367,10 +1391,11 @@ $("qzBody").addEventListener("click",function(e){
   if(a==="more"){qbShow+=QB_PAGE;var y=window.scrollY;renderBank();window.scrollTo(0,y);return}
   if(a==="auto"){autoDlg();return}
   if(a==="goexam"){var sb=$("qzSeg").querySelector("[data-qv=exam]");if(sb)sb.click();return}
-  if(a==="new"){if(!hasLs())alert("សូមបន្ថែមមេរៀនជាមុន (＋ មេរៀន)");else qDialog()}
-  else if(a==="tex"){if(!hasLs())alert("សូមបន្ថែមមេរៀនជាមុន (＋ មេរៀន)");else texImport()}
+  if(a==="new"){if(!hasLs())alert("មិនទាន់មានមេរៀន (ប្រធាន/អនុប្រធានក្រុមជាអ្នកបញ្ចូល)");else qDialog()}
+  else if(a==="tex"){if(!hasLs())alert("មិនទាន់មានមេរៀន (ប្រធាន/អនុប្រធានក្រុមជាអ្នកបញ្ចូល)");else texImport()}
   else if(a==="lsadd")lsDlg();
   else if(a==="lsren")lsRename();
+  else if(a==="subren")subRename();
   else if(a==="shuffle"){mk.title=($("qmTi")||{}).value||mk.title;mk.dur=+(($("qmD")||{}).value)||mk.dur;doShuffle()}
   else if(a==="open")openTest();
   else if(a==="back"){curTest=null;watchSubs(null);loadTests().then(renderRes)}

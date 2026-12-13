@@ -75,6 +75,10 @@
 
 ## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v318`, `script.js?v=354`)
 
+### ✅ Non-Math syllabus: bulk paste + sub-topics (2026-12-13, **not committed**; `firestore.rules` **must be republished**) — `quiz.js?v=75`, `subject.js?v=8`, rules, `tests/subject.js`, `sw.js` v322
+- `qbls.ls[n]={n,c,s:[sub-topics]}`; `q.pt` = 1-based index in `s`, so never reorder or splice `s` (delete = empty slot).
+- «📋 នាំចូលកម្មវិធីសិក្សា»: `ថ្នាក់ | ជំពូក | មេរៀន | ចំណងជើងរង` (`sylParse`/`sylMerge`, duplicates skipped). Edit = Admin/ប្រធាន/អនុប្រធាន (`canSyl`; rules `sylLead` via `cfg/klead.sc`). Math unchanged. No browser test.
+
 ### ✅ Quiz / question bank isolated per subject (2026-12-13, **not committed**; `firestore.rules` **must be published**, then Admin opens the app once) — `quiz.js`, `subject.js`, rules, `script.js`, `storeadm.js`, `sw.js` v321
 - Math = `qbq`/`qimg` + `CUR` (unchanged). Other subjects = `qbs`/`qbsimg` (field `sj`) and teacher-defined lessons `qbls/{sj}_{grade}` = `{sj,g,ls:{n:{n,c}}}` (no sub-points). Tests carry `sj` (none = math). Quiz subject = `viewSj()` for Admin, else own.
 - p17 is now open to non-Math teachers; «ប្រឡងបើក» and «កំណត់ត្រាហ្វឹកហាត់» tabs are Math-only (UI). Rules use `cfg/klead.sj` = `{teacherId:sj}` written by `syncKLead`.

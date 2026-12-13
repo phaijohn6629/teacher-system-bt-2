@@ -367,9 +367,13 @@ service cloud.firestore {
     // ===================== 📚 ធនាគារលំហាត់មុខវិជ្ជាក្រៅគណិតវិទ្យា (field sj) =====================
     // គ្រូ/ប្រធាន សរសេរបានតែមុខវិជ្ជាខ្លួន · Admin គ្រប់មុខវិជ្ជា · គណិតវិទ្យានៅ qbq/qimg ដដែល
     function mySj(s) { return active() && s == subjectOf(myId()); }
+    // កម្មវិធីសិក្សា (ជំពូក · មេរៀន · ចំណងជើងរង)៖ សរសេរតែ Admin · ប្រធាន · អនុប្រធាន (cfg/klead.sc) · សមាជិកអានតែប៉ុណ្ណោះ
+    function sylLead(s) {
+      return mySj(s) && myId() in get(/databases/$(database)/documents/cfg/klead).data.get('sc', {});
+    }
     match /qbls/{id} {
       allow read: if active();
-      allow create, update: if (isAdmin() || mySj(request.resource.data.sj))
+      allow create, update: if (isAdmin() || sylLead(request.resource.data.sj))
         && request.resource.data.sj != 'math'
         && id == request.resource.data.sj + '_' + string(request.resource.data.g)
         && request.resource.data.ls is map;
