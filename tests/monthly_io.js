@@ -2,7 +2,7 @@
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
 function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
 var window=this;window.window=this;
-load("stid.js");
+load("stid.js");load("subject.js");
 var els={};function $(i){return els[i]||(els[i]={addEventListener:function(){},style:{},dataset:{},querySelector:function(){return null},querySelectorAll:function(){return[]},innerHTML:""})}
 var rs={mx:{7:100,8:100,9:100,10:150,11:125,12:125},c:{},ms:{}},who={id:"T1"},data=[{id:"T1",name:"x"}],M=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
 function isAdm(){return false}function esc(s){return String(s)}function kn(s){return String(s)}function savR(){}function notify(){}function alert(){}

@@ -18,7 +18,7 @@ var DEF={w:{a:.15,t:.15,h:.15,b:.15,c:.2,o:.2},gr:[.9,.8,.7,.6,.5]};
 var OLDGR=[.904,.804,.704,.604,.504];
 function isOldGr(g){return g.length===5&&g.every(function(x,i){return Math.abs(x-OLDGR[i])<1e-9})}
 var COL=[["a","សកម្មភាព\nក្នុងថ្នាក់"],["t1","តេស្ត\nលើកទី១"],["t2","តេស្ត\nលើកទី២"],["h","ស្រាវជ្រាវ"],["b","សៀវភៅ\nកត់ត្រា"]];
-var SUBJ="គណិតវិទ្យា";   /* មុខវិជ្ជា (ពិន្ទុទាំងអស់ជាពិន្ទុគណិតវិទ្យា · មិនប៉ះការគណនា) */
+function subjTx(){return typeof sjName==="function"?sjName(viewSj()):"គណិតវិទ្យា"}   /* មុខវិជ្ជាដែលកំពុងមើល (មិនប៉ះការគណនា) */
 var mT="",mI=0,mM=(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)})();
 function cfg(){var m=rs.ms||{};return{w:Object.assign({},DEF.w,m.w||{}),gr:(m.gr&&m.gr.length===5&&!isOldGr(m.gr))?m.gr:DEF.gr}}
 function cls(){var cl=rs.c[mT]||[];if(mI>=cl.length)mI=0;return cl[mI]}
@@ -30,7 +30,7 @@ function r2(x){return Math.round(x*100)/100}
 function fmt(x){return x==null?"":String(r2(x))}
 /* អតិបរមានៃផ្នែកនីមួយៗ */
 function maxes(c){
-  var W=cfg().w,T=rs.mx[STID.grade(c.n)]||100;
+  var W=cfg().w,T=(typeof sjMx==="function"&&sjMx(STID.grade(c.n)))||rs.mx[STID.grade(c.n)]||100;
   return{T:T,a:T*W.a,t:T*W.t,h:T*W.h,b:T*W.b,c:T*W.c,o:T*W.o,act:T*(W.a+W.t+W.h+W.b)};
 }
 /* 📐 បំប្លែងសមាមាត្រ «ប្រឡងបិទ» ៖ ពិន្ទុចូលតារាង = (ពិន្ទុសិស្ស ÷ ពិន្ទុពេញនៃតេស្ត) × ពិន្ទុអតិបរមាជួរបិទតាមថ្នាក់ (maxes(c).c = rs.mx[ថ្នាក់] × W.c · ថ្នាក់ពី STID.grade("12NGS-B" ឬ "១២ B") = 12)
@@ -64,8 +64,9 @@ function gbadge(g){return g?"<span class='gr-badge gr-"+g+"'>"+g+"</span>":""}
 /* ---------- ផ្ទាំង ---------- */
 function renderMs(){
   if(!who)return;
-  if(!mT||!data.some(function(t){return t.id===mT}))mT=data.some(function(t){return t.id===who.id})?who.id:(data[0]&&data[0].id)||"";
-  $("msT").innerHTML=data.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===mT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  var P=peers();
+  if(!mT||!P.some(function(t){return t.id===mT}))mT=P.some(function(t){return t.id===who.id})?who.id:(P[0]&&P[0].id)||"";
+  $("msT").innerHTML=P.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===mT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   var cl=rs.c[mT]||[],c=cls(),ed=canE();
   $("msC").innerHTML=cl.length?cl.map(function(x,i){return"<option value="+i+(i===mI?" selected":"")+">"+esc(x.n)+" ("+x.st.length+" នាក់)</option>"}).join(""):"<option>— មិនទាន់មានថ្នាក់ —</option>";
   $("msM").value=mM;
@@ -104,11 +105,11 @@ function msHtml(c,ed){
         "<td class=ms-auto data-o=a>"+fmt(o.a)+"</td><td class=ms-auto data-o=t>"+fmt(o.t)+"</td><td class=ms-auto data-o=h>"+fmt(o.h)+"</td><td class=ms-auto data-o=b>"+fmt(o.b)+"</td><td class='ms-auto ms-b' data-o=act>"+fmt(o.act)+"</td>"+
         "<td class=ms-in><input data-r="+i+" data-mk=c value='"+esc(r.c==null?"":r.c)+"' inputmode=decimal "+(ed?"":"readonly")+(r.cs!=null&&r.c!=null&&+r.c===+r.cs?" class=ms-auto-in title='📝 ពីប្រឡងទម្រង់បិទ (កែបាន)'":"")+"></td><td class=ms-in><input data-r="+i+" data-mk=o value='"+esc(r.o==null?"":r.o)+"' inputmode=decimal "+(ed?"":"readonly")+"></td>"+
         "<td class=ms-b data-o=tot>"+fmt(o.tot)+"</td><td data-o=g>"+gbadge(o.g)+"</td><td class=ms-an data-an>"+anBtn(c,o,i)+"</td></tr>"}).join("")+"</tbody></table></div>";
-  return "<div class=ms-subj><b>📘 មុខវិជ្ជា៖ "+esc(SUBJ)+"</b> · ថ្នាក់ "+esc(c.n)+" · "+moTxt()+"</div>"+dupInfo(c)+testInfo(R,c)+h+summary(c)+settingsHtml();
+  return "<div class=ms-subj><b>📘 មុខវិជ្ជា៖ "+esc(subjTx())+"</b> · ថ្នាក់ "+esc(c.n)+" · "+moTxt()+"</div>"+dupInfo(c)+testInfo(R,c)+h+summary(c)+settingsHtml();
 }
 /* 🔍 តំណទៅផ្ទាំងវិភាគ (analysis.js) · តែសិស្សធ្លាក់ ឬមធ្យម (ក្រោម ៨០% ហើយពិន្ទុពេញលេញ) */
 function anBtn(c,o,i){
-  if(!window.ANX)return"";var X=maxes(c),b=ANX.band(o,X.T,X);
+  if(!window.ANX||(typeof viewSj==="function"&&viewSj()!=="math"))return"";var X=maxes(c),b=ANX.band(o,X.T,X);
   return b==="fail"||b==="avg"?"<button type=button class='ms-anb "+b+"' data-man="+i+" title='វិភាគការសិក្សា និងបំប៉នសិស្ស'>🔍 វិភាគ</button>":"";
 }
 function msMark(c){$("msBody")._h=msHtml(c,canE())}   /* បន្ទាប់ពីកែក្នុងកន្លែង (in-place) → កត់ត្រា HTML ថ្មី ដូច្នេះ Sync ពី Cloud មិនបង្កើតតារាងឡើងវិញ */
@@ -337,7 +338,7 @@ function settingsHtml(){
     "<div><b>ភាគរយនៃពិន្ទុអតិបរមា</b>"+L.map(function(x){return"<label class=ms-l><span>"+x[1]+"</span><input type=number step=1 min=0 max=100 data-mw="+x[0]+" value="+Math.round(W[x[0]]*1000)/10+" "+(adm?"":"disabled")+"> %</label>"}).join("")+
       "<p class="+(Math.abs(sum-1)<1e-6?"ms-ok":"qz-warn")+">ផលបូក "+Math.round(sum*1000)/10+"% "+(Math.abs(sum-1)<1e-6?"✔ ត្រឹមត្រូវ":"✘ ត្រូវស្មើ ១០០%")+"</p></div>"+
     "<div><b>កម្រិតនិទ្ទេស (% នៃពិន្ទុអតិបរមាសរុប)</b>"+"ABCDE".split("").map(function(g,i){return"<label class=ms-l><span>"+gbadge(g)+" ចាប់ពី</span><input type=number step=0.1 min=0 max=100 data-mg="+i+" value="+Math.round(C.gr[i]*1000)/10+" "+(adm?"":"disabled")+"> %</label>"}).join("")+
-      "<p class=note>F = ក្រោម E · ពិន្ទុអតិបរមាសរុបតាមថ្នាក់ កំណត់នៅផ្ទាំង «លទ្ធផលសិក្សា» → ⚙️ (ថ្នាក់ទី"+[7,8,9,10,11,12].map(function(g){return kn(g)+"="+kn(rs.mx[g]||100)}).join(" · ")+")</p></div></div></details>";
+      "<p class=note>F = ក្រោម E · ពិន្ទុអតិបរមាសរុបតាមថ្នាក់ កំណត់នៅផ្ទាំង «លទ្ធផលសិក្សា» → ⚙️ (ថ្នាក់ទី"+[7,8,9,10,11,12].map(function(g){return kn(g)+"="+kn((typeof sjMx==="function"&&sjMx(g))||rs.mx[g]||100)}).join(" · ")+")</p></div></div></details>";
 }
 /* គ្រូកំណត់ពិន្ទុពេញរួមនៃជួរ (v="" = ទុកទទេ)៖ ពិន្ទុវាយដោយដៃ (តេស្ត) និងពិន្ទុផ្សេង ប្រើតាមពិន្ទុពេញរួមថ្មី · ពិន្ទុពីតេស្ត រក្សាចំនួនលំហាត់របស់វា */
 function setFull(R,k,v){
@@ -582,7 +583,7 @@ function buildExport(c,stages){
     if(head.length-from>1)merges.push({s:{r:1,c:from},e:{r:1,c:head.length-1}});
   });
   if(all){merges.push({s:{r:1,c:head.length},e:{r:1,c:head.length+1}});grp.push("លទ្ធផល (គណនាស្វ័យប្រវត្តិ)","");head.push("សរុប/"+fmt(X.T),"និទ្ទេស");cols.push("tot","g")}
-  var title="ពិន្ទុប្រចាំខែ · មុខវិជ្ជា "+SUBJ+" · ថ្នាក់ "+c.n+" · "+moTxt()+" · "+tn(mT);
+  var title="ពិន្ទុប្រចាំខែ · មុខវិជ្ជា "+subjTx()+" · ថ្នាក់ "+c.n+" · "+moTxt()+" · "+tn(mT);
   var aoa=[[title],grp,head],meta=[["RMP",1],["class",c.n],["month",mM],["teacher",mT],["T",X.T]];
   c.st.forEach(function(s,i){
     var kk=key(s),r=(R.r||{})[kk]||{},o=calc(c,r,F),snap={v:{},calc:{}},row=[];
@@ -1024,7 +1025,7 @@ function targetHtml(c){
   var X=maxes(c);
   return"<form method=dialog class='dlgb cm-form'><h2 style='margin:0 0 6px'>📥 នាំចូលពិន្ទុ — ជ្រើសផ្នែកគោលដៅ</h2><p style='margin:0 0 8px'>ថ្នាក់ <b>"+esc(c.n)+"</b> · "+moTxt()+"</p><div class=ms-exm>"+
     ["a","h","b"].map(function(k){return"<button type=button data-tgt="+k+"><b>📥 "+SECT[k]+" (/"+fmt(X[k])+")</b><small>Excel ឬ CSV (ឧ. លទ្ធផលតេស្ត) · ពិន្ទុដើម ÷ ពិន្ទុពេញ × "+fmt(X[k])+" · សរសេរតែផ្នែកនេះ</small></button>"}).join("")+
-    "<button type=button data-tgt=prac><b>🏆 ពីការហ្វឹកហាត់</b><small>ពានរង្វាន់ពីតំណហ្វឹកហាត់ថ្នាក់ → សកម្មភាព · ស្រាវជ្រាវ · ឬសៀវភៅ · ពិន្ទុលើកទឹកចិត្តការចូលរួម</small></button>"+
+    (typeof viewSj==="function"&&viewSj()!=="math"?"":"<button type=button data-tgt=prac><b>🏆 ពីការហ្វឹកហាត់</b><small>ពានរង្វាន់ពីតំណហ្វឹកហាត់ថ្នាក់ → សកម្មភាព · ស្រាវជ្រាវ · ឬសៀវភៅ · ពិន្ទុលើកទឹកចិត្តការចូលរួម</small></button>")+
     "<button type=button data-tgt=full><b>📄 ទម្រង់ពេញ</b><small>ឯកសារ Excel ដែលនាំចេញពីផ្ទាំងនេះ ឬគំរូពិន្ទុប្រចាំខែ</small></button></div>"+
     "<div class=dlgf><button type=button data-x=cancel>បិទ</button></div></form>";
 }
@@ -1088,7 +1089,7 @@ var EXM=[["act",{act:1},"ពិន្ទុសកម្មភាព","សកម�
 var EXFN={act:"សកម្មភាព",c:"ប្រឡងបិទ",o:"ប្រឡងបើក"};
 function exportName(c,stages){
   var part=STG.every(function(S){return stages[S[0]]})?"":STG.filter(function(S){return stages[S[0]]}).map(function(S){return"-"+EXFN[S[0]]+stagePct(S[0])}).join("");
-  return"ពិន្ទុប្រចាំខែ-"+SUBJ+"-"+String(c.n).replace(/[\\\/:*?"<>|]/g,"-")+"-"+mM+part+".xlsx";
+  return"ពិន្ទុប្រចាំខែ-"+subjTx()+"-"+String(c.n).replace(/[\\\/:*?"<>|]/g,"-")+"-"+mM+part+".xlsx";
 }
 /* ---------- 🏫 ទម្រង់ App សាលា (studentGrade-*.xlsx) ----------
    សន្លឹកតែមួយ «Sheet1» · ក្បាលនៅជួរទី ១ · ៧ ជួរឈរថេរ · គ្មាន _RMP / ចំណងជើង · ពិន្ទុ = calc() (មិននាំចូលត្រឡប់ទេ)
@@ -1168,7 +1169,7 @@ function printHtml(c){
   var I=inf();
   return"<div class='pg msp'><div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
    "<div class=hl><div style='display:flex;align-items:center;gap:10px'><img src='"+LOGOBT()+"' class=logo style='border-radius:50%' alt=''><div><b>"+esc(I.school)+"</b><br>កម្មវិធីសាលារៀនជំនាន់ថ្មី</div></div><div style='text-align:right'>ឆ្នាំសិក្សា៖ <b>"+esc(I.year)+"</b></div></div>"+
-   "<h2 class=moul style='text-align:center;font-size:13pt;margin:4px 0 2px'>តារាងពិន្ទុប្រចាំខែ</h2><p style='text-align:center;margin:0 0 6px'>ថ្នាក់ <b>"+esc(c.n)+"</b> · មុខវិជ្ជា <b>"+esc(SUBJ)+"</b> · "+moTxt()+" · គ្រូ៖ <b>"+esc(tn(mT))+"</b></p>"+
+   "<h2 class=moul style='text-align:center;font-size:13pt;margin:4px 0 2px'>តារាងពិន្ទុប្រចាំខែ</h2><p style='text-align:center;margin:0 0 6px'>ថ្នាក់ <b>"+esc(c.n)+"</b> · មុខវិជ្ជា <b>"+esc(subjTx())+"</b> · "+moTxt()+" · គ្រូ៖ <b>"+esc(tn(mT))+"</b></p>"+
    printTable(c)+wpFoot(mT,tn(mT),"គ្រូបង្រៀន",true)+"</div>";
 }
 $("msPr").onclick=function(){

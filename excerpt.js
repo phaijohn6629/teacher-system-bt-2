@@ -17,7 +17,7 @@ function cxKey(){return cxT+"_"+cxMo}
 function isNew(k){return k.split("_").length===2}
 function cxRec(create){
   var k=cxKey(),r=cxd.r[k];
-  if(!r&&create){var t=teacherOf(cxT);r=cxd.r[k]={m:cxMo,m2:cxMo2||cxMo,sb:t.sub||"គណិតវិទ្យា",rows:[],ft:{pl:"រាជធានីភ្នំពេញ",d:"",kt:"",klu:"0",sgo:"1"},mig:[]}}
+  if(!r&&create){var t=teacherOf(cxT);r=cxd.r[k]={m:cxMo,m2:cxMo2||cxMo,sb:sjSub(t),rows:[],ft:{pl:"រាជធានីភ្នំពេញ",d:"",kt:"",klu:"0",sgo:"1"},mig:[]}}
   return r||null;
 }
 /* បញ្ចូលសម្រង់អត្ថបទចាស់ (មួយថ្នាក់មួយសន្លឹក) នៃខែនេះទៅក្នុងសន្លឹកថ្មី — ម្ដងគត់ក្នុងមួយថ្នាក់ */
@@ -152,8 +152,9 @@ function renderCx(){
   var rec=cxRec(false),ro=!canEd(cxT),t=teacherOf(cxT),ft=(rec&&rec.ft)||{pl:"រាជធានីភ្នំពេញ"};
   $("cxM2").value=cxMonthEnd();
   ["cxFill","cxAdd","cxCur","cxRef"].forEach(function(i){$(i).style.display=ro?"none":""});
+  if(subjOf(cxT)!=="math")$("cxCur").style.display="none";   /* កម្មវិធីសិក្សាដែលមាន = គណិតវិទ្យា */
   var rows=(rec&&rec.rows)||[],h="<div class=tsh><div><label>បុគ្គលិកឈ្មោះ</label><input value='"+esc(t.name||"")+"' readonly></div>"+
-    "<div><label>មុខវិជ្ជា</label><input data-cf='sb' value='"+esc((rec&&rec.sb)||t.sub||"គណិតវិទ្យា")+"' "+(ro?"readonly":"")+"></div></div>";
+    "<div><label>មុខវិជ្ជា</label><input data-cf='sb' value='"+esc((rec&&rec.sb)||sjSub(t))+"' "+(ro?"readonly":"")+"></div></div>";
   var b="",bad=0;
   rows.forEach(function(r,i){
     if(!i||rows[i-1].d!==r.d)b+="<tr class=cxday><td colspan=5><div class=cxdh><input type=date data-cday='"+esc(r.d||"")+"' value='"+esc(r.d||"")+"' "+(ro?"disabled":"")+"><b>"+esc(cxDateTxt(r.d))+"</b>"+
@@ -269,7 +270,7 @@ window.CXAPI={
       cxEach(tid,function(r){if(!hit&&r.d===d&&r.cls===cn&&String(r.p||"")===p)hit=r});
       if(!hit){
         var k=tid+"_"+d.slice(0,7),rec=cxd.r[k];
-        if(!rec)rec=cxd.r[k]={m:d.slice(0,7),m2:d.slice(0,7),sb:teacherOf(tid).sub||"គណិតវិទ្យា",rows:[],ft:{pl:"រាជធានីភ្នំពេញ",d:"",kt:"",klu:"0",sgo:"1"},mig:[]};
+        if(!rec)rec=cxd.r[k]={m:d.slice(0,7),m2:d.slice(0,7),sb:sjSub(teacherOf(tid)),rows:[],ft:{pl:"រាជធានីភ្នំពេញ",d:"",kt:"",klu:"0",sgo:"1"},mig:[]};
         hit={d:d,cls:cn,p:p,c:"",a:"",s:1};rec.rows.push(hit);cxSort(rec);
       }
       if(hit.c===(v.c||"")&&hit.a===(v.a||"")&&(hit.ls||"")===(v.ls||""))return;
@@ -387,7 +388,7 @@ function cxPrintHTML(){
   return"<div class='pg cxp'>"+"<div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
    "<div class=cxh><img src='logo-bt.png' class=cxlogo alt=''><div class=cxt><div class=moul style='font-size:12pt'>សាលារៀនជំនាន់ថ្មី</div><div class=en style='font-size:10pt;margin:2px 0 4px'>New Generation School</div>"+
     "<div class=moul style='font-size:13pt'>សម្រង់អត្ថបទប្រចាំខែ</div><div class=cxper>"+esc(per)+"</div></div></div>"+
-   "<div class=cxi><div><span>បុគ្គលិកឈ្មោះ៖</span> <b>"+esc(t.name||"")+"</b></div><div><span>មុខវិជ្ជា៖</span> <b>"+esc(rec.sb||t.sub||"គណិតវិទ្យា")+"</b></div><div><span>ថ្នាក់៖</span> <b>"+esc(cl.join(", "))+"</b></div></div>"+
+   "<div class=cxi><div><span>បុគ្គលិកឈ្មោះ៖</span> <b>"+esc(t.name||"")+"</b></div><div><span>មុខវិជ្ជា៖</span> <b>"+esc(rec.sb||sjSub(t))+"</b></div><div><span>ថ្នាក់៖</span> <b>"+esc(cl.join(", "))+"</b></div></div>"+
    "<table class=cxg><thead><tr><th style='width:17%'>កាលបរិច្ឆេទ</th><th style='width:15%'>ថ្នាក់</th><th style='width:13%'>ម៉ោង</th><th>ខ្លឹមសារមេរៀន</th><th style='width:17%'>អវត្តមានសិស្ស</th></tr></thead>"+
    (rows.length?rows.map(function(r,i){
      var n=0;if(i&&rows[i-1].d===r.d)n=-1;else while(i+n<rows.length&&rows[i+n].d===r.d)n++;   /* ថ្ងៃដូចគ្នា → បញ្ចូលក្រឡាកាលបរិច្ឆេទ */

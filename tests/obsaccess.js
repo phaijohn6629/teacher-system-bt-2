@@ -2,6 +2,7 @@
    ដំណើរការ៖ jsc tests/obsaccess.js */
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
 function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
+load("subject.js");
 var S=read("script.js"),R=read("firestore.rules"),W=read("worker/worker.js"),AI=read("obsai.js"),OA=read("obsan.js");
 function grab(src,a,b){var i=src.indexOf(a),j=src.indexOf(b,i+a.length);ok(i>=0&&j>i,"found block "+a);return src.slice(i,j)}
 function list(src,re,m){var x=re.exec(src);ok(!!x,m+" list present");return x?(x[1].match(/['"][^'"]+['"]/g)||[]).map(function(s){return s.slice(1,-1)}):[]}

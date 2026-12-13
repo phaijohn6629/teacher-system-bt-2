@@ -147,6 +147,7 @@ function foot(v,km,e){return"<div class=rm-fc><div class=rm-fv>"+v+"</div><div c
 var ORD={1:"1st",2:"2nd",3:"3rd"};
 function html(o){
   o=o||{};
+  var SJC=o.subj&&typeof SUBJECTS!=="undefined"&&o.subj!=="math"?SUBJECTS[o.subj]:null;   /* មុខវិជ្ជាក្រៅគណិត → ម៉ាក = មុខវិជ្ជា (សាលាមានខាងលើរួចហើយ) */
   var exam=Array.isArray(o.levels),sc=num(o.score),mx=num(o.max),p=pct1(sc,mx),perf=mx>0&&sc===mx;
   var rank=+o.rank,isRank=!exam&&o.kind==="rank"&&rank>=1&&rank<=3,tr=tier(sc,mx),nm=String(o.name||""),tie=o.tie?" (ស្មើគ្នា)":"";
   var score=val("<span class=rm-nw>"+kn(sc)+(exam?"/":" / ")+kn(mx)+"</span>","<span class=rm-nw>("+kn(p)+"%)</span>"+(exam&&o.durText?"<br><span class=rm-nw>"+esc(o.durText)+"</span>":""));
@@ -178,7 +179,7 @@ function html(o){
       EMBLEM+
       "<div class='rm-mo rm-sch'>"+esc(o.school||"វិទ្យាល័យបឹងត្របែក")+"</div>"+
       "<div class=rm-dv><i></i><b></b><i></i></div>"+
-      "<div class=rm-prg>Rean Math Prime</div>"+
+      "<div class=rm-prg>"+(SJC?"មុខវិជ្ជា "+esc(SJC[0])+en(esc(SJC[1])):"Rean Math Prime")+"</div>"+
       "<div class='rm-mo rm-ti'>វិញ្ញាបនបត្រ</div>"+en("Certificate of Achievement")+
       (exam?"<div class=rm-tag>"+(perf?"ពានរង្វាន់ទទួលស្គាល់ · ពិន្ទុពេញ ១០០%":"ពានរង្វាន់ទទួលស្គាល់ · លើកទឹកចិត្ត")+"</div>":"")+
       "<div class=rm-to>សូមប្រគល់ជូន"+en("Presented to")+"</div>"+

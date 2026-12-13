@@ -217,14 +217,15 @@ function ptOpts(g,ls,sel){return"<option value=0>— មិនកំណត់ (�
 function ptSel(ls){var o=mk.pt&&mk.pt[ls];return o&&Object.keys(o).some(function(k){return o[k]})?o:null}
 function inMk(q){if(!mk.ls[q.ls])return false;var s=ptSel(q.ls);return!s||!!s[+q.pt||0]}
 function qDoc(o,q){var d={o:o,id:q.id,g:+q.g,ls:q.ls,lv:+q.lv||1,t:q.t,q:q.q||"",a:q.a,u:new Date().toISOString()};if(+q.pt)d.pt=+q.pt;if(q.ch)d.ch=q.ch;if(q.bl)d.bl=q.bl;if(q.fg)d.fg=q.fg;if(q.sl)d.sl=String(q.sl).slice(0,8000);if(q.im)d.im=true;if(who&&who.id)d.ub=who.id;return d}   /* o = អ្នកបញ្ចូលដើម (មិនប្ដូរ) · ub/u = អ្នកកែចុងក្រោយ/ពេល */
-function saveQ(o,q){var old=QD[qid(o,q.id)];if(old)cntChanged(old.q.g);cntChanged(+q.g);return FB.setDoc(FB.doc(db,"qbq",qid(o,q.id)),qDoc(o,q)).catch(function(e){alert("មិនអាចរក្សាទុកលំហាត់បានទេ · "+qErr(e));throw e})}
-function saveMany(o,list){
+function bankRO(){if(isAdm()||mySj()==="math")return false;alert("ធនាគារលំហាត់គណិតវិទ្យា៖ គ្រូមុខវិជ្ជាផ្សេងមិនអាចកែបានទេ");return true}
+function saveQ(o,q){if(bankRO())return Promise.reject(new Error("subject"));var old=QD[qid(o,q.id)];if(old)cntChanged(old.q.g);cntChanged(+q.g);return FB.setDoc(FB.doc(db,"qbq",qid(o,q.id)),qDoc(o,q)).catch(function(e){alert("មិនអាចរក្សាទុកលំហាត់បានទេ · "+qErr(e));throw e})}
+function saveMany(o,list){if(bankRO())return Promise.reject(new Error("subject"));
   list.forEach(function(q){cntChanged(+q.g)});
   var ch=[];for(var i=0;i<list.length;i+=400)ch.push(list.slice(i,i+400));
   return ch.reduce(function(pr,part){return pr.then(function(){var b=FB.writeBatch(db);part.forEach(function(q){b.set(FB.doc(db,"qbq",qid(o,q.id)),qDoc(o,q))});return b.commit()})},Promise.resolve())
     .catch(function(e){alert("មិនអាចរក្សាទុកលំហាត់បានទេ · "+qErr(e));throw e});
 }
-function delQ(o,id){
+function delQ(o,id){if(bankRO())return Promise.reject(new Error("subject"));
   var k=qid(o,id);
   var leg=!!(LEG[o]&&LEG[o].some(function(q){return q.id===id}));
   /* លុបជានិច្ច (លំហាត់ដែលទើបផ្ទេរ អាចមិនទាន់មកដល់ QD) · លំហាត់ទម្រង់ចាស់ដែលមិនទាន់ផ្ទេរ → មិនទាន់មានក្នុង qbq (កំហុសគ្មានសិទ្ធិ = ធម្មតា) */
@@ -243,7 +244,7 @@ function selUpd(){var n=selKeys().length,b=$("qzBody");
   [].forEach.call(b.querySelectorAll("[data-qs]"),function(c){c.checked=!!SEL[c.dataset.qs];c.closest(".qz-q").classList.toggle("sel",c.checked)});
   var e=$("qsN");if(e)e.textContent=kn(n);var a=$("qsAll");if(a){a.checked=n>0&&n===BK.length;a.indeterminate=n>0&&n<BK.length}
   [].forEach.call(b.querySelectorAll(".qz-selb [data-qa=sdel],.qz-selb select"),function(x){x.disabled=!n})}
-function delMany(L){
+function delMany(L){if(bankRO())return Promise.reject(new Error("subject"));
   var FB=window.FB,inQ=L.filter(function(x){return QD[qid(x.o,x.q.id)]}),leg=L.filter(function(x){return!QD[qid(x.o,x.q.id)]}),ch=[];
   for(var i=0;i<inQ.length;i+=400)ch.push(inQ.slice(i,i+400));
   return ch.reduce(function(pr,part){return pr.then(function(){var b=FB.writeBatch(db);part.forEach(function(x){b.delete(FB.doc(db,"qbq",qid(x.o,x.q.id)))});return b.commit()})},Promise.resolve())
@@ -564,7 +565,7 @@ function renderMake(){
   var adm=isAdm();if(!mk.tid)mk.tid=who.id;
   var cl=myClasses(mk.tid);if(mk.ci>=cl.length)mk.ci=0;var c=cl[mk.ci],g=c?XC.gc(c):0,C=window.CUR&&window.CUR[g];
   var pool=allQ().filter(function(q){return q.g===g});
-  var h="<div class=bar>"+(adm?"<label>គ្រូ៖</label><select id=qmT>"+data.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===mk.tid?" selected":"")+">"+esc(t.name)+"</option>"}).join("")+"</select>":"")+
+  var h="<div class=bar>"+(adm?"<label>គ្រូ៖</label><select id=qmT>"+sjPeers("math").map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===mk.tid?" selected":"")+">"+esc(t.name)+"</option>"}).join("")+"</select>":"")+
     "<label>ថ្នាក់៖</label><select id=qmC>"+(cl.length?cl.map(function(x,i){return"<option value="+i+(i===mk.ci?" selected":"")+">"+esc(x.n)+XC.tag(x)+" ("+kn(x.st.length)+" នាក់)</option>"}).join(""):"<option>— មិនទាន់មានថ្នាក់ —</option>")+"</select>"+
     "<label>ចំណងជើង៖</label><input id=qmTi value='"+esc(mk.title||("តេស្ត "+(c?c.n:"")))+"' style='flex:1 1 220px'>"+
     "<label>រយៈពេល (នាទី)៖</label><input id=qmD type=number min=0 value="+mk.dur+" style='width:80px;flex:0 0 80px'></div>"+
@@ -709,7 +710,7 @@ var certP=null;
 function certLoad(){
   if(window.CERT)return Promise.resolve();
   if(certP)return certP;
-  certP=new Promise(function(ok,no){var s=document.createElement("script");s.src="cert.js?v=12";s.onload=ok;s.onerror=function(){certP=null;no(new Error("cert.js"))};document.body.appendChild(s)});
+  certP=new Promise(function(ok,no){var s=document.createElement("script");s.src="cert.js?v=13";s.onload=ok;s.onerror=function(){certP=null;no(new Error("cert.js"))};document.body.appendChild(s)});
   return certP;
 }
 /* 🔒 Certificate = ពានរង្វាន់ពិសេស មិនមែនចេញគ្រប់តេស្តទេ · លក្ខខណ្ឌតឹង៖
@@ -747,7 +748,7 @@ function certKind(t,R){   /* → [{r,rank,kind,tie}] តាមលំដាប់
 }
 function certItem(t,e){
   var r=e.r,d=r.s.at?new Date(String(r.s.at).replace(" ","T")):null;
-  return{name:r.s.sn,cls:t.cls,title:t.title,score:r.sc,max:r.n,kind:e.kind,rank:e.rank,tie:!!e.tie,pass:certPct(),dur:durOf(r.s),limit:+t.dur>0?+t.dur:0,id:window.CERT.id(t.id,r.s.sid,r.sc,r.n),
+  return{subj:subjOf(t.o)==="math"?"":subjOf(t.o),name:r.s.sn,cls:t.cls,title:t.title,score:r.sc,max:r.n,kind:e.kind,rank:e.rank,tie:!!e.tie,pass:certPct(),dur:durOf(r.s),limit:+t.dur>0?+t.dur:0,id:window.CERT.id(t.id,r.s.sid,r.sc,r.n),
     date:window.CERT.dateKh(d&&!isNaN(d)?d:new Date())}
 }
 function certPrint(sid){

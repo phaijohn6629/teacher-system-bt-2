@@ -73,7 +73,15 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v315`, `script.js?v=350`)
+## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v318`, `script.js?v=354`)
+
+### ✅ Multi-subject, Phases 1–3 (2026-12-13, released; `firestore.rules` deployed to `math-teacher-system-bt` by the user) — `subject.js` (new), `tests/subject.js`, `sw.js` v318
+- `sj` on the teacher record (Admin only, default `math`), `subjOf(tid)`. Math text, menus and `cfg/rs` are unchanged. Non-Math group name and grade maximums live in `cfg/subjects` (`{v:{key:{group,mx}}}`).
+- Views use `peers()` / `viewSj()`, never `data`, when listing teachers for p2, p4, p5–p8, p18, dashboard and p6. Admin and observers switch with `#sjView`. Never filter `data` itself (it is saved whole).
+- `maxes(c)` is now `sjMx(grade) || rs.mx[grade] || 100`; `sjMx` returns 0 for math.
+- Non-Math: p15/17/20/21/22/24 hidden (`SJ_MATH_PAGES` + CSS), bank writes blocked (`cfg/klead.nm` in rules). `cfg/klead.ids` = Math leads only, so non-Math heads have no edit rights on p2/p4. User decision 2026-12-13: keep non-Math p2/demo-report edits Admin-only (no rules change). The `maxes(c)` change is approved.
+- Tests `bad 0`; no browser test.
+- Still Math-only: demo schedule rows, p23 reports, student practice certificates, monitor UI brand.
 
 ### ✅ Bilingual Hybrid Certificate + 6-level exam records `pcert` (2026-12-13, committed; `firestore.rules` published by the user) — `cert.js`, `pexam.js`, `practice.js`, `quiz.js`, `script.js`, `storeadm.js`, `firestore.rules`, `tests/pexam.js`, `sw.js` v315
 - **Phase 1:** `cert.js` is the one bilingual certificate (Khmer, small English) for MCQ tests and the 6-level exam: A4 landscape, 1 page per certificate (print and PDF via `CERT.pdf`). The tier badge shows «ជាប់ / Pass» when the teacher's pass mark is below 80%. `CERT.PAGE` is the only `@page`; never add it to permanent CSS.

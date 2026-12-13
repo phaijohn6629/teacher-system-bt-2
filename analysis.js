@@ -414,7 +414,7 @@ function filters(){
   else if(!S.tid||!data.some(function(t){return t.id===S.tid}))S.tid=data.some(function(t){return t.id===who.id})?who.id:(data[0]&&data[0].id)||"";
   var have=classesAll().map(grOf);
   if(!S.g)S.g=[7,8,9,10,11,12].filter(function(g){return have.indexOf(g)>=0})[0]||12;
-  var T=$("anT"),h=(isAdm()?data:data.filter(function(t){return t.id===who.id})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===S.tid?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  var T=$("anT"),h=(isAdm()?sjPeers("math"):data.filter(function(t){return t.id===who.id})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===S.tid?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   if(T._h!==h){T._h=h;T.innerHTML=h}
   T.value=S.tid;$("anTw").hidden=!isAdm();
   var G=$("anG"),gh=[7,8,9,10,11,12].map(function(g){return"<option value="+g+">ថ្នាក់ទី"+kn(g)+"</option>"}).join("");

@@ -57,7 +57,7 @@ var mts={},loaded=false,loading=null,cur=null,edit=null;
 
 function nk(s){return String(s||"").replace(/[\s​]/g,"")}
 function idByName(n){var k=nk(n),t=data.filter(function(x){return nk(x.name)===k})[0];return t?t.id:""}
-function head(){var t=data.filter(function(x){return x.rl==="ប្រធាន"})[0];return t?{id:t.id,n:t.name}:{id:idByName("ផៃ ចន"),n:"ផៃ ចន"}}
+function head(){var sj=mySj(),t=data.filter(function(x){return x.rl==="ប្រធាន"&&sjKey(x.sj)===sj})[0];return t?{id:t.id,n:t.name}:sj==="math"?{id:idByName("ផៃ ចន"),n:"ផៃ ចន"}:{id:"",n:""}}
 function owner(id,m){return m.o||(m.rc)||idByName(m.rn)}
 function canE(id){var m=mts[id];return !!(who&&m&&(isAdm()||owner(id,m)===who.id))}
 /* a = គណៈកម្មការស្វ័យភាព (សាលារៀនជំនាន់ថ្មី) */

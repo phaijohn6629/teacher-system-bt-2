@@ -106,7 +106,7 @@ function level(p){return p>=rpt.th[0]/100?OL[0]:p>=rpt.th[1]/100?OL[1]:p>=rpt.th
 function totHTML(r){var T=total(r);return T===""?"សរុប៖ —":"សរុប៖ <b>"+T+" / 165</b> ("+(T/165*100).toFixed(1)+"%) · <b>"+level(T/165)+"</b>"}
 function canSee(r){return!!r&&(canK()||(!!who&&(r.t===who.id||r.o===who.id)))}
 function canEd(r){return canK()||!!(who&&r&&who.id===r.o)}
-function ids(){return Object.keys(rpt.r).filter(function(id){return canSee(rpt.r[id])}).sort()}
+function ids(){return Object.keys(rpt.r).filter(function(id){return canSee(rpt.r[id])&&sjSees(rpt.r[id].t)}).sort()}
 /* កុំសរសេរ innerHTML ដដែលម្ដងទៀត (refreshView ត្រូវបានហៅរាល់ពេល Sync → ប្រអប់ជ្រើសដែលបើកមិនត្រូវបិទ) */
 function put(el,h){if(el&&el._h!==h){el.innerHTML=h;el._h=h}}
 function redo(){["xt","xs","xf","xrl","x3t","x3h","xth","xd","xw","xi"].forEach(function(k){var e=$(k);if(e)e._h=null});render()}
@@ -152,10 +152,10 @@ function render1(){
   put($("xw"),[0,1,2,3].map(function(i){return"<option value="+i+(i===ex.w?" selected":"")+">សប្ដាហ៍ទី"+"១២៣៤"[i]+"</option>"}).join(""));
   if(document.activeElement!==$("xy"))$("xy").value=ex.y;
   var adm=isAdm(),sk=skipList(),t=today();
-  var el=eligibleIds(data,sk);
+  var el=eligibleIds(sjPeers("math"),sk);   /* កាលវិភាគនិទស្សន៍នេះជារបស់ក្រុមគណិតវិទ្យា */
   $("xrn").textContent="("+kn(el.length)+" នាក់)";
   put($("xrl"),"<p class=note style='margin:6px 0'>ធីកគ្រូដែល <b>មិនចូល</b> វិលជុំថ្នាក់និទស្សន៍ (មិនប៉ះគណនី ឬផ្នែកផ្សេងទេ)។ គណនីដែលបានបិទ មិនចូលវិលជុំដោយស្វ័យប្រវត្តិ។</p><div class=xchk>"+
-    data.map(function(u){return"<label><input type=checkbox class=chk data-skip='"+esc(u.id)+"'"+(sk.indexOf(u.id)>=0?" checked":"")+(adm?"":" disabled")+"> "+esc(u.name)+(u.en===false?" <small>(គណនីបិទ)</small>":"")+"</label>"}).join("")+"</div>"+
+    peers().map(function(u){return"<label><input type=checkbox class=chk data-skip='"+esc(u.id)+"'"+(sk.indexOf(u.id)>=0?" checked":"")+(adm?"":" disabled")+"> "+esc(u.name)+(u.en===false?" <small>(គណនីបិទ)</small>":"")+"</label>"}).join("")+"</div>"+
     (adm?"<button type=button class=primary data-rot=1>🔄 រៀបវិលជុំឡើងវិញ</button>":""));
   var h="<thead><tr><th>ល.រ</th><th>ខែ</th><th>គ្រូបង្រៀន</th><th>របាយការណ៍</th><th>កាលបរិច្ឆេទ</th><th>ម៉ោង</th><th>មុខវិជ្ជា / ថ្នាក់</th><th>កំណត់ចំណាំ</th></tr></thead><tbody>";
   ex.r.forEach(function(r,i){
@@ -230,7 +230,8 @@ function resetDates(set){
 function rotateNow(){
   if(!isAdm())return;
   if(!ready()){notify("⏳ ទិន្នន័យមិនទាន់ផ្ទុកពី Cloud គ្រប់ សូមរង់ចាំបន្តិច");return}
-  var el=eligibleIds(data,skipList());if(!el.length){alert("គ្មានគ្រូក្នុងវិលជុំទេ");return}
+  if(viewSj()!=="math"){alert("វិលជុំនេះសម្រាប់ក្រុមគណិតវិទ្យាប៉ុណ្ណោះ");return}
+  var el=eligibleIds(sjPeers("math"),skipList());if(!el.length){alert("គ្មានគ្រូក្នុងវិលជុំទេ");return}
   var order=ex.r.map(function(_,i){return i}).sort(function(a,b){return xdate(a)-xdate(b)||a-b});
   var old=ex.r.map(function(r){return r.t}),nw=rotate(old,ex.r.map(function(_,i){return locked(i)}),order,el);
   var ch=order.filter(function(i){return old[i]!==nw[i]});
@@ -252,7 +253,7 @@ function create(i){
     var dt=p?p.dt:ymd(xdate(i)),sc=p&&p.sc!==undefined?p.sc:r.sc,tm=p&&p.tm!==undefined?p.tm:r.tm;
     var s=S.filter(function(x){return x.d===wd(dstr(dt))&&x.sc===sc&&x.tm===tm})[0];
     id=repId(dt.slice(0,7),r.t);
-    rpt.r[id]=normR({t:r.t,o:"",sub:"គណិតវិទ្យា",cl:sc||"",tm:tm||"",rm:s?s.rm:"",dt:dt,m:dt.slice(0,7),tnm:tn(r.t)},id);
+    rpt.r[id]=normR({t:r.t,o:"",sub:sjName(subjOf(r.t)),cl:sc||"",tm:tm||"",rm:s?s.rm:"",dt:dt,m:dt.slice(0,7),tnm:tn(r.t)},id);
     if(isAdm()||(who&&who.id===r.t)){r.dt=dt;r.sc=sc||"";r.tm=tm||"";savX()}   /* ចាក់សោថ្ងៃរបស់ជួរ */
     saveR();
   }
@@ -321,7 +322,7 @@ function field(t){
 function listed(){return ids().filter(function(k){return yf==="all"||inYear(rpt.r[k].m,ex.y)})}
 function sumTable(){
   var L=listed().map(function(k){return rpt.r[k]}),cols=[[],[],[],[],[],[],[]],c1=0,c2=0,c3=0,b="";
-  var who2=canK()?data.filter(function(u){return eligibleIds(data,skipList()).indexOf(u.id)>=0||L.some(function(r){return r.t===u.id||r.o===u.id})}):data.filter(function(u){return!!who&&u.id===who.id});
+  var who2=canK()?peers().filter(function(u){return eligibleIds(data,skipList()).indexOf(u.id)>=0||L.some(function(r){return r.t===u.id||r.o===u.id})}):data.filter(function(u){return!!who&&u.id===who.id});
   who2.forEach(function(u){
     var mine=L.filter(function(r){return r.t===u.id}),by=L.filter(function(r){return r.o===u.id}).length,sc=mine.filter(function(r){return total(r)>0}).length;
     c1+=mine.length;c2+=by;c3+=sc;

@@ -1,6 +1,7 @@
 /* 🧪 script.js ៖ normObsRow / normalizeObsData — sc(33) · cm(33) · g(6) · dt · ជួរបន្ថែម · ដំណើរការ៖ jsc tests/obs.js */
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
 var S=read("script.js"),data=[],XM=[11,12,1,2,3,4,5,6,7,8,9,10];
+load("subject.js");
 var a=S.indexOf("function defO()"),b=S.indexOf("function loadO()");
 eval(S.slice(a,b));
 function chk(v,m){ok(v.r.length>=36,m+" ≥36 rows");v.r.forEach(function(r,i){

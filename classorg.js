@@ -38,7 +38,7 @@ function chart(c){
       (a.length?a.map(function(s){var gl=rOf(c,s).ro==="gl";return"<li"+(gl?" class=gl":"")+"><span class=og-nm>"+esc(s.n)+"</span>"+(gl?"<span class=og-star>★ ប្រធាន</span>":"")+"</li>"}).join(""):"<li class=e>……………………</li>")+"</ol></div>"}).join("");
   var m=c.st.filter(function(s){return s.g==="ប្រុស"}).length,f=c.st.filter(function(s){return s.g==="ស្រី"}).length;
   return"<div class=og>"+
-   "<div class=og-r1>"+box("adv","🎓","គ្រូទីប្រឹក្សា",adv,t.name,esc(t.sub||"គណិតវិទ្យា"))+"<div class=og-link><i></i><i></i></div>"+box("head","👑","ប្រធានថ្នាក់",av(h,"h"),nm(h),"ថ្នាក់ "+esc(c.n))+
+   "<div class=og-r1>"+box("adv","🎓","គ្រូទីប្រឹក្សា",adv,t.name,esc(sjSub(t)))+"<div class=og-link><i></i><i></i></div>"+box("head","👑","ប្រធានថ្នាក់",av(h,"h"),nm(h),"ថ្នាក់ "+esc(c.n))+
      "<div class=og-stat><div><b>"+kn(tot)+"</b>សិស្សសរុប</div><div><b>"+kn(f)+"</b>ស្រី</div><div><b>"+kn(m)+"</b>ប្រុស</div><div><b>"+kn(n)+"</b>ក្រុម</div></div></div>"+
    "<div class=og-r2>"+box("vice v1","⭐","អនុប្រធានទី១",av(v1,"v1"),nm(v1),"ទទួលបន្ទុកការសិក្សា")+box("vice v2","⭐","អនុប្រធានទី២",av(v2,"v2"),nm(v2),"ទទួលបន្ទុកវិន័យ និងអនាម័យ")+"</div>"+
    "<div class=og-r3 style='grid-template-columns:repeat("+n+",minmax(0,1fr))'>"+gs+"</div></div>";

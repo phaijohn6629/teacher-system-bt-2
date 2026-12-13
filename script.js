@@ -160,7 +160,7 @@ function gw(id,m,l){var k=gk(id);if(!k.w[m])k.w[m]=[];if(!k.w[m][l])k.w[m][l]=[0
 function sm(a){return a.reduce(function(x,y){return x+(+y||0)},0)}
 function lt(id,l){var k=gk(id),s=0;for(var m=0;m<11;m++){var r=k.w[m]&&k.w[m][l];if(r)s+=sm(r)}return s}
 function tt(id){var s=0;gk(id).lv.forEach(function(_,l){s+=lt(id,l)});return s}
-function mt(m){var s=0;data.forEach(function(t){gk(t.id).lv.forEach(function(_,l){var r=gk(t.id).w[m]&&gk(t.id).w[m][l];if(r)s+=sm(r)})});return s}
+function mt(m){var s=0;peers().forEach(function(t){gk(t.id).lv.forEach(function(_,l){var r=gk(t.id).w[m]&&gk(t.id).w[m][l];if(r)s+=sm(r)})});return s}
 
 /* ===== ការផ្ទៀងផ្ទាត់ (Firebase Authentication) =====
    - Login ដោយ "លេខសម្គាល់គ្រូ + លេខសម្ងាត់" (បំលែងជាអ៊ីមែលផ្ទៃក្នុង)
@@ -173,13 +173,14 @@ function isAdm(){return !!(who&&who.role==="admin")}
 var KLEAD=["ប្រធាន","អនុប្រធាន"];
 /* មិនប្រកាន់ដកឃ្លា/តួអក្សរទទេ (zero-width) ក្នុងតួនាទី ដើម្បីឱ្យ «អនុប្រធាន» ស្មើ «ប្រធាន» ជានិច្ច */
 function isLead(rl){return KLEAD.indexOf(String(rl||"").replace(/[\u200b\u200c\u200d\s]/g,""))>=0}
-function canK(){return isAdm()||!!(who&&who.role!=="monitor"&&isLead(who.rl))}
+function canK(){return isAdm()||!!(who&&who.role!=="monitor"&&isLead(who.rl)&&mySj()==="math")}   /* ប្រធានក្រុមមុខវិជ្ជាផ្សេង គ្មានសិទ្ធិលើទិន្នន័យក្រុមគណិត */
 /* Rules មិនអាចអានតួនាទីក្នុង app/teachers → Admin សរសេរបញ្ជី ID ប្រធាន/អនុប្រធាន ទៅ cfg/klead (ពេលតួនាទីប្ដូរ) */
 function syncKLead(){
   if(!isAdm()||!sy.teachersReady||!window.FB||!window.db)return;
-  var ids=data.filter(function(t){return t&&isLead(t.rl)}).map(function(t){return String(t.id)}).sort(),j=JSON.stringify(ids);
+  var ids=sjPeers("math").filter(function(t){return t&&isLead(t.rl)}).map(function(t){return String(t.id)}).sort(),
+    nm=data.filter(function(t){return t&&sjKey(t.sj)!=="math"}).map(function(t){return String(t.id)}).sort(),j=JSON.stringify([ids,nm]);
   if(syncKLead.j===j)return;syncKLead.j=j;
-  window.FB.setDoc(window.FB.doc(window.db,"cfg","klead"),{ids:ids,u:new Date().toISOString()}).catch(function(e){syncKLead.j="";console.warn("klead:",e)});
+  window.FB.setDoc(window.FB.doc(window.db,"cfg","klead"),{ids:ids,nm:nm,u:new Date().toISOString()}).catch(function(e){syncKLead.j="";console.warn("klead:",e)});
 }
 function idEmail(id){return String(id).trim().toLowerCase()+"@"+EMAIL_DOMAIN}
 function genPw(){
@@ -203,10 +204,11 @@ function updateUserInfo(){
   set("userInfo",role+" · "+(who.role==="monitor"&&prof?prof.id:who.id));
   set("dropUserName",nm);set("profileNameDisplay",nm);
   if(window.GAUTH)GAUTH.paint();
+  sjApply();
   var av=$("profileAvatar");if(av)av.innerHTML=avInner(who.id,nm);
 }
 function showLogin(){
-  who=null;prof=null;stopSync();document.body.classList.remove("wr-ok");
+  who=null;prof=null;stopSync();document.body.classList.remove("wr-ok");document.body.classList.remove("nomath");sjPick="";
   $("appSection").hidden=true;$("loginSection").hidden=false;
 }
 function doLogout(){
@@ -581,7 +583,7 @@ function render(){
   var isOwner = (isAdm());
   $("tb").innerHTML=rows.length?rows.map(function(t0){var t=tinfo(t0);
     var c=t.stt==="កំពុងបម្រើការងារ"?"a":t.stt==="ច្បាប់ឈប់សម្រាក"?"l":"s";
-    return"<tr><td>"+esc(t.id)+"</td><td class=nm><span class=nmw>"+avHtml(t.id,t.name,30)+esc(t.name)+"</span></td><td><select class=tsel data-rl='"+esc(t.id)+"' "+(isOwner?"":"disabled")+">"+selOpts(RL,t.rl||"សមាជិក")+"</select></td><td>"+esc(t.g)+"</td><td>"+fd(t.dob)+"</td><td>"+esc(t.ph)+"<br><span style='color:var(--mute)'>"+esc(t.ad)+"</span></td><td>"+(t.cl||"").split(",").filter(function(x){return x.trim()}).map(function(x){return"<span class=tag>"+esc(x.trim())+"</span>"}).join("")+"</td><td><select class=tsel data-dg='"+esc(t.id)+"' "+(isOwner?"":"disabled")+">"+selOpts(DG,t.deg||DG[0])+"</select></td><td>"+fd(t.sd)+"</td><td><span class='st "+c+"'>"+esc(t.stt)+"</span></td><td>"+accCell(t)+"</td><td class=acts><button data-e='"+esc(t.id)+"'>កែប្រែ</button> "+(isOwner?"<button class=danger data-d='"+esc(t.id)+"'>លុប</button>":"")+"</td></tr>"
+    return"<tr><td>"+esc(t.id)+"</td><td class=nm><span class=nmw>"+avHtml(t.id,t.name,30)+esc(t.name)+(sjKey(t.sj)!=="math"?" <span class=tag>"+esc(sjName(t.sj))+"</span>":"")+"</span></td><td><select class=tsel data-rl='"+esc(t.id)+"' "+(isOwner?"":"disabled")+">"+selOpts(RL,t.rl||"សមាជិក")+"</select></td><td>"+esc(t.g)+"</td><td>"+fd(t.dob)+"</td><td>"+esc(t.ph)+"<br><span style='color:var(--mute)'>"+esc(t.ad)+"</span></td><td>"+(t.cl||"").split(",").filter(function(x){return x.trim()}).map(function(x){return"<span class=tag>"+esc(x.trim())+"</span>"}).join("")+"</td><td><select class=tsel data-dg='"+esc(t.id)+"' "+(isOwner?"":"disabled")+">"+selOpts(DG,t.deg||DG[0])+"</select></td><td>"+fd(t.sd)+"</td><td><span class='st "+c+"'>"+esc(t.stt)+"</span></td><td>"+accCell(t)+"</td><td class=acts><button data-e='"+esc(t.id)+"'>កែប្រែ</button> "+(isOwner?"<button class=danger data-d='"+esc(t.id)+"'>លុប</button>":"")+"</td></tr>"
   }).join(""):"<tr><td colspan=12 class=empty>រកមិនឃើញទិន្នន័យ។</td></tr>";
   var m=data.filter(function(t){return t.g==="ប្រុស"}).length,a=data.filter(function(t){return t.stt==="កំពុងបម្រើការងារ"}).length;
   $("stats").innerHTML=[["គ្រូសរុប",data.length],["កំពុងបម្រើការងារ",a],["គ្រូប្រុស",m],["គ្រូស្រី",data.filter(function(t){return t.g==="ស្រី"}).length]].map(function(x){return"<div class=stat><b>"+x[1]+"</b><span>"+x[0]+"</span></div>"}).join("");
@@ -597,10 +599,13 @@ function openForm(t){
   editing=t?t.id:null;
   $("ft").textContent=t?"កែប្រែព័ត៌មានគ្រូ":"បន្ថែមគ្រូថ្មី";
   var n=t||{id:nextId(),name:"",g:"ប្រុស",dob:"",ph:"",ad:"",sub:"គណិតវិទ្យា",deg:"គ្រូបង្រៀនកម្រិតឧត្តម",cl:"",sd:"",stt:"កំពុងបម្រើការងារ",nt:"",rl:"សមាជិក",en:true};
-  ["id","name","g","dob","ph","ad","sub","deg","cl","sd","stt","nt","rl"].forEach(function(k){var v=n[k]||(k==="rl"?"សមាជិក":"");if(k==="deg"&&v&&![].some.call($(k).options,function(o){return o.value===v})){$(k).add(new Option(v,v))}$(k).value=v});
+  ["id","name","g","dob","ph","ad","sub","deg","cl","sd","stt","nt","rl","sj"].forEach(function(k){var v=n[k]||(k==="rl"?"សមាជិក":k==="sj"?"math":"");if(k==="deg"&&v&&![].some.call($(k).options,function(o){return o.value===v})){$(k).add(new Option(v,v))}$(k).value=v});
   $("id").readOnly=!!t;
   $("dlg").showModal();
 }
+
+$("sj").innerHTML=Object.keys(SUBJECTS).map(function(k){return"<option value="+k+">"+sjName(k)+"</option>"}).join("");
+$("sj").onchange=function(){$("sub").value=sjName(this.value)};
 
 $("add").onclick=function(){
   if(who && !isAdm()) { alert("មានតែអ្នកគ្រប់គ្រង (Admin) ទេដែលមានសិទ្ធិបន្ថែមគ្រូថ្មី!"); return; }
@@ -612,7 +617,8 @@ $("q").oninput=render;$("fs").onchange=render;
 $("f").onsubmit=function(e){
   e.preventDefault();
   var isNewT=(editing===null);
-  var o={};["id","name","g","dob","ph","ad","sub","deg","cl","sd","stt","nt","rl"].forEach(function(k){o[k]=$(k).value.trim()});
+  var o={};["id","name","g","dob","ph","ad","sub","deg","cl","sd","stt","nt","rl","sj"].forEach(function(k){o[k]=$(k).value.trim()});
+  if(o.sj!=="math")o.sub=sjName(o.sj);
   if(editing===null){o.id=o.id.toUpperCase();if(!/^[A-Z0-9_-]{1,20}$/.test(o.id)){alert("លេខសម្គាល់ត្រូវជាអក្សរឡាតាំង/លេខ ១–២០ តួ (ឧ. T009)");return}}
   if(editing===null&&data.some(function(t){return t.id.toLowerCase()===o.id.toLowerCase()})){
     alert("លេខសម្គាល់ «"+o.id+"» មានរួចហើយ សូមប្តូរលេខសម្គាល់ផ្សេង។");return;
@@ -696,7 +702,7 @@ function renderK(f){
   if($("krec"))$("krec").hidden=!isAdm();
   var p=f&&document.activeElement&&document.activeElement.dataset.p;
   var b="",cs=[0,0,0,0],all=0;
-  data.forEach(function(t){
+  peers().forEach(function(t){
     var k=gk(t.id);
     k.lv.forEach(function(lv,l){
       var w=gw(t.id,cur,l);
@@ -717,7 +723,7 @@ function renderK(f){
 }
 
 function renderS(){
-  var tot=0,rows=data.map(function(t){var s=tt(t.id);tot+=s;return{n:t.name,s:s}});
+  var tot=0,rows=peers().map(function(t){var s=tt(t.id);tot+=s;return{n:t.name,s:s}});
   rows.sort(function(a,b){return b.s-a.s});
   var so=rows.map(function(r){return r.s});
   $("sm").innerHTML="<thead><tr><th>ចំណាត់ថ្នាក់</th><th>ឈ្មោះសមាជិក</th><th>កិច្ចតែងការសរុប</th><th>ភាគរយ</th></tr></thead><tbody>"+rows.map(function(r){
@@ -731,7 +737,7 @@ function renderS(){
 function kPrintHTML(){
   var X=window.SCHX,y0=parseInt(syStart()),yr=cur<3?y0:y0+1,cs=[0,0,0,0],ga=0,b="";
   function nc(v,c){v=+v||0;return"<td class='"+(c||"")+(v?"":" z")+"'>"+kn(v)+"</td>"}
-  data.forEach(function(t,ti){
+  peers().forEach(function(t,ti){
     var k=gk(t.id);b+="<tbody class="+(ti%2?"ev":"od")+">";
     k.lv.forEach(function(lv,l){
       var w=gw(t.id,cur,l),a=lt(t.id,l);w.forEach(function(v,i){cs[i]+=+v||0});ga+=a;
@@ -740,7 +746,7 @@ function kPrintHTML(){
     b+="</tbody>";
   });
   return"<div class='pg cxp'>"+"<div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
-   "<div class=cxh><img src='"+((document.querySelector(".brand-logo")||{}).src||LOGO)+"' class='cxlogo kplogo' alt=''><div class=cxt><div class=moul style='font-size:12pt'>វិទ្យាល័យបឹងត្របែក</div><div style='font-size:10.5pt;margin:2px 0 4px'>សាលារៀនជំនាន់ថ្មី (NGS) · ក្រុមបច្ចេកទេសគណិតវិទ្យា</div>"+
+   "<div class=cxh><img src='"+((document.querySelector(".brand-logo")||{}).src||LOGO)+"' class='cxlogo kplogo' alt=''><div class=cxt><div class=moul style='font-size:12pt'>វិទ្យាល័យបឹងត្របែក</div><div style='font-size:10.5pt;margin:2px 0 4px'>សាលារៀនជំនាន់ថ្មី (NGS) · "+esc(sjGroup(viewSj()))+"</div>"+
     "<div class=moul style='font-size:13pt'>របាយការណ៍ចំនួនកិច្ចតែងការ</div><div class=cxper>ខែ"+esc(MK[cur])+" ឆ្នាំ"+kn(yr)+"</div></div></div>"+
    "<table class='cxg kpg'><colgroup><col style='width:6%'><col style='width:22%'><col style='width:11%'><col span=4 style='width:9%'><col span=2 style='width:12%'></colgroup>"+
    "<thead><tr><th>ល.រ</th><th>ឈ្មោះសមាជិក</th><th>កម្រិតថ្នាក់</th>"+WK.map(function(x){return"<th>"+x+"</th>"}).join("")+"<th>សរុបខែ</th><th>សរុបទាំងអស់</th></tr></thead>"+b+
@@ -760,13 +766,14 @@ function wpFoot(id,name,lbl,mid){
 /* ជើងក្រោមរបាយការណ៍ការងារ៖ ៣ ជួរឈរ ចុះបន្តិចម្ដងៗពីស្តាំទៅឆ្វេង (ស្តាំខ្ពស់ជាងគេ) */
 /* ចំណងជើងជួរកណ្ដាល៖ «ប្រធានក្រុមបច្ចេកទេស» (ប្រធាន) ឬ «ជ.ប្រធានក្រុមបច្ចេកទេស» (អនុប្រធាន) តាមឈ្មោះ/តួនាទី · លំនាំដើម = ម៉េត បញ្ញារិទ្ធ (ជ.ប្រធាន) */
 function repHead(hn){
+  var nm=viewSj()!=="math",MN=/^(ម៉េត បញ្ញារិទ្ធ|ផៃ ចន)$/;if(nm&&(!hn||MN.test(hn)))hn=sjHead()||"-";
   var n=String(hn||"ម៉េត បញ្ញារិទ្ធ").replace(/\s+/g," ").trim(),T=(typeof data!=="undefined"&&data&&data.filter)?data:[];
   var t=T.filter(function(x){return x&&String(x.name||"").replace(/\s+/g," ").trim()===n})[0],P="ប្រធានក្រុមបច្ចេកទេស",D="ជ.ប្រធានក្រុមបច្ចេកទេស";
   var m={"ម៉េត បញ្ញារិទ្ធ":D,"ផៃ ចន":P};
   return{n:n,t:m[n]||(t&&String(t.rl||"").replace(/[\u200b\u200c\u200d\s]/g,"")==="ប្រធាន"?P:D)};
 }
 /* អ្នកត្រួតពិនិត្យកណ្ដាល៖ បើ «ម៉េត បញ្ញារិទ្ធ» ជាអ្នករៀបចំ → «ផៃ ចន» (ប្រធានក្រុមបច្ចេកទេស) · ករណីផ្សេង → លំនាំដើម «ម៉េត បញ្ញារិទ្ធ» (ជ.ប្រធាន) */
-function repSigner(name){var n=String(name||"").replace(/\s+/g," ").trim();return n==="ម៉េត បញ្ញារិទ្ធ"?"ផៃ ចន":"ម៉េត បញ្ញារិទ្ធ"}
+function repSigner(name){if(viewSj()!=="math")return sjHead(name);var n=String(name||"").replace(/\s+/g," ").trim();return n==="ម៉េត បញ្ញារិទ្ធ"?"ផៃ ចន":"ម៉េត បញ្ញារិទ្ធ"}
 function repFoot(id,name,hn){
   var H=repHead(hn);
   var X=window.SCHX,tdy=new Date(),wg="ថ្ងៃទី"+kn(tdy.getDate())+" ខែ"+M[tdy.getMonth()]+" ឆ្នាំ"+kn(tdy.getFullYear());
@@ -806,7 +813,7 @@ $("kt").oninput=function(e){
   if(km)km.textContent=sm(w);
   if(ktEl)ktEl.textContent=lt(id,l);
   var cs=[0,0,0,0],all=0;
-  data.forEach(function(t){gk(t.id).lv.forEach(function(_,li){var rw=gw(t.id,cur,li);rw.forEach(function(v,i){cs[i]+=+v||0})})});
+  peers().forEach(function(t){gk(t.id).lv.forEach(function(_,li){var rw=gw(t.id,cur,li);rw.forEach(function(v,i){cs[i]+=+v||0})})});
   for(var m=0;m<11;m++)all+=mt(m);
   var ft=$("ktr-foot");
   if(ft)ft.innerHTML="<td colspan=2>សរុប (ខែ"+MK[cur]+")</td>"+cs.map(function(c){return"<td>"+c+"</td>"}).join("")+"<td>"+mt(cur)+"</td><td>"+all+"</td>";
@@ -836,7 +843,7 @@ if($("krec")){$("krec").onclick=function(){$("krecF").value="";$("krecF").click(
   $("krecF").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{tRecover(JSON.parse(r.result))}catch(x){alert("ឯកសារ Backup មិនត្រឹមត្រូវ")}};r.readAsText(f)}}
 $("kexp").onclick=function(){
   var rows=[["ឈ្មោះ","កម្រិតថ្នាក់"].concat(MK).concat(["សរុបទាំងអស់"])];
-  data.forEach(function(t){var k=gk(t.id);k.lv.forEach(function(lv,l){rows.push([t.name,lv].concat(MK.map(function(_,m){var r=k.w[m]&&k.w[m][l];return r?sm(r):0})).concat([lt(t.id,l)]))})});
+  peers().forEach(function(t){var k=gk(t.id);k.lv.forEach(function(lv,l){rows.push([t.name,lv].concat(MK.map(function(_,m){var r=k.w[m]&&k.w[m][l];return r?sm(r):0})).concat([lt(t.id,l)]))})});
   dlCSV(rows,"lesson-plans.csv");
 };
 
@@ -911,7 +918,7 @@ function kn(n){return String(n).replace(/\d/g,function(d){return"០១២៣៤
 function canM(){return !!(who&&(isAdm()||who.id===rt))}
 function curCls(){return(rs.c[rt]||[])[rc]}
 function gr(sum,cols,c){
-  var g=STID.grade(c.n),p=sum/((rs.mx[g]||100)*cols)*100,pg=rs.pg&&rs.pg[g];
+  var g=STID.grade(c.n),p=sum/((sjMx(g)||rs.mx[g]||100)*cols)*100,pg=rs.pg&&rs.pg[g];
   var pc=(pg&&pg.length===5&&pg.every(function(x){return x!==""&&x!=null&&!isNaN(+x)}))?pg:rs.pc;
   for(var i=0;i<5;i++)if(p>=+pc[i])return"ABCDE"[i];return"F"}
 function gof(s,c,p){
@@ -981,8 +988,8 @@ function stuBind(id,ds){
 stuBind("rtb","r");stuBind("ptb","p");
 function renderR(){
   renderSY();
-  if(!data.some(function(t){return t.id===rt})&&data.length)rt=data[0].id;
-  $("rt").innerHTML=data.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===rt?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  if(!peers().some(function(t){return t.id===rt})&&peers().length)rt=peers()[0].id;
+  $("rt").innerHTML=peers().map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===rt?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   var cl=rs.c[rt]||[];if(rc>=cl.length)rc=0;
   pxFill(rt);
   var have=cl.map(function(c){return c.n}),canAdd=canM();
@@ -994,11 +1001,12 @@ function renderR(){
   var isAdmin=(isAdm()),manage=canM();
   ["rac","rdc","ras","rim","rnm"].forEach(function(i){$(i).style.display=manage?"inline-block":"none"});
 
+  pxSyncBtn("pxSyncR");
   var c=cl[rc],b="";
   if(!c){
     $("rtb").innerHTML="<tbody><tr><td class=empty>គ្រូនេះមិនទាន់មានថ្នាក់ទេ។ សូមជ្រើសថ្នាក់ក្នុងប្រអប់ខាងលើ ឬនាំចូលពី Excel។</td></tr></tbody>";
   }else{
-    var cols=rp===1?SM1:SM2,k=rp===1?"a":"b",mxScore=rs.mx[STID.grade(c.n)]||100,act=rp===3?[]:ac(c,rp),rk=ranks(c,rp);
+    var cols=rp===1?SM1:SM2,k=rp===1?"a":"b",mxScore=sjMx(STID.grade(c.n))||rs.mx[STID.grade(c.n)]||100,act=rp===3?[]:ac(c,rp),rk=ranks(c,rp);
     var ord=c.st.map(function(_,i){return i});
     if(rsort)ord.sort(function(x,y){var a=rk[x]===""?1e9:rk[x],z=rk[y]===""?1e9:rk[y];return a-z||x-y});
     ord.forEach(function(i){
@@ -1013,9 +1021,10 @@ function renderR(){
   $("rso").checked=rsort;
   renderRStats();
   /* ការកំណត់ */
-  var h="<p class=note style='margin:0 0 8px'>ភាគរយអប្បបរមា (% នៃពិន្ទុអតិបរមា) សម្រាប់និទ្ទេស A–E (លំនាំដើមគ្រប់ថ្នាក់)៖</p><div class=bar>"+rs.pc.map(function(v,i){return"<label>"+"ABCDE"[i]+" ≥</label><input type=number data-s='p|"+i+"' value='"+v+"' style='flex:0 0 80px;width:80px' "+(isAdmin?"":"disabled")+">"}).join("")+"</div>";
-  h+="<p class=note style='margin:8px 0'>ពិន្ទុអតិបរមាក្នុងមួយជួរ តាមកម្រិតថ្នាក់៖</p><div class=bar>"+[7,8,9,10,11,12].map(function(l){return"<label>ថ្នាក់ទី"+l+"</label><input type=number data-s='m|"+l+"' value='"+rs.mx[l]+"' style='flex:0 0 80px;width:80px' "+(isAdmin?"":"disabled")+">"}).join("")+"</div>";
-  h+="<p class=note style='margin:8px 0'>ភាគរយនិទ្ទេសផ្សេងសម្រាប់ថ្នាក់ណាមួយ (ទុកទទេ = ប្រើលំនាំដើម)៖</p>"+[7,8,9,10,11,12].map(function(l){var pg=(rs.pg&&rs.pg[l])||[];return"<div class=bar><label style='min-width:70px'>ថ្នាក់ទី"+l+"</label>"+[0,1,2,3,4].map(function(i){return"<input type=number step=any data-s='g|"+l+"|"+i+"' placeholder='"+"ABCDE"[i]+" ≥ "+rs.pc[i]+"' value='"+(pg[i]==null?"":pg[i])+"' style='flex:0 0 90px;width:90px' "+(isAdmin?"":"disabled")+">"}).join("")+"</div>"}).join("");
+  var nm=viewSj()!=="math";   /* មុខវិជ្ជាផ្សេង៖ ពិន្ទុអតិបរមា + ក្រុម ផ្ទាល់ខ្លួន (cfg/subjects) · ភាគរយនិទ្ទេសរួម កែបានតែពីមុខវិជ្ជាគណិត */
+  var h=(nm?"<p class=note>📚 "+esc(sjName(viewSj()))+" · ពិន្ទុអតិបរមា និងឈ្មោះក្រុមខាងក្រោម សម្រាប់មុខវិជ្ជានេះប៉ុណ្ណោះ · ភាគរយនិទ្ទេសប្រើរួមគ្នា</p><div class=bar><label>ឈ្មោះក្រុម</label><input data-s='j|group' value='"+esc(sjGroup(viewSj()))+"' style='flex:1 1 220px' "+(isAdmin?"":"disabled")+"></div>":"")+"<p class=note style='margin:0 0 8px'>ភាគរយអប្បបរមា (% នៃពិន្ទុអតិបរមា) សម្រាប់និទ្ទេស A–E (លំនាំដើមគ្រប់ថ្នាក់)៖</p><div class=bar>"+rs.pc.map(function(v,i){return"<label>"+"ABCDE"[i]+" ≥</label><input type=number data-s='p|"+i+"' value='"+v+"' style='flex:0 0 80px;width:80px' "+(isAdmin&&!nm?"":"disabled")+">"}).join("")+"</div>";
+  h+="<p class=note style='margin:8px 0'>ពិន្ទុអតិបរមាក្នុងមួយជួរ តាមកម្រិតថ្នាក់៖</p><div class=bar>"+[7,8,9,10,11,12].map(function(l){return"<label>ថ្នាក់ទី"+l+"</label><input type=number data-s='m|"+l+"' value='"+(sjMx(l)||rs.mx[l])+"' style='flex:0 0 80px;width:80px' "+(isAdmin?"":"disabled")+">"}).join("")+"</div>";
+  h+="<p class=note style='margin:8px 0'>ភាគរយនិទ្ទេសផ្សេងសម្រាប់ថ្នាក់ណាមួយ (ទុកទទេ = ប្រើលំនាំដើម)៖</p>"+[7,8,9,10,11,12].map(function(l){var pg=(rs.pg&&rs.pg[l])||[];return"<div class=bar><label style='min-width:70px'>ថ្នាក់ទី"+l+"</label>"+[0,1,2,3,4].map(function(i){return"<input type=number step=any data-s='g|"+l+"|"+i+"' placeholder='"+"ABCDE"[i]+" ≥ "+rs.pc[i]+"' value='"+(pg[i]==null?"":pg[i])+"' style='flex:0 0 90px;width:90px' "+(isAdmin&&!nm?"":"disabled")+">"}).join("")+"</div>"}).join("");
   if(c){
     h+="<p class=note style='margin:8px 0'>ជួរដែលគិតពិន្ទុសម្រាប់ថ្នាក់ «"+esc(c.n)+"» (ដោះធីកជួរដែលមិនមាន ដូចជាខែកុម្ភៈ ឬខែឧសភា)៖</p>";
     [[1,SM1],[2,SM2]].forEach(function(x){h+="<div class=bar><label style='min-width:70px'>ឆមាសទី"+x[0]+"</label>"+x[1].map(function(n,j){return"<label style='display:flex;gap:4px;align-items:center'><input type=checkbox class=chk data-s='k|"+x[0]+"|"+j+"'"+(ccf(c,x[0])[j]?" checked":"")+(manage?"":" disabled")+"> "+n+"</label>"}).join("")+"</div>"});
@@ -1026,6 +1035,7 @@ function renderR(){
 }
 
 $("rt").onchange=function(){rt=this.value;rc=0;renderR()};
+$("pxSyncR").onclick=$("pxSyncP").onclick=pxSync;
 $("rsy").onchange=function(){
   if(!isAdm()){renderSY();return}
   rs.info=rs.info||{};rs.info.year=this.value;savR();notify("ឆ្នាំសិក្សា៖ "+inf().year);
@@ -1122,6 +1132,10 @@ $("rset").onchange=function(e){
     savR();renderR();notify("បានកែប្រែជួរពិន្ទុរបស់ថ្នាក់");return;
   }
   if(!isAdmin){alert("មានតែអ្នកគ្រប់គ្រង (Admin) ទេដែលអាចកំណត់ស្តង់ដារពិន្ទុទូទៅ!");renderR();return}
+  if(a[0]==="j"||(a[0]==="m"&&viewSj()!=="math")){
+    if(sjSetCfg(a[0]==="j"?"group":"mx",a[1],e.target.value))notify("បានកែប្រែការកំណត់មុខវិជ្ជា "+sjName(viewSj()));
+    renderR();return;
+  }
   if(a[0]==="g"){
     rs.pg=rs.pg||{};var arr=rs.pg[a[1]]=rs.pg[a[1]]||["","","","",""];
     arr[+a[2]]=e.target.value===""?"":+e.target.value;
@@ -1235,16 +1249,16 @@ $("okImp").onclick=function(){
     [[1,"a"],[2,"b"]].forEach(function(q){x.found[q[1]].forEach(function(f,j){cf[q[0]][j]=(f||c.st.some(function(t){return t[q[1]][j]!==""&&t[q[1]][j]!=null}))?1:0})});
     c.cf=cf;
     last=i;
-    var g=STID.grade(x.n);if(g&&x.max>(rs.mx[g]||100))warn.push([g,x.max]);
+    var g=STID.grade(x.n);if(g&&x.max>(sjMx(g)||rs.mx[g]||100))warn.push([g,x.max]);
   });
   rc=last;savR();$("dlgImp").close();renderR();
   notify("នាំចូល "+sel.length+" ថ្នាក់៖ ធ្វើបច្ចុប្បន្នភាព "+nu+" នាក់ · បន្ថែមថ្មី "+nn+" នាក់"+(skp?" · រំលង "+skp+" ជួរ":""));
   var done={};
   warn.forEach(function(w){
     if(done[w[0]])return;done[w[0]]=1;
-    var cur=rs.mx[w[0]]||100,mx=Math.max.apply(null,warn.filter(function(q){return q[0]===w[0]}).map(function(q){return q[1]})),nx=[100,125,150,200,250].filter(function(v){return v>=mx})[0]||Math.ceil(mx);
+    var cur=sjMx(w[0])||rs.mx[w[0]]||100,mx=Math.max.apply(null,warn.filter(function(q){return q[0]===w[0]}).map(function(q){return q[1]})),nx=[100,125,150,200,250].filter(function(v){return v>=mx})[0]||Math.ceil(mx);
     if(isAdm()){
-      if(confirm("ថ្នាក់ទី"+w[0]+" មានពិន្ទុខ្ពស់បំផុត "+mx+" ដែលលើសពិន្ទុអតិបរមា "+cur+"។\nតើចង់កែពិន្ទុអតិបរមាថ្នាក់ទី"+w[0]+" ទៅ "+nx+" ដែរឬទេ?")){rs.mx[w[0]]=nx;savR();renderR()}
+      if(confirm("ថ្នាក់ទី"+w[0]+" មានពិន្ទុខ្ពស់បំផុត "+mx+" ដែលលើសពិន្ទុអតិបរមា "+cur+"។\nតើចង់កែពិន្ទុអតិបរមាថ្នាក់ទី"+w[0]+" ទៅ "+nx+" ដែរឬទេ?")){if(viewSj()==="math"){rs.mx[w[0]]=nx;savR()}else sjSetCfg("mx",w[0],nx);renderR()}
     }else alert("ថ្នាក់ទី"+w[0]+" មានពិន្ទុលើសអតិបរមា "+cur+"។ សូមឱ្យអ្នកគ្រប់គ្រងកែពិន្ទុអតិបរមាក្នុង «ការកំណត់ស្តង់ដារពិន្ទុ»។");
   });
 };
@@ -1280,7 +1294,7 @@ $("okNm").onclick=function(){
 
 /* ===== ប័ណ្ណពិន្ទុសិស្ស ===== */
 function cardHTML(c,i,RK){
-  var s=c.st[i],t=teacherOf(rt),I=inf(),mx=rs.mx[STID.grade(c.n)]||100,ab=abp(s,3);
+  var s=c.st[i],t=teacherOf(rt),I=inf(),mx=sjMx(STID.grade(c.n))||rs.mx[STID.grade(c.n)]||100,ab=abp(s,3);
   function rkt(p){var r=RK[p][i];return r===""?"—":r+" / "+nranked(RK[p])}
   function sem(p){
     var k=p===1?"a":"b",cols=p===1?SM1:SM2,A=ac(c,p),tot=sa(s,k,c),done=fl(s,k,c);
@@ -1503,7 +1517,7 @@ function stackBar(label,o,cv){
 var vprov=false,vSigT="",vSigC="",vSigB="";
 /* ពិន្ទុសិស្ស ១ នាក់ → {g:និទ្ទេស, pct:%} ឬ null។ ផ្លូវការ = gof/met (មិនកែ) · បណ្តោះអាសន្ន = រាប់តែជួរដែលមានពិន្ទុរួច (អនុគមន៍ដាច់ដោយឡែក, ហៅ gr តែអានប៉ុណ្ណោះ) */
 function vstu(s,c,p,prov){
-  var mx=rs.mx[STID.grade(c.n)]||100;
+  var mx=sjMx(STID.grade(c.n))||rs.mx[STID.grade(c.n)]||100;
   if(!prov){
     var g=gof(s,c,p);if(!g)return null;
     var cols=p===3?ac(c,1).length+ac(c,2).length:ac(c,p).length;
@@ -1565,7 +1579,7 @@ function pcmp(rows){
 }
 function lgd(){return"<div class=lgd>"+"ABCDEF".split("").map(function(g){return"<span><i class='sw g"+g+"'></i>"+g+"</span>"}).join("")+"</div>"}
 function trendSVG(c,p){
-  var pts=[],mx=rs.mx[STID.grade(c.n)]||100;
+  var pts=[],mx=sjMx(STID.grade(c.n))||rs.mx[STID.grade(c.n)]||100;
   [[1,"a",SM1],[2,"b",SM2]].forEach(function(x){
     if(p!==3&&p!==x[0])return;
     ac(c,x[0]).forEach(function(j){
@@ -1589,10 +1603,10 @@ function trendSVG(c,p){
   return"<svg viewBox='0 0 "+W+" "+H+"' class=trend role=img aria-label='ក្រាហ្វិកមធ្យមភាគថ្នាក់តាមខែ'>"+g+"<path d='"+d+"' class=ln />"+dots+xl+"</svg>";
 }
 function renderV(){
-  if(!data.some(function(t){return t.id===rt})&&data.length)rt=data[0].id;
+  if(!peers().some(function(t){return t.id===rt})&&peers().length)rt=peers()[0].id;
   var isAdmin=(isAdm()),cl=rs.c[rt]||[];if(rc>=cl.length)rc=0;
   /* idempotent: មិនសង់ select/មាតិកាឡើងវិញ បើគ្មានអ្វីប្រែ (refreshView ហៅគ្រប់ពេល sync) */
-  var sT=data.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===rt?" selected":"")+">"+esc(t.name)+"</option>"}).join(""),sC=clsOpts(cl,false);
+  var sT=peers().map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===rt?" selected":"")+">"+esc(t.name)+"</option>"}).join(""),sC=clsOpts(cl,false);
   if(sT!==vSigT||!$("vt").options.length){$("vt").innerHTML=sT;vSigT=sT}
   if(sC!==vSigC||!$("vc").options.length){$("vc").innerHTML=sC;vSigC=sC}
   if($("vp").value!==String(rp))$("vp").value=rp;
@@ -1604,6 +1618,7 @@ function renderV(){
   var TT={o:{A:0,B:0,C:0,D:0,E:0,F:0},n:0,d:0,cl:0,bad:0,ps:0,pn:0},ov="",nrow=0,trows=[],vis=[];
   data.forEach(function(t){
     if(!isAdmin&&t.id!==who.id)return;
+    if(!sjSees(t.id))return;
     var cn=(rs.c[t.id]||[]),a=vagg(cn,rp,vprov),r=vrt(a.o,a.d);
     vis=vis.concat(cn);
     nrow++;TT.n+=a.n;TT.d+=a.d;TT.cl+=cn.length;TT.ps+=a.ps;TT.pn+=a.pn;if(a.inc.length)TT.bad++;for(var g in a.o)TT.o[g]+=a.o[g];
@@ -1631,7 +1646,7 @@ function renderV(){
   if(trows.length>1)h+="<div class=card><h3>ប្រៀបធៀបតាមគ្រូ — "+PN+"</h3>"+pcmp(trows.concat([vrow("សរុបសាលា",TA)]))+"</div>";
   if(c){
     var rk=ranks(c,rp),list=c.st.map(function(s,i){return{i:i,s:s,r:rk[i],g:gof(s,c,rp),ab:abp(s,rp)}});
-    var mxs=rs.mx[STID.grade(c.n)]||100;
+    var mxs=sjMx(STID.grade(c.n))||rs.mx[STID.grade(c.n)]||100;
     h+="<div class=card><h3>ប្រៀបធៀបឆមាស — ថ្នាក់ «"+esc(c.n)+"»</h3>"+pcmp([[1,"ឆមាសទី១"],[2,"ឆមាសទី២"],[3,"ប្រចាំឆ្នាំ"]].map(function(x){return vrow(x[1],vagg([c],x[0],vprov))}))+"</div>";
     h+="<div class=card><h3>មធ្យមភាគថ្នាក់ «"+esc(c.n)+"» តាមខែ (% នៃពិន្ទុអតិបរមា)</h3>"+(trendSVG(c,rp)||"<p class=empty>គ្មានទិន្នន័យ</p>")+"</div>";
     var top=list.filter(function(x){return x.r!==""}).sort(function(a,b){return a.r-b.r}).slice(0,5);
@@ -1660,17 +1675,18 @@ $("vpv").onchange=function(){vprov=this.checked;renderV()};
 /* ===== ផ្ទាំងទី ៧៖ បញ្ជីសិស្ស និងអវត្តមាន ===== */
 var pv=1,pmo=0;
 function renderP(){
-  if(!data.some(function(t){return t.id===rt})&&data.length)rt=data[0].id;
+  if(!peers().some(function(t){return t.id===rt})&&peers().length)rt=peers()[0].id;
   var cl=rs.c[rt]||[];if(rc>=cl.length)rc=0;
   pxFill(rt);
-  $("pt").innerHTML=data.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===rt?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  $("pt").innerHTML=peers().map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===rt?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   $("pc").innerHTML=clsOpts(cl,true);
   $("pmo").innerHTML=MK.map(function(m,i){return"<option value="+i+(i===pmo?" selected":"")+">"+m+"</option>"}).join("");
   $("pmo").hidden=pv!==2;
   [].forEach.call($("pseg").children,function(b){b.setAttribute("aria-selected",+b.dataset.pv===pv)});
   ["pim","ptpl","pex"].forEach(function(id){$(id).style.display=pv===3?"none":""});
   $("pren").style.display=pv===3||!canM()||!(rs.c[rt]||[]).length?"none":"";
-  if(pv===3){renderPAll();return}
+  pxSyncBtn("pxSyncP");
+  if(pv===3){$("pxSyncP").hidden=true;renderPAll();return}
   var c=cl[rc],ro=!canM(),b="";
   if(!c){$("ptb").innerHTML="<tbody><tr><td class=empty>មិនទាន់មានថ្នាក់ទេ។</td></tr></tbody>";abSum(null);return}
   if(pv===1){
@@ -1696,9 +1712,9 @@ function renderP(){
 /* ថ្នាក់ទាំងអស់៖ ទិន្នន័យរួមពីគ្រប់គ្រូ · ថ្នាក់ដែលគ្រូច្រើននាក់បញ្ចូលស្ទួន → រាប់តែមួយ (យកបញ្ជីដែលមានសិស្សច្រើនជាងគេ) */
 var pxOpen={};
 function pkey(n){return String(n||"").toUpperCase().replace(/\s+/g,"")}
-function pxGroups(){
-  var G={};
-  Object.keys(rs.c||{}).forEach(function(tid){(rs.c[tid]||[]).forEach(function(c){
+function pxGroups(sj){
+  var G={};sj=sj||viewSj();
+  Object.keys(rs.c||{}).forEach(function(tid){if(subjOf(tid)!==sj)return;(rs.c[tid]||[]).forEach(function(c){
     var k=pkey(c&&c.n);if(!k)return;(G[k]=G[k]||{k:k,src:[]}).src.push({t:tid,c:c});
   })});
   return Object.keys(G).map(function(k){
@@ -1712,14 +1728,28 @@ function pxGroups(){
 function pxFill(tid){
   if(!who||who.role==="monitor"||!(isAdm()||who.id===tid))return;
   var own=rs.c[tid]||[],empty=own.filter(function(c){return c&&(!c.st||!c.st.length)});if(!empty.length)return;
-  var best={};
-  Object.keys(rs.c||{}).forEach(function(t){if(t===tid)return;(rs.c[t]||[]).forEach(function(c){var k=pkey(c&&c.n);if(k&&c.st&&c.st.length&&(!best[k]||c.st.length>best[k].c.st.length))best[k]={t:t,c:c}})});
-  var done=[];
-  empty.forEach(function(c){var b=best[pkey(c.n)];if(!b)return;
-    c.st=b.c.st.map(function(s){var o={id:s.id||"",n:s.n||"",g:s.g||"",a:["","","","","",""],b:["","","","",""]};if(s.dob)o.dob=s.dob;if(s.ph)o.ph=s.ph;return o});
+  var done=[],sj=subjOf(tid);
+  empty.forEach(function(c){var b=pxSource(tid,c.n,sj);if(!b)return;
+    c.st=pxRoster(b.c);
     done.push(c.n+" ("+c.st.length+" នាក់ ពី "+(teacherOf(b.t).name||b.t)+")");
   });
   if(done.length){savR();notify("បានចម្លងបញ្ជីសិស្ស៖ "+done.join(" · "))}
+}
+/* ថ្នាក់ដូចឈ្មោះដែលមានសិស្សច្រើនជាងគេពីគ្រូផ្សេង · sj = តែមុខវិជ្ជានេះ · គ្មាន sj = គ្រប់មុខវិជ្ជា (ប៊ូតុង Sync) */
+function pxSource(tid,name,sj){
+  var k=pkey(name),best=null;if(!k)return null;
+  Object.keys(rs.c||{}).forEach(function(t){if(t===tid||(sj&&subjOf(t)!==sj))return;(rs.c[t]||[]).forEach(function(c){if(c&&pkey(c.n)===k&&c.st&&c.st.length&&(!best||c.st.length>best.c.st.length))best={t:t,c:c}})});
+  return best;
+}
+/* បញ្ជីឈ្មោះសុទ្ធ៖ មិនយកពិន្ទុ · អវត្តមាន */
+function pxRoster(c){return c.st.map(function(s){var o={id:s.id||"",n:s.n||"",g:s.g||"",a:["","","","","",""],b:["","","","",""]};if(s.dob)o.dob=s.dob;if(s.ph)o.ph=s.ph;return o})}
+/* 🔄 ទាញបញ្ជីសិស្សចូលថ្នាក់ទទេរបស់គ្រូ (ពីមុខវិជ្ជាណាក៏បាន) */
+function pxSyncBtn(id){var c=curCls(),b=$(id);if(b)b.hidden=!(canM()&&c&&!(c.st||[]).length&&pxSource(rt,c.n))}
+function pxSync(){
+  var c=curCls();if(!canM()||!c||(c.st||[]).length)return;
+  var b=pxSource(rt,c.n);if(!b){notify("មិនមានបញ្ជីសិស្សថ្នាក់ "+c.n+" ពីគ្រូផ្សេងទេ");return}
+  if(!confirm("ចម្លងបញ្ជីសិស្សថ្នាក់ "+c.n+" ("+b.c.st.length+" នាក់) ពី "+(teacherOf(b.t).name||b.t)+"?\nចម្លងតែឈ្មោះ · ID · ភេទ · ថ្ងៃកំណើត · ទូរស័ព្ទ (គ្មានពិន្ទុ · អវត្តមាន)"))return;
+  c.st=pxRoster(b.c);savR();refreshView();notify("បានចម្លងបញ្ជីសិស្ស "+c.st.length+" នាក់");
 }
 function renderPAll(){
   var L=pxGroups(),T=0,Mb=0,F=0,nc=0,nd=0,b="",gr=null;
@@ -2348,7 +2378,7 @@ $("lbG").onclick=function(e){
 
 /* មុខងារប្ដូរផ្ទាំង (Tabs) */
 /* ទាញយក JavaScript តែពេលបើកផ្ទាំងដែលត្រូវការ (Lazy Loading) · បន្ទាប់ពីទំព័រទំនេរ ទាញទុកជាមុនដើម្បីប្ដូរផ្ទាំងបានលឿន */
-var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=2", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=17"],tm:["tmstage.js?v=7","teachmethods.js?v=11"],lps:["lpstore.js?v=5"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
+var LAZY={cur:["curriculum7.js?v=4", "curriculum8.js?v=1", "curriculum9.js?v=2", "curriculum10.js?v=9", "curriculum11.js?v=2", "curriculum12.js?v=2", "curriculum.js?v=18"],mt:["meetings.js?v=18"],tm:["tmstage.js?v=7","teachmethods.js?v=11"],lps:["lpstore.js?v=5"],ls:["lessons.js?v=5","hubdata.js?v=16","hubdata_en.js?v=3","hub.js?v=25","lessonedit.js?v=5"]};
 var NEED={p21:["cur","tm","lps"],p13:["cur"],p14:["cur"],p15:["cur"],p17:["cur"],p18:["cur"],p24:["cur"],p19:["mt"],p20:["ls"],p22:["tm"]},lzP={},lzD={};
 function lazy(g){
   if(lzP[g])return lzP[g];
@@ -2358,6 +2388,7 @@ function lazy(g){
 }
 setTimeout(function(){var go=function(){Object.keys(LAZY).forEach(function(g){lazy(g).catch(function(){})})};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});else go()},2500);
 function show(p){
+  if(!sjAllows(p))p="p0";   /* 📚 ផ្ទាំងគណិតវិទ្យា៖ លាក់ពីគ្រូមុខវិជ្ជាផ្សេង */
   if(p==="p9"&&!wrCan())p="p0";   /* 📝 របាយការណ៍ការងារ៖ តែ T001 · T002 */
   if(p==="p23"&&!careerUser())p="p0";   /* 🧭 គ្រូទាំងអស់ · មិនរាប់ប្រធានថ្នាក់ */
   if(p!=="p6"&&window.OBSAI)OBSAI.micStop();   /* 🎤 ចេញពីផ្ទាំងសង្កេត → បិទ Microphone */
@@ -3349,7 +3380,7 @@ function pgpMount(){
     return;
   }
   if(old.length)return;
-  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=9","pgp.js?v=17"]:["pgplead.js?v=9"];
+  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=10","pgp.js?v=17"]:["pgplead.js?v=10"];
   NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.dataset.pgpm="";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);
@@ -3562,7 +3593,7 @@ function renderDash(){
   $("wbName").innerHTML=esc(g[0])+", <span class=mu>"+esc(who.name)+"</span>! "+g[1];
   $("wbDate").textContent="ថ្ងៃ"+DAYF[now.getDay()]+" ទី"+kn(now.getDate())+" ខែ"+M[now.getMonth()]+" ឆ្នាំ"+kn(now.getFullYear());
   $("wbAvatar").innerHTML=avInner(me,who.name);
-  var ids=adm?data.map(function(t){return t.id}):[me];
+  var ids=adm?peers().map(function(t){return t.id}):[me];
   var ym=ymNow(),wrOk=wrCan(),rep=wrOk?(wr.r[me]||[]).filter(function(e){return(e.d||"").slice(0,7)===ym}).length:0;   /* របាយការណ៍៖ តែរបស់ខ្លួន */
   if(window.DASH)DASH.render();   /* 📊 កាតស្ថិតិ · ក្រាហ្វិក · ឧបករណ៍ Admin តាមតួនាទី (dash.js) */
   /* ចូលរហ័ស */
@@ -3575,7 +3606,7 @@ function renderDash(){
   $("dQa").insertAdjacentHTML("beforeend","<button type=button class=qa data-refresh><span class=qi aria-hidden=true>🔄</span><b>ទាញទិន្នន័យថ្មី</b><span class=qs>ពី Cloud ឥឡូវនេះ</span></button>");
   /* កាលវិភាគខាងមុខ */
   var t0=new Date();t0.setHours(0,0,0,0);var ev=[];
-  ex.r.forEach(function(r,i){if(!adm&&r.t!==me)return;var d=xdate(i);if(d>=t0)ev.push({d:d,k:"🎓 ថ្នាក់និទស្សន៍",w:adm?tn(r.t):"",tm:r.tm,x:r.sc,go:"p4"})});
+  ex.r.forEach(function(r,i){if(!adm&&r.t!==me||!sjSees(r.t))return;var d=xdate(i);if(d>=t0)ev.push({d:d,k:"🎓 ថ្នាក់និទស្សន៍",w:adm?tn(r.t):"",tm:r.tm,x:r.sc,go:"p4"})});
   ob.r.forEach(function(r,i){
     if(!obsVis(r))return;var d=odt(i);if(!(d>=t0))return;var ol=obsEdit(r);
     var k=ol?"🔍 សង្កេតថ្នាក់":"🔍 ត្រូវគេមកសង្កេតថ្នាក់អ្នក";
@@ -3598,7 +3629,7 @@ function renderDash(){
   /* Admin៖ ចំណុចត្រូវយកចិត្តទុកដាក់ */
   var A=$("dAdm");A.hidden=!adm;
   if(adm){
-    var noAcc=data.filter(function(t){return !usersById[t.id]}),noCls=data.filter(function(t){return !((rs.c&&rs.c[t.id])||[]).length});
+    var noAcc=data.filter(function(t){return !usersById[t.id]}),noCls=peers().filter(function(t){return !((rs.c&&rs.c[t.id])||[]).length});
     function chips(a,empty){return a.length?a.map(function(t){return"<span class=tag>"+esc(t.name)+"</span>"}).join(""):"<span class=note style='margin:0'>"+empty+"</span>"}
     A.innerHTML="<h3>⚠️ ចំណុចត្រូវយកចិត្តទុកដាក់ (Admin)</h3><div class=attn><div><b>មិនទាន់មានគណនី Login ("+noAcc.length+")</b><div>"+chips(noAcc,"✅ គ្រប់គ្នាមានគណនីរួចហើយ")+"</div></div><div><b>មិនទាន់មានថ្នាក់ក្នុងប្រព័ន្ធពិន្ទុ ("+noCls.length+")</b><div>"+chips(noCls,"✅ គ្រប់គ្នាមានថ្នាក់")+"</div></div></div>";
   }
@@ -3825,7 +3856,7 @@ applyMotion();
 var OK="teachers-v4-o",OC=[{"t": "ការរៀបចំ", "q": "តើគ្រូបង្រៀន...", "items": ["រៀបចំខ្លួនសមរម្យល្អកម្រិតណា (ឯកសណ្ឋាន)?", "មានសមា្ភរៈឧបទ្ទេសដើម្បីប្រើប្រាស់បានល្អកម្រិតណា (វីដេអូ សន្លឹកកិច្ចការ កិច្ចតែងការ...)?", "ប្រើប្រាស់គម្រូថ្នាក់រៀនត្រឡប់ (Flipped-Classroom) បានល្អកម្រិតណា?", "បានរៀបចំការអង្គុយរបស់សិស្ស ស្របតាមវិធីសាស្ត្របង្រៀនល្អកម្រិតណា?"], "max": 20}, {"t": "ការបង្រៀន", "q": "តើគ្រូបង្រៀន...", "items": ["បានប្រាប់សិស្សពីអ្វីដែលពួកគេនឹងរៀនក្នុងមេរៀននេះល្អកម្រិតណា (ប្រធានបទ វត្ថុបំណង...)?", "បានប្រើវិធីបង្រៀនបែបសតវត្សទី២១ មួយណា និងល្អកម្រិតណា?", "បានប្រើប្រភេទផ្សេងគ្នានៃសំណួរតាមកម្រិត ប្លូមតាក់សូណូមីកម្រិតណា? (ឧ. ចងចាំ, យល់ដឹង, អនុវត្ត វិភាគ វាយតម្លៃ បង្កើតថ្មី)", "បានលើកឧទាហរណ៍ និងពន្យល់បន្ថែមល្អកម្រិតណា?", "បានដឹកនាំសកម្មភាពបង្រៀនដោយលើកកម្ពស់ការគិតបែបស៊ីជម្រៅកម្រិតណា?", "បានផ្ដល់មតិយោបល់វិជ្ជមាន ដើម្បីជំរុញការរៀនសូត្រ និងទំនុកចិត្តដល់សិស្សសមរម្យកម្រិតណា?", "បានជួយសិស្សម្នាក់ៗមានឱកាសបញ្ចេញសមត្ថភាពរបស់ពួកគេ និងសកម្មកម្រិតណា?", "បានផ្តល់កិច្ចការបន្ថែមដល់សិស្សរៀនលឿនល្អកម្រិតណា?", "បានបញ្ចូលល្បែងសិក្សាជំនួយដល់ការបង្រៀនល្អកម្រិតណា?", "បានប្រើប្រាស់សម្ភារៈឧបទេសក្នុងការបង្រៀនល្អកម្រិតណា?", "បានពន្យល់ខ្លឹមសារមេរៀនប្រទាក់ក្រឡាគ្នាល្អកម្រិតណា?", "បានសម្រេចវត្ថុបំណងនៃមេរៀនល្អកម្រិតណា?", "បានដើរតាមជំហាននៃកិច្ចតែងការបង្រៀនមានប្រសិទ្ធភាពកម្រិតណា?"], "max": 65}, {"t": "ការគ្រប់គ្រងថ្នាក់រៀន", "q": "តើគ្រូបង្រៀន...", "items": ["បានចាប់ផ្តើម និងបញ្ចប់ការបង្រៀនទាន់ពេលវេលាល្អកម្រិតណា?", "បានប្រើពេលឱ្យសិស្សធ្វើកិច្ចការមានប្រសិទ្ធភាពកម្រិតណា?", "បានណែនាំសិស្សឱ្យធ្វើការងារច្បាស់លាស់ល្អកម្រិតណា?", "បានប្រើពេលវេលាបង្រៀនមានប្រសិទ្ធភាពល្អកម្រិតណា? (ខ្លឹមសារមេរៀន ត្រូវនឹងរយៈពេល)", "បានគ្រប់គ្រងសកម្មភាពសិស្សក្នុងថ្នាក់ល្អកម្រិតណា?"], "max": 25}, {"t": "ឥរិយាបថ", "q": "តើគ្រូបង្រៀន...", "items": ["បានប្រើប្រាស់សម្លេងក្នុងពេលបង្រៀនលឺ និងច្បាស់លាស់ល្អកម្រិតណា?", "បានប្រើប្រាស់ពាក្យសំដីទៅកាន់សិស្សសមរម្យកម្រិតណា?", "បានប្រើប្រាស់ទឹកមុខដាក់សិស្សមានភាពទាក់ទាញកម្រិតណា?", "បានទទួលយកគំនិតខុសប្លែកគ្នារបស់សិស្សល្អកម្រិតណា?", "បានបង្ហាញពីកាយវិការដាក់សិស្សសមរម្យកម្រិតណា?"], "max": 25}, {"t": "ការរៀន", "q": "តើសិស្ស...", "items": ["មានឱកាសក្នុងការបញ្ចេញមតិផ្ទាល់ខ្លួនដល់កម្រិតណា?", "ចាប់អារម្មណ៍ និងចូលរួមនៅក្នុងការងាររបស់ពួកគេសកម្មកម្រិតណា?", "បានប្រើធនធានផ្សេងៗបន្ថែមលើសសៀវភៅសិក្សាគោលបានច្រើនល្អកម្រិតណា?"], "max": 15}, {"t": "ឥរិយាបថ", "q": "តើសិស្ស...", "items": ["មានការគោរពគ្រូ ពេលចូល ឬចេញសមរម្យកម្រិតណា?", "បានប្រើពាក្យសំដីសមរម្យទៅគ្រូរបស់ពួកគេល្អកម្រិតណា?", "បានសម្តែងអាកប្បកិរិយាពេញចិត្តក្នុងម៉ោងសិក្សាកម្រិតណា?"], "max": 15}],OL=["ល្អប្រសើរ", "ល្អ", "មធ្យម", "ត្រូវកែលម្អ"],ob=loadO(),oc=0,ov=1,om=obsMonthIdx(new Date().getMonth()+1);
 /* តម្រងខែលំនាំដើម = ខែបច្ចុប្បន្ន · សីហា–តុលា (គ្មានក្នុងបញ្ជី វិច្ឆិកា–កក្កដា) → -1 «ទាំងអស់» */
 function obsMonthIdx(m){var i=XM.indexOf(m);return i>=0&&i<9?i:-1}
-function defO(){var ids=data.map(function(t){return t.id}),r=[];
+function defO(){var ids=sjPeers("math").map(function(t){return t.id}),r=[];
   for(var i=0;i<36;i++){r.push({t:ids.length?ids[i%ids.length]:"",o:ids.length?ids[(i+1)%ids.length]:"",sub:"គណិតវិទ្យា",cl:"",tm:"",rm:"",n:"",ab:"",ch:"",ls:"",ct:"",dt:"",sc:new Array(33).fill(null),cm:new Array(33).fill(""),g:["","","","","",""]})}
   return{d:2,y:2026,th:[90,75,50],r:r}}
 /* ធ្វើឱ្យទិន្នន័យសង្កេតមានរចនាសម្ព័ន្ធតែមួយ៖ ទទួល r ជា array ឬ object {"T005":[…]} (Backup ចាស់) ហើយធានា sc/cm/g ជា array ជានិច្ច */
@@ -3902,7 +3933,7 @@ function obsEdit(r){return !!r&&(obsAll()||obsMine(r))}
 /* 🔒 ឯកជនភាព៖ គ្រូផ្សេងឃើញតែទម្រង់ដែលខ្លួនជា «គ្រូត្រូវសង្កេត» (t) ប៉ុណ្ណោះ (ធ្លាប់ជាអ្នកសង្កេតក៏មើលមិនបាន · ទិន្នន័យចាស់នៅដដែល)
    ម៉េត បញ្ញារិទ្ធ ឃើញបន្ថែមតែជួរដែលខ្លួនជាអ្នកសង្កេត
    r.hid = ជួរទទេក្នុង memory ជំនួសជួរដែលមិនមានសិទ្ធិអាន (មិនដែលសរសេរទៅ Cloud) */
-function obsVis(r){return !!r&&(obsAll()||(!r.hid&&!!who&&(r.t===who.id||obsMine(r))))}
+function obsVis(r){return !!r&&(obsAll()||(!r.hid&&!!who&&(r.t===who.id||obsMine(r))))&&sjSees(r.t)}
 function obsVisIdx(){var a=[];ob.r.forEach(function(r,i){if(obsVis(r))a.push(i)});return a}
 /* ផ្នែកទី១ ដែលគ្រូត្រូវសង្កេតកែបានដោយខ្លួនឯង (ត្រូវនឹង firestore.rules ៖ sub rm n ab ch ls ct) · ថ្នាក់/ម៉ោង/ថ្ងៃ/ពិន្ទុ/គ្រូ/អ្នកសង្កេត = បិទ */
 var OBT=["sub","rm","n","ab","ch","ls","ct"];
@@ -3953,7 +3984,7 @@ function obsByPills(by,counts){
     return"<button type=button class=an-pill data-oby='"+p[0]+"' aria-pressed="+(by===p[0])+">"+p[1]+" <span>"+kn(c)+"</span></button>"}).join("")+"</div></div>";
 }
 function oopts(list,sel){sel=obsTid(sel);var u=sel&&!list.some(function(t){return t.id===sel})?"<option value='"+esc(sel)+"' selected>"+esc(sel)+" (មិនស្គាល់)</option>":"";return u+list.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>"}).join("")}
-function oopt(sel){var id=obsTid(sel);return oopts(obsLead()?data:data.filter(function(t){return t.id===id}),sel)}
+function oopt(sel){var id=obsTid(sel);return oopts(obsLead()?peers():data.filter(function(t){return t.id===id}),sel)}
 /* អ្នកសង្កេត៖ ជ្រើសបានតែក្នុង OBSUP · អ្នកសង្កេតចាស់នៅតែបង្ហាញលើជួរដើម */
 function oobs(sel){var id=obsTid(sel);return oopts(data.filter(function(t){return t.id===id||(obsAll()&&obsSup(t.id))}),sel)}
 function renderO(){[1,2,3,4].forEach(function(n){$("ov"+n).hidden=n!==ov});
@@ -4022,7 +4053,7 @@ var lost=F.filter(function(i){return!known[obsTid(ob.r[i].t)]&&gt(i)!==""}).leng
 var bh=(obsAll()?obsByPills(OBSBY,obsSumIdx("").filter(function(i){return gt(i)!==""}).map(function(i){return ob.r[i].o})):obsLead()?"<p class=note>👁 បង្ហាញតែការសង្កេតដែលអ្នកបានធ្វើ និងការសង្កេតលើថ្នាក់អ្នក។</p>":"")+
   (lost&&obsLead()?"<p class=note>⚠️ ការសង្កេតមានពិន្ទុ "+kn(lost)+" មិនស្គាល់គ្រូត្រូវសង្កេត ដូច្នេះមិនរាប់ក្នុងតារាងនេះ (មើលក្នុងផ្ទាំង «កាលវិភាគសង្កេត»)។</p>":"");
 if(bx&&bx._h!==bh){bx._h=bh;bx.innerHTML=bh}
-(obsAll()?data:data.filter(function(t){return !!who&&(t.id===who.id||(obsLead()&&F.some(function(i){return obsTid(ob.r[i].t)===t.id})))})).forEach(function(t){var ix=F.filter(function(i){return obsTid(ob.r[i].t)===t.id});
+(obsAll()?peers():peers().filter(function(t){return !!who&&(t.id===who.id||(obsLead()&&F.some(function(i){return obsTid(ob.r[i].t)===t.id})))})).forEach(function(t){var ix=F.filter(function(i){return obsTid(ob.r[i].t)===t.id});
 var by=F.filter(function(i){return obsTid(ob.r[i].o)===t.id}).length,sc=ix.filter(function(i){return gt(i)>0}).length;c1+=ix.length;c2+=by;c3+=sc;
 var av=OC.map(function(g,gi){var v=ix.map(function(i){return gs(i,gi)}).filter(function(x){return x!==""});return v.length?ss(v)/v.length:""});
 var tv=ix.map(function(i){return gt(i)}).filter(function(x){return x!==""}),ta=tv.length?ss(tv)/tv.length:"";
@@ -4106,7 +4137,7 @@ function obsRemove(i){
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-oadd]");if(!b||!obsLead())return;
   var d=new Date();while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);
-  var r=normObsRow({x:1,t:"",o:who.id,dt:iso(d)});
+  var r=normObsRow({x:1,t:"",o:who.id,sub:sjName(viewSj()),dt:iso(d)});
   ob.r.push(r);ob.r.sort(function(a,b){if(!a.x||!b.x)return 0;return (a.dt||"").localeCompare(b.dt||"")});
   obsOpen(ob.r.indexOf(r));saveO();ov=2;renderO()});
 $("of").oninput=function(e){var t=e.target,at=obsShown(),d=t.dataset;
@@ -4119,7 +4150,9 @@ if(d.f){
   if(d.f==="dt"&&t.value&&!wkday(t.value)){alert("សូមជ្រើសថ្ងៃច័ន្ទ ដល់ថ្ងៃសុក្រ ប៉ុណ្ណោះ!");renderO2();return}
   var isTeacherNote = (d.f==="sub"||d.f==="rm"||d.f==="n"||d.f==="ab"||d.f==="ch"||d.f==="ls"||d.f==="ct");
   if(!canEditObs && !(isTeacherNote && who.id === r.t)) { alert("អ្នកមិនមានសិទ្ធិកែប្រែទិន្នន័យនេះទេ!"); renderO2(); return; }
-  r[d.f]=t.value;saveO();if(t.tagName==="SELECT"||t.type==="date")renderO2();return;
+  r[d.f]=t.value;
+  if(d.f==="t"&&Object.keys(SUBJECTS).some(function(k){return sjName(k)===r.sub}))r.sub=sjName(subjOf(t.value));
+  saveO();if(t.tagName==="SELECT"||t.type==="date")renderO2();return;
 }
 if(d.cm!=null){
   if(!canEditObs) { alert("មានតែ ផៃ ចន និង ម៉េត បញ្ញារិទ្ធ ទេដែលអាចកែប្រែកំណត់ត្រាយោបល់!"); renderO2(); return; }

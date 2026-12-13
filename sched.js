@@ -231,7 +231,7 @@ function getRec(create){
   var k=recKey(),r=tsd.r[k];
   if(!r&&create){
     var y=+tsMo.slice(0,4),m=+tsMo.slice(5,7),t=teacherOf(tsT);
-    r=tsd.r[k]={m:tsMo,fr:iso(y,m,1),to:iso(y,m,dim(y,m)),rl:"",sb:t.sub||"គណិតវិទ្យា",ex:"",days:{},rc:"",wn:"",ft:{pl:"រាជធានីភ្នំពេញ",d:"",kt:"",mn:"",md:"",mk:""}};
+    r=tsd.r[k]={m:tsMo,fr:iso(y,m,1),to:iso(y,m,dim(y,m)),rl:"",sb:sjSub(t),ex:"",days:{},rc:"",wn:"",ft:{pl:"រាជធានីភ្នំពេញ",d:"",kt:"",mn:"",md:"",mk:""}};
   }
   return r||null;
 }
@@ -379,7 +379,7 @@ function renderTS(){
   var h="<div class=tsh>"+
    "<div><label>ឈ្មោះអង្គភាព</label><input value='"+esc(inf().school)+"' readonly></div>"+
    "<div><label>បុគ្គលិកឈ្មោះ</label><input value='"+esc(t.name||"")+"' readonly></div>"+
-   "<div><label>មុខវិជ្ជា</label><input data-f='sb' value='"+esc((rec&&rec.sb)||t.sub||"គណិតវិទ្យា")+"' "+(ro?"readonly":"")+"></div>"+
+   "<div><label>មុខវិជ្ជា</label><input data-f='sb' value='"+esc((rec&&rec.sb)||sjSub(t))+"' "+(ro?"readonly":"")+"></div>"+
    "<div><label>តួនាទី/ភារៈកិច្ច</label><input data-f='rl' value='"+esc((rec&&rec.rl)||((t.rl||"សមាជិក")+"ក្រុមបច្ចេកទេស"))+"' "+(ro?"readonly":"")+"></div>"+
    "<div><label>ចាប់ពី</label><input type=date data-f='fr' value='"+esc(rec?rec.fr:iso(y,m,1))+"' "+(ro?"readonly":"")+"></div>"+
    "<div><label>រហូតដល់</label><input type=date data-f='to' value='"+esc(rec?rec.to:iso(y,m,n))+"' "+(ro?"readonly":"")+"></div>"+
@@ -614,7 +614,7 @@ function tsPrintHTML(){
   var ts="<div class='pg land tsx'>"+
    "<div class=tsx-h><img src='"+LOGO2+"' class=tsx-logo alt=''><div class=tsx-t><div class=moul style='font-size:13pt'>សាលារៀនជំនាន់ថ្មី</div><div class=en style='font-size:11pt;margin:3px 0 6px'>New Generation School</div><div class=moul style='font-size:13pt'>តារាងពេលវេលា</div></div></div>"+
    "<div class=tsx-i>"+
-    "<div><div class=ir><span>ឈ្មោះអង្គភាព៖</span><b class=v>"+esc(I.school)+"</b></div><div class=ir><span>បុគ្គលិកឈ្មោះ៖</span><b class=v>"+esc(t.name||"")+"</b></div><div class=ir><span>មុខវិជ្ជា៖</span><b class=v>"+esc((rec&&rec.sb)||t.sub||"គណិតវិទ្យា")+"</b></div></div>"+
+    "<div><div class=ir><span>ឈ្មោះអង្គភាព៖</span><b class=v>"+esc(I.school)+"</b></div><div class=ir><span>បុគ្គលិកឈ្មោះ៖</span><b class=v>"+esc(t.name||"")+"</b></div><div class=ir><span>មុខវិជ្ជា៖</span><b class=v>"+esc((rec&&rec.sb)||sjSub(t))+"</b></div></div>"+
     "<div><div class=ir><span>តួនាទី/ភារៈកិច្ច៖</span><b class=v>"+esc((rec&&rec.rl)||((t.rl||"សមាជិក")+"ក្រុមបច្ចេកទេស"))+"</b></div><div class=ir><span>ម៉ោងសរុប/សប្ដាហ៍៖</span><span class='v gy'>(ម៉ោងបង្រៀនមូលដ្ឋាន "+kh(S.b||NORM)+" ម៉ោង)</span></div><div class=ir><span>ផ្សេងៗ៖</span><span class=v>"+esc((rec&&rec.ex)||"គ្មាន")+" <small>(បើមានសូមបញ្ជាក់)</small></span></div></div>"+
     "<div><div class=ir><span>ឆ្នាំសិក្សា</span><span class='v ct'>"+y+"</span></div><div class=ir><span>ចាប់ពី</span><span class='v ct'>"+esc(dEn(fr))+"</span></div><div class=ir><span>រហូតដល់</span><span class='v ct'>"+esc(dEn(to))+"</span></div></div>"+
    "</div>"+

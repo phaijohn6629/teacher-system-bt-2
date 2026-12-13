@@ -2,6 +2,7 @@
    ដំណើរការ load()/flush()/renderO3() ពិតពី script.js ជាមួយ Firestore ក្លែង · jsc tests/obssync.js */
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
 function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" got "+JSON.stringify(a)+" want "+JSON.stringify(b))}
+load("subject.js");
 var S=read("script.js"),OA=read("obsan.js");
 function grab(a,b){var i=S.indexOf(a),j=S.indexOf(b,i+a.length);ok(i>=0&&j>i,"found block "+a);return S.slice(i,j)}
 

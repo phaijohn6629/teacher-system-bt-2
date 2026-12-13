@@ -248,7 +248,7 @@ function F(){return root.FB}
 function nowY(){return String(typeof syStart==="function"?parseInt(syStart(),10):new Date().getFullYear())}
 function today(){var d=new Date(),z=function(x){return("0"+x).slice(-2)};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
 function norm(s){return String(s||"").replace(/[​‌‍\s]/g,"")}
-function teachers(){return(typeof data!=="undefined"&&data||[]).map(function(t){var x=typeof tinfo==="function"?tinfo(t):t;return{id:String(t.id),name:x.name||t.name||t.id,rl:t.rl||""}})}
+function teachers(){return(typeof data!=="undefined"&&data||[]).filter(function(t){return typeof sjKey!=="function"||!isHead()||sjKey(t.sj)==="math"||t.id===who.id}).map(function(t){var x=typeof tinfo==="function"?tinfo(t):t;return{id:String(t.id),name:x.name||t.name||t.id,rl:t.rl||""}})}
 function tsig(){return teachers().map(function(t){return t.id+":"+t.name+":"+t.rl}).join("|")}
 function say(m){if(typeof notify==="function")notify(m)}
 /* saving = បរាជ័យពេលរក្សាទុក (មានសេចក្ដីព្រាងក្នុងឧបករណ៍) · «ឯកសារធំពេក» មិនមែនកូតាប្រចាំថ្ងៃ */

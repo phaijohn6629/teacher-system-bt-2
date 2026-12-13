@@ -24,6 +24,11 @@ service cloud.firestore {
       return active() && d.get('role', '') == 'monitor' && d.t == myId();
     }
     function myId() { return get(profilePath()).data.id; }          // ឧ. "T002"
+    // គ្រូមុខវិជ្ជាក្រៅគណិតវិទ្យា (cfg/klead.nm ដែល Admin សរសេរពី field «sj») → មិនអាចកែធនាគារលំហាត់គណិត
+    function mathTeacher() {
+      return !exists(/databases/$(database)/documents/cfg/klead)
+        || !(myId() in get(/databases/$(database)/documents/cfg/klead).data.get('nm', []));
+    }
     function isAdmin() { return active() && get(profilePath()).data.role == 'admin'; }
     function isOwner(ownerId) { return active() && ownerId == myId(); }
     function isObsLead() {
@@ -326,24 +331,24 @@ service cloud.firestore {
     // ធនាគារលំហាត់ (មួយឯកសារក្នុងមួយលំហាត់)៖ doc ID = "<ID គ្រូ>_<id>" · គ្រូទាំងអស់អាន · ម្ចាស់ (o) ឬ Admin សរសេរ
     match /qbq/{id} {
       allow read: if active();
-      allow create: if (isAdmin() || isOwner(request.resource.data.o))
+      allow create: if (isAdmin() || (isOwner(request.resource.data.o) && mathTeacher()))
         && id.split('_')[0] == request.resource.data.o
         && request.resource.data.q is string && request.resource.data.q.size() < 30000;
       // កែ៖ គ្រូគ្រប់រូប (កែកំហុសមុនប្រឡង) · o = អ្នកបញ្ចូលដើម មិនប្ដូរ · ub = អ្នកកែ ត្រូវជាខ្លួនឯង · លុប៖ តែម្ចាស់/Admin
-      allow update: if active()
+      allow update: if active() && mathTeacher()
         && request.resource.data.o == resource.data.o
         && (isAdmin() || isOwner(resource.data.o) || request.resource.data.get('ub', '') == myId())
         && request.resource.data.q is string && request.resource.data.q.size() < 30000;
-      allow delete: if isAdmin() || isOwner(resource.data.o);
+      allow delete: if isAdmin() || (isOwner(resource.data.o) && mathTeacher());
     }
     // រូបភាពលំហាត់ (ធនាគារ)៖ doc ID = ដូច qbq · គ្រូទាំងអស់អាន · ម្ចាស់ ឬ Admin សរសេរ
     match /qimg/{id} {
       allow read: if active();
       // រូបលំហាត់៖ ម្ចាស់ ឬគ្រូណាក៏បាន បើលំហាត់ qbq/{id} មាន (កែលំហាត់គ្រូផ្សេង)
-      allow create, update: if (isAdmin() || isOwner(request.resource.data.o) || (active() && exists(/databases/$(database)/documents/qbq/$(id))))
+      allow create, update: if (isAdmin() || (mathTeacher() && (isOwner(request.resource.data.o) || (active() && exists(/databases/$(database)/documents/qbq/$(id))))))
         && id.split('_')[0] == request.resource.data.o
         && request.resource.data.d is string && request.resource.data.d.size() < 900000;
-      allow delete: if isAdmin() || isOwner(resource.data.o) || (active() && exists(/databases/$(database)/documents/qbq/$(id)));
+      allow delete: if isAdmin() || (mathTeacher() && (isOwner(resource.data.o) || (active() && exists(/databases/$(database)/documents/qbq/$(id)))));
     }
     // រូបភាពក្នុងតេស្ត៖ doc ID = "<តេស្ត>_<លំហាត់>" · សិស្សអានបានពេលតេស្តបើក (គ្មាន Login)
     match /timg/{id} {

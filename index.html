@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=227">
+<link rel="stylesheet" href="style.css?v=228">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=8">
@@ -69,6 +69,7 @@
     </div>
   </div>
   <div class="hdr-acts">
+    <select id="sjView" hidden aria-label="មុខវិជ្ជាដែលកំពុងមើល" title="មុខវិជ្ជាដែលកំពុងមើល" style="width:auto;margin:0"></select>
     <button id="btnBackup" title="ទាញយកទិន្នន័យទាំងអស់ទុកក្នុងកុំព្យូទ័រ">💾 បម្រុងទុក (Backup)</button>
     <button id="btnBackupD" hidden title="ផ្ញើ Backup ពេញលេញទៅ Google Drive">☁️ Backup ទៅ Drive</button>
     <button id="btnTheme" title="ប្ដូរពណ៌ផ្ទៃ">🌓 ពណ៌ផ្ទៃ</button>
@@ -244,6 +245,7 @@
   <div class="bar">
     <select id="rn" aria-label="ជ្រើសរើសថ្នាក់ថ្មី"></select>
     <button id="rac">+ បន្ថែមថ្នាក់នេះ</button>
+    <button type="button" id="pxSyncR" class="primary" hidden>🔄 Sync បញ្ជីសិស្ស</button>
     <button id="rdc" class="danger">លុបថ្នាក់នេះ</button>
     <button id="ras" class="primary">+ បន្ថែមសិស្ស</button>
     <button id="rnm" title="បិទភ្ជាប់ ID និងឈ្មោះសិស្ស">📋 បិទភ្ជាប់ ID/ឈ្មោះ</button>
@@ -454,6 +456,7 @@
     <label for="pt">គ្រូ៖</label><select id="pt"></select>
     <label for="pc">ថ្នាក់៖</label><select id="pc"></select>
     <select id="pmo" aria-label="ខែ" hidden></select>
+    <button type="button" id="pxSyncP" class="primary" hidden>🔄 Sync បញ្ជីសិស្ស</button>
     <button id="pren" title="ប្ដូរឈ្មោះថ្នាក់ (ឧ. ចូលខុសកម្រិត)">✏️ ប្ដូរឈ្មោះថ្នាក់</button>
     <button id="pim">📥 នាំចូលពី Excel</button>
     <button id="ptpl">📄 ទាញយកគំរូ</button>
@@ -650,6 +653,7 @@
     <div><label for="ad">អាសយដ្ឋាន</label><input id="ad"></div>
     <div><label for="sub">មុខវិជ្ជាបង្រៀន</label><input id="sub" value="គណិតវិទ្យា"></div>
     <div><label for="deg">កម្រិតវប្បធម៌</label><select id="deg"><option>គ្រូបង្រៀនកម្រិតឧត្តម</option><option>គ្រូបង្រៀនកម្រិតមូលដ្ឋាន</option><option>គ្រូកិច្ចសន្យា</option></select></div>
+    <div><label for="sj">ក្រុមមុខវិជ្ជា (ប្រព័ន្ធ)</label><select id="sj"></select></div>
     <div><label for="rl">តួនាទី</label><select id="rl"><option>ប្រធាន</option><option>អនុប្រធាន</option><option selected>សមាជិក</option></select></div>
     <div class="full"><label for="cl">ថ្នាក់បង្រៀន (ញែកដោយសញ្ញាក្បៀស ,)</label><input id="cl" placeholder="10NGS-C, 11GT-ICT Y2, 12NGS-B"></div>
     <div><label for="sd">ថ្ងៃចូលបម្រើការងារ</label><input id="sd" type="date"></div>
@@ -753,31 +757,32 @@
 <script src="lessonplans.js?v=8"></script>
 <script src="khseg.js?v=5"></script>
 <script src="stid.js?v=4"></script>
+<script src="subject.js?v=4"></script>
 <script src="curtree.js?v=2"></script>
-<script src="script.js?v=351"></script>
+<script src="script.js?v=354"></script>
 <script src="gauth.js?v=2"></script>
 <script src="obsai.js?v=5"></script>
 <script src="obsan.js?v=5"></script>
-<script src="dash.js?v=3"></script>
+<script src="dash.js?v=4"></script>
 <script src="colmap.js?v=2"></script>
 <script src="walker.js?v=9"></script>
-<script src="sched.js?v=37"></script>
-<script src="demorpt.js?v=2"></script>
+<script src="sched.js?v=38"></script>
+<script src="demorpt.js?v=3"></script>
 <script src="fig.js?v=9"></script>
 <script src="xclass.js?v=3"></script>
-<script src="quiz.js?v=72"></script>
+<script src="quiz.js?v=73"></script>
 <script src="ptauto.js?v=2"></script>
 <script src="expaper.js?v=28"></script>
-<script src="exam.js?v=174"></script>
-<script src="monthly.js?v=23"></script>
+<script src="exam.js?v=175"></script>
+<script src="monthly.js?v=24"></script>
 <script src="ptmap.js?v=16"></script>
 <script src="stlink.js?v=3"></script>
 <script src="stcloud.js?v=2"></script>
-<script src="analysis.js?v=11"></script>
-<script src="classorg.js?v=19"></script>
+<script src="analysis.js?v=12"></script>
+<script src="classorg.js?v=20"></script>
 <script src="timer.js?v=1"></script>
 <script src="wheel.js?v=3"></script>
-<script src="excerpt.js?v=29"></script>
+<script src="excerpt.js?v=30"></script>
 <script src="monitor.js?v=15"></script>
 <script src="att.js?v=8"></script>
 <link rel="stylesheet" href="slide_presenter.css?v=3"><script src="slide_presenter.js?v=5"></script></body>

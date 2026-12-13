@@ -3,6 +3,7 @@
    ដំណើរការពីថតគម្រោង៖ jsc tests/dash.js */
 var bad=0,n=0;function ok(c,m){n++;if(!c){bad++;print("FAIL "+m)}}
 function eq(a,b,m){ok(JSON.stringify(a)===JSON.stringify(b),m+" → "+JSON.stringify(a))}
+load("subject.js");
 var G=this,window=G,SC=read("script.js"),SH=read("sched.js"),DS=read("dash.js"),H=read("index.html"),SW=read("sw.js");
 function grab(s,a,b){var i=s.indexOf(a);if(i<0)throw"missing "+a;var j=s.indexOf(b,i+a.length);if(j<0)throw"missing "+b;return s.slice(i,j)}
 var console={warn:function(){},error:function(){},log:function(){}};

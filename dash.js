@@ -214,7 +214,7 @@ function dayCard(){
 /* ---------- លទ្ធផលសិក្សា (និទ្ទេស) ---------- */
 var PN=["","ឆមាសទី១","ឆមាសទី២","ប្រចាំឆ្នាំ"];
 function gradeCard(school){
-  var cls=allCls(school?data.map(function(t){return t.id}):[who.id]),per=0;
+  var cls=allCls(school?peers().map(function(t){return t.id}):[who.id]),per=0;
   [3,2,1].forEach(function(p){if(!per&&cls.some(function(x){var o=cnt(x.c,p);return o.A+o.B+o.C+o.D+o.E+o.F>0}))per=p});
   var sum=function(list){var o={A:0,B:0,C:0,D:0,E:0,F:0};list.forEach(function(x){var q=cnt(x.c,per);for(var g in q)o[g]+=q[g]});return o};
   var title="📊 "+(school?"លទ្ធផលសិក្សាទូទាំងក្រុម":"លទ្ធផលថ្នាក់របស់ខ្ញុំ")+(per?" — "+PN[per]:"");
@@ -223,7 +223,7 @@ function gradeCard(school){
   else if(!per)h=note("មិនទាន់មានទិន្នន័យពិន្ទុគ្រប់គ្រាន់ទេ។ សូមចូលទៅ «បញ្ចូលពិន្ទុសិស្ស»។");
   else{
     h=lgd();
-    if(school)data.forEach(function(t){h+=stackBar(t.name,sum(allCls([t.id])))});else cls.forEach(function(x){h+=stackBar(x.c.n,cnt(x.c,per))});
+    if(school)peers().forEach(function(t){h+=stackBar(t.name,sum(allCls([t.id])))});else cls.forEach(function(x){h+=stackBar(x.c.n,cnt(x.c,per))});
     var tot=sum(cls),n=tot.A+tot.B+tot.C+tot.D+tot.E+tot.F;
     h+=note("អត្រាជាប់ (A–E)៖ <b>"+(n?K(((n-tot.F)/n*100).toFixed(1))+"%":"—")+"</b> · សិស្សមាននិទ្ទេស "+K(n)+" នាក់");
   }
@@ -242,10 +242,10 @@ function reportCount(){var d=new Date(),ym=d.getFullYear()+"-"+pad2(d.getMonth()
 
 /* ---------- ប្លង់តាមតួនាទី ---------- */
 function build(){
-  var role=roleOf(who.id),adm=isAdm(),mk=curMK(),ids=data.map(function(t){return t.id});
+  var role=roleOf(who.id),adm=isAdm(),mk=curMK(),ids=peers().map(function(t){return t.id});
   var kp=[],viz=[],stats=[];
   var teacherStats=function(){
-    stats.push(chipBtn("p1",K(data.length),"គ្រូសរុប"),chipBtn("p1",K(data.filter(function(t){return t.stt==="កំពុងបម្រើការងារ"}).length),"កំពុងបំពេញការងារ"));
+    stats.push(chipBtn("p1",K(peers().length),"គ្រូសរុប"),chipBtn("p1",K(peers().filter(function(t){return t.stt==="កំពុងបម្រើការងារ"}).length),"កំពុងបំពេញការងារ"));
   };
   var plans=mk<0?null:planCount(who.id,mk);
   var plansTxt=!ready("tasks")?"…":plans==null?"—":K(plans);
