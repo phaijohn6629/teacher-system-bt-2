@@ -56,8 +56,8 @@
   "v": 2
  },
  "dash.js": {
-  "hash": "d6f05a117fcc901918b5fa8a29056f588d0370d0",
-  "v": 4
+  "hash": "4a0c5c8440f71f491851d95c4a0bf8880a203fcb",
+  "v": 5
  },
  "demorpt.js": {
   "hash": "ccf61dae02e3c935d856bbf910b11eae02dc94a0",
@@ -72,8 +72,8 @@
   "v": 175
  },
  "excerpt.js": {
-  "hash": "47beb97bd7db86d184e3b10b41c09b9eb0f62df6",
-  "v": 31
+  "hash": "43adc771af9dc5e06cca866bac4d7b3f1749eaa8",
+  "v": 32
  },
  "exgen.js": {
   "hash": "1208abbbd120f67fc83860133c2cbbf3d0f556a3",
@@ -272,12 +272,12 @@
   "v": 75
  },
  "sched.js": {
-  "hash": "87061812009aaf06e33e341c09d6854e4bf0b0a2",
-  "v": 39
+  "hash": "fdfdce67f294359cc253e14e0264215d7a2bd474",
+  "v": 40
  },
  "script.js": {
-  "hash": "71b2f45ef783e7a261bfb7af6a095fd2b6433b8e",
-  "v": 358
+  "hash": "a2d9a152e203a601bb07034fb99e4595884ffa00",
+  "v": 359
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",

@@ -318,7 +318,7 @@ function wrSync(){
   if(!inputsReady(["ts","wr","cx","sched"]))return;   /* ប្រភពមិនទាន់មកដល់ → កុំលុបខ្លឹមសារ/ម៉ោងស្វ័យប្រវត្តិ */
   var y=+tsMo.slice(0,4),m=+tsMo.slice(5,7),n=dim(y,m),by={},ch=false;
   (wr.r[tsT]||[]).forEach(function(e){
-    if((e.d||"").slice(0,7)!==tsMo)return;
+    if(e.t||(e.d||"").slice(0,7)!==tsMo)return;
     var d=+e.d.slice(8,10),o=by[d]||(by[d]={h:0,t:[]}),mi=tmin(e.b)-tmin(e.a),f=(e.c||"").split(/\r?\n/).filter(Boolean)[0];
     if(mi>0)o.h+=mi/60;if(f)o.t.push(f.trim());
   });
@@ -332,7 +332,7 @@ function wrSync(){
      អនុប្រធាន (តួនាទីក្នុងបញ្ជីគ្រូ) → ជួរ h.v (la→va) · ផ្សេងទៀត → ជួរ h.l */
   var vice=(teacherOf(tsT).rl||"")==="អនុប្រធាន",col=vice?"v":"l",ak=vice?"va":"la",oc=vice?"l":"v",oak=vice?"la":"va",CAP=vice?2:4;
   var r2=function(x){return Math.round(x*100)/100},raw={},plan={},seen={};
-  (wr.r[tsT]||[]).forEach(function(e){var mi=tmin(e.b)-tmin(e.a);if(e.d&&mi>0)raw[e.d]=(raw[e.d]||0)+mi/60});
+  (wr.r[tsT]||[]).forEach(function(e){var mi=tmin(e.b)-tmin(e.a);if(!e.t&&e.d&&mi>0)raw[e.d]=(raw[e.d]||0)+mi/60});
   for(var q=1;q<=n;q++){
     var off=new Date(y,m-1,q).getDay(),mon=new Date(y,m-1,q-off),mk=mon.getTime();
     if(seen[mk])continue;seen[mk]=1;

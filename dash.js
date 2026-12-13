@@ -238,7 +238,7 @@ function classTotals(school){
 function planCount(id,mk){var t=tasks[id],n=0;((t&&t.w&&t.w[mk])||[]).forEach(function(r){(r||[]).forEach(function(x){n+=+x||0})});return n}
 function achCount(ids){var s0=syStart();return ids.reduce(function(s,id){return s+(ah.r[id]||[]).filter(function(e){return(e.d||"")>=s0}).length},0)}
 /* 🔒 ហៅតែពេល wrCan() · តែរបស់ខ្លួន */
-function reportCount(){var d=new Date(),ym=d.getFullYear()+"-"+pad2(d.getMonth()+1);return(wr.r[who.id]||[]).filter(function(e){return(e.d||"").slice(0,7)===ym}).length}
+function reportCount(){var d=new Date(),ym=d.getFullYear()+"-"+pad2(d.getMonth()+1);return(wr.r[who.id]||[]).filter(function(e){return!e.t&&(e.d||"").slice(0,7)===ym}).length}
 
 /* ---------- ប្លង់តាមតួនាទី ---------- */
 function build(){

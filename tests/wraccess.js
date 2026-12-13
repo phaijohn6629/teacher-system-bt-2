@@ -71,19 +71,30 @@ var data=[{id:"T001",name:"គ្រូ ក",rl:"ប្រធាន"},{id:"T002"
 function teacherOf(i){return data.filter(function(t){return t.id===i})[0]}
 function esc(s){return String(s)}function kn(v){return String(v)}function dur(){return""}function tmSel(){return""}var wimg={},wmo="2026-12",wt="";
 document={activeElement:null};
-function wlist(){return wr.r[wt]||[]}
-eval(grab(S,"var WRL=[",'$("wrl").onchange=')); 
+eval(read("subject.js"));isAdm=function(){return!!who&&who.role==="admin"};
+data.push({id:"T004",name:"គ្រូ ឃ",sj:"khmer",rl:"ប្រធាន"},{id:"T005",name:"គ្រូ ង",sj:"khmer"});
+eval(grab(S,"function wArr(){","\nfunction tmSel("));eval(grab(S,"var WRL=[",'$("wt").onchange='));
 function options(h){return(h.match(/<option[^>]*>[^<]*</g)||[]).map(function(x){return x.replace(/<option[^>]*>/,"").slice(0,-1)})}
 as(T1);wr={r:{}};store.wrMeta=JSON.stringify({n:"គ្រូ ខ",k:"អ្នកផ្សេង"});renderW();
-eq(options($("wt").innerHTML),["គ្រូ ក"],"«អ្នករៀបចំ» = own name only (even for Admin)");
-eq(options($("wnm").innerHTML),["គ្រូ ក"],"«ឈ្មោះក្នុងរបាយការណ៍» = own name only");
+eq(options($("wt").innerHTML),["គ្រូ ក","គ្រូ ខ","គ្រូ គ"],"«អ្នករៀបចំ» = teachers of the subject");
+eq(options($("wnm").innerHTML),["គ្រូ ក","គ្រូ ខ","គ្រូ គ"],"«ឈ្មោះក្នុងរបាយការណ៍» = same list");
+eq([$("wt").value,$("wrl").value],["T001",WRL[0]],"defaults to own name and role");
 eq($("wkm").value,"គីម មិថុនា","T001 does not inherit another account's old device preference");
 wmSet("s","រូបវិទ្យា");wmSet("k","ក១");
-as(T2);els={};renderW();
-eq(options($("wnm").innerHTML),["គ្រូ ខ"],"T002 sees own name only");
+as(T2);wt="";els={};renderW();
+eq($("wnm").value,"T002","T002 defaults to own name");
 eq([$("wsb").value,$("wkm").value],["គណិតវិទ្យា","អ្នកផ្សេង"],"preferences are per account (old device value adopted only by its owner)");
-wmSet("k","ខ១");as(T1);els={};renderW();eq([$("wsb").value,$("wkm").value],["រូបវិទ្យា","ក១"],"T001 preference untouched by T002");
+wmSet("k","ខ១");as(T1);wt="";els={};renderW();eq([$("wsb").value,$("wkm").value],["រូបវិទ្យា","ក១"],"T001 preference untouched by T002");
 ok(store.wrMeta.indexOf("អ្នកផ្សេង")>0,"old device preference is not deleted");
+/* Admin ប្ដូរមុខវិជ្ជា */
+sjPick="khmer";els={};wr={r:{T001:[{u:"m",d:"2026-12-01"},{u:"k",d:"2026-12-02",t:"T005",sj:"khmer"},{u:"h",d:"2026-12-03",t:"T004",sj:"khmer"}]}};renderW();
+eq(options($("wt").innerHTML),["គ្រូ ឃ","គ្រូ ង"],"only Khmer teachers");
+eq([wt,$("wsb").value,$("wrl").value,$("wkm").value],["T004","ភាសាខ្មែរ",WRL[0],""],"first teacher · subject · role · no other head → blank");
+eq(wlist().map(function(e){return e.u}),["h"],"entries of that teacher only");
+wt="T005";renderW();eq([$("wrl").value,$("wkm").value],[WRL[2],"គ្រូ ឃ"],"teacher role · subject head signs left");
+wmSet("k","ស");sjPick="";els={};renderW();
+eq([wt,$("wkm").value,$("wsb").value],["T001","ក១","រូបវិទ្យា"],"back to math: own report and signer unchanged");
+eq(wlist().map(function(e){return e.u}),["m"],"math list excludes on-behalf entries");
 as(T3);els={};renderW();ok(!els.wt&&!els.wtb,"renderW does nothing without access");
 ok(S.indexOf('if(p==="p9"&&!wrCan())p="p0";')>0,"show(p9) redirects");
 ok(CSS.indexOf('body:not(.wr-ok) [data-p="p9"],body:not(.wr-ok) [data-go="p9"]{display:none!important}')>=0,"menus and tab buttons hidden by default");
