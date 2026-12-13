@@ -18,7 +18,7 @@ SCFG={phys:{mx:{12:75},group:"ក្រុមរូប"}};
 sjPick="phys";eq(viewSj(),"phys","admin switches view");eq(sjMx(12),75,"phys max");eq(sjMx(10),100,"phys default max");eq(sjGroup("phys"),"ក្រុមរូប","configured group");
 eq(sjHead(),"គ","phys head");ok(sjSees("P2")&&!sjSees("T002")&&sjSees(""),"sjSees");
 adm=false;who={id:"T002"};eq(viewSj(),"math","non-admin cannot switch");ok(sjAllows("p17"),"math pages open");
-who={id:"P2"};eq(viewSj(),"phys","own subject");ok(!sjAllows("p17")&&!sjAllows("p24")&&sjAllows("p5"),"gating");
+who={id:"P2"};eq(viewSj(),"phys","own subject");ok(!sjAllows("p24")&&sjAllows("p5")&&sjAllows("p17"),"gating");
 
 /* ---------- pxGroups · pxFill · pxSync ---------- */
 function pkey(n){return String(n||"").toUpperCase().replace(/\s+/g,"")}
@@ -50,7 +50,7 @@ ok(H.indexOf('src="subject.js')<H.indexOf('src="script.js')&&H.indexOf('src="sub
 ok(/function mathTeacher\(\)/.test(R)&&(R.match(/mathTeacher\(\)/g)||[]).length>=6,"rules guard bank writes");
 ok(C.indexOf('o.subj!=="math"')>0&&C.indexOf('"Rean Math Prime")')>0,"certificate brand");
 /* sjApply ៖ ចេញពីផ្ទាំងគណិត · ម៉ាក · ប្រអប់ប្ដូរមុខវិជ្ជា */
-var went=[],page="p17",els={".brand-name":{textContent:"Rean Math Prime"},".brand-sub-m":{textContent:"ប្រព័ន្ធគ្រូបង្រៀនគណិតវិទ្យា"}},cls={},sel={hidden:true,value:"",innerHTML:"",a:{},getAttribute:function(k){return this.a[k]},setAttribute:function(k,v){this.a[k]=v}};
+var went=[],page="p24",els={".brand-name":{textContent:"Rean Math Prime"},".brand-sub-m":{textContent:"ប្រព័ន្ធគ្រូបង្រៀនគណិតវិទ្យា"}},cls={},sel={hidden:true,value:"",innerHTML:"",a:{},getAttribute:function(k){return this.a[k]},setAttribute:function(k,v){this.a[k]=v}};
 var document={title:"Rean Math Prime",body:{classList:{toggle:function(k,v){cls[k]=v}}},querySelector:function(s){return els[s]||null},getElementById:function(i){return i==="sjView"?sel:null}};
 rs={info:{school:"សាលា ក"},c:{}};function inf(){return rs.info}function curPage(){return page}function show(p){went.push(p)}
 adm=false;sjPick="";who={id:"P2"};sjApply();

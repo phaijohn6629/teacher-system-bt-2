@@ -33,6 +33,11 @@ service cloud.firestore {
       return !exists(/databases/$(database)/documents/cfg/klead)
         || !(tid in get(/databases/$(database)/documents/cfg/klead).data.get('nm', []));
     }
+    // មុខវិជ្ជារបស់គ្រូ (cfg/klead.sj ដែល Admin សរសេរ · គ្មាន = math)
+    function subjectOf(tid) {
+      return exists(/databases/$(database)/documents/cfg/klead)
+        ? get(/databases/$(database)/documents/cfg/klead).data.get('sj', {}).get(tid, 'math') : 'math';
+    }
     function isAdmin() { return active() && get(profilePath()).data.role == 'admin'; }
     function isOwner(ownerId) { return active() && ownerId == myId(); }
     function isObsLead() {
@@ -359,6 +364,41 @@ service cloud.firestore {
         && request.resource.data.d is string && request.resource.data.d.size() < 900000;
       allow delete: if isAdmin() || (mathTeacher() && (isOwner(resource.data.o) || (active() && exists(/databases/$(database)/documents/qbq/$(id)))));
     }
+    // ===================== 📚 ធនាគារលំហាត់មុខវិជ្ជាក្រៅគណិតវិទ្យា (field sj) =====================
+    // គ្រូ/ប្រធាន សរសេរបានតែមុខវិជ្ជាខ្លួន · Admin គ្រប់មុខវិជ្ជា · គណិតវិទ្យានៅ qbq/qimg ដដែល
+    function mySj(s) { return active() && s == subjectOf(myId()); }
+    match /qbls/{id} {
+      allow read: if active();
+      allow create, update: if (isAdmin() || mySj(request.resource.data.sj))
+        && request.resource.data.sj != 'math'
+        && id == request.resource.data.sj + '_' + string(request.resource.data.g)
+        && request.resource.data.ls is map;
+      allow delete: if isAdmin();
+    }
+    match /qbs/{id} {
+      allow read: if active();
+      allow create: if (isAdmin() || (isOwner(request.resource.data.o) && mySj(request.resource.data.sj)))
+        && request.resource.data.sj != 'math'
+        && id.split('_')[0] == request.resource.data.o
+        && request.resource.data.q is string && request.resource.data.q.size() < 30000;
+      allow update: if (isAdmin() || (mySj(resource.data.sj)
+          && (isOwner(resource.data.o) || request.resource.data.get('ub', '') == myId())))
+        && request.resource.data.o == resource.data.o && request.resource.data.sj == resource.data.sj
+        && request.resource.data.q is string && request.resource.data.q.size() < 30000;
+      allow delete: if isAdmin() || (isOwner(resource.data.o) && mySj(resource.data.sj));
+    }
+    match /qbsimg/{id} {
+      allow read: if active();
+      allow create, update: if (isAdmin() || (mySj(request.resource.data.sj)
+          && (resource == null || resource.data.sj == request.resource.data.sj)
+          && (isOwner(request.resource.data.o)
+            || (exists(/databases/$(database)/documents/qbs/$(id))
+              && mySj(get(/databases/$(database)/documents/qbs/$(id)).data.sj)))))
+        && request.resource.data.sj != 'math'
+        && id.split('_')[0] == request.resource.data.o
+        && request.resource.data.d is string && request.resource.data.d.size() < 900000;
+      allow delete: if isAdmin() || mySj(resource.data.sj);
+    }
     // រូបភាពក្នុងតេស្ត៖ doc ID = "<តេស្ត>_<លំហាត់>" · សិស្សអានបានពេលតេស្តបើក (គ្មាន Login)
     match /timg/{id} {
       allow get: if active() || get(/databases/$(database)/documents/tests/$(resource.data.t)).data.open == true;
@@ -497,8 +537,10 @@ service cloud.firestore {
     match /tests/{id} {
       allow get: if resource.data.open == true || active();
       allow list: if active() || resource.data.open == true;   // 📲 student.html៖ query where(open==true) ដោយមិនបាច់ Login
-      allow create: if isAdmin() || isOwner(request.resource.data.o);
-      allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);   // 🛡️ ម្ចាស់មិនអាចផ្ទេរ o
+      // sj = មុខវិជ្ជានៃតេស្ត (គ្មាន = math) · គ្រូបង្កើតបានតែមុខវិជ្ជាខ្លួន ហើយមិនប្ដូរបាន
+      allow create: if isAdmin() || (isOwner(request.resource.data.o) && request.resource.data.get('sj', 'math') == subjectOf(myId()));
+      allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o
+        && request.resource.data.get('sj', 'math') == resource.data.get('sj', 'math'));   // 🛡️ ម្ចាស់មិនអាចផ្ទេរ o
       allow delete: if isAdmin() || isOwner(resource.data.o);
     }
     // ចម្លើយត្រឹមត្រូវ៖ តែម្ចាស់តេស្ត ឬ Admin

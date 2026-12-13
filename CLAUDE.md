@@ -75,6 +75,10 @@
 
 ## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v318`, `script.js?v=354`)
 
+### ✅ Quiz / question bank isolated per subject (2026-12-13, **not committed**; `firestore.rules` **must be published**, then Admin opens the app once) — `quiz.js`, `subject.js`, rules, `script.js`, `storeadm.js`, `sw.js` v321
+- Math = `qbq`/`qimg` + `CUR` (unchanged). Other subjects = `qbs`/`qbsimg` (field `sj`) and teacher-defined lessons `qbls/{sj}_{grade}` = `{sj,g,ls:{n:{n,c}}}` (no sub-points). Tests carry `sj` (none = math). Quiz subject = `viewSj()` for Admin, else own.
+- p17 is now open to non-Math teachers; «ប្រឡងបើក» and «កំណត់ត្រាហ្វឹកហាត់» tabs are Math-only (UI). Rules use `cfg/klead.sj` = `{teacherId:sj}` written by `syncKLead`.
+
 ### ✅ Department roles per subject + isolated score settings (2026-12-13, **not committed**; `firestore.rules` **must be published**) — `subject.js`, `monthly.js`, `script.js`, `analysis.js`, rules, tests, `sw.js` v319
 - Roles come from the teacher record (`rl` + `sj`): `deptRole()`/`canDept(tid)` (head + deputy: p2 counts of their subject) and `canHead(tid)` (head only: teacher profile in `profiles/`; never accounts or `app/teachers`). `canK()` still means Math lead/Admin (demo reports).
 - `cfg/klead` also has `sc` (non-math leads → teacher ids) and `hd` (heads → teacher ids, Admin excluded); Admin must open the app once after publishing. Supersedes the earlier «non-Math p2 edits are Admin-only».

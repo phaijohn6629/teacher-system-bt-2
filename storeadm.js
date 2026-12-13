@@ -10,8 +10,8 @@
 "use strict";
 /* app · wr មិនរាប់៖ rules មិនអនុញ្ញាតឱ្យ list (របាយការណ៍ការងារជាឯកជន) */
 var COLS=["cfg","users","tasks","rs","ah","sched","ts","cx","att","mc","mcp","mclog","lsn","hub","sig","profiles","lib","exrows","exrpt","obsrows",
-  "qb","qbq","qimg","pcls","xcls","prt","pcert","mt","plc","tests","tkeys","subs","st","rcpt","timg","exams","exsc","exm","exq","exv","errs","pgpsub","pgpcon","lpsaved","stkey","stres"];
-var BIG=["lpsaved","exams","exsc","qimg","timg","lsn","mc","profiles","sig","lib","mt","plc","qb","tests","rs","tasks"];
+  "qb","qbq","qimg","qbs","qbsimg","qbls","pcls","xcls","prt","pcert","mt","plc","tests","tkeys","subs","st","rcpt","timg","exams","exsc","exm","exq","exv","errs","pgpsub","pgpcon","lpsaved","stkey","stres"];
+var BIG=["lpsaved","exams","exsc","qimg","qbsimg","timg","lsn","mc","profiles","sig","lib","mt","plc","qb","tests","rs","tasks"];
 var R={cnt:null,big:null,busy:""};
 function F(){return window.FB}
 function kb(n){return kn(n<10240?(n/1024).toFixed(1):Math.round(n/1024))+" KB"}

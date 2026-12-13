@@ -2198,8 +2198,8 @@ dialog.wrbk-dlg{width:min(460px,94vw);border-radius:16px;background:var(--panel)
 }
 
 /* 📚 គ្រូមុខវិជ្ជាក្រៅគណិតវិទ្យា (body.nomath)៖ លាក់ផ្ទាំងគណិត (ដូច SJ_MATH_PAGES) · ម៉ាក = ស្លាកសាលា */
-body.nomath [data-p=p15],body.nomath [data-p=p17],body.nomath [data-p=p20],body.nomath [data-p=p21],body.nomath [data-p=p22],body.nomath [data-p=p24],
-body.nomath [data-go=p15],body.nomath [data-go=p17],body.nomath [data-go=p20],body.nomath [data-go=p21],body.nomath [data-go=p22],body.nomath [data-go=p24],
+body.nomath [data-p=p15],body.nomath [data-p=p20],body.nomath [data-p=p21],body.nomath [data-p=p22],body.nomath [data-p=p24],
+body.nomath [data-go=p15],body.nomath [data-go=p20],body.nomath [data-go=p21],body.nomath [data-go=p22],body.nomath [data-go=p24],
 body.nomath [data-mts-slides],body.nomath .sn-lab,body.nomath .am-lab,body.nomath .qa[href*=geometry],body.nomath .prime-logo{display:none!important}
 body.nomath .brand-logo{display:block!important}
 #sjView{max-width:190px}

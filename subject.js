@@ -8,7 +8,7 @@ var SUBJECTS={math:["គណិតវិទ្យា","Mathematics"],phys:["រ�
   earth:["ផែនដីវិទ្យា","Earth Science"],khmer:["ភាសាខ្មែរ","Khmer"],eng:["ភាសាអង់គ្លេស","English"],fr:["ភាសាបារាំង","French"],
   hist:["ប្រវត្តិវិទ្យា","History"],geo:["ភូមិវិទ្យា","Geography"],civ:["សីលធម៌-ពលរដ្ឋ","Civics"],econ:["សេដ្ឋកិច្ច","Economics"],
   ict:["ព័ត៌មានវិទ្យា","ICT"],home:["គេហវិទ្យា","Home Economics"],art:["អប់រំសិល្បៈ","Arts"],pe:["អប់រំកាយ និងកីឡា","Physical Education"]};
-var SJ_MATH_PAGES=["p15","p17","p20","p21","p22","p24"];   /* ផ្ទាំងដែលមានតែមាតិកាគណិតវិទ្យា */
+var SJ_MATH_PAGES=["p15","p20","p21","p22","p24"];   /* ផ្ទាំងដែលមានតែមាតិកាគណិតវិទ្យា */
 
 /* ---------- តក្កវិជ្ជាសុទ្ធ (tests/subject.js) ---------- */
 function sjKey(v){return Object.prototype.hasOwnProperty.call(SUBJECTS,v)?v:"math"}
