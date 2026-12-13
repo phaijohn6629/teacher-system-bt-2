@@ -1231,12 +1231,12 @@ window.addEventListener("online",function(){clFlush()});
 function exLs(){var e=CL.cls&&CL.cls.ex,a=e&&Array.isArray(e.ls)&&e.ls.length?e.ls:(e&&+e.l>0?[e.l]:[]);return a.map(Number).filter(function(x){return x>0&&x%1===0}).slice(0,30)}
 function exOn(){var e=CL.cls&&CL.cls.ex;return !!(e&&e.on===true&&+e.g>=7&&+e.g<=12&&+e.g%1===0&&exLs().length&&!(typeof e.t==="number"&&Date.now()>=e.t))}
 function exBtn(l){return S.g===+(CL.cls&&CL.cls.ex&&CL.cls.ex.g)&&exOn()&&exLs().indexOf(l)>=0?"<button type=button data-a=pex style='background:#1e3a8a;color:#fff;font-weight:700'>🏁 ប្រឡង ៦ កម្រិត</button>":""}
-function pexLoad(){return window.PEXAM?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="pexam.js?v=11";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function pexLoad(){return window.PEXAM?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="pexam.js?v=12";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function pexGo(auto){
   var e=CL.cls&&CL.cls.ex;if(!e||!CL.code)return home();
   var eg=+e.g>=7&&+e.g<=12?+e.g:9;S.g=eg;location.hash=HS("g="+eg+"&l="+(exLs()[0]||+e.l||0)+"&px=1");
   $("app").innerHTML="<p style='text-align:center;margin-top:40px'>កំពុងផ្ទុកប្រឡង…</p>";
-  pexLoad().then(function(){PEXAM.enter({cls:CL.cls,code:CL.code,me:CL.me,auto:!!auto,onExit:function(){home()}})},function(){alert("មិនអាចផ្ទុកប្រឡងបានទេ · សូមពិនិត្យអ៊ីនធឺណិត");home()});
+  pexLoad().then(function(){PEXAM.enter({cls:CL.cls,code:CL.code,me:CL.me,auto:!!auto,onExit:function(){home()},send:function(d){return CL.F.setDoc(CL.F.doc(CL.db,"pcert",d.id),Object.assign({u:CL.F.serverTimestamp()},d.data))}})},function(){alert("មិនអាចផ្ទុកប្រឡងបានទេ · សូមពិនិត្យអ៊ីនធឺណិត");home()});
 }
 function cupHtml(l){var p=prog()[l]||{};return lvls(l).map(function(v){return"<i class='cup"+(p[v]?" on":"")+" l"+v+"' title='"+lv(v)[0]+"'>🏆</i>"}).join("")}
 

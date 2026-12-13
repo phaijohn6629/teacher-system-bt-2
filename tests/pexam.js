@@ -445,4 +445,22 @@ okg2=function(c,m){if(!c)B("GRADES "+m)};
   });
 })();
 
+/* ===== 📤 pcert record (Phase 2) · វាលត្រូវគ្នានឹង firestore.rules ===== */
+(function(){
+  var M=function(c,m){if(!c)B("PCERT "+m)},T=1e12,g=9,G=PX_.GR[g].G,all=Object.keys(G).map(Number).filter(function(l){return G[l][4]}).sort(function(a,b){return a-b});
+  var rules=read("firestore.rules").split("match /pcert/{id}")[1].match(/hasAll\(\[([^\]]*)\]/)[1].replace(/'/g,"").split(",").concat().sort().join();
+  [all.slice(0,1),all.slice(0,3)].forEach(function(ls){
+    var z=PEXAM.start(g,ls,{now:T,sc:"C",cls:"9A",who:{k:"S1",n:"សិស្ស ក"}}).st;
+    for(var s=0;s<6;s++){z.P.secs[s].qs.forEach(function(q,i){q.a.forEach(function(a,j){PEXAM.setAns(z,s,i,j,a.v,T+1)})});PEXAM.submitSec(z,s,T+1)}
+    var rec=PEXAM.mkRec(z,PEXAM.grade(z),T+2),d=PEXAM.passDoc(rec,"abc");
+    M(d&&d.id==="abc_S1_"+ls.join("-"),"id "+(d&&d.id));
+    if(!d)return;
+    M(Object.keys(d.data).concat("u").sort().join()===rules,"fields "+Object.keys(d.data));
+    M(d.data.pt===d.data.mx&&d.data.lv.length===6&&d.data.ls.join()===ls.join()&&d.data.n==="សិស្ស ក","data "+JSON.stringify(d.data));
+    M(!PEXAM.passDoc(rec,""),"no code");
+    rec.res.pass=false;M(!PEXAM.passDoc(rec,"abc"),"fail not sent");
+    PEXAM.cancel(g,PEXAM.lkOf(z),"C");
+  });
+})();
+
 print("pexam: made "+made+" figs "+figs+" maxbytes "+maxB+" bad "+bad);

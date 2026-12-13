@@ -353,6 +353,7 @@ function resultHtml(rec,msg){
   var weak=r.secs.filter(function(s){return s.weak});
   var awl="<p class='pex-aw"+(r.aw?" bad":"")+"'>👁 "+e("សម្រាប់គ្រូពិនិត្យ៖ ")+e(r.aw?"បានចាកចេញពីថេប "+x.kn(r.aw)+" ដង (សរុប "+mmss(r.awS)+")":"មិនបានចាកចេញពីថេបយូរ (≥ ២.៥ នាទី) ទេ")+"</p>";
   return "<div class='hero pex-res "+(r.perfect?"perf":r.pass?"pass":"fail")+"'><h1>"+head+"</h1><p>"+sub+"</p><div class=pex-big>"+pf(r.pct)+"</div></div>"+banner(msg)+
+    "<p class=pex-q0 id=pxSent>"+(rec.sent?e(SENT):"")+"</p>"+
     awl+"<table class=pex-rt><thead><tr><th>"+e("វគ្គ")+"</th><th>"+e("ត្រូវ")+"</th><th>%</th><th></th></tr></thead><tbody>"+rows+"</tbody></table>"+
     (!r.pass&&weak.length?"<p class=pex-q0>"+e("វគ្គខ្សោយ (< ៦០%)៖ ")+weak.map(function(s){return e(x.lv(s.v)[0])}).join(" · ")+e(" — សូមហាត់បន្ថែមកម្រិតទាំងនេះ ហើយសាកម្ដងទៀត។")+"</p>":"")+
     (!r.pass&&!weak.length?"<p class=pex-q0>"+e("សូមត្រឡប់ទៅរៀន ហើយសាកម្ដងទៀត។")+"</p>":"")+
@@ -369,6 +370,22 @@ function durKh(sec){var x=X(),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s
 /* ឈ្មោះក្នុងបញ្ជីថ្នាក់ (pcls) ជាស្ថានភាព «បានជ្រើសពីបញ្ជី» · សិស្សក្រៅ ឬគ្មានថ្នាក់ = មិនបានផ្ទៀងផ្ទាត់ */
 function listed(rec){return !!(rec.who&&rec.who.k&&!rec.who.ext&&rec.cls)}
 function nameOf(rec){return String(rec.nm||(rec.who&&rec.who.n)||"").trim().slice(0,60)}
+/* 📤 កំណត់ត្រាជាប់ → pcert/{កូដ}_{k}_{មេរៀន} (រាយការណ៍ដោយខ្លួនឯង) · null បើមិនជាប់ ឬគ្មានថ្នាក់ */
+function passDoc(rec,code){
+  var r=rec&&rec.res,k=rec&&rec.who&&rec.who.k;if(!r||!r.pass||!k||!code)return null;
+  var a=(lsOf(rec)||[rec.l]).map(Number),l=a.join("-");
+  return{id:code+"_"+k+"_"+l,data:{c:String(code),k:String(k),n:nameOf(rec)||String(k),g:+rec.g,ls:a,l:l,pt:r.c,mx:r.n,lv:r.secs.map(function(s){return s.c}),el:r.elapsed,at:rec.at}};
+}
+var SENT="✔ បានផ្ញើកំណត់ត្រាជាប់ជូនគ្រូ (រាយការណ៍ដោយខ្លួនឯង)";
+/* ផ្ញើពេលចប់ និងពេលបើកលទ្ធផលឡើងវិញ (Refresh) រហូតជោគជ័យ · បរាជ័យ (បិទ/គ្មានអ៊ីនធឺណិត/មានរួច) → ស្ងាត់ */
+function sendPass(rec){
+  var u=U;if(!u||typeof u.o.onPass!=="function"||rec.sent||!rec.res.pass)return;
+  var p=u.o.onPass(rec);if(!p)return;
+  p.then(function(){
+    rec.sent=1;if(U!==u||u.rec!==rec)return;               /* «សាកម្ដងទៀត» រួច → កុំរក្សាលទ្ធផលចាស់ឡើងវិញ */
+    saveRec(rec);var m=el("pxSent");if(m)m.textContent=SENT;
+  },function(e){if(window.console)console.warn("pcert:",e&&e.code||e)});
+}
 /* ការរចនាស្ថិតក្នុង cert.js (ប្រើរួមជាមួយតេស្តពហុជម្រើស) · ផ្ទុកតាមតម្រូវការ */
 var certP=null;
 function certLoad(){
@@ -452,6 +469,7 @@ function showEnd(){
   if(saved)finish(st);                                  /* រក្សា state ធ្ងន់ទុក បើ result រក្សាមិនបាន (ពេញ) */
   U.rec=rec;
   showResult(rec,saved?"":"⚠️ មិនអាចរក្សាលទ្ធផលក្នុងឧបករណ៍បានទេ · សូមកុំ Refresh");
+  sendPass(rec);
   if(typeof U.o.onDone==="function"){try{U.o.onDone(res,rec,U)}catch(e){if(window.console)console.error(e)}}
 }
 function showResult(rec,msg){
@@ -556,7 +574,7 @@ function mount(o){
   try{history.pushState({pex:1},"",location.href)}catch(e){}
   var old=load(g,l,o.sc),rr=null;
   if(old){U.st=old;begin();U.view="";                       /* បន្តប្រឡង (Refresh/បិទផ្ទាំង) */}
-  else if(!o.fresh&&(rr=loadRes(g,l,o.sc)))showResult(rr,"");   /* ទើបប្រឡងចប់ → បង្ហាញលទ្ធផលដដែល (Refresh) */
+  else if(!o.fresh&&(rr=loadRes(g,l,o.sc))){showResult(rr,"");sendPass(rr)}   /* ទើបប្រឡងចប់ → បង្ហាញលទ្ធផលដដែល (Refresh) */
   else paint(introHtml(g,l,""),"intro");
   return{unmount:teardown,get st(){return U&&U.st}};
 }
@@ -604,7 +622,8 @@ function enter(o){
   return login();
   function go(w){
     meSet(code,w);var sc=scOf(code,w.k);
-    return mount({g:gs.g,l:gs.l,ls:gs.ls,sc:sc,who:w.ext?{k:w.k,n:w.n,ext:true}:{k:w.k,n:w.n},cls:cls.cls||"",dl:gs.dl,pp:gs.pp,onExit:o.onExit,onStudy:o.onStudy});
+    return mount({g:gs.g,l:gs.l,ls:gs.ls,sc:sc,who:w.ext?{k:w.k,n:w.n,ext:true}:{k:w.k,n:w.n},cls:cls.cls||"",dl:gs.dl,pp:gs.pp,onExit:o.onExit,onStudy:o.onStudy,
+      onPass:o.send?function(rec){var d=passDoc(rec,code);return d?o.send(d):null}:null});
   }
   function login(msg,bad){
     var names=Array.isArray(cls.names)?cls.names:[],lk=lkGet(code),cur=o.me&&o.me.k?o.me.k:"";
@@ -643,7 +662,7 @@ function blocked(g,o){
   el("pxBk2").onclick=function(){var cb=o&&o.onExit;if(typeof cb==="function")cb();else location.reload()};
 }
 
-window.PEXAM={awayOut:awayOut,awayIn:awayIn,AWAY_MS:AWAY_MS,gate:gate,enter:enter,sha:sha,xk:xk,scOf:scOf,ppOf:ppOf,NQ:NQ,MAXLS:MAXLS,nqFor:nqFor,normLs:normLs,lk:lk,lkOf:lkOf,plan:plan,PASS:PASS,FIGMAX:FIGMAX,EXPIRE:EXPIRE,build:build,total:total,need:need,pack:pack,unpack:unpack,
+window.PEXAM={passDoc:passDoc,awayOut:awayOut,awayIn:awayIn,AWAY_MS:AWAY_MS,gate:gate,enter:enter,sha:sha,xk:xk,scOf:scOf,ppOf:ppOf,NQ:NQ,MAXLS:MAXLS,nqFor:nqFor,normLs:normLs,lk:lk,lkOf:lkOf,plan:plan,PASS:PASS,FIGMAX:FIGMAX,EXPIRE:EXPIRE,build:build,total:total,need:need,pack:pack,unpack:unpack,
   PEX_T:PEX_T,limit:limit,totalLimit:totalLimit,tick:tick,status:status,watch:watch,deadline:deadline,
   ui:{mount:mount,unmount:teardown,active:function(){return !!U}},limV:limV,
   grade:grade,cert:{html:certHtml,dur:durKh,date:dateKh,listed:listed},saveRec:saveRec,mkRec:mkRec,rkey:rkey,loadRes:loadRes,saveRes:saveRes,clearRes:clearRes,WEAK:WEAK,

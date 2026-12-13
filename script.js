@@ -3648,7 +3648,7 @@ function validBackup(o){
 var BKC=["app","cfg","users","tasks","rs","ah","sched","ts","cx","mc","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved","stkey"];
 /* 📦 ទិន្នន័យធំៗ (រាប់ពាន់ឯកសារ) · មិនរួមក្នុង Backup លំនាំដើម → ត្រូវធីកជាជម្រើស (ការពារកូតាអាន Firestore) */
 var BKAPP=["teachers","tasks","ex","rs","obs","ah","lib"];
-var BKB=["qbq","qimg","timg","subs","prt","mclog","att"];
+var BKB=["qbq","qimg","timg","subs","prt","pcert","mclog","att"];
 function bkCloud(bulk){
   var F=window.FB,out={},err=[];if(!F||!window.db||!F.getDocs)return Promise.resolve({cloud:null,err:["offline"]});
   var one=function(c,q){return F.getDocs(q||F.collection(window.db,c)).then(function(sn){var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()})}).catch(function(e){err.push(c+": "+(e.code||e.message))})};

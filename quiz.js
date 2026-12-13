@@ -947,7 +947,7 @@ window.renderQuiz=renderQuiz;
 window.QUIZVIEW=function(){return QV};
 /* ===================== 🏆 តារាងហាត់ថ្នាក់ (practice.html#c=កូដ) =====================
    pcls/{កូដ} = {o, cls, g, names:[{k,n}], open, cr} · prt/{កូដ}_{k} = ពានរង្វាន់របស់សិស្ស {t:{"មេរៀន-កម្រិត":ms}} */
-var PC={list:null,ci:0,rows:{},busy:false};
+var PC={list:null,ci:0,rows:{},certs:{},busy:false};
 function pcKey(s,i){return STID.sid(s,i)}
 function pcDup(c){if(!c||!STID.dups(c).length)return false;alert("មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return true}
 function pcNames(c){return c.st.map(function(s,i){return{k:pcKey(s,i),n:s.n||("សិស្ស "+(i+1))}})}
@@ -1018,9 +1018,43 @@ function pcExHtml(p,g){
     "<div class=bar style='margin:6px 0'><label>ម៉ោងបិទ៖ <input type=datetime-local id=pxT value='"+esc(pcLocalDt(e.t))+"'></label>"+
     "<label>ពិន្ទុជាប់ ≥ <input type=number id=pxP min=50 max=100 step=1 value="+(+e.p>=50&&+e.p<=100?+e.p:80)+" style='width:5em'> %</label></div>"+
     "<div class=bar style='margin:6px 0'><button type=button data-qa=pcxtg>"+(on?"⏸️ បិទប្រឡង":"▶️ បើកប្រឡង")+"</button><button type=button data-qa=pcxsv>💾 រក្សាទុកការកំណត់</button></div>"+
-    "<p class=note style='margin:4px 0'>សិស្សក្នុងបញ្ជីថ្នាក់ចូលតាមឈ្មោះ · សិស្សក្រៅបញ្ជីប្រើលេខសម្គាល់ + លេខសម្ងាត់ (បង្ហាញម្តងគត់ពេលបង្កើត)។ លទ្ធផលស្ថិតលើឧបករណ៍សិស្ស (មិនផ្ញើមកគ្រូ)។</p>"+
+    "<p class=note style='margin:4px 0'>សិស្សក្នុងបញ្ជីថ្នាក់ចូលតាមឈ្មោះ · សិស្សក្រៅបញ្ជីប្រើលេខសម្គាល់ + លេខសម្ងាត់ (បង្ហាញម្តងគត់ពេលបង្កើត)។ ពេលសិស្សជាប់ កំណត់ត្រាវិញ្ញាបនបត្រត្រូវផ្ញើមកបញ្ជីខាងក្រោម (ខណៈតំណ និងប្រឡងកំពុងបើក)។</p>"+
     "<div class=bar style='margin:6px 0'><input id=pxN placeholder='ឈ្មោះសិស្សក្រៅបញ្ជី' maxlength=60 autocomplete=off><button type=button data-qa=pcxadd>＋ បន្ថែម + បង្កើតលេខសម្ងាត់</button></div>"+
-    (ext.length?"<table class=pc-tb><thead><tr><th>លេខសម្គាល់</th><th>ឈ្មោះ</th><th></th></tr></thead><tbody>"+ext.map(function(x,i){return"<tr><td>"+esc(x.k)+"</td><td class=nm>"+esc(x.n)+"</td><td><button type=button data-qa=pcxdel data-pxd="+i+" title='លុប'>🗑️</button></td></tr>"}).join("")+"</tbody></table>":"")+"</div>";
+    (ext.length?"<table class=pc-tb><thead><tr><th>លេខសម្គាល់</th><th>ឈ្មោះ</th><th></th></tr></thead><tbody>"+ext.map(function(x,i){return"<tr><td>"+esc(x.k)+"</td><td class=nm>"+esc(x.n)+"</td><td><button type=button data-qa=pcxdel data-pxd="+i+" title='លុប'>🗑️</button></td></tr>"}).join("")+"</tbody></table>":"")+pcCertHtml(p,g)+"</div>";
+}
+/* 🎓 វិញ្ញាបនបត្រ ៦ កម្រិតដែលសិស្សទទួលបាន · pcert (សិស្សបង្កើតដោយគ្មាន Login → មិនបានផ្ទៀងផ្ទាត់) · ឈ្មោះយកពីបញ្ជីថ្នាក់តាម k បើមាន */
+function pcCertLoad(code){return qGet("pcert",["c","==",code]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.certs[code]=a.sort(function(x,y){return y.at-x.at})},
+  function(e){console.error("pcert:",e);PC.certs[code]={err:e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ (សូម Admin Publish firestore.rules កំណែថ្មី · មាន pcert)":"មិនអាចផ្ទុកបានទេ"}})}
+function pcCertName(p,x){var m=(p.names||[]).filter(function(n){return n.k===x.k})[0];return{n:m?m.n:x.n,listed:!!m}}
+function pcCertLs(g,ls){
+  var a=Array.isArray(ls)?ls:[],nm=a.map(function(n){return lsName(g,n)}),j=nm.join(" · ");
+  return a.length<=3&&j.length<=110?j:kn(a.length)+" មេរៀន (លេខ "+a.map(function(n){return kn(n)}).join(", ")+")";
+}
+function pcCertObj(p,x){
+  var w=pcCertName(p,x),n=x.mx/6,sc=String(p.id).replace(/[^A-Za-z0-9-]/g,"")+"-"+String(x.k).replace(/[^A-Za-z0-9-]/g,"");
+  return{name:w.n,cls:p.cls,grade:x.g,lessons:pcCertLs(x.g,x.ls),score:x.pt,max:x.mx,
+    levels:[1,5,2,6,3,4].map(function(v,i){return{v:v,c:(x.lv||[])[i]||0,n:n}}),durText:kn(Math.floor(x.el/60))+" នាទី "+kn(x.el%60)+" វិនាទី",
+    date:CERT.dateKh(new Date(x.at)),unlisted:!w.listed,id:CERT.id(["px",sc,x.g,x.l,x.at].join("_"),x.k,x.pt,x.mx)};
+}
+function pcCertHtml(p,g){
+  var L=PC.certs[p.id];
+  if(!L){pcCertLoad(p.id).then(renderPrac);return"<p class=note>កំពុងផ្ទុកវិញ្ញាបនបត្រ…</p>"}
+  var h="<div class=bar style='margin:10px 0 4px'><b>🎓 វិញ្ញាបនបត្រដែលទទួលបាន"+(L.err?"":" ("+kn(L.length)+")")+"</b><span class='pc-st'>មិនបានផ្ទៀងផ្ទាត់ / self-reported</span><button type=button data-qa=pccr>🔄</button>"+
+    (L.length?"<button type=button data-qa=pcca>🖨️ បោះពុម្ពទាំងអស់</button>":"")+"</div>";
+  if(L.err)return h+"<p class=cxwarn>⚠️ "+esc(L.err)+"</p>";
+  if(!L.length)return h+"<p class=note style='margin:4px 0'>មិនទាន់មានទេ។</p>";
+  return h+"<div class=wrap><table class=pc-tb><thead><tr><th>ឈ្មោះ</th><th>មេរៀន</th><th>ពិន្ទុ</th><th>ថ្ងៃ</th><th></th></tr></thead><tbody>"+L.map(function(x,i){var w=pcCertName(p,x);
+    return"<tr><td class=nm>"+esc(w.n)+(w.listed?"":" <small>(ក្រៅបញ្ជី)</small>")+"</td><td title='"+esc(pcCertLs(x.g,x.ls))+"'>"+esc((x.ls||[]).map(function(n){return kn(n)}).join(", "))+"</td><td>"+kn(x.pt)+"/"+kn(x.mx)+"</td><td class=pc-d>"+kn(new Date(x.at).toLocaleDateString("en-GB"))+"</td>"+
+      "<td style='white-space:nowrap'><button type=button data-qa=pcc1 data-pxd="+i+" title='មើល / បោះពុម្ព'>🖨️</button> <button type=button data-qa=pccd data-pxd="+i+" title='លុប (សិស្សអាចផ្ញើថ្មីបាន)'>🗑️</button></td></tr>"}).join("")+"</tbody></table></div>";
+}
+function pcCertAct(a,i){
+  var c=myClasses(who.id)[PC.ci],p=c&&PC.list.filter(function(x){return x.cls===c.n})[0];if(!p)return;
+  if(a==="pccr"){delete PC.certs[p.id];renderPrac();return}
+  var L=PC.certs[p.id];if(!L||L.err)return;
+  if(a==="pccd"){var x=L[i];if(!x||!confirm("លុបវិញ្ញាបនបត្ររបស់ «"+pcCertName(p,x).n+"»?"))return;
+    FB.deleteDoc(FB.doc(db,"pcert",x.id)).then(function(){var j=L.indexOf(x);if(j>=0)L.splice(j,1);renderPrac();notify("បានលុប")},function(){alert("មិនអាចលុបបានទេ")});return}
+  var pick=a==="pcc1"?L.slice(i,i+1):L;
+  certLoad().then(function(){return CERT.print(pick.map(function(x){return pcCertObj(p,x)}))}).catch(function(e){console.error(e);alert("មិនអាចបង្កើតវិញ្ញាបនបត្របានទេ")});
 }
 function pcExForm(){
   var ls=PC.xd&&PC.xd.ls?PC.xd.ls.slice().sort(function(a,b){return a-b}).slice(0,PX_MAXLS):[],l=ls[0]||0,tv=($("pxT")||{}).value,pv=Math.round(+($("pxP")||{}).value);
@@ -1230,6 +1264,7 @@ $("qzBody").addEventListener("click",function(e){
     b.disabled=true;resetSt(t0,sid).then(function(){notify("✅ «"+nm+"» អាចធ្វើតេស្តម្ដងទៀតបាន");
       if(!t0.open&&confirm("តេស្តកំពុងបិទ។ បើកវិញឥឡូវនេះ ដើម្បីឱ្យ «"+nm+"» ធ្វើបាន?\n\n(សិស្សដែលមិនទាន់ផ្ញើ ក៏អាចធ្វើបានដែរ)"))setOpen(t0,true)},function(e){b.disabled=false;alert("មិនអាចលុបបានទេ · "+qErr(e))});return}
   if(b.dataset.qa==="pcxdel"){pcExDel(+b.dataset.pxd);return}
+  if(/^pcc[a1dr]$/.test(b.dataset.qa||"")){pcCertAct(b.dataset.qa,+b.dataset.pxd);return}
   var a=b.dataset.qa,t=curTest;
   if(a==="resetall"&&t){var nowMs2=Date.now(),L=stl.filter(function(x){return!subs.some(function(y){return y.sid===x.sid})&&(!t.open||(t.dur&&(function(){var d=x.at&&x.at.toDate?x.at.toDate():null;return d&&nowMs2>d.getTime()+(+t.dur+10)*60000})()))});
     if(!L.length)return;if(!confirm("អនុញ្ញាតឱ្យសិស្ស "+kn(L.length)+" នាក់ ដែលមិនបានផ្ញើ ធ្វើតេស្តម្ដងទៀត?\n\nការចាប់ផ្ដើមរបស់ពួកគេនឹងត្រូវលុប (ចម្លើយដែលបានផ្ញើរួច មិនប៉ះពាល់)។\nចំណាំ៖ តេស្តត្រូវតែ «បើក» ទើបសិស្សចាប់ផ្ដើមថ្មីបាន។"))return;

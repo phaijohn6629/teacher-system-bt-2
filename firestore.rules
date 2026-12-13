@@ -414,6 +414,35 @@ service cloud.firestore {
       allow read: if active();
       allow delete: if isAdmin() || isOwner(get(/databases/$(database)/documents/pcls/$(resource.data.c)).data.o);
     }
+    // 🎓 វិញ្ញាបនបត្រប្រឡង ៦ កម្រិត (រាយការណ៍ដោយខ្លួនឯង)៖ doc ID = "<កូដ>_<k>_<មេរៀន>" · សិស្ស (គ្មាន Login) បង្កើតបានតែម្ដង
+    // ខណៈតំណ និងប្រឡងបើក (+១០ នាទីក្រោយម៉ោងបិទ) · គ្មាន update · គ្រូអាន · ម្ចាស់ថ្នាក់/Admin លុប
+    function pcertOpen(d) {
+      let p = get(/databases/$(database)/documents/pcls/$(d.c)).data;
+      return p.open == true && p.ex.on == true && d.g == p.ex.g
+        && d.ls.hasOnly(p.ex.get('ls', [p.ex.get('l', 0)]))
+        && d.pt * 100 >= p.ex.get('p', 80) * d.mx
+        && (p.ex.get('t', null) == null || request.time.toMillis() < p.ex.t + 600000);
+    }
+    match /pcert/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['c','k','n','g','ls','l','pt','mx','lv','el','at','u'])
+        && request.resource.data.keys().hasAll(['c','k','n','g','ls','l','pt','mx','lv','el','at','u'])
+        && request.resource.data.c is string && request.resource.data.c.size() <= 40
+        && request.resource.data.k is string && request.resource.data.k.size() <= 64
+        && request.resource.data.l is string && request.resource.data.l.matches('[0-9-]{1,100}')
+        && id == request.resource.data.c + '_' + request.resource.data.k + '_' + request.resource.data.l
+        && request.resource.data.n is string && request.resource.data.n.size() <= 100
+        && request.resource.data.g is int && request.resource.data.g >= 7 && request.resource.data.g <= 12
+        && request.resource.data.ls is list && request.resource.data.ls.size() >= 1 && request.resource.data.ls.size() <= 30
+        && request.resource.data.mx in [24, 36, 48]
+        && request.resource.data.pt is int && request.resource.data.pt >= 0 && request.resource.data.pt <= request.resource.data.mx
+        && request.resource.data.lv is list && request.resource.data.lv.size() == 6
+        && request.resource.data.el is int && request.resource.data.el >= 0 && request.resource.data.el <= 86400
+        && request.resource.data.at is int
+        && request.resource.data.u == request.time
+        && pcertOpen(request.resource.data);
+      allow read: if active();
+      allow delete: if isAdmin() || isOwner(get(/databases/$(database)/documents/pcls/$(resource.data.c)).data.o);
+    }
     // កំណត់ហេតុប្រជុំ (បច្ចេកទេស · រួម · គណៈកម្មការស្វ័យភាព)៖ គ្រប់គ្រូអានបាន · អ្នកកត់ត្រា (o) ឬ Admin កែ/លុប
     match /mt/{id} {
       allow read: if active();

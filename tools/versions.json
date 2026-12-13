@@ -68,8 +68,8 @@
   "v": 1
  },
  "exam.js": {
-  "hash": "6df0ed83df26d3e3722a5c32955b9b6c945822cf",
-  "v": 172
+  "hash": "ef7b42f5ab595bfe9589050d24177e9d645a9e49",
+  "v": 173
  },
  "excerpt.js": {
   "hash": "431378426e7fc420e7dd833e7b39f859398de656",
@@ -188,8 +188,8 @@
   "v": 5
  },
  "pexam.js": {
-  "hash": "91ce157ec8de8e03dccefb7445031fc7d7874809",
-  "v": 11
+  "hash": "abfb63d9c4ba06e9cd8ffb7388913d3efd25bb41",
+  "v": 12
  },
  "pgp.js": {
   "hash": "61192e950510e3301891470f54cdeffffd55bb6a",
@@ -208,8 +208,8 @@
   "v": 8
  },
  "practice.js": {
-  "hash": "1a43824542a428e4051118c5032d69466ad3fd5a",
-  "v": 45
+  "hash": "ed98ee7706819fefb831b9ede0906eefe7e44bf0",
+  "v": 46
  },
  "practice10.js": {
   "hash": "95f0b0a34fd6ad4f8225b4d05d830b41a60577b7",
@@ -268,16 +268,16 @@
   "v": 16
  },
  "quiz.js": {
-  "hash": "79fbe0c9bd64cd1760f289950e3281bb9dab2383",
-  "v": 70
+  "hash": "0127e10aeef576749b32c5746a1a29126dd45907",
+  "v": 71
  },
  "sched.js": {
   "hash": "d1d9577f04a942be5d1a76adf0e3ff68c232e84c",
   "v": 37
  },
  "script.js": {
-  "hash": "e72e1674e6a0fa0e55d13a6efafa4c712117f887",
-  "v": 349
+  "hash": "bacf4f07a4566925126a141173f358838016e2d8",
+  "v": 350
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -300,8 +300,8 @@
   "v": 3
  },
  "storeadm.js": {
-  "hash": "0917061f7f63239a576f8c20cc56b050efdceb9a",
-  "v": 9
+  "hash": "f92d7039196153da6239d9f42ae0c8f23547c528",
+  "v": 10
  },
  "style.css": {
   "hash": "189330a8518be1200055224bf6e35d62a4ade3eb",

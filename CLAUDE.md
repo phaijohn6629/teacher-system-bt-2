@@ -73,7 +73,13 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-11-26 · `sw.js` cache = `ngs-app-v171`, `script.js?v=235`)
+## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v315`, `script.js?v=350`)
+
+### ✅ Bilingual Hybrid Certificate + 6-level exam records `pcert` (2026-12-13, committed; `firestore.rules` published by the user) — `cert.js`, `pexam.js`, `practice.js`, `quiz.js`, `script.js`, `storeadm.js`, `firestore.rules`, `tests/pexam.js`, `sw.js` v315
+- **Phase 1:** `cert.js` is the one bilingual certificate (Khmer, small English) for MCQ tests and the 6-level exam: A4 landscape, 1 page per certificate (print and PDF via `CERT.pdf`). The tier badge shows «ជាប់ / Pass» when the teacher's pass mark is below 80%. `CERT.PAGE` is the only `@page`; never add it to permanent CSS.
+- **Phase 2:** a passing exam writes `pcert/{code}_{k}_{lessons}` (`PEXAM.passDoc`; retried when the result is reopened). Create only: the first passing record is kept until the owner/Admin deletes it. Rules require link and exam open (+10 min after `ex.t`) and the pass mark. Teachers list, print and delete them in the exam card in `quiz.js`, marked «មិនបានផ្ទៀងផ្ទាត់ / self-reported» (students have no login). `pcert` is in `BKB` and `storeadm.js` `COLS`.
+- A new field in the record must be added to the `pcert` rules (`tests/pexam.js` compares them).
+- Not tested: rules against an emulator; student save and teacher list in a real browser.
 
 ### ✅ Exam by sub-point, Phase D2c (final): grade 7, all 22 lessons mapped — **grades 7–12 are 100% mapped by lesson** (2026-12-13, committed) — `ptmap.js`, `tests/examsub.js`, `tests/analysis.js`, `sw.js` v313
 - All 264 grade 7 forms in `practice7.js` are listed once; none left unmapped. No generator, rules, print CSS or exam preset change. A new grade 7 form needs a row in `ptmap.js`.
