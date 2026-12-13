@@ -22,7 +22,7 @@ ok(/scaleC\(v,xc\.n,Mc\)/.test(S),"syncTests uses scaleC");
 ok(/W\.c/.test(S)&&/rs\.mx\[STID\.grade\(c\.n\)\]/.test(S),"max from rs.mx[grade] × W.c");
 /* និទ្ទេស ៖ A≥90 B≥80 C≥70 D≥60 E≥50 (ស្តង់ដារតែមួយ ៧–១២ · ការពារ floating-point) */
 var rs={ms:{}};
-eval(blk("var DEF=","var mT=")+blk("function cfg()","function cls()")+blk("function grade(p)","function gbadge"));
+eval(blk("var DEF=","var mT=")+blk("function cfg(sj)","function cls()")+blk("function grade(p,G)","function gbadge"));
 function gr(t,f){return grade(t/f)}
 eq(gr(135,150),"A","135/150");eq(gr(135.4,150),"A","135.4/150");eq(gr(120,150),"B","120/150");
 eq(gr(119.99,150),"C","119.99/150");eq(gr(134.99,150),"B","134.99/150");eq(gr(105,150),"C","105/150");

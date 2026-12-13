@@ -58,4 +58,18 @@ eq(went,["p0"],"gated page redirects");ok(cls.nomath===true&&sel.hidden,"nomath,
 eq(els[".brand-name"].textContent,"សាលា ក","brand = school");eq(document.title,"សាលា ក · រូបវិទ្យា","title");
 went=[];who={id:"T001"};adm=true;sjApply();
 eq(went,[],"math stays");eq(els[".brand-name"].textContent,"Rean Math Prime","math brand restored");eq(document.title,"Rean Math Prime","math title");ok(cls.nomath===false&&!sel.hidden,"admin sees switcher");
+/* ---------- តួនាទីក្រុម · ពិន្ទុតាមមុខវិជ្ជា ---------- */
+data=[{id:"M1",sj:"math",rl:"ប្រធាន"},{id:"M2",rl:"អនុ\u200bប្រធាន"},{id:"M3"},{id:"K1",sj:"khmer",rl:"ប្រធាន"},{id:"K2",sj:"khmer",rl:"អនុប្រធាន"},{id:"K3",sj:"khmer"}];
+adm=false;var can=function(i,rl){who={id:i,rl:rl};return["M3","K3"].map(function(x){return[canDept(x),canHead(x)]})};
+eq(can("M1","ប្រធាន"),[[true,true],[false,false]],"math head");eq(can("K1","ប្រធាន"),[[false,false],[true,true]],"khmer head");
+eq(can("K2","អនុប្រធាន"),[[false,false],[true,false]],"deputy: documents only");eq(can("K3","សមាជិក"),[[false,false],[false,false]],"member");
+var DS=deptScopes(["M3"]);eq(Object.keys(DS.sc).sort(),["K1","K2"],"sc = non-math leads");eq(DS.sc.K2,["K1","K2","K3"],"sc scope");eq(DS.hd.M1,["M1","M2"],"hd skips admin");ok(!DS.hd.K2,"deputy not head");
+var M=read("monthly.js");eval(M.slice(M.indexOf("var DEF="),M.indexOf("function gbadge(")));
+var mc={n:"12A"},kc={n:"12B"},R0={a:10,t1:8,c:12,o:9},F0={a:20,t1:10};
+rs={mx:{12:125},ms:{w:{a:.2,t:.1,h:.1,b:.2,c:.2,o:.2}},c:{M3:[mc],K3:[kc]}};SCFG={};adm=true;who={id:"M1"};sjPick="khmer";
+eq(maxes(mc).T,125,"math max while viewing khmer");eq(maxes(mc).a,25,"math weights");eq(maxes(kc).T,100,"khmer max");eq(maxes(kc).a,15,"khmer ignores math weights");
+var base=JSON.stringify(calc(mc,R0,F0));subjectConfig.khmer={calc:function(c,R,F,std){var o=std(c,R,F);o.tot=1;return o}};
+eq(calc(kc,R0,F0).tot,1,"custom hook");eq(JSON.stringify(calc(mc,R0,F0)),base,"math unaffected by khmer hook");
+subjectConfig.khmer={w:{a:.5}};eq(maxes(kc).a,50,"khmer weights");SCFG={khmer:{ms:{w:{a:.3}}}};eq(maxes(kc).a,30,"admin setting wins");eq(maxes(mc).a,25,"math unchanged");
+ok(R.indexOf("inScope('sc', tid)")>0&&R.indexOf("inScope('hd', tid)")>0,"rules scopes");
 print("subject: checks "+n+" bad "+bad);

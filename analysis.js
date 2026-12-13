@@ -411,7 +411,8 @@ function loadTests(){
 function filters(){
   if(!who)return;
   if(!isAdm())S.tid=who.id;
-  else if(!S.tid||!data.some(function(t){return t.id===S.tid}))S.tid=data.some(function(t){return t.id===who.id})?who.id:(data[0]&&data[0].id)||"";
+  else{var M=sjPeers("math"),has=function(i){return M.some(function(t){return t.id===i})};   /* p24 = គណិតវិទ្យាប៉ុណ្ណោះ */
+    if(!has(S.tid))S.tid=has(who.id)?who.id:(M[0]&&M[0].id)||""}
   var have=classesAll().map(grOf);
   if(!S.g)S.g=[7,8,9,10,11,12].filter(function(g){return have.indexOf(g)>=0})[0]||12;
   var T=$("anT"),h=(isAdm()?sjPeers("math"):data.filter(function(t){return t.id===who.id})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===S.tid?" selected":"")+">"+esc(t.name)+"</option>"}).join("");

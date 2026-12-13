@@ -20,7 +20,18 @@ function isOldGr(g){return g.length===5&&g.every(function(x,i){return Math.abs(x
 var COL=[["a","សកម្មភាព\nក្នុងថ្នាក់"],["t1","តេស្ត\nលើកទី១"],["t2","តេស្ត\nលើកទី២"],["h","ស្រាវជ្រាវ"],["b","សៀវភៅ\nកត់ត្រា"]];
 function subjTx(){return typeof sjName==="function"?sjName(viewSj()):"គណិតវិទ្យា"}   /* មុខវិជ្ជាដែលកំពុងមើល (មិនប៉ះការគណនា) */
 var mT="",mI=0,mM=(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)})();
-function cfg(){var m=rs.ms||{};return{w:Object.assign({},DEF.w,m.w||{}),gr:(m.gr&&m.gr.length===5&&!isOldGr(m.gr))?m.gr:DEF.gr}}
+/* មុខវិជ្ជារបស់ថ្នាក់ = មុខវិជ្ជារបស់គ្រូម្ចាស់ថ្នាក់ (មិនអាស្រ័យលើមុខវិជ្ជាដែលកំពុងមើល) */
+function clsSj(c){
+  if(typeof subjOf!=="function")return"math";
+  var C=rs.c||{},t;for(t in C)if((C[t]||[]).indexOf(c)>=0)return subjOf(t);
+  return viewSj();
+}
+/* គណិតវិទ្យា = rs.ms ដូចដើម · មុខវិជ្ជាផ្សេង = DEF ← subjectConfig ← cfg/subjects (មិនអាន/សរសេរ rs.ms) */
+function cfg(sj){
+  if(sj===undefined)sj=typeof viewSj==="function"?viewSj():"math";
+  var S=typeof scoreCfg==="function"?scoreCfg(sj):null,m=(S?(SCFG[sj]||{}).ms:rs.ms)||{};S=S||{};
+  return{w:Object.assign({},DEF.w,S.w||{},m.w||{}),gr:(m.gr&&m.gr.length===5&&!isOldGr(m.gr))?m.gr:S.gr||DEF.gr};
+}
 function cls(){var cl=rs.c[mT]||[];if(mI>=cl.length)mI=0;return cl[mI]}
 function canE(){return !!(who&&(isAdm()||who.id===mT))}
 function key(s){return STID.key(s)}
@@ -30,7 +41,7 @@ function r2(x){return Math.round(x*100)/100}
 function fmt(x){return x==null?"":String(r2(x))}
 /* អតិបរមានៃផ្នែកនីមួយៗ */
 function maxes(c){
-  var W=cfg().w,T=(typeof sjMx==="function"&&sjMx(STID.grade(c.n)))||rs.mx[STID.grade(c.n)]||100;
+  var sj=clsSj(c),W=cfg(sj).w,T=(typeof sjMx==="function"&&sjMx(STID.grade(c.n),sj))||rs.mx[STID.grade(c.n)]||100;
   return{T:T,a:T*W.a,t:T*W.t,h:T*W.h,b:T*W.b,c:T*W.c,o:T*W.o,act:T*(W.a+W.t+W.h+W.b)};
 }
 /* 📐 បំប្លែងសមាមាត្រ «ប្រឡងបិទ» ៖ ពិន្ទុចូលតារាង = (ពិន្ទុសិស្ស ÷ ពិន្ទុពេញនៃតេស្ត) × ពិន្ទុអតិបរមាជួរបិទតាមថ្នាក់ (maxes(c).c = rs.mx[ថ្នាក់] × W.c · ថ្នាក់ពី STID.grade("12NGS-B" ឬ "១២ B") = 12)
@@ -44,6 +55,10 @@ function factor(M,full){var f=num(full);return f?M/f:1}
 /* ពិន្ទុពេញរបស់កំណត់ត្រា៖ R[k+"f"] (ពិន្ទុពេញពេលបញ្ចូល/ពីតេស្ត) មានអាទិភាពលើពិន្ទុពេញរួមនៃជួរ F[k] */
 function fullOf(R,F,k){return num(R[k+"f"])||num(F[k])||null}
 function calc(c,R,F){
+  var S=typeof scoreCfg==="function"?scoreCfg(clsSj(c)):null;
+  return S&&S.calc?S.calc(c,R,F,calcStd):calcStd(c,R,F);
+}
+function calcStd(c,R,F){
   var X=maxes(c),o={};
   o.a=num(R.a)==null?null:Math.min(X.a,R.a*factor(X.a,fullOf(R,F,"a")));
   var ts=["t1","t2"].filter(function(k){return num(R[k])!=null}).map(function(k){return Math.min(X.t,R[k]*factor(X.t,fullOf(R,F,k)))});
@@ -55,10 +70,10 @@ function calc(c,R,F){
   o.c=num(R.c)==null?null:Math.min(X.c,+R.c);o.o=num(R.o)==null?null:Math.min(X.o,+R.o);
   var all=[o.act,o.c,o.o].filter(function(x){return x!=null});
   o.tot=all.length?all.reduce(function(s,x){return s+x},0):null;
-  o.g=o.tot==null?"":grade(o.tot/X.T);
+  o.g=o.tot==null?"":grade(o.tot/X.T,cfg(clsSj(c)).gr);
   return o;
 }
-function grade(p){var G=cfg().gr;return p>=G[0]-1e-9?"A":p>=G[1]-1e-9?"B":p>=G[2]-1e-9?"C":p>=G[3]-1e-9?"D":p>=G[4]-1e-9?"E":"F"}
+function grade(p,G){G=G||cfg().gr;return p>=G[0]-1e-9?"A":p>=G[1]-1e-9?"B":p>=G[2]-1e-9?"C":p>=G[3]-1e-9?"D":p>=G[4]-1e-9?"E":"F"}
 function gbadge(g){return g?"<span class='gr-badge gr-"+g+"'>"+g+"</span>":""}
 
 /* ---------- ផ្ទាំង ---------- */
@@ -431,10 +446,12 @@ $("msBody").addEventListener("change",function(e){
     if(el.dataset.mf&&fullWas&&fullWas.k===tk&&fullWas.v){var R0=rec(c0,true);Object.keys(R0.r||{}).forEach(function(kk){var r=R0.r[kk];if(r[tk+"m"]&&r[tk+"f"]==null)r[tk+"f"]=fullWas.v});fullWas=null;savR()}
     syncTests(c0,true)}return}
   if(!isAdm()||!(el.dataset.mw||el.dataset.mg))return;
-  rs.ms=rs.ms||{};var C=cfg();
-  if(el.dataset.mw){C.w[el.dataset.mw]=Math.max(0,+el.value||0)/100;rs.ms.w=C.w}
-  else{var g=C.gr.slice();g[+el.dataset.mg]=Math.max(0,+el.value||0)/100;rs.ms.gr=g}
-  savR();renderMs();notify("បានរក្សាទុកការកំណត់");
+  var C=cfg(),p={};
+  if(el.dataset.mw){C.w[el.dataset.mw]=Math.max(0,+el.value||0)/100;p.w=C.w}
+  else{var g=C.gr.slice();g[+el.dataset.mg]=Math.max(0,+el.value||0)/100;p.gr=g}
+  if(typeof viewSj==="function"&&viewSj()!=="math"){if(!sjSetCfg("ms",0,p)){renderMs();return}}   /* មិនប៉ះ rs.ms របស់គណិតវិទ្យា */
+  else{rs.ms=Object.assign(rs.ms||{},p);savR()}
+  renderMs();notify("បានរក្សាទុកការកំណត់");
 });
 $("msBody").addEventListener("click",function(e){
   var ab=e.target.closest("[data-man]");if(ab){var ac=cls();if(ac&&window.ANALYSIS)ANALYSIS.open(mT,ac.n,+ab.dataset.man,mM);return}

@@ -75,6 +75,11 @@
 
 ## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v318`, `script.js?v=354`)
 
+### ✅ Department roles per subject + isolated score settings (2026-12-13, **not committed**; `firestore.rules` **must be published**) — `subject.js`, `monthly.js`, `script.js`, `analysis.js`, rules, tests, `sw.js` v319
+- Roles come from the teacher record (`rl` + `sj`): `deptRole()`/`canDept(tid)` (head + deputy: p2 counts of their subject) and `canHead(tid)` (head only: teacher profile in `profiles/`; never accounts or `app/teachers`). `canK()` still means Math lead/Admin (demo reports).
+- `cfg/klead` also has `sc` (non-math leads → teacher ids) and `hd` (heads → teacher ids, Admin excluded); Admin must open the app once after publishing. Supersedes the earlier «non-Math p2 edits are Admin-only».
+- Monthly scoring: Math = `rs.ms` + original formula. Other subjects = `DEF` ← `subjectConfig[sj]` (`w`,`gr`,`calc` hook) ← `cfg/subjects.v[sj].ms`. `clsSj(c)` takes the class owner's subject, not the viewed one. Not split by subject: `rs.pc`/`rs.pg` semester thresholds.
+
 ### ✅ Multi-subject, Phases 1–3 (2026-12-13, released; `firestore.rules` deployed to `math-teacher-system-bt` by the user) — `subject.js` (new), `tests/subject.js`, `sw.js` v318
 - `sj` on the teacher record (Admin only, default `math`), `subjOf(tid)`. Math text, menus and `cfg/rs` are unchanged. Non-Math group name and grade maximums live in `cfg/subjects` (`{v:{key:{group,mx}}}`).
 - Views use `peers()` / `viewSj()`, never `data`, when listing teachers for p2, p4, p5–p8, p18, dashboard and p6. Admin and observers switch with `#sjView`. Never filter `data` itself (it is saved whole).

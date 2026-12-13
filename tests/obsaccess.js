@@ -20,6 +20,7 @@ if(unset.length)print("⚠️  OBSUP still holds placeholders: do NOT deploy unt
 
 /* ---------- ២) script.js ពិត ៖ ឋានានុក្រម T001 (ឃើញទាំងអស់) · T002 (តែ o ជាខ្លួន + t ជាខ្លួន) ---------- */
 var who=null,ADM=false,LEAD=false;function isAdm(){return ADM}function canK(){return ADM||LEAD}
+canDept=function(){return ADM||LEAD};   /* ជំនួសអនុគមន៍ពី subject.js (hoisting) */
 function sj(x){return JSON.stringify(x)}
 eval(grab(S,"var OBSUP=","/* ផ្នែកទី១ ដែលគ្រូត្រូវសង្កេត"));
 eval(grab(S,"var OBT=","function wkday"));

@@ -178,9 +178,10 @@ function canK(){return isAdm()||!!(who&&who.role!=="monitor"&&isLead(who.rl)&&my
 function syncKLead(){
   if(!isAdm()||!sy.teachersReady||!window.FB||!window.db)return;
   var ids=sjPeers("math").filter(function(t){return t&&isLead(t.rl)}).map(function(t){return String(t.id)}).sort(),
-    nm=data.filter(function(t){return t&&sjKey(t.sj)!=="math"}).map(function(t){return String(t.id)}).sort(),j=JSON.stringify([ids,nm]);
+    nm=data.filter(function(t){return t&&sjKey(t.sj)!=="math"}).map(function(t){return String(t.id)}).sort(),
+    D=deptScopes([who.id].concat(Object.keys(usersById).filter(function(i){return usersById[i].role==="admin"}))),j=JSON.stringify([ids,nm,D]);
   if(syncKLead.j===j)return;syncKLead.j=j;
-  window.FB.setDoc(window.FB.doc(window.db,"cfg","klead"),{ids:ids,nm:nm,u:new Date().toISOString()}).catch(function(e){syncKLead.j="";console.warn("klead:",e)});
+  window.FB.setDoc(window.FB.doc(window.db,"cfg","klead"),{ids:ids,nm:nm,sc:D.sc,hd:D.hd,u:new Date().toISOString()}).catch(function(e){syncKLead.j="";console.warn("klead:",e)});
 }
 function idEmail(id){return String(id).trim().toLowerCase()+"@"+EMAIL_DOMAIN}
 function genPw(){
@@ -646,7 +647,7 @@ $("tb").onclick=function(e){
   if(b.dataset.e){
     var t = data.find(x => x.id === b.dataset.e);
     if(!isAdm()){
-      if(who&&b.dataset.e===who.id){openProfile();return}
+      if(who&&(b.dataset.e===who.id||canHead(b.dataset.e))){openProfile(b.dataset.e);return}
       alert("អ្នកកែបានតែព័ត៌មានរបស់ខ្លួនឯងប៉ុណ្ណោះ!");return;
     }
     openForm(t);
@@ -707,7 +708,7 @@ function renderK(f){
     k.lv.forEach(function(lv,l){
       var w=gw(t.id,cur,l);
       w.forEach(function(v,i){cs[i]+=+v||0});
-      var canEdit = canK();
+      var canEdit = canDept(t.id);
       var btns=(canEdit?"<button type=button class=sm-btn data-kl='add|"+t.id+"' title='បន្ថែមកម្រិតថ្នាក់'>+</button>"+(k.lv.length>1?"<button type=button class='sm-btn danger' data-kl='del|"+t.id+"' title='លុបកម្រិតថ្នាក់ចុងក្រោយ'>−</button>":""):"");
       b+="<tr>"+(l?"":"<td class=nm rowspan="+k.lv.length+">"+esc(t.name)+"<div style='margin-top:4px'>"+btns+"</div></td>")+
         "<td><select class=lv aria-label='កម្រិតថ្នាក់' data-p='"+t.id+"|"+l+"|L' "+(canEdit?"":"disabled")+">"+lvop(lv)+"</select></td>"+
@@ -717,7 +718,7 @@ function renderK(f){
   });
   for(var m=0;m<11;m++)all+=mt(m);
   var kn0=$("kRO");if(!kn0&&$("kt")){kn0=document.createElement("p");kn0.id="kRO";kn0.className="note";$("kt").parentNode.insertBefore(kn0,$("kt"))}
-  if(kn0){kn0.hidden=canK();kn0.textContent="👁 មើលតែប៉ុណ្ណោះ · មានតែប្រធាន និងអនុប្រធានក្រុមបច្ចេកទេស ទើបអាចបញ្ចូល/កែចំនួនកិច្ចតែងការបាន"}
+  if(kn0){kn0.hidden=peers().some(function(t){return canDept(t.id)});kn0.textContent="👁 មើលតែប៉ុណ្ណោះ · មានតែប្រធាន និងអនុប្រធានក្រុមបច្ចេកទេស ទើបអាចបញ្ចូល/កែចំនួនកិច្ចតែងការបាន"}
   $("kt").innerHTML="<thead><tr><th>ឈ្មោះសមាជិក</th><th>កម្រិតថ្នាក់</th>"+WK.map(function(x){return"<th>"+x+"</th>"}).join("")+"<th>សរុបខែ</th><th>សរុបទាំងអស់</th></tr></thead><tbody>"+b+"<tr class=tr id='ktr-foot'><td colspan=2>សរុប (ខែ"+MK[cur]+")</td>"+cs.map(function(c){return"<td>"+c+"</td>"}).join("")+"<td>"+mt(cur)+"</td><td>"+all+"</td></tr></tbody>";
   if(p){var e=$("kt").querySelector("[data-p='"+p+"']");if(e)e.focus()}
 }
@@ -790,7 +791,7 @@ $("mo").onchange=function(){cur=+this.value;renderK()};
 $("kt").onclick=function(e){
   var b=e.target.closest("button[data-kl]");if(!b)return;
   var a=b.dataset.kl.split("|"),id=a[1];
-  if(!canK()) { alert("មានតែប្រធាន និងអនុប្រធាន ទើបអាចបញ្ចូល/កែចំនួនកិច្ចតែងការបាន"); return; }
+  if(!canDept(id)) { alert("មានតែប្រធាន និងអនុប្រធាន ទើបអាចបញ្ចូល/កែចំនួនកិច្ចតែងការបាន"); return; }
   var k=gk(id);tTouch(id);
   if(a[0]==="add"){k.lv.push("10")}
   else if(a[0]==="del"&&k.lv.length>1){
@@ -803,7 +804,7 @@ $("kt").onclick=function(e){
 $("kt").oninput=function(e){
   var p=e.target.dataset.p;if(!p)return;
   var a=p.split("|"),id=a[0],l=+a[1];
-  if(!canK()) { alert("មានតែប្រធាន និងអនុប្រធាន ទើបអាចបញ្ចូល/កែចំនួនកិច្ចតែងការបាន"); renderK(); return; }
+  if(!canDept(id)) { alert("មានតែប្រធាន និងអនុប្រធាន ទើបអាចបញ្ចូល/កែចំនួនកិច្ចតែងការបាន"); renderK(); return; }
   tTouch(id);
   if(a[2]==="L"){gk(id).lv[l]=e.target.value;save();return}
   gw(id,cur,l)[+a[2]]=Math.max(0,+e.target.value||0);
@@ -3483,7 +3484,7 @@ function paintPf(){
 function openProfile(id){
   if(!who)return;
   id=(typeof id==="string"&&id)?id:who.id;
-  if(id!==who.id&&!isAdm()){alert("អ្នកកែបានតែព័ត៌មានរបស់ខ្លួនឯងប៉ុណ្ណោះ!");return}
+  if(id!==who.id&&!canHead(id)){alert("អ្នកកែបានតែព័ត៌មានរបស់ខ្លួនឯងប៉ុណ្ណោះ!");return}
   pfFor=id;
   /* ទម្រង់រក្សាទុកទាំង document → អានច្បាប់ថ្មីពី Server មុន (១ read · រង់ចាំអតិបរមា ១.៥ វិ) កុំឱ្យ cache ចាស់ជាន់ */
   var get=window.FB&&window.db?window.FB.getDoc(window.FB.doc(window.db,"profiles",id)).then(function(sn){if(sn.exists())profs[id]=sn.data()},function(){}):Promise.resolve();
@@ -3531,7 +3532,7 @@ $("cxProf").onclick=function(){$("dlgProf").close()};
 $("fProf").onsubmit=function(e){
   e.preventDefault();
   if(!who||!window.FB)return;
-  var id=pfFor||who.id;if(id!==who.id&&!isAdm())return;
+  var id=pfFor||who.id;if(id!==who.id&&!canHead(id))return;
   var dob=$("pfDob").value.trim(),sd=$("pfSd").value.trim(),nm=khNorm($("pfName").value.trim().slice(0,100));
   if(!nm){alert("សូមបញ្ចូលឈ្មោះ!");return}
   if(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob)){alert("ថ្ងៃខែឆ្នាំកំណើតមិនត្រឹមត្រូវ!");return}
@@ -4280,7 +4281,7 @@ function canWrite(p,d,isNew){
   if(p.indexOf("obsrows/")===0)return obsAll()||obsMine(d)||(!isNew&&!!who&&!!d&&d.t===who.id);   /* 🔒 Admin ក៏មិនរំលងបាន */
   if(isAdm())return true;
   var m=p.split("/"),c=m[0],id=m[1],me=who.id;
-  if(c==="tasks")return canK();   /* ប្រធាន/អនុប្រធាន៖ គ្រប់គ្រូ · សមាជិក៖ មើលតែប៉ុណ្ណោះ */
+  if(c==="tasks")return canDept(id);   /* ប្រធាន/អនុប្រធាន៖ គ្រូក្នុងមុខវិជ្ជាខ្លួន · សមាជិក៖ មើលតែប៉ុណ្ណោះ */
   if(c==="rs"||c==="ah")return id===me;
   if(c==="sched"||c==="sig")return id===me;
   if(c==="mc")return who.role==="monitor"?id===who.mk:String(id).split("_")[0]===me;

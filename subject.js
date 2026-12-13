@@ -28,7 +28,7 @@ function viewSj(){return sjPick&&sjCanSwitch()&&sjPeers(sjPick).length?sjPick:my
 function peers(){return sjPeers(viewSj())}
 function sjSees(tid){return !tid||subjOf(typeof obsTid==="function"?obsTid(tid):tid)===viewSj()}   /* obsTid ៖ ជួរសង្កេតចាស់ដែលជាឈ្មោះ */
 /* 0 = គណិតវិទ្យា → អ្នកហៅប្រើ rs.mx ដើម: sjMx(g)||rs.mx[g]||100 */
-function sjMx(g){var k=viewSj();if(k==="math")return 0;var m=SCFG[k]&&SCFG[k].mx;return +(m&&m[g])||100}
+function sjMx(g,sj){var k=sj?sjKey(sj):viewSj();if(k==="math")return 0;var m=SCFG[k]&&SCFG[k].mx;return +(m&&m[g])||100}
 function sjGroup(sj){var k=sjKey(sj);return(k!=="math"&&SCFG[k]&&SCFG[k].group)||"ក្រុមបច្ចេកទេស"+SUBJECTS[k][0]}
 /* ឈ្មោះប្រធាន/អនុប្រធានក្រុមមុខវិជ្ជា (មិនរាប់ not) · សម្រាប់ហត្ថលេខារបាយការណ៍មុខវិជ្ជាក្រៅគណិត */
 function sjHead(not){
@@ -37,6 +37,34 @@ function sjHead(not){
   return t?t.name:"";
 }
 function sjAllows(p){return SJ_MATH_PAGES.indexOf(p)<0||mySj()==="math"}
+
+/* ---------- ⚙️ ការគិតពិន្ទុតាមមុខវិជ្ជា (monthly.js) ----------
+   គណិតវិទ្យា មិនដាក់ក្នុងនេះទេ (រូបមន្តដើម + rs.ms) · មុខវិជ្ជាផ្សេង៖ ទុកទទេ = រូបមន្តស្តង់ដារ (DEF) · ការកំណត់របស់ Admin (cfg/subjects) ឈ្នះលើតម្លៃក្នុងនេះ
+   បន្ថែមពេលក្រោយ ឧ. subjectConfig.khmer={w:{a,t,h,b,c,o},gr:[A,B,C,D,E],calc:function(c,R,F,std){return std(c,R,F)}}  (calc ត្រូវបញ្ជូន {a,t,h,b,act,c,o,tot,g}) */
+var subjectConfig={};
+function scoreCfg(sj){var k=sjKey(sj);return k==="math"?null:subjectConfig[k]||{}}
+
+/* ---------- 🔐 តួនាទីក្នុងក្រុមមុខវិជ្ជា (rl + sj លើកំណត់ត្រាគ្រូ) ---------- */
+function deptRole(t){
+  var r=String(t&&t.rl||"").replace(/[\u200b\u200c\u200d\s]/g,"");
+  return r==="ប្រធាន"?"subject_head":r==="អនុប្រធាន"?"deputy_head":"teacher";
+}
+function myDeptRole(){return typeof who!=="undefined"&&who&&who.role!=="monitor"?deptRole(who):"teacher"}
+/* ឯកសារការងាររបស់គ្រូ tid (ចំនួនកិច្ចតែងការ)៖ Admin · ប្រធាន · អនុប្រធាន នៃមុខវិជ្ជាដដែល */
+function canDept(tid){return isAdm()||(myDeptRole()!=="teacher"&&subjOf(tid)===mySj())}
+/* ព័ត៌មានគ្រូ (ប្រវត្តិរូប)៖ Admin · ប្រធាន នៃមុខវិជ្ជាដដែល · មិនរួមគណនី Login */
+function canHead(tid){return isAdm()||(myDeptRole()==="subject_head"&&subjOf(tid)===mySj())}
+/* សម្រាប់ cfg/klead (Rules)៖ sc = ប្រធាន/អនុប្រធានក្រៅគណិត → គ្រូក្នុងមុខវិជ្ជា · hd = ប្រធានគ្រប់មុខវិជ្ជា → គ្រូក្នុងមុខវិជ្ជា (មិនរួម Admin) */
+function deptScopes(skip){
+  var sc={},hd={};
+  sjList().forEach(function(t){
+    var r=t?deptRole(t):"teacher";if(r==="teacher")return;
+    var k=sjKey(t.sj),ids=sjPeers(k).map(function(x){return String(x.id)}).sort();
+    if(k!=="math")sc[t.id]=ids;
+    if(r==="subject_head")hd[t.id]=ids.filter(function(i){return skip.indexOf(i)<0});
+  });
+  return{sc:sc,hd:hd};
+}
 
 /* ---------- cfg/subjects (អានតែពេលមានគ្រូក្រៅគណិតវិទ្យា) ---------- */
 function sjLoad(){
@@ -55,6 +83,7 @@ function sjSetCfg(field,grade,val){
   if(!sjLoaded){notify("⏳ ការកំណត់មុខវិជ្ជាមិនទាន់ផ្ទុកពី Cloud — សូមសាកម្ដងទៀត");sjLoad();return false}
   var c=SCFG[k]||(SCFG[k]={});
   if(field==="group")c.group=String(val||"").trim().slice(0,100);
+  else if(field==="ms")c.ms=Object.assign({},c.ms,val);
   else{c.mx=c.mx||{};if(+val>0)c.mx[grade]=+val;else delete c.mx[grade]}
   try{localStorage.setItem("sjCfg",JSON.stringify(SCFG))}catch(e){}
   window.FB.setDoc(window.FB.doc(window.db,"cfg","subjects"),{v:SCFG,u:new Date().toISOString()}).catch(function(e){console.error(e);notify("⚠️ រក្សាទុកការកំណត់មុខវិជ្ជាមិនបាន")});

@@ -29,11 +29,20 @@ service cloud.firestore {
       return !exists(/databases/$(database)/documents/cfg/klead)
         || !(myId() in get(/databases/$(database)/documents/cfg/klead).data.get('nm', []));
     }
+    function mathTeacherId(tid) {
+      return !exists(/databases/$(database)/documents/cfg/klead)
+        || !(tid in get(/databases/$(database)/documents/cfg/klead).data.get('nm', []));
+    }
     function isAdmin() { return active() && get(profilePath()).data.role == 'admin'; }
     function isOwner(ownerId) { return active() && ownerId == myId(); }
     function isObsLead() {
       return active() && exists(/databases/$(database)/documents/cfg/klead)
         && myId() in get(/databases/$(database)/documents/cfg/klead).data.ids;
+    }
+    // 🔐 វិសាលភាពក្រុមមុខវិជ្ជា (cfg/klead ដែល Admin សរសេរ)៖ map = 'sc' (ប្រធាន/អនុប្រធានក្រៅគណិត) ឬ 'hd' (ប្រធានគ្រប់មុខវិជ្ជា)
+    function inScope(map, tid) {
+      return active() && exists(/databases/$(database)/documents/cfg/klead)
+        && tid in get(/databases/$(database)/documents/cfg/klead).data.get(map, {}).get(myId(), []);
     }
     function changedOnly(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
@@ -82,8 +91,8 @@ service cloud.firestore {
     // កិច្ចតែងការ៖ តែ Admin · ប្រធាន · អនុប្រធាន (cfg/klead.ids ដែល Admin សរសេរពីតួនាទីក្នុងបញ្ជីគ្រូ) · សមាជិកមើលតែប៉ុណ្ណោះ
     match /tasks/{tid} {
       allow read: if active();
-      allow create, update: if (isAdmin() || (active() && exists(/databases/$(database)/documents/cfg/klead)
-          && myId() in get(/databases/$(database)/documents/cfg/klead).data.ids))
+      // ids = ប្រធាន/អនុប្រធានគណិត (មិនរួមគ្រូក្នុង nm) · sc = មុខវិជ្ជាផ្សេង (តែគ្រូក្នុងមុខវិជ្ជាខ្លួន)
+      allow create, update: if (isAdmin() || (isObsLead() && mathTeacherId(tid)) || inScope('sc', tid))
         && request.resource.data.o == tid;
       allow delete: if isAdmin();
     }
@@ -219,7 +228,7 @@ service cloud.firestore {
     // កំណត់វាលដែលអនុញ្ញាត និងទំហំ (រូបថត JPEG តូច ≤ ~70 KB ជា data URL)
     match /profiles/{tid} {
       allow read: if active();
-      allow create, update: if (isAdmin() || isOwner(tid))
+      allow create, update: if (isAdmin() || isOwner(tid) || inScope('hd', tid))
         && request.resource.data.o == tid
         && request.resource.data.keys().hasOnly(['o','g','dob','ph','ad','bio','photo','u','nm','sub','deg','sd'])
         && request.resource.data.get('photo','').size() < 70000
