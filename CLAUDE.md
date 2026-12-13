@@ -75,6 +75,39 @@
 
 ## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v318`, `script.js?v=354`)
 
+### ✅ p21 Grade 7 complete (99/99 main points): Batch G7-6, lessons 17–22 (2026-12-13, committed; G7-1…G7-5 below are in the same commit) — `lp7n.js`, `tests/lpmap.js`, `curriculum7.js`, `ptmap.js`, `sw.js` v330
+- 20 plans, same format as G7-2; sub-points use the main point's plan. π = 3.14. `7_22#1` «ក្រាបឆ្និត» = pie chart. «វ៉ាប៉ទ័រ» → «រ៉ាប៉ទ័រ» in `curriculum7.js` and `ptmap.js`.
+- Checked: tests `bad 0` (`lpmap` asserts every grade 7 main point has a new plan); 41 numeric equalities + 74 recomputed values, 0 wrong; headless Chrome 47 cases (20 single @45/90 + 7 combined @90), 0 flagged; print-to-PDF 47/47 pages = sheets (297); all 15 figures looked at. Not tested: WebKit/Safari, phones, live site. Khmer wording not reviewed by a teacher.
+- **Hub summaries:** Grade 7 lessons 16–22 rewritten in `data/summaries_data.json` → `hubdata.js` (they described other topics); `sw.js` v331. Committed and pushed with the grade 7 plans.
+- **Known, not fixed:** Grade 7 hub summaries for lessons **7–15** also describe the wrong topics. 64 summaries in grades 7, 8 and 11 hold a literal `\n` in `k` (tips show «\n» instead of a line break).
+- **Next:** Grade 8, then Grade 11.
+
+### 🚧 p21 Grade 7, Batch G7-5: lessons 14–16, 17 main points (2026-12-13, **not committed**) — `lp7n.js`, `tests/lpmap.js`, `sw.js` v329
+- Lesson 14 (9 points), 15 (5), 16 (3); same format as G7-2, sub-points use the main point's plan (`15#2` triangle and `16#1`/`#2` are dense). Plans follow the curriculum titles (old `lp7.js` lesson 14 content is under other titles).
+- Transversal convention in `14#6`/`#7`: at each crossing 1 = upper right, 2 = upper left, 3 = lower left, 4 = lower right.
+- **User confirmed:** «រ៉ាប៉ទ័រ» is the correct spelling (`curriculum7.js` lesson 13 still says «វ៉ាប៉ទ័រ»; not changed).
+- Checked: tests `bad 0`; calculation checks 0 wrong; headless Chrome 40 cases (17 single @45/90 + 6 combined @90), 0 flagged; print-to-PDF 40/40 pages = sheets (249); angle and path figures looked at. Not tested: WebKit/Safari, phones, live site. Khmer wording not reviewed by a teacher.
+
+### 🚧 p21 Grade 7, Batch G7-4: lessons 9–13, 16 main points (2026-12-13, **not committed**) — `lp7n.js`, `tests/lpmap.js`, `sw.js` v328
+- Lesson 9 (3 points), 10 (3), 11 (4), 12 (2), 13 (4); same format as G7-2, sub-points use the main point's plan (so `9#3`, `13#1`–`#4` each cover all their sub-points in one 45-min plan). `10_2`, `10_3` had no old plan.
+- Old `lp7.js` faults seen while reading (file not changed; the new plans override it): cake example says 195000 riel (correct 19500); fuel rate 60/570 written as 2/9 and 2/3 (correct 2/19).
+- `fig.js` rejects `x`/`y` (any case) as point names: use A, B, C in angle figures.
+- Checked: tests `bad 0`; 120 answer checks, 0 wrong; headless Chrome 38 cases (16 single @45/90 + 6 combined @90), 0 flagged; print-to-PDF 38/38 pages = sheets (242); figure pages of lessons 10, 12, 13 looked at. Not tested: WebKit/Safari, phones, live site. Khmer wording not reviewed by a teacher.
+
+### 🚧 p21 Grade 7, Batch G7-3: lessons 5–8, 18 main points (2026-12-13, **not committed**) — `lp7n.js`, `tests/lpmap.js`, `sw.js` v327
+- Lesson 5 (7 points), 6 (4), 7 (2), 8 (5); same format as G7-2, sub-points use the main point's plan. `7_5#5`–`#7` had no old plan.
+- Checked: tests `bad 0`; 145 answer checks, 0 wrong; headless Chrome 42 cases (18 single @45/90 + 6 combined @90), 0 flagged; print-to-PDF 42/42 pages = sheets (254). Not tested: WebKit/Safari, phones, live site. Khmer wording not reviewed by a teacher.
+
+### 🚧 p21 Grade 7, Batch G7-2: lessons 2–4, 20 main points (2026-12-13, **not committed**) — `lp7n.js`, `tests/lpmap.js`, `sw.js` v326
+- **User decision:** first round = **main points only** (sub-points use the main point's plan), batches of 15–20, Grade 7 → 8 → 11. Keep the worksheet split 4/12/4 (do not change `lpWsRender`).
+- Layout checks: all flags clear. Khmer wording not reviewed by a teacher.
+
+### 🚧 p21 Grade 7, Batch G7-1: lesson 1, all 15 points (2026-12-13, **not committed**) — `lp7n.js` (new), `script.js` (`LPN` 7), `tests/lpmap.js`, `tools/lp_check/mkh.py`, `sw.js` v325
+- Same format as `lp9n.js` (45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items); overrides `lp7.js` by key. Lesson 1 uses whole numbers only (negatives start in lesson 3).
+- **Remaining:** Grade 7 lessons 2–22, then Grade 8, then Grade 11 (none of them has a block-format plan yet).
+- Checked: tests `bad 0`; arithmetic equalities recomputed by script; headless Chrome 32 cases / 192 sheets, 0 flagged. Not tested: Safari, phones, live site. Khmer wording not yet reviewed by a teacher.
+- `tools/lp_check/mkh.py` pages now also need stubs for `sjPeers`/`peers`/`viewSj`/`subjOf`/`sjPickT` (added to the scratch copy only).
+
 ### ✅ Subject isolation of the remaining tabs (2026-12-13, **not committed**; `firestore.rules` **must be republished**, then Admin opens the app once) — `subject.js`, `script.js`, `sched.js`, `excerpt.js`, `classorg.js`, `meetings.js`, `demorpt.js`, `curriculum.js`, rules, `style.css`, `tests/subject.js`, `sw.js` v323
 - Teacher lists on p1, p10–p14, p16 and signer pickers follow `viewSj()` (`peers()`, `sjPickT(cur)`). aSc «import all» (Admin) covers the viewed subject only. Math-only pages now hide by viewed subject (`body.vnomath`); `nomath` = brand only.
 - `cfg/klead.dp` = every head/deputy → teachers of their subject (math included): edit `sched`, `lib` and `mt` (client: type b only; rules cannot read the type inside `j`). `ts`, `cx`, `rs`, `sig`, `ah` stay owner/Admin.

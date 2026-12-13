@@ -40,8 +40,8 @@
   "v": 2
  },
  "curriculum7.js": {
-  "hash": "cdb23c321003516effa5a6bec8f9c838f4d83651",
-  "v": 4
+  "hash": "01175c047be63429525a3bfec4940eedd28356ba",
+  "v": 5
  },
  "curriculum8.js": {
   "hash": "c362fe4565aa9b3c6b74c74bfb28d5ef35ca791e",
@@ -96,8 +96,8 @@
   "v": 25
  },
  "hubdata.js": {
-  "hash": "870b97eee45ec93dacc7ef917233f11f5c4e9796",
-  "v": 16
+  "hash": "d72d5d3ef4c50e1dd7ec1c410d24ed7c5e2d275a",
+  "v": 17
  },
  "hubdata_en.js": {
   "hash": "9ccadc99421740afc23cea3bf348faf886c5f90e",
@@ -142,6 +142,10 @@
  "lp7.js": {
   "hash": "ccb7018c267dc6dce649c16c4ef730ec2389cac7",
   "v": 14
+ },
+ "lp7n.js": {
+  "hash": "0ca2a37f44dd350354ae5f0be0d4f1e56469e86f",
+  "v": 13
  },
  "lp8.js": {
   "hash": "5d92b3a0cbcdfe9a1e547454df11e30216db2eed",
@@ -264,8 +268,8 @@
   "v": 2
  },
  "ptmap.js": {
-  "hash": "1180e927f9bcf1813523f5af4e44b63c4b10bf5a",
-  "v": 16
+  "hash": "59a27c9b622b359f19d6998f2a847476789233b6",
+  "v": 17
  },
  "quiz.js": {
   "hash": "7aa332ba8031494e603813c01a38b79be0dbb728",
@@ -276,8 +280,8 @@
   "v": 40
  },
  "script.js": {
-  "hash": "a2d9a152e203a601bb07034fb99e4595884ffa00",
-  "v": 359
+  "hash": "d2ea853e13f4dfad5a7570bd3d61bc3a2265c287",
+  "v": 372
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
