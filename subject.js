@@ -36,7 +36,9 @@ function sjHead(not){
   var t=["ប្រធាន","អនុប្រធាន"].map(function(r){return P.filter(function(x){return n(x.rl)===r&&n(x.name)!==n(not)})[0]}).filter(Boolean)[0];
   return t?t.name:"";
 }
-function sjAllows(p){return SJ_MATH_PAGES.indexOf(p)<0||mySj()==="math"}
+function sjAllows(p){return SJ_MATH_PAGES.indexOf(p)<0||viewSj()==="math"}
+/* គ្រូដែលជ្រើសក្នុងបញ្ជី៖ ការជ្រើសចាស់ → ខ្លួនឯង → ទី១ */
+function sjPickT(cur){var L=peers(),has=function(i){return L.some(function(t){return t.id===i})};return has(cur)?cur:who&&has(who.id)?who.id:(L[0]&&L[0].id)||""}
 
 /* ---------- ⚙️ ការគិតពិន្ទុតាមមុខវិជ្ជា (monthly.js) ----------
    គណិតវិទ្យា មិនដាក់ក្នុងនេះទេ (រូបមន្តដើម + rs.ms) · មុខវិជ្ជាផ្សេង៖ ទុកទទេ = រូបមន្តស្តង់ដារ (DEF) · ការកំណត់របស់ Admin (cfg/subjects) ឈ្នះលើតម្លៃក្នុងនេះ
@@ -90,16 +92,17 @@ function sylMerge(ls,rows){
   return out;
 }
 
-/* សម្រាប់ cfg/klead (Rules)៖ sc = ប្រធាន/អនុប្រធានក្រៅគណិត → គ្រូក្នុងមុខវិជ្ជា · hd = ប្រធានគ្រប់មុខវិជ្ជា → គ្រូក្នុងមុខវិជ្ជា (មិនរួម Admin) */
+/* សម្រាប់ cfg/klead (Rules)៖ dp = ប្រធាន/អនុប្រធានគ្រប់មុខវិជ្ជា → គ្រូក្នុងមុខវិជ្ជា (កាលវិភាគ · ឯកសារ · កំណត់ហេតុក្រុម) · sc = ប្រធាន/អនុប្រធានក្រៅគណិត → គ្រូក្នុងមុខវិជ្ជា · hd = ប្រធានគ្រប់មុខវិជ្ជា → គ្រូក្នុងមុខវិជ្ជា (មិនរួម Admin) */
 function deptScopes(skip){
-  var sc={},hd={};
+  var sc={},hd={},dp={};
   sjList().forEach(function(t){
     var r=t?deptRole(t):"teacher";if(r==="teacher")return;
     var k=sjKey(t.sj),ids=sjPeers(k).map(function(x){return String(x.id)}).sort();
+    dp[t.id]=ids;
     if(k!=="math")sc[t.id]=ids;
     if(r==="subject_head")hd[t.id]=ids.filter(function(i){return skip.indexOf(i)<0});
   });
-  return{sc:sc,hd:hd};
+  return{sc:sc,hd:hd,dp:dp};
 }
 
 /* ---------- cfg/subjects (អានតែពេលមានគ្រូក្រៅគណិតវិទ្យា) ---------- */
@@ -195,7 +198,8 @@ function sjApply(){
   if(typeof document==="undefined"||!document.body||!document.querySelector)return;
   var k=mySj(),q=function(s){return document.querySelector(s)},nm=q(".brand-name"),sm=q(".brand-sub-m"),ah=document.getElementById("ahH");
   if(!sjOrig)sjOrig={t:document.title,nm:nm&&nm.textContent,sm:sm&&sm.textContent,ah:ah&&ah.innerHTML,v:""};
-  document.body.classList.toggle("nomath",k!=="math");
+  document.body.classList.toggle("nomath",k!=="math");   /* ម៉ាក = មុខវិជ្ជាខ្លួន */
+  document.body.classList.toggle("vnomath",viewSj()!=="math");   /* ផ្ទាំងគណិត = មុខវិជ្ជាដែលកំពុងមើល */
   var school=typeof inf==="function"&&typeof rs!=="undefined"?inf().school:"";
   if(nm)nm.textContent=k==="math"?sjOrig.nm:school;
   if(sm)sm.textContent=k==="math"?sjOrig.sm:"ប្រព័ន្ធគ្រូបង្រៀន"+sjName(k);

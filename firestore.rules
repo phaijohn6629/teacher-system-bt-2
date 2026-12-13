@@ -123,9 +123,10 @@ service cloud.firestore {
 
     // ===================== កាលវិភាគបង្រៀន (ផ្ទាំង ១១) =====================
     // doc ID = លេខសម្គាល់គ្រូ · គ្រូទាំងអស់អាន · ម្ចាស់ ឬ Admin សរសេរ
+    // ប្រធាន/អនុប្រធានក្រុមមុខវិជ្ជា (cfg/klead.dp)៖ កាលវិភាគគ្រូក្នុងមុខវិជ្ជាខ្លួន
     match /sched/{tid} {
       allow read: if active();
-      allow create, update: if (isAdmin() || isOwner(tid)) && request.resource.data.o == tid;
+      allow create, update: if (isAdmin() || isOwner(tid) || inScope('dp', tid)) && request.resource.data.o == tid;
       allow delete: if isAdmin();
     }
 
@@ -252,8 +253,8 @@ service cloud.firestore {
       allow read: if active();
       allow create: if isAdmin() || (isOwner(request.resource.data.o));
       allow update: if isAdmin()
-        || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);
-      allow delete: if isAdmin() || isOwner(resource.data.o);
+        || ((isOwner(resource.data.o) || inScope('dp', resource.data.o)) && request.resource.data.o == resource.data.o);
+      allow delete: if isAdmin() || isOwner(resource.data.o) || inScope('dp', resource.data.o);
     }
 
     // ===================== កាលវិភាគថ្នាក់និទស្សន៍ =====================
@@ -505,9 +506,9 @@ service cloud.firestore {
     match /mt/{id} {
       allow read: if active();
       allow create: if (isAdmin() || isOwner(request.resource.data.o)) && request.resource.data.j.size() < 200000;
-      allow update: if (isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o))
+      allow update: if (isAdmin() || ((isOwner(resource.data.o) || inScope('dp', resource.data.o)) && request.resource.data.o == resource.data.o))
         && request.resource.data.j.size() < 200000;
-      allow delete: if isAdmin() || isOwner(resource.data.o);
+      allow delete: if isAdmin() || isOwner(resource.data.o) || inScope('dp', resource.data.o);
     }
     // ===================== plc/{id} — កំណត់ហេតុ PLC ឯកជន =====================
     // អានបានតែ៖ អ្នកកត់ត្រា (o) · គ្រូចែករំលែក (s) · Admin · គ្រូផ្សេងមិនអាចអានបានទេ

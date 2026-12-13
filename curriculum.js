@@ -162,7 +162,7 @@ function footHtml(){
    "</div></div>";
 }
 function renderFoot(){
-  var ts=window.data||[],names=ts.map(function(t){return t.name});
+  var ts=sjPeers("math"),names=ts.map(function(t){return t.name});
   var cur=FT.pre||teacherNameOf(window.who&&who.id);
   $("cuFp").innerHTML="<option value=''>— ជ្រើសឈ្មោះសមាជិក —</option>"+names.map(function(n){return"<option"+(n===cur?" selected":"")+">"+esc2(n)+"</option>"}).join("")+"<option value='__x'"+(FT.pre==="__x"?" selected":"")+">ផ្សេងៗ (វាយដោយដៃ)…</option>";
   $("cuFpxw").hidden=FT.pre!=="__x";$("cuFpx").value=FT.pc||"";

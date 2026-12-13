@@ -16,16 +16,16 @@
   "v": 13
  },
  "classorg.js": {
-  "hash": "12fcdf3854fd9b969e15ba287a89f7c593a57725",
-  "v": 20
+  "hash": "8486d5479462b209acc5e13681f7a7186361e42d",
+  "v": 21
  },
  "colmap.js": {
   "hash": "2490d193a024419f7b34903ed6688ceb9fb37f2d",
   "v": 2
  },
  "curriculum.js": {
-  "hash": "c8da0f6225f30febcae00adee4b91471e9561ca7",
-  "v": 18
+  "hash": "cef87f64d3ca029b4ffb42f989ed9c82d6eeb2b2",
+  "v": 19
  },
  "curriculum10.js": {
   "hash": "3cac0b704a01ee689f5332b6e22af7343069709e",
@@ -60,8 +60,8 @@
   "v": 4
  },
  "demorpt.js": {
-  "hash": "783dbcc0e24e4aacaa40af329b856ee8b576908c",
-  "v": 3
+  "hash": "ccf61dae02e3c935d856bbf910b11eae02dc94a0",
+  "v": 4
  },
  "errlog.js": {
   "hash": "bc28fe069f5106e8cb9a3e8ca6bc0cd29c7d33e9",
@@ -72,8 +72,8 @@
   "v": 175
  },
  "excerpt.js": {
-  "hash": "53107d102ab87992611dda09fdb001b8a90854a8",
-  "v": 30
+  "hash": "47beb97bd7db86d184e3b10b41c09b9eb0f62df6",
+  "v": 31
  },
  "exgen.js": {
   "hash": "1208abbbd120f67fc83860133c2cbbf3d0f556a3",
@@ -164,8 +164,8 @@
   "v": 3
  },
  "meetings.js": {
-  "hash": "388043888b9bfc77329d7d5ae32ce09d1a8033e2",
-  "v": 18
+  "hash": "f75e689a77aeb03b8e9b7d9c114f66ac224c19c3",
+  "v": 19
  },
  "modern.css": {
   "hash": "5426ccfc00eec4919278a72254bf8ef66b536bcf",
@@ -272,12 +272,12 @@
   "v": 75
  },
  "sched.js": {
-  "hash": "9e24df3a91166f19826b8d711ad3b29a18f03011",
-  "v": 38
+  "hash": "87061812009aaf06e33e341c09d6854e4bf0b0a2",
+  "v": 39
  },
  "script.js": {
-  "hash": "1148061d86989d3c2124d47e956270a402ffffbb",
-  "v": 357
+  "hash": "71b2f45ef783e7a261bfb7af6a095fd2b6433b8e",
+  "v": 358
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -304,12 +304,12 @@
   "v": 11
  },
  "style.css": {
-  "hash": "1f31f1745f880f2bb36b8f85ea771451efa42764",
-  "v": 229
+  "hash": "5481c3949b551f738ade41711cc8fa4c2f5c54d0",
+  "v": 230
  },
  "subject.js": {
-  "hash": "33632a73bf70b7a3c3aaa93327d9cb19d69e7b2e",
-  "v": 8
+  "hash": "e19066d1262799adbf51f5447268466ca5321f92",
+  "v": 9
  },
  "teachmethods.js": {
   "hash": "2616f386d83f67852dc8db451bda43c6773e0820",

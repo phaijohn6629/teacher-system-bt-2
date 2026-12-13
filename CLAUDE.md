@@ -75,6 +75,11 @@
 
 ## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v318`, `script.js?v=354`)
 
+### ✅ Subject isolation of the remaining tabs (2026-12-13, **not committed**; `firestore.rules` **must be republished**, then Admin opens the app once) — `subject.js`, `script.js`, `sched.js`, `excerpt.js`, `classorg.js`, `meetings.js`, `demorpt.js`, `curriculum.js`, rules, `style.css`, `tests/subject.js`, `sw.js` v323
+- Teacher lists on p1, p10–p14, p16 and signer pickers follow `viewSj()` (`peers()`, `sjPickT(cur)`). aSc «import all» (Admin) covers the viewed subject only. Math-only pages now hide by viewed subject (`body.vnomath`); `nomath` = brand only.
+- `cfg/klead.dp` = every head/deputy → teachers of their subject (math included): edit `sched`, `lib` and `mt` (client: type b only; rules cannot read the type inside `j`). `ts`, `cx`, `rs`, `sig`, `ah` stay owner/Admin.
+- Meetings: b/p carry `m.sj` (old ones = recorder's subject); r/a are school-wide. Demo rotation stays math-only (note shown). Viewing another subject never auto-creates excerpt rows. No browser test.
+
 ### ✅ Non-Math syllabus: bulk paste + sub-topics (2026-12-13, **not committed**; `firestore.rules` **must be republished**) — `quiz.js?v=75`, `subject.js?v=8`, rules, `tests/subject.js`, `sw.js` v322
 - `qbls.ls[n]={n,c,s:[sub-topics]}`; `q.pt` = 1-based index in `s`, so never reorder or splice `s` (delete = empty slot).
 - «📋 នាំចូលកម្មវិធីសិក្សា»: `ថ្នាក់ | ជំពូក | មេរៀន | ចំណងជើងរង` (`sylParse`/`sylMerge`, duplicates skipped). Edit = Admin/ប្រធាន/អនុប្រធាន (`canSyl`; rules `sylLead` via `cfg/klead.sc`). Math unchanged. No browser test.

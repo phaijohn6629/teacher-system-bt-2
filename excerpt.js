@@ -98,7 +98,7 @@ function cxFill(silent,from){   /* from = "YYYY-MM-DD" → បំពេញតែ
   cxSort(rec);saveCx();if(silent)return;renderCx();notify("បានបន្ថែម "+add+" ជួរតាមកាលវិភាគ");
 }
 /* ជ្រើសជំពូក/មេរៀនតាមជួរ៖ មេរៀនតាមកម្មវិធីសិក្សាសប្ដាហ៍នោះនៅខាងលើ បន្ទាប់មកមេរៀនទាំងអស់តាមជំពូក */
-function cxG(cls){var g=STID.grade(cls);return window.CUR&&window.CUR[g]&&window.CUR[g].LS?g:0}
+function cxG(cls,tid){var g=STID.grade(cls);return subjOf(tid||cxT)==="math"&&window.CUR&&window.CUR[g]&&window.CUR[g].LS?g:0}
 function cxLsName(g,n){var l=window.CUR[g].LS[n];return l?(l[3]?"ជំពូកទី"+kh(l[3])+" · មេរៀនទី"+kh(l[5])+" "+l[0]:"មេរៀនទី"+kh(+n)+" "+l[0]):""}
 function cxLsOpts(g,r){
   var LS=window.CUR[g].LS,sel=r.ls||"",o="<option value=''>— ជ្រើសជំពូក/មេរៀន —</option>",wk={};
@@ -142,12 +142,13 @@ function cxSyncFuture(){
 function renderCx(){
   if(!who)return;
   var adm=isAdm();
-  if(!cxT||(!adm&&cxT!==who.id)||!data.some(function(t){return t.id===cxT}))cxT=who.id;
+  cxT=adm?sjPickT(cxT):who.id;
+  var own=subjOf(cxT)===mySj();   /* មើលមុខវិជ្ជាផ្សេង៖ កុំបង្កើត/កែជួរស្វ័យប្រវត្តិ */
   cxMigrate();
   var r0=cxRec(false);   /* បង្កើតជួរតាមកាលវិភាគដោយស្វ័យប្រវត្តិ ម្ដងគត់ក្នុងមួយខែ (ជួរដែលគ្រូលុបចោល មិនត្រឡប់មកវិញទេ) */
-  if(inputsReady(["cx","sched"])&&(!r0||!r0.auto)&&canEd(cxT)&&cxClasses(cxT).mine.length){cxFill(true);var r1=cxRec(false);if(r1){r1.auto=1;saveCx()}}
-  cxSyncFuture();
-  $("cxT").innerHTML=data.filter(function(t){return adm||t.id===who.id}).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===cxT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  if(inputsReady(["cx","sched"])&&(!r0||!r0.auto)&&own&&canEd(cxT)&&cxClasses(cxT).mine.length){cxFill(true);var r1=cxRec(false);if(r1){r1.auto=1;saveCx()}}
+  if(own)cxSyncFuture();
+  $("cxT").innerHTML=(adm?peers():data.filter(function(t){return t.id===who.id})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===cxT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   $("cxM").value=cxMo;
   var rec=cxRec(false),ro=!canEd(cxT),t=teacherOf(cxT),ft=(rec&&rec.ft)||{pl:"រាជធានីភ្នំពេញ"};
   $("cxM2").value=cxMonthEnd();
@@ -302,7 +303,7 @@ $("cxBody").onchange=function(e){
   }
   var row=rec.rows[+el.dataset.ci];if(!row)return;
   if(el.dataset.ck==="ls"){
-    var g=cxG(row.cls);if(!g)return;
+    var g=cxG(row.cls,tid);if(!g)return;
     row.ls=el.value?+el.value:"";
     if(row.ls){
       var hd=CURX.text({t:"L",n:row.ls,mk:0,g:g,s:[]}),c=row.c||"",ln=c.split("\n");

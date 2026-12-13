@@ -151,6 +151,8 @@ function render1(){
   put($("xd"),DY.map(function(d,i){return"<option value="+i+(i===ex.d?" selected":"")+">"+d+"</option>"}).join(""));
   put($("xw"),[0,1,2,3].map(function(i){return"<option value="+i+(i===ex.w?" selected":"")+">សប្ដាហ៍ទី"+"១២៣៤"[i]+"</option>"}).join(""));
   if(document.activeElement!==$("xy"))$("xy").value=ex.y;
+  var other=viewSj()!=="math";
+  if(other){$("xrn").textContent="";put($("xrl"),"");put($("xs"),"");put($("xt"),"<tbody><tr><td class=empty>📚 "+esc(sjName(viewSj()))+"៖ មិនទាន់មានកាលវិភាគថ្នាក់និទស្សន៍ទេ (វិលជុំនេះជារបស់ក្រុមគណិតវិទ្យា)</td></tr></tbody>");return}
   var adm=isAdm(),sk=skipList(),t=today();
   var el=eligibleIds(sjPeers("math"),sk);   /* កាលវិភាគនិទស្សន៍នេះជារបស់ក្រុមគណិតវិទ្យា */
   $("xrn").textContent="("+kn(el.length)+" នាក់)";
@@ -275,7 +277,7 @@ function render2(){
   var r=rpt.r[cur],lead=canK(),ce=canEd(r),me=!!who&&who.id===r.t;
   function F(l,x){return"<div><label>"+l+"</label>"+x+"</div>"}
   function I(f,ty){return"<input "+(ty?"type="+ty+" ":"")+"data-rf='"+f+"' value='"+esc(r[f])+"' "+((ce||(me&&OBT.indexOf(f)>=0))?"":"readonly")+">"}
-  var oo="<option value=''>— ជ្រើសរើសអ្នកសង្កេត —</option>"+data.filter(function(u){return u.id!==r.t&&(lead||u.id===r.o)}).map(function(u){return"<option value='"+esc(u.id)+"'"+(u.id===r.o?" selected":"")+">"+esc(u.name)+"</option>"}).join("");
+  var oo="<option value=''>— ជ្រើសរើសអ្នកសង្កេត —</option>"+data.filter(function(u){return u.id!==r.t&&(u.id===r.o||lead&&subjOf(u.id)===subjOf(r.t))}).map(function(u){return"<option value='"+esc(u.id)+"'"+(u.id===r.o?" selected":"")+">"+esc(u.name)+"</option>"}).join("");
   var h="<div class=card><h3>ផ្នែកទី១ ៖ សាវតាទូទៅ</h3><div class=fg>"+
     F("គ្រូបង្រៀននិទស្សន៍","<input value='"+esc(name(r.t,r.tnm))+"' readonly title='ដើម្បីប្ដូរគ្រូ សូមលុបរបាយការណ៍ ហើយបង្កើតថ្មី'>")+
     F("អ្នកសង្កេត","<select data-rf='o' "+(lead?"":"disabled")+">"+oo+"</select>")+F("មុខវិជ្ជា",I("sub"))+

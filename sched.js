@@ -62,7 +62,7 @@ function stWatch(){
   },250);
 }
 $("stSave").onclick=function(){
-  if(!canEd(stT))return;
+  if(!canSched(stT))return;
   var st=$("stSave").dataset.st;
   if(st==="ok"){notify("កាលវិភាគបានរក្សាទុករួចហើយ");return}
   clearTimeout(sy.t.sched);sy.dirty.sched=1;flush("sched");stWatch();stUI("busy");
@@ -70,10 +70,12 @@ $("stSave").onclick=function(){
 window.addEventListener("beforeunload",function(e){if(!window.LEAVING&&(sy.dirty.sched||sy.busy.sched)){e.preventDefault();e.returnValue=""}});
 function saveT(){push("ts")}
 function canEd(id){return isAdm()||(who&&who.id===id)}
+/* កាលវិភាគបង្រៀនប៉ុណ្ណោះ៖ ប្រធាន/អនុប្រធានក្រុមកែបានសម្រាប់គ្រូក្នុងមុខវិជ្ជាខ្លួន (Timesheet · សម្រង់អត្ថបទ នៅ canEd) */
+function canSched(id){return canEd(id)||(!!who&&who.role!=="monitor"&&canDept(id))}
 function tname(id){var t=teacherOf(id);return t.name||id}
 function schOf(id){return(sch.r[id]&&sch.r[id].s)||[]}
 function teachersOpt(sel){
-  return data.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  return peers().map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
 }
 
 /* ========================= កាលវិភាគ ========================= */
@@ -103,9 +105,9 @@ function splitSlots(slots,noDuty){
 function sumSched(id){return splitSched(id)}
 function renderSched(){
   if(!who)return;
-  if(!stT||!data.some(function(t){return t.id===stT}))stT=data.some(function(t){return t.id===who.id})?who.id:(data[0]&&data[0].id)||"";
+  stT=sjPickT(stT);
   $("stT").innerHTML=teachersOpt(stT);
-  var ed=canEd(stT);
+  var ed=canSched(stT);
   $("stImp").style.display=ed?"":"none";$("stSave").style.display=ed?"":"none";if(!$("stSave").dataset.st)stUI("ok");$("stClr").style.display=ed?"":"none";$("stAll").style.display=isAdm()?"":"none";
   var S=sumSched(stT);
   $("stSum").innerHTML="<b>"+esc(tname(stT))+"</b> · មូលដ្ឋាន <b>"+kh(S.b)+"</b> / "+kh(NORM)+" ម៉ោង/សប្ដាហ៍"+(S.db?" (ក្នុងនោះប្រចាំការ "+kh(S.db)+")":"")+(S.u?" · ប្រចាំការលើស <b>"+kh(S.u)+"</b>":"")+(S.i?" · លើសក្នុង <b>"+kh(S.i)+"</b>":"")+(S.o?" · លើសក្រៅ (ចាប់ពី 4pm) <b>"+kh(S.o)+"</b>":"")+" · តាមថ្ងៃ៖ "+DK.map(function(d,i){return d+" "+kh(S.per[i])}).join(" · ");
@@ -134,7 +136,7 @@ $("stT").onchange=function(){stT=this.value;renderSched()};
 var cellDP=null;
 $("stTb").onclick=function(e){
   var td=e.target.closest("td.cell");if(!td)return;
-  if(!canEd(stT)){notify("អ្នកមើលបានតែកាលវិភាគរបស់គ្រូនេះ (កែបានតែគ្រូខ្លួនឯង ឬ Admin)");return}
+  if(!canSched(stT)){notify("អ្នកមើលបានតែកាលវិភាគរបស់គ្រូនេះ (កែបានតែគ្រូខ្លួនឯង ប្រធាន/អនុប្រធានក្រុមមុខវិជ្ជា ឬ Admin)");return}
   var d=+td.dataset.d,p=+td.dataset.p,s=slotAt(stT,d,p);cellDP=[d,p];
   $("dStH").textContent=DK[d]+" · ម៉ោង "+kh(p)+" ("+kh(PT[p])+")";
   var cl=[];try{cl=(window.CL||[]).map(function(c){return c.replace(/^M-/,"")})}catch(x){}
@@ -159,7 +161,7 @@ $("okSt").onclick=function(){
 /* 📄 នាំចូលកាលវិភាគពី PDF aSc (មួយទំព័រ = គ្រូម្នាក់)៖ គ្រូ → ខ្លួនឯង · Admin → គ្រូទាំងអស់ក្នុងប្រព័ន្ធ
    ផ្គូផ្គងដោយលេខទូរស័ព្ទ ឬព្យញ្ជនៈនៃឈ្មោះ → បង្ហាញឱ្យពិនិត្យ/ប្ដូរទំព័រ មុននាំចូល */
 var ascAll=false,ascRes=null,ascName="";
-function ascPick(all){if(all&&!isAdm())return;if(!all&&!canEd(stT))return;ascAll=!!all;$("ascFile").value="";$("ascFile").click()}
+function ascPick(all){if(all&&!isAdm())return;if(!all&&!canSched(stT))return;ascAll=!!all;$("ascFile").value="";$("ascFile").click()}
 $("stImp").onclick=function(){ascPick(false)};
 $("stAll").onclick=function(){ascPick(true)};
 $("ascFile").onchange=function(){
@@ -173,7 +175,7 @@ $("ascFile").onchange=function(){
 };
 function ascOpt(p){return"ទំព័រ "+p.page+" · "+(p.nm||"?")+" · "+p.ph.join("/")+" · "+p.s.length+" ម៉ោង"}
 function ascDlg(){
-  var ts=ascAll?data.filter(function(t){return t&&t.id&&t.en!==false}):[teacherOf(stT)].filter(function(t){return t&&t.id});
+  var ts=ascAll?peers().filter(function(t){return t&&t.id&&t.en!==false}):[teacherOf(stT)].filter(function(t){return t&&t.id});
   var used={},rows=ts.map(function(t){var m=ASCPDF.match(t,ascRes);if(m)used[m.page]=(used[m.page]||0)+1;return{t:t,m:m}});
   var h="<table class=ct style='width:100%'><thead><tr><th></th><th>គ្រូ</th><th>ទំព័រក្នុង PDF</th><th>ម៉ោង/សប្ដាហ៍ (ចាស់ → ថ្មី)</th></tr></thead><tbody>";
   rows.forEach(function(r,i){var old=(sch.r[r.t.id]&&sch.r[r.t.id].s||[]).length,pg=r.m?r.m.page:"";
@@ -186,7 +188,7 @@ function ascDlg(){
   $("ascBody").onchange=function(e){var i=e.target.dataset.ap;if(i==null)return;var p=pageOf(e.target.value),cb=$("ascBody").querySelector("[data-ai='"+i+"']"),r=rows[+i];
     cb.checked=!!p;$("ascBody").querySelector("[data-an='"+i+"']").innerHTML=kh((sch.r[r.t.id]&&sch.r[r.t.id].s||[]).length)+" → "+(p?"<b>"+kh(p.s.length)+"</b>":"—")};
   $("okAsc").onclick=function(){
-    var n=0;rows.forEach(function(r,i){if(!$("ascBody").querySelector("[data-ai='"+i+"']").checked||!canEd(r.t.id))return;
+    var n=0;rows.forEach(function(r,i){if(!$("ascBody").querySelector("[data-ai='"+i+"']").checked||!canSched(r.t.id))return;
       var p=pageOf($("ascBody").querySelector("[data-ap='"+i+"']").value);if(!p)return;
       sch.r[r.t.id]={s:p.s.map(function(x){return x.slice()}),u:Date.now(),src:"aSc PDF · "+ascName};n++});
     if(!n){alert("មិនទាន់បានធីកគ្រូណាមួយទេ");return}
@@ -197,7 +199,7 @@ function ascDlg(){
 function pageOf(v){v=+v;return ascRes.filter(function(p){return p.page===v})[0]||null}
 $("cxAsc").onclick=function(){$("dlgAsc").close()};
 $("stClr").onclick=function(){
-  if(!canEd(stT)||!confirm("សម្អាតកាលវិភាគទាំងអស់របស់ "+tname(stT)+" ?"))return;
+  if(!canSched(stT)||!confirm("សម្អាតកាលវិភាគទាំងអស់របស់ "+tname(stT)+" ?"))return;
   sch.r[stT]={s:[],u:Date.now()};saveS();renderSched();
 };
 function schedPrint(){
@@ -370,8 +372,8 @@ function wrSync(){
 function renderTS(){
   if(!who)return;
   var adm=isAdm();
-  if(!tsT||(!adm&&tsT!==who.id)||!data.some(function(t){return t.id===tsT}))tsT=who.id;
-  $("tsT").innerHTML=data.filter(function(t){return adm||t.id===who.id}).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===tsT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  tsT=adm?sjPickT(tsT):who.id;
+  $("tsT").innerHTML=(adm?peers():data.filter(function(t){return t.id===who.id})).map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===tsT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   $("tsM").value=tsMo;
   wrSync();
   var ro=!canEd(tsT),y=+tsMo.slice(0,4),m=+tsMo.slice(5,7),n=dim(y,m),rec=getRec(false),t=teacherOf(tsT),ft=(rec&&rec.ft)||{pl:"រាជធានីភ្នំពេញ"};

@@ -15,7 +15,7 @@
 <script>/* 📲 PWA · ?nosw = បិទ service worker និងលុប cache (ករណីបន្ទាន់) */if("serviceWorker"in navigator){if(/[?&]nosw/.test(location.search)){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}else window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){var t=0,u=function(){if(Date.now()-t>6e4){t=Date.now();try{r.update()}catch(e){}}};document.addEventListener("visibilitychange",function(){if(!document.hidden)u()});window.addEventListener("focus",u)}).catch(function(e){console.warn("sw:",e)})})}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Siemreap&family=Content:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<link rel="stylesheet" href="style.css?v=229">
+<link rel="stylesheet" href="style.css?v=230">
 <link rel="stylesheet" href="modern.css?v=30">
 <link rel="stylesheet" href="prime.css?v=14">
 <link rel="stylesheet" href="playbook.css?v=8">
@@ -757,17 +757,17 @@
 <script src="lessonplans.js?v=8"></script>
 <script src="khseg.js?v=5"></script>
 <script src="stid.js?v=4"></script>
-<script src="subject.js?v=8"></script>
+<script src="subject.js?v=9"></script>
 <script src="curtree.js?v=2"></script>
-<script src="script.js?v=357"></script>
+<script src="script.js?v=358"></script>
 <script src="gauth.js?v=2"></script>
 <script src="obsai.js?v=5"></script>
 <script src="obsan.js?v=5"></script>
 <script src="dash.js?v=4"></script>
 <script src="colmap.js?v=2"></script>
 <script src="walker.js?v=9"></script>
-<script src="sched.js?v=38"></script>
-<script src="demorpt.js?v=3"></script>
+<script src="sched.js?v=39"></script>
+<script src="demorpt.js?v=4"></script>
 <script src="fig.js?v=9"></script>
 <script src="xclass.js?v=3"></script>
 <script src="quiz.js?v=75"></script>
@@ -779,10 +779,10 @@
 <script src="stlink.js?v=3"></script>
 <script src="stcloud.js?v=2"></script>
 <script src="analysis.js?v=13"></script>
-<script src="classorg.js?v=20"></script>
+<script src="classorg.js?v=21"></script>
 <script src="timer.js?v=1"></script>
 <script src="wheel.js?v=3"></script>
-<script src="excerpt.js?v=30"></script>
+<script src="excerpt.js?v=31"></script>
 <script src="monitor.js?v=15"></script>
 <script src="att.js?v=8"></script>
 <link rel="stylesheet" href="slide_presenter.css?v=3"><script src="slide_presenter.js?v=5"></script></body>

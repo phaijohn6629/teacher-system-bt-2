@@ -57,9 +57,14 @@ var mts={},loaded=false,loading=null,cur=null,edit=null;
 
 function nk(s){return String(s||"").replace(/[\s​]/g,"")}
 function idByName(n){var k=nk(n),t=data.filter(function(x){return nk(x.name)===k})[0];return t?t.id:""}
-function head(){var sj=mySj(),t=data.filter(function(x){return x.rl==="ប្រធាន"&&sjKey(x.sj)===sj})[0];return t?{id:t.id,n:t.name}:sj==="math"?{id:idByName("ផៃ ចន"),n:"ផៃ ចន"}:{id:"",n:""}}
+function head(sj){var t=data.filter(function(x){return x.rl==="ប្រធាន"&&sjKey(x.sj)===sj})[0];return t?{id:t.id,n:t.name}:sj==="math"?{id:idByName("ផៃ ចន"),n:"ផៃ ចន"}:{id:"",n:""}}
 function owner(id,m){return m.o||(m.rc)||idByName(m.rn)}
-function canE(id){var m=mts[id];return !!(who&&m&&(isAdm()||owner(id,m)===who.id))}
+/* 📚 មុខវិជ្ជារបស់កំណត់ហេតុ៖ m.sj (ថ្មី) ឬតាមអ្នកកត់ត្រា · ប្រជុំរួម/គណៈកម្មការ ជារបស់សាលាទាំងមូល · PLC ដែលខ្លួនចូលរួម ឃើញជានិច្ច */
+function msj(m){return m.sj?sjKey(m.sj):subjOf(owner("",m))}
+function dept(ty){return ty==="b"||ty==="p"}
+function vis(id){var m=mts[id],ty=tyOf(m);return !dept(ty)||(ty==="p"&&!isAdm())||mine(id)||msj(m)===viewSj()}
+/* កែ/លុប៖ Admin · អ្នកកត់ត្រា · ប្រធាន/អនុប្រធានក្រុម (តែប្រជុំក្រុមបច្ចេកទេសនៃមុខវិជ្ជាខ្លួន) */
+function canE(id){var m=mts[id];if(!who||!m)return false;var o=owner(id,m);return isAdm()||o===who.id||(tyOf(m)==="b"&&!SEEDS[id]&&canDept(o)&&msj(m)===mySj())}
 /* a = គណៈកម្មការស្វ័យភាព (សាលារៀនជំនាន់ថ្មី) */
 var TY={b:"បច្ចេកទេស",r:"រួម",p:" PLC ",a:"គណៈកម្មការស្វ័យភាព"},TT={b:"ក្រុមបច្ចេកទេស",r:"រួម",p:" PLC",a:"គណៈកម្មការស្វ័យភាព"},fTy="b";
 var AGA="១. ពិនិត្យ និងអនុម័តកំណត់ហេតុប្រជុំលើកមុន\n២. របាយការណ៍សកម្មភាព និងលទ្ធផលការងារ\n៣. របាយការណ៍ចំណូល-ចំណាយថវិកាសាលា\n៤. ពិភាក្សា និងអនុម័តផែនការសកម្មភាពបន្ទាប់\n៥. ផ្សេងៗ";
@@ -79,8 +84,8 @@ function rk(r,ty){var L=RL[ty]||[],i=L.indexOf(String(r||"").trim());return i<0?
 function shr(at){return(at||[]).filter(function(a){return a.n&&String(a.r||"").trim()==="គ្រូចែករំលែក"})}
 function mine(id){var m=mts[id];return !!(who&&m&&owner(id,m)===who.id)}
 function myAt(){var x=data.filter(function(q){return q.id===who.id})[0];return{t:x&&x.g==="ស្រី"?"អ្នកគ្រូ":"លោកគ្រូ",n:who.name,r:"គ្រូទទួល"}}
-function nextN(ty,skip){return Object.keys(mts).filter(function(id){return !mts[id].x&&id!==skip&&tyOf(mts[id])===ty&&((ty!=="p"&&!isDL(ty))||mine(id))}).reduce(function(s,id){return Math.max(s,+mts[id].n||0)},0)+1}
-function list(){return Object.keys(mts).filter(function(id){return !mts[id].x&&tyOf(mts[id])===fTy}).sort(function(a,b){return isDL(fTy)?(String(mts[b].d).localeCompare(mts[a].d)||(mts[b].n-mts[a].n)):((mts[b].n-mts[a].n)||String(mts[b].d).localeCompare(mts[a].d))})}
+function nextN(ty,skip){return Object.keys(mts).filter(function(id){return !mts[id].x&&id!==skip&&tyOf(mts[id])===ty&&((ty!=="p"&&!isDL(ty))||mine(id))&&(!dept(ty)||msj(mts[id])===viewSj())}).reduce(function(s,id){return Math.max(s,+mts[id].n||0)},0)+1}
+function list(){return Object.keys(mts).filter(function(id){return !mts[id].x&&tyOf(mts[id])===fTy&&vis(id)}).sort(function(a,b){return isDL(fTy)?(String(mts[b].d).localeCompare(mts[a].d)||(mts[b].n-mts[a].n)):((mts[b].n-mts[a].n)||String(mts[b].d).localeCompare(mts[a].d))})}
 
 /* កំពុងផ្ទុក → ប្រើ promise ដដែល (ការគូរឡើងវិញមិនអានស្ទួន) */
 function load(){
@@ -132,7 +137,7 @@ function prHtml(s){
 }
 function docHtml(m){
   if(isDL(tyOf(m)))return docDL(m);
-  var X=window.SCHX,h=head(),rid=m.rc||idByName(m.rn),sg=function(id){return X&&id?X.getSig(id):""};
+  var X=window.SCHX,h=head(msj(m)),rid=m.rc||idByName(m.rn),sg=function(id){return X&&id?X.getSig(id):""};
   /* 🖨️ ឈ្មោះអ្នកកត់ត្រា (តែពេលមើល/បោះពុម្ព/ទាញយក)៖ អ្នកកំពុង Login · គ្មាន → ឈ្មោះដើមដែលបានរក្សាទុក
      មិនដែលសរសេរទៅ m.rn / m.rc / m.o ទេ (ម្ចាស់ដើមរក្សាសិទ្ធិកែ/លុប) · ហត្ថលេខាតាមអ្នកដែលបង្ហាញឈ្មោះ */
   var rcN=(window.who&&who.name)?who.name:(m.rn||""),rcId=(window.who&&who.name&&who.id)?who.id:rid;
@@ -257,7 +262,7 @@ function draw(){
   var b=$("mtBody");if(!b)return;
   if(edit)return drawEdit();
   var ids=list();if($("mtTy"))$("mtTy").value=fTy;$("mtTy")&&($("mtTy").disabled=false);
-  if(!cur||!mts[cur]||mts[cur].x||tyOf(mts[cur])!==fTy)cur=ids[0]||null;
+  if(ids.indexOf(cur)<0)cur=ids[0]||null;
   $("mtSel").innerHTML=ids.map(function(id){var m=mts[id],a=ymd(m.d);return"<option value='"+id+"'"+(id===cur?" selected":"")+">"+(isDL(tyOf(m))?(a?kn(a[2])+" "+M[a[1]-1]+" "+kn(a[0]):"—")+" · "+esc(dlName(m)):"លើកទី"+kn(m.n)+(a?" · "+kn(a[2])+" "+M[a[1]-1]+" "+kn(a[0]):""))+(tyOf(m)==="p"?(mine(id)?" · ជាមួយ "+(shr(m.at).map(function(x){return x.n}).join(", ")||"—"):" · កត់ត្រាដោយ "+(m.rn||"")):"")+"</option>"}).join("")||"<option>— មិនទាន់មានកំណត់ហេតុ —</option>";
   var ce=cur&&canE(cur);
   $("mtEd").hidden=!ce;$("mtDel").hidden=!ce;$("mtPr").hidden=!cur;$("mtSel").disabled=!ids.length;$("mtNew").hidden=false;$("mtNew").textContent=isDL(fTy)?"➕ បង្កើតថ្មី":"➕ ប្រជុំថ្មី";
@@ -268,7 +273,7 @@ function newMt(){
   /* សមាសភាពស្រាប់ = តាមប្រជុំចុងក្រោយ (ដើមឡើយ ៨ នាក់ក្នុងក្រុម) */
   var ids=list(),n=nextN(fTy),d=new Date(),p=function(x){return("0"+x).slice(-2)};
   var last=fTy!=="p"&&ids.length?mts[ids[0]].at:null;
-  return{ty:fTy,n:n,d:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()),pl:"BT",md:"ដោយផ្ទាល់",st:"11:20",en:"12:20",at:last&&last.length?JSON.parse(JSON.stringify(last)):(fTy==="p"?[myAt(),{t:"លោកគ្រូ",n:"",r:"គ្រូចែករំលែក"}]:conv(AT0,fTy)),ag:fTy==="a"?AGA:"",pr:"",dc:"",rc:who.id,rn:who.name};
+  return{ty:fTy,n:n,d:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()),pl:"BT",md:"ដោយផ្ទាល់",st:"11:20",en:"12:20",at:last&&last.length?JSON.parse(JSON.stringify(last)):(fTy==="p"?[myAt(),{t:"លោកគ្រូ",n:"",r:"គ្រូចែករំលែក"}]:fTy==="b"&&viewSj()!=="math"?peers().map(function(t){return{t:t.g==="ស្រី"?"អ្នកគ្រូ":"លោកគ្រូ",n:t.name,r:t.rl==="ប្រធាន"?"ប្រធានក្រុម":t.rl==="អនុប្រធាន"?t.rl:""}}):conv(AT0,fTy)),sj:viewSj(),ag:fTy==="a"?AGA:"",pr:"",dc:"",rc:who.id,rn:who.name};
 }
 function drawEdit(){
   if(isDL(tyOf(edit.m)))return drawEditDL();
@@ -285,9 +290,9 @@ function drawEdit(){
      "<select data-a='"+i+"|t'><option"+(a.t==="លោកគ្រូ"?" selected":"")+">លោកគ្រូ</option><option"+(a.t==="អ្នកគ្រូ"?" selected":"")+">អ្នកគ្រូ</option><option"+(a.t!=="លោកគ្រូ"&&a.t!=="អ្នកគ្រូ"?" selected":"")+" value=''>—</option></select>"+
      "<input data-a='"+i+"|n' value='"+esc(a.n)+"' placeholder='ឈ្មោះ'><input data-a='"+i+"|r' list=mtRl value='"+esc(a.r||"")+"' placeholder='តួនាទី (បើមាន)'>"+
      "<button type=button class=mt-x data-rm="+i+" title='ដកចេញ'>✕</button></div>"}).join("")+"</div>"+
-   (tyOf(e)==="p"?"<div class=bar style='margin:8px 0'><label for=mtShr><b>👩‍🏫 គ្រូចែករំលែក៖</b></label><input id=mtShr list=mtShrL autocomplete=off style='width:min(260px,100%);margin:0' placeholder='វាយ ឬជ្រើសឈ្មោះគ្រូ' value='"+esc((shr(e.at)[0]||{}).n||"")+"'><datalist id=mtShrL>"+data.filter(function(t){return t.name&&t.id!==who.id}).map(function(t){return"<option value='"+esc(t.name)+"'>"+esc(t.sub||"")+"</option>"}).join("")+"</datalist><span class=note style='margin:0'>🔒 PLC នេះឃើញតែអ្នក និងគ្រូចែករំលែក (បើជាគ្រូក្នុងប្រព័ន្ធ) · គ្រូមុខវិជ្ជាផ្សេង៖ វាយឈ្មោះផ្ទាល់ · ឈ្មោះនេះចេញក្នុងហត្ថលេខាកណ្ដាល</span></div>":"")+
+   (tyOf(e)==="p"?"<div class=bar style='margin:8px 0'><label for=mtShr><b>👩‍🏫 គ្រូចែករំលែក៖</b></label><input id=mtShr list=mtShrL autocomplete=off style='width:min(260px,100%);margin:0' placeholder='វាយ ឬជ្រើសឈ្មោះគ្រូ' value='"+esc((shr(e.at)[0]||{}).n||"")+"'><datalist id=mtShrL>"+data.filter(function(t){return t.name&&t.id!==who.id&&sjKey(t.sj)===msj(e)}).map(function(t){return"<option value='"+esc(t.name)+"'>"+esc(t.sub||"")+"</option>"}).join("")+"</datalist><span class=note style='margin:0'>🔒 PLC នេះឃើញតែអ្នក និងគ្រូចែករំលែក (បើជាគ្រូក្នុងប្រព័ន្ធ) · គ្រូមុខវិជ្ជាផ្សេង៖ វាយឈ្មោះផ្ទាល់ · ឈ្មោះនេះចេញក្នុងហត្ថលេខាកណ្ដាល</span></div>":"")+
    "<datalist id=mtRl>"+RL[tyOf(e)].map(function(r){return"<option>"+r+"</option>"}).join("")+"</datalist>"+
-   "<div class=bar><select id=mtPick><option value=''>— ជ្រើសគ្រូដើម្បីបន្ថែម —</option>"+data.filter(function(t){return t.name&&!e.at.some(function(a){return nk(a.n)===nk(t.name)})}).map(function(t){return"<option value='"+esc(t.id)+"'>"+esc(t.name)+"</option>"}).join("")+"</select>"+
+   "<div class=bar><select id=mtPick><option value=''>— ជ្រើសគ្រូដើម្បីបន្ថែម —</option>"+data.filter(function(t){return t.name&&(!dept(tyOf(e))||sjKey(t.sj)===msj(e))&&!e.at.some(function(a){return nk(a.n)===nk(t.name)})}).map(function(t){return"<option value='"+esc(t.id)+"'>"+esc(t.name)+"</option>"}).join("")+"</select>"+
     "<button type=button id=mtAdd>➕ បន្ថែមគ្រូ</button><button type=button id=mtAddB>➕ បន្ថែមឈ្មោះផ្សេង</button></div>"+
    "<h4>II. របៀបវារៈ <small>(មួយបន្ទាត់ = មួយចំណុច)</small></h4><textarea data-k=ag rows=5 placeholder='១. ...&#10;២. ផ្សេងៗ'>"+esc(e.ag||"")+"</textarea>"+
    "<h4>III. ដំណើរការប្រជុំ</h4><p class=note>«# » ចំណងជើង · «* » ចំណុច ● · «- » ធាតុ · «-- » ធាតុរង · បន្ទាត់ធម្មតា = កថាខណ្ឌ</p>"+

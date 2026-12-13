@@ -55,8 +55,8 @@ function renderOrg(){
   if(!who)return;
   [].forEach.call($("ogSeg").children,function(b){b.setAttribute("aria-selected",b.dataset.ov===ogV)});
   $("ogOrgCtl").style.display=ogV==="org"?"contents":"none";
-  if(!ogT||!data.some(function(t){return t.id===ogT}))ogT=data.some(function(t){return t.id===who.id})?who.id:(data[0]&&data[0].id)||"";
-  $("ogT").innerHTML=data.map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===ogT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
+  var T=sjPickT(ogT);if(T!==ogT){ogT=T;ogI=0;seatSel=null}
+  $("ogT").innerHTML=peers().map(function(t){return"<option value='"+esc(t.id)+"'"+(t.id===ogT?" selected":"")+">"+esc(t.name)+"</option>"}).join("");
   var cl=rs.c[ogT]||[],c=cls(),ed=canE();
   $("ogC").innerHTML=cl.length?cl.map(function(x,i){return"<option value="+i+(i===ogI?" selected":"")+">"+esc(x.n)+" ("+x.st.length+" នាក់)</option>"}).join(""):"<option>— មិនទាន់មានថ្នាក់ —</option>";
   var n=c?org(c).n:6;
