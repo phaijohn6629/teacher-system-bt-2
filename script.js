@@ -4460,7 +4460,8 @@ function refFor(s){
   return F.collection(window.db,s.col);
 }
 function subTtlId(s){return s.doc||s.col+"?"+(s.w||(s.own&&!isAdm()?"o":""))}
-function fetchOnce(k,force){
+var ONCE_RETRY=[1000,2000];   /* ភ្ជាប់មិនបានបណ្ដោះអាសន្ន → សាកម្ដងទៀតមុនបង្ហាញរបារក្រហម */
+function fetchOnce(k,force,tryN){
   sy.subd[k]=1;var subs=subsFor(k),gen=sy.gen,tk=sy.ticket[k]=(sy.ticket[k]||0)+1;
   if(k==="obs"||k==="exrpt")(sy.mode||(sy.mode={}))[k]=subMode(k);
   sy.onceAt[k]=Date.now();
@@ -4480,6 +4481,10 @@ function fetchOnce(k,force){
     onData(k);
   }).catch(function(err){
     if(stale())return;
+    var i=tryN||0;
+    if(i<ONCE_RETRY.length&&/unavailable|deadline/.test((err&&(err.code||err.message))||"")){
+      setTimeout(function(){if(!stale())fetchOnce(k,force,i+1)},ONCE_RETRY[i]);return;
+    }
     sy.onceAt[k]=Date.now()-TTL_MS+60000;   /* សាកម្ដងទៀតក្រោយ ១ នាទី */
     console.error("Sync error:",k,err);(sy.err||(sy.err={}))[k]=(err&&(err.code||err.message))||"error";if(sy.diagOn)syncDiag();
   });

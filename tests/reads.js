@@ -130,4 +130,18 @@ anx.load(true);anx.stale();drainMicrotasks();ok(AS.data.T001.at===0,"analysis: a
 anErr=true;al();NOW+=30000;var was=al();NOW+=31000;ok(al()===was+1,"analysis: error retries after 60 s");
 AS.drafts={x:{dirty:false}};ok(!anx.unsaved(),"analysis: clean drafts");AS.drafts.x.dirty=true;ok(anx.unsaved(),"analysis: unsaved scores reported");
 ok(/ANX\.stale\(\)[\s\S]*ANX\.stale\(\)/.test(read("exam.js")),"exam save and delete mark analysis stale");
+/* ១៥) អានម្ដង៖ ភ្ជាប់មិនបាន → សាកម្ដងទៀត ១វិ · ២វិ មុនកត់កំហុស */
+var realGet=FB.getDocs,failN=0,tries=0;FB.getDocs=function(r){tries++;return failN-->0?Promise.reject({code:"unavailable"}):Promise.resolve(qsnap(r.c))};
+FB.getDocsFromCache=null;
+function once(fails,code){startSync();run();T=[];sy.err={};delete sy.first.lib;failN=fails;tries=0;
+  FB.getDocs=function(r){tries++;return failN-->0?Promise.reject({code:code||"unavailable"}):Promise.resolve(qsnap(r.c))};
+  var waits=[];fetchOnce("lib",false);drainMicrotasks();
+  while(T.some(function(t){return t.ms===1000||t.ms===2000})){var t=T.filter(function(x){return x.ms===1000||x.ms===2000})[0];T.splice(T.indexOf(t),1);
+    ok(!sy.err.lib,"retry: no error shown while retrying");waits.push(t.ms);t.f();drainMicrotasks()}
+  return waits.join()}
+ok(once(1)==="1000"&&tries===2&&sy.first.lib&&!sy.err.lib,"retry: succeeds on 2nd attempt");
+ok(once(2)==="1000,2000"&&tries===3&&sy.first.lib&&!sy.err.lib,"retry: succeeds on 3rd attempt");
+ok(once(9)==="1000,2000"&&tries===3&&sy.err.lib==="unavailable"&&!sy.first.lib,"retry: error after 3 attempts");
+failN=0;fetchOnce("lib",false);drainMicrotasks();ok(sy.first.lib&&!sy.err.lib,"retry: a later success clears the error");
+ok(once(9,"permission-denied")===""&&tries===1&&sy.err.lib==="permission-denied","retry: not for permission errors");
 print("reads: checks "+n+" bad "+bad);
