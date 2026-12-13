@@ -1353,6 +1353,7 @@ function outChoose(html){
   var b=m.querySelector("[data-pc=pdf]");if(b)b.focus();
 }
 function savePdf(html){
+  if(window.CERT&&/class=["']?rmc\b/.test(html))return CERT.pdf(html);   /* 🎓 វិញ្ញាបនបត្រមានផ្លូវ PDF ផ្ទាល់ (A4 ផ្ដេក · គែម 0) */
   html=khSeg(html,true);
   notify("កំពុងបង្កើត PDF…");
   function go(){

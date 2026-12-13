@@ -4,7 +4,7 @@ var H=function(){return P};var P=new Proxy(H,{get:function(t,k){if(k===Symbol.to
 var window=this;var document=P,localStorage={getItem:function(){return null},setItem:function(){}},location={hash:"",search:""},navigator={},setInterval=function(){},setTimeout=function(){},addEventListener=function(){},console={log:print,error:print,warn:print};
 eval(read("practice.js").replace("window.PX={","window.PX={check:check,parse:parse,ev:ev,"));
 ["pisa12.js","practice11.js","practice10.js","practice9.js","practice8.js","practice7.js","practiceen.js","practiceen2.js","practiceen3.js","practiceen4.js","practiceen5.js","practiceen6.js"].forEach(function(f){eval(read(f))});
-eval(read("fig.js"));eval(read("pexam.js"));
+eval(read("fig.js"));eval(read("cert.js"));eval(read("pexam.js"));
 var X=window.PX,PX_=window.PRACT,bad=0,made=0,figs=0,maxB=0;
 function B(m){bad++;if(bad<25)print(m)}
 function bal(s){var d=(String(s).replace(/\\\$/g,"").match(/\$/g)||[]).length%2,b=0;s=String(s);for(var i=0;i<s.length;i++){if(s[i]=="{"&&s[i-1]!="\\")b++;if(s[i]=="}"&&s[i-1]!="\\")b--}return!d&&!b}
@@ -250,17 +250,26 @@ var CE=PEXAM.cert;
 function recOf(c,who,cls,nm){var st=PEXAM.start(9,2,{now:T0,who:who,cls:cls}).st;var gg=play(st,c);var r=PEXAM.mkRec(st,gg,T0+500*SEC);if(nm)r.nm=nm;return r}
 var rc=recOf([4,4,4,4,4,0],{k:"S1",n:"សុខ វិចិត្រ"},"9NGS-A"),h1=CE.html(rc);
 ok(CE.listed(rc)&&h1.indexOf("មិនបានផ្ទៀងផ្ទាត់")<0,"listed student + class: no unverified label");
-ok(h1.indexOf("pex-cert perf")<0&&h1.indexOf("លើកទឹកចិត្ត")>0&&h1.indexOf("ពានរង្វាន់ទទួលស្គាល់")>0&&h1.indexOf("សុខ វិចិត្រ")>0&&h1.indexOf("9NGS-A")>0&&h1.indexOf("៨៣.៣%")>0,"normal certificate content");
+ok(h1.indexOf("rmc perf")<0&&h1.indexOf("លើកទឹកចិត្ត")>0&&h1.indexOf("ពានរង្វាន់ទទួលស្គាល់")>0&&h1.indexOf("សុខ វិចិត្រ")>0&&h1.indexOf("9NGS-A")>0&&h1.indexOf("៨៣.៣%")>0,"normal certificate content");
 var rp=recOf([4,4,4,4,4,4],{k:"S1",n:"ក"},"9NGS-A"),h2=CE.html(rp);
-ok(h2.indexOf("pex-cert perf")>0&&h2.indexOf("ពិន្ទុពេញ ១០០%")>0&&h2.indexOf("២៤/២៤")>0&&h2.indexOf("១០០%")>0&&h2.indexOf("នាទី")>0,"perfect certificate: gold + 100% + duration");
+ok(h2.indexOf("rmc perf")>0&&h2.indexOf("ពិន្ទុពេញ ១០០%")>0&&h2.indexOf("២៤/២៤")>0&&h2.indexOf("១០០%")>0&&h2.indexOf("នាទី")>0,"perfect certificate: gold + 100% + duration");
 ok(CE.html(recOf([4,4,4,4,4,2],{ext:true,n:"ឈ្មោះ"},"9NGS-A")).indexOf("មិនបានផ្ទៀងផ្ទាត់")>0,"outsider (ext) unverified");
 ok(CE.html(recOf([4,4,4,4,4,2],null,"")).indexOf("មិនបានផ្ទៀងផ្ទាត់")>0,"no who/class unverified");
 ok(CE.html(recOf([4,4,4,4,4,2],{k:"S1",n:"ក"},"")).indexOf("មិនបានផ្ទៀងផ្ទាត់")>0,"listed name but no class: unverified");
 var hx=CE.html(recOf([4,4,4,4,4,2],null,"","<img src=x onerror=alert(1)>\"'&<b>x</b>"));
 ok(hx.indexOf("<img")<0&&hx.indexOf("<b>x")<0&&hx.indexOf("&lt;b&gt;x")>0&&hx.indexOf("&lt;img")>0,"name is escaped (no raw <img>/<b>)");
 var hc=CE.html(recOf([4,4,4,4,4,2],null,"9<s>NGS</s>"));ok(hc.indexOf("<s>")<0,"class name escaped");
-ok(/pc-nm s1/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(10))))&&/pc-nm s2/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(30))))&&/pc-nm s3/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(40))))&&/pc-nm s4/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(60)))),"name size classes by length");
-ok(/pc-dots/.test(CE.html(recOf([4,4,4,4,4,0],null,""))),"empty name = dotted line");
+ok(/rm-nm rm-s1/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(10))))&&/rm-nm rm-s2/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(30))))&&/rm-nm rm-s3/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(40))))&&/rm-nm rm-s4/.test(CE.html(recOf([4,4,4,4,4,0],null,"","ក".repeat(60)))),"name size classes by length");
+ok(/class=rm-dots/.test(CE.html(recOf([4,4,4,4,4,0],null,""))),"empty name = dotted line");
+/* ទ្វេភាសា · ថ្នាក់កិត្តិយស (មិនបង្គត់ឡើង) · របារកម្រិត · លេខសម្គាល់ */
+var tn=function(c,m){return CERT.tier(c,m).en};
+ok(tn(24,24)==="High Distinction"&&tn(90,100)==="Distinction"&&tn(89.6,100)==="Merit"&&tn(80,100)==="Merit"&&tn(79.9,100)==="Pass"&&tn(70,100)==="Pass","tier bounds");
+ok(h1.indexOf("Certificate of Achievement")>0&&h1.indexOf(">Merit<")>0&&h2.indexOf(">High Distinction<")>0,"bilingual title + tier");
+ok((h1.match(/class=rm-lv>/g)||[]).length===6&&["Level 1","Level 2","Level 3","Level 4","Level 5","PISA"].every(function(n,i,a){return h1.indexOf(n+"<")>0||h1.indexOf(">"+n)>0})&&h1.indexOf("Level 1")<h1.indexOf("Level 2"),"rigor strip in display order");
+ok(/CT-[0-9A-Z]{6}-[0-9A-Z]{3}/.test(h1)&&h1.indexOf("Self-reported")>0&&!/Cambridge|Japan/i.test(h1),"ID + self-reported, no accreditation claim");
+var mq=CERT.html({name:"ក",title:"<i>t</i>",score:7,max:10,kind:"pass",pass:70,teacher:"គ្រូ"});
+ok(mq.indexOf("class=rm-lv>")<0&&mq.indexOf(">Pass<")>0&&mq.indexOf("Self-reported")<0&&mq.indexOf("<i>t")<0&&mq.indexOf("@page")<0,"MCQ certificate");
+ok(CERT.PAGE.indexOf("landscape")>0&&CERT.css.indexOf("@page")<0,"one @page, only added while printing");
 ok(CE.dur(0)==="០ នាទី ០ វិនាទី"&&CE.dur(4322)==="១ ម៉ោង ១២ នាទី ២ វិនាទី"&&CE.dur(59)==="០ នាទី ៥៩ វិនាទី","duration text");
 ok(CE.date(new Date(2026,10,24,10).getTime())==="ថ្ងៃទី២៤ ខែវិច្ឆិកា ឆ្នាំ២០២៦"&&CE.date(new Date(2027,0,5).getTime())==="ថ្ងៃទី៥ ខែមករា ឆ្នាំ២០២៧","Khmer date");
 

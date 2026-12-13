@@ -369,76 +369,63 @@ function durKh(sec){var x=X(),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s
 /* ឈ្មោះក្នុងបញ្ជីថ្នាក់ (pcls) ជាស្ថានភាព «បានជ្រើសពីបញ្ជី» · សិស្សក្រៅ ឬគ្មានថ្នាក់ = មិនបានផ្ទៀងផ្ទាត់ */
 function listed(rec){return !!(rec.who&&rec.who.k&&!rec.who.ext&&rec.cls)}
 function nameOf(rec){return String(rec.nm||(rec.who&&rec.who.n)||"").trim().slice(0,60)}
-function nmSize(n){return n<=20?"s1":n<=32?"s2":n<=48?"s3":"s4"}
+/* ការរចនាស្ថិតក្នុង cert.js (ប្រើរួមជាមួយតេស្តពហុជម្រើស) · ផ្ទុកតាមតម្រូវការ */
+var certP=null;
+function certLoad(){
+  if(window.CERT)return Promise.resolve();
+  if(certP)return certP;
+  certP=new Promise(function(ok,no){var s=document.createElement("script");s.src="cert.js?v=11";s.onload=ok;s.onerror=function(){certP=null;s.remove();no(new Error("cert.js"))};document.head.appendChild(s)});
+  return certP;
+}
 function certHtml(rec){
-  var x=X(),e=x.esc,r=rec.res,nm=nameOf(rec),perf=!!r.perfect;
-  return "<div class='pex-cert"+(perf?" perf":"")+"' id=pxCert><div class=pc-b1><div class=pc-b2>"+
-    "<div class=pc-tag>"+e(perf?"ពានរង្វាន់ទទួលស្គាល់ · ពិន្ទុពេញ ១០០%":"ពានរង្វាន់ទទួលស្គាល់ · លើកទឹកចិត្ត")+"</div>"+
-    "<div class=pc-org>"+e("វិទ្យាល័យបឹងត្របែក · Rean Math Prime")+"</div>"+
-    "<h1 class=pc-h>"+e("វិញ្ញាបនបត្រ")+"</h1>"+
-    "<p class=pc-l>"+e("សូមប្រគល់ជូន")+"</p>"+
-    "<div class='pc-nm "+nmSize(nm.length)+"' id=pxNm>"+(nm?e(nm):"<span class=pc-dots>&nbsp;</span>")+"</div>"+
-    "<p class=pc-t>"+e("បានប្រឡង «ប្រឡង ៦ កម្រិត» (កម្រិត ១–៥ និង PISA) មេរៀន៖ ")+"<b>"+e(cut(ltxt(rec,110),130))+"</b></p>"+
-    "<p class=pc-t2>"+e("ថ្នាក់ទី"+x.kn(rec.g)+(rec.cls?" · ថ្នាក់ "+rec.cls:""))+"</p>"+
-    "<div class=pc-st><div class=pc-pct>"+e(x.kn(String(r.pct))+"%")+"</div><div class=pc-sd>"+
-      e("ត្រូវ "+x.kn(r.c)+"/"+x.kn(r.n)+" សំណួរ")+"<br>"+e("រយៈពេលសរុប "+durKh(r.elapsed))+"</div></div>"+
-    (perf?"<div class=pc-rb>"+e("ពិន្ទុពេញ ១០០% · ឆ្លើយត្រូវទាំង "+x.kn(r.n)+"/"+x.kn(r.n)+" សំណួរ ក្នុងរយៈពេល "+durKh(r.elapsed))+"</div>":"")+
-    "<div class=pc-ft><span>"+e(dateKh(rec.at))+"</span>"+(listed(rec)?"":"<span class=pc-un>"+e("(សិស្សក្រៅបញ្ជី · មិនបានផ្ទៀងផ្ទាត់)")+"</span>")+"</div>"+
-    "<div class=pc-note>"+e("ពានរង្វាន់លើកទឹកចិត្តនេះបង្កើតនៅលើឧបករណ៍របស់សិស្ស មិនមែនឯកសារផ្លូវការរបស់សាលាទេ។")+"</div>"+
-  "</div></div></div>";
+  var x=X(),r=rec.res,who=rec.who&&rec.who.k||"";
+  return window.CERT.html({boxId:"pxCert",nameId:"pxNm",name:nameOf(rec),cls:rec.cls,grade:rec.g,lessons:cut(ltxt(rec,110),130),score:r.c,max:r.n,
+    levels:r.secs.map(function(s){return{v:s.v,c:s.c,n:s.n}}),durText:durKh(r.elapsed),date:dateKh(rec.at),unlisted:!listed(rec),
+    id:window.CERT.id(["px",rec.sc,rec.g,lk(lkOf(rec)),rec.at].join("_"),who,r.c,r.n)});
 }
 function certPage(rec){
   var x=X(),e=x.esc,edit=!listed(rec);
   return "<div class=pex-tools><div class=pex-row>"+
     (edit?"<label class=pex-nl>"+e("ឈ្មោះសិស្ស ")+"<input data-px-nm maxlength=60 autocomplete=off value='"+e(nameOf(rec))+"' placeholder='"+e("វាយឈ្មោះរបស់អ្នក")+"'></label>":"<span>"+e("ឈ្មោះ៖ ")+"<b>"+e(nameOf(rec))+"</b></span>")+
     "<span class=pex-act><button type=button class=pex-go data-px=print>🖨️ "+e("បោះពុម្ព / PDF")+"</button><button type=button data-px=back>‹ "+e("ត្រឡប់ទៅលទ្ធផល")+"</button></span></div>"+
-    "<p class=pex-q0>"+e("ជ្រើសក្រដាស A4 ផ្តេក · Scale 100% · បិទ Headers and footers ហើយជ្រើស «Save as PDF» ដើម្បីរក្សាទុក។")+"</p></div>"+
+    "<p class=pex-q0>"+e("ជ្រើសក្រដាស A4 ផ្តេក (Landscape) · Scale 100% · បិទ Headers and footers ហើយជ្រើស «Save as PDF» ដើម្បីរក្សាទុក។")+"</p></div>"+
     "<div class=pex-cw id=pxCw>"+certHtml(rec)+"</div>";
 }
 var MM=96/25.4;
 function fitCert(){
   var cw=el("pxCw"),c=el("pxCert");if(!cw||!c)return;
-  var s=Math.min(1,(cw.clientWidth||1)/(297*MM));
-  c.style.transform=s<1?"scale("+s+")":"none";cw.style.height=Math.round(210*MM*s)+"px";
+  var s=Math.min(1,(cw.clientWidth||1)/(277*MM));
+  c.style.transform=s<1?"scale("+s+")":"none";cw.style.height=Math.round(190*MM*s)+"px";
 }
 function certCss(){
   if(!el("pexFont")){var l=document.createElement("link");l.id="pexFont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap";document.head.appendChild(l)}
   if(el("pexCertCss"))return;
   var c=document.createElement("style");c.id="pexCertCss";
-  var FB='"Khmer OS Battambang","Battambang","Khmer OS Siemreap","Siemreap","Noto Sans Khmer",serif',FM='"Khmer OS Muol Light","Moul","Khmer OS Siemreap",serif';
-  c.textContent=
-  ".pex-tools{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px}.pex-nl input{font:inherit;font-size:16px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;width:min(320px,70vw)}"+
-  ".pex-cw{width:100%;overflow:hidden;position:relative}"+
-  ".pex-cert{width:297mm;height:210mm;box-sizing:border-box;background:#fff;color:#1c2541;font-family:"+FB+";transform-origin:0 0;padding:9mm;position:relative}"+
-  ".pc-b1{height:100%;box-sizing:border-box;border:2.2mm solid #1d4ed8;padding:2.2mm}.pc-b2{height:100%;box-sizing:border-box;border:.6mm solid #1d4ed8;padding:6mm 14mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:linear-gradient(180deg,#f8fbff,#fff 40%)}"+
-  ".pc-tag{font-size:5mm;font-weight:700;color:#1d4ed8;border:.4mm solid #1d4ed8;border-radius:5mm;padding:.8mm 6mm}.pc-org{font-size:4.6mm;color:#475569}"+
-  ".pc-h{font-family:"+FM+";font-weight:400;font-size:14mm;line-height:1.5;margin:0;color:#1e3a8a}.pc-l{margin:0;font-size:5mm;color:#475569}"+
-  ".pc-nm{font-family:"+FM+";color:#1c2541;max-width:240mm;overflow-wrap:anywhere;line-height:1.6;border-bottom:.5mm dotted #94a3b8;padding:0 6mm;min-width:120mm}.pc-nm.s1{font-size:12mm}.pc-nm.s2{font-size:9mm}.pc-nm.s3{font-size:7mm}.pc-nm.s4{font-size:5.6mm}.pc-dots{display:inline-block;min-width:120mm}"+
-  ".pc-t{margin:0;font-size:5.4mm;line-height:1.8;max-width:230mm}.pc-t2{margin:0;font-size:5.2mm;color:#334155}"+
-  ".pc-st{display:flex;align-items:center;gap:10mm;justify-content:center}.pc-pct{font-family:"+FM+";font-size:19mm;line-height:1.3;color:#15803d}.pc-sd{font-size:5.2mm;line-height:1.8;text-align:left}"+
-  ".pc-rb{font-size:5.4mm;font-weight:700;color:#7c4a03;background:linear-gradient(90deg,#fde68a,#fbbf24,#fde68a);padding:1.2mm 10mm;border-radius:2mm;border:.4mm solid #b45309}"+
-  ".pc-ft{width:100%;display:flex;justify-content:space-between;align-items:flex-end;font-size:4.8mm;padding:0 6mm}.pc-un{color:#b45309;font-weight:700;font-size:4.6mm}"+
-  ".pc-note{font-size:3.6mm;color:#64748b}"+
-  ".pex-cert.perf{background:#fffbeb}.pex-cert.perf .pc-b1{border:2.6mm double #b8860b;border-width:2.6mm;border-style:double;padding:2.2mm}.pex-cert.perf .pc-b2{border:.8mm solid #b8860b;background:radial-gradient(circle at 50% 0,#fff7d6,#fffbeb 55%,#fff)}"+
-  ".pex-cert.perf .pc-tag{color:#7c4a03;border-color:#b8860b;background:#fef3c7}.pex-cert.perf .pc-h{color:#92400e}.pex-cert.perf .pc-pct{color:#b45309}.pex-cert.perf .pc-nm{border-bottom-color:#b8860b}";
+  c.textContent=".pex-tools{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px}.pex-nl input{font:inherit;font-size:16px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;width:min(320px,70vw)}"+
+  ".pex-cw{width:100%;overflow:hidden;position:relative}.pex-cw .rmc{margin:0;transform-origin:0 0}";
   document.head.appendChild(c);
 }
+/* បញ្ចូលតែពេលបើកវិញ្ញាបនបត្រ · @page តែមួយពី CERT.PAGE */
 function printCss(on){
   var o=el("pexPrint");
   if(!on){if(o&&o.parentNode)o.parentNode.removeChild(o);return}
   if(o)return;
   o=document.createElement("style");o.id="pexPrint";
-  o.textContent="@page{size:A4 landscape;margin:0}@media print{html,body{background:#fff!important;margin:0!important;padding:0!important;width:297mm!important}"+
-    "#app{max-width:none!important;padding:0!important;margin:0!important}.pex-tools,.pex-ban,#kb{display:none!important}"+
-    ".pex-cw{width:297mm!important;height:210mm!important;overflow:hidden!important}.pex-cert{transform:none!important;margin:0!important;break-inside:avoid;page-break-inside:avoid}"+
-    "*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}";
+  o.textContent=window.CERT.PAGE+"@media print{html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important}"+
+    "#app{max-width:none!important;min-height:0!important;padding:0!important;margin:0!important}.pex-tools,.pex-ban,#kb,#stnav{display:none!important}"+
+    ".pex-cw{height:auto!important;overflow:visible!important}.pex-cw .rmc{transform:none!important;margin:2mm auto!important}}";
   document.head.appendChild(o);
 }
 function showCert(rec){
-  U.view="cert";U.shown=-1;certCss();printCss(true);
-  paint(certPage(rec),"cert");window.scrollTo(0,0);fitCert();
-  if(!U.rz){U.rz=function(){fitCert()};window.addEventListener("resize",U.rz)}
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitCert()});
+  certCss();
+  var u=U;
+  return certLoad().then(function(){
+    if(U!==u||!U)return;
+    U.view="cert";U.shown=-1;printCss(true);
+    paint(certPage(rec),"cert");window.scrollTo(0,0);fitCert();
+    if(!U.rz){U.rz=function(){fitCert()};window.addEventListener("resize",U.rz)}
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitCert()});
+  },function(){alert("មិនអាចផ្ទុកវិញ្ញាបនបត្របានទេ · សូមពិនិត្យអ៊ីនធឺណិត")});
 }
 function leaveCert(){printCss(false);if(U.rz){window.removeEventListener("resize",U.rz);U.rz=null}}
 
@@ -540,7 +527,7 @@ function mount(o){
     var t=e.target;
     if(U&&U.rec&&t.dataset&&t.dataset.pxNm!=null){                      /* ឈ្មោះលើវិញ្ញាបនបត្រ (សិស្សក្រៅបញ្ជី) */
       U.rec.nm=String(t.value).slice(0,60);var n=U.rec.nm.trim();var box=el("pxNm");
-      if(box){box.className="pc-nm "+nmSize(n.length);box.textContent=n;if(!n)box.innerHTML="<span class=pc-dots>&nbsp;</span>"}
+      if(box){box.className="rm-nm rm-"+(n.length<=20?"s1":n.length<=32?"s2":n.length<=48?"s3":"s4");box.textContent=n;if(!n)box.innerHTML="<span class=rm-dots>&nbsp;</span>"}
       U.recDirty=true;clearTimeout(U.tm);U.tm=setTimeout(flush2,600);fitCert();return}
     if(!U||!U.st||!t.dataset||t.dataset.pxQ==null)return;
     var i=+t.dataset.pxQ,j=+t.dataset.pxP;

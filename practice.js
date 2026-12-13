@@ -1231,7 +1231,7 @@ window.addEventListener("online",function(){clFlush()});
 function exLs(){var e=CL.cls&&CL.cls.ex,a=e&&Array.isArray(e.ls)&&e.ls.length?e.ls:(e&&+e.l>0?[e.l]:[]);return a.map(Number).filter(function(x){return x>0&&x%1===0}).slice(0,30)}
 function exOn(){var e=CL.cls&&CL.cls.ex;return !!(e&&e.on===true&&+e.g>=7&&+e.g<=12&&+e.g%1===0&&exLs().length&&!(typeof e.t==="number"&&Date.now()>=e.t))}
 function exBtn(l){return S.g===+(CL.cls&&CL.cls.ex&&CL.cls.ex.g)&&exOn()&&exLs().indexOf(l)>=0?"<button type=button data-a=pex style='background:#1e3a8a;color:#fff;font-weight:700'>🏁 ប្រឡង ៦ កម្រិត</button>":""}
-function pexLoad(){return window.PEXAM?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="pexam.js?v=6";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function pexLoad(){return window.PEXAM?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="pexam.js?v=11";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function pexGo(auto){
   var e=CL.cls&&CL.cls.ex;if(!e||!CL.code)return home();
   var eg=+e.g>=7&&+e.g<=12?+e.g:9;S.g=eg;location.hash=HS("g="+eg+"&l="+(exLs()[0]||+e.l||0)+"&px=1");
