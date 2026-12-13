@@ -67,13 +67,14 @@ function deptScopes(skip){
 }
 
 /* ---------- cfg/subjects (អានតែពេលមានគ្រូក្រៅគណិតវិទ្យា) ---------- */
-function sjLoad(){
-  if(sjLoaded||sjLoading||!window.FB||!window.db||!window.FB.getDoc||!sjList().some(function(t){return sjKey(t.sj)!=="math"}))return;
+function sjLoad(force){
+  if((sjLoaded&&!force)||sjLoading||!window.FB||!window.db||!window.FB.getDoc||(!force&&!sjList().some(function(t){return sjKey(t.sj)!=="math"})))return;
   sjLoading=true;
   window.FB.getDoc(window.FB.doc(window.db,"cfg","subjects")).then(function(d){
     sjLoading=false;if(d.metadata&&d.metadata.fromCache&&!d.exists())return;
     sjLoaded=true;SCFG=(d.exists()&&d.data().v)||{};
     try{localStorage.setItem("sjCfg",JSON.stringify(SCFG))}catch(e){}
+    sjPanelFill();
     if(typeof refreshView==="function")refreshView();
   }).catch(function(e){sjLoading=false;console.warn("subjects:",e)});
 }
@@ -85,9 +86,71 @@ function sjSetCfg(field,grade,val){
   if(field==="group")c.group=String(val||"").trim().slice(0,100);
   else if(field==="ms")c.ms=Object.assign({},c.ms,val);
   else{c.mx=c.mx||{};if(+val>0)c.mx[grade]=+val;else delete c.mx[grade]}
-  try{localStorage.setItem("sjCfg",JSON.stringify(SCFG))}catch(e){}
-  window.FB.setDoc(window.FB.doc(window.db,"cfg","subjects"),{v:SCFG,u:new Date().toISOString()}).catch(function(e){console.error(e);notify("⚠️ រក្សាទុកការកំណត់មុខវិជ្ជាមិនបាន")});
+  sjPut();
   return true;
+}
+function sjPut(){
+  try{localStorage.setItem("sjCfg",JSON.stringify(SCFG))}catch(e){}
+  return window.FB.setDoc(window.FB.doc(window.db,"cfg","subjects"),{v:SCFG,u:new Date().toISOString()}).catch(function(e){console.error(e);notify("⚠️ រក្សាទុកការកំណត់មុខវិជ្ជាមិនបាន")});
+}
+
+/* ---------- ⚙️ ការកំណត់ → ការគិតពិន្ទុតាមមុខវិជ្ជា (Admin) ----------
+   គណិតវិទ្យា = cfg/rs (rs.ms · rs.mx) ចាក់សោរហូតដល់ Admin ដោះ · ផ្សេង = cfg/subjects.v[sj] (ms.w · ms.gr · mx) · សរសេរតែតម្លៃដែលបានប្ដូរ */
+var SJC_W=[["a","សកម្មភាពក្នុងថ្នាក់"],["t","តេស្ត"],["h","ស្រាវជ្រាវ"],["b","សៀវភៅកត់ត្រា"],["c","ប្រឡងបិទ"],["o","ប្រឡងបើក"]],SJC_G=[7,8,9,10,11,12];
+function sjPct(x){return Math.round(x*1000)/10}
+function sjPanel(){
+  if(!isAdm())return"";
+  return"<section class=st-s><h3>📚 ការគិតពិន្ទុប្រចាំខែ តាមមុខវិជ្ជា</h3><div class=st-row><label for=sjcS>មុខវិជ្ជា</label><select id=sjcS>"+
+    Object.keys(SUBJECTS).map(function(k){return"<option value="+k+(k===viewSj()?" selected":"")+">"+sjName(k)+"</option>"}).join("")+"</select></div><div id=sjcB></div></section>";
+}
+function sjPanelFill(){
+  var s=typeof document!=="undefined"&&document.getElementById&&document.getElementById("sjcS"),box=s&&document.getElementById("sjcB");
+  if(!box||!isAdm()||!window.MSCFG)return;
+  var k=sjKey(s.value),math=k==="math",wait=!math&&!sjLoaded,C=window.MSCFG(k),mx=math?rs.mx||{}:(SCFG[k]||{}).mx||{},dis=math||wait?" disabled":"";
+  function inp(id,label,val,ph){return"<div><label for="+id+">"+label+"</label><input id="+id+" type=number step=any min=0 value='"+esc(val)+"'"+(ph?" placeholder="+ph:"")+dis+"></div>"}
+  box.innerHTML=(math?"<div class=st-row><label class=st-r><input type=checkbox id=sjcU> 🔓 ដោះសោ ដើម្បីកែគណិតវិទ្យា</label><span class=note style='margin:0'>ពិន្ទុអតិបរមាប្រើរួមជាមួយផ្ទាំង «លទ្ធផលសិក្សា»</span></div>":"")+
+    (wait?"<p class=note>⏳ កំពុងផ្ទុកពី Cloud…</p>":"")+
+    "<p class=note>ភាគរយពិន្ទុ (%) · ផលបូកត្រូវស្មើ ១០០</p><div class=fg>"+SJC_W.map(function(x){return inp("sjc_w_"+x[0],x[1],sjPct(C.w[x[0]]))}).join("")+"</div>"+
+    "<p class=note>និទ្ទេស ចាប់ពី (%)</p><div class=fg>"+"ABCDE".split("").map(function(g,i){return inp("sjc_g_"+i,g,sjPct(C.gr[i]))}).join("")+"</div>"+
+    "<p class=note>ពិន្ទុអតិបរមាតាមថ្នាក់</p><div class=fg>"+SJC_G.map(function(g){return inp("sjc_m_"+g,"ថ្នាក់ទី"+g,mx[g]||"",100)}).join("")+"</div>"+
+    "<div class=st-row><button type=button class=primary id=sjcSave"+dis+">💾 រក្សាទុក</button></div>";
+}
+function sjPanelOpen(){if(!isAdm())return;sjPanelFill();sjLoad(true)}
+function sjPanelSave(){
+  var s=document.getElementById("sjcS");if(!s||!isAdm())return false;
+  var k=sjKey(s.value),math=k==="math";
+  if(math?!(document.getElementById("sjcU")||{}).checked:!sjLoaded)return false;
+  function val(id){var v=String(document.getElementById(id).value).trim();return v===""?null:+v}
+  function pct(v){return v!==null&&v>=0&&v<=100}
+  var w={},gr=[],sum=0,i;
+  for(i=0;i<SJC_W.length;i++){var x=val("sjc_w_"+SJC_W[i][0]);if(!pct(x)){alert("ភាគរយត្រូវនៅចន្លោះ ០–១០០");return false}w[SJC_W[i][0]]=x/100;sum+=x}
+  if(Math.abs(sum-100)>0.01){alert("ផលបូកភាគរយត្រូវស្មើ ១០០% (ឥឡូវ "+Math.round(sum*10)/10+"%)");return false}
+  for(i=0;i<5;i++){var y=val("sjc_g_"+i);if(!pct(y)||(i&&y/100>=gr[i-1])){alert("និទ្ទេស A–E ត្រូវថយចុះបន្តបន្ទាប់ ក្នុងចន្លោះ ០–១០០");return false}gr.push(y/100)}
+  var mx={};
+  for(i=0;i<SJC_G.length;i++){var m=val("sjc_m_"+SJC_G[i]);if(m!==null&&!(m>0)){alert("ពិន្ទុអតិបរមាត្រូវធំជាង ០");return false}mx[SJC_G[i]]=m}
+  var C=window.MSCFG(k),p={};
+  if(SJC_W.some(function(a){return Math.abs(w[a[0]]-C.w[a[0]])>1e-9}))p.w=w;
+  if(gr.some(function(g,j){return Math.abs(g-C.gr[j])>1e-9}))p.gr=gr;
+  var c=math?null:SCFG[k]||{},cur=(math?rs.mx:c.mx)||{},next=Object.assign({},cur),mxCh=false;
+  SJC_G.forEach(function(g){
+    if(mx[g]===null){if(!math&&g in next){delete next[g];mxCh=true}}       /* គណិត៖ ទទេ = រក្សាតម្លៃចាស់ */
+    else if(mx[g]!==next[g]){next[g]=mx[g];mxCh=true}
+  });
+  if(!p.w&&!p.gr&&!mxCh){notify("គ្មានអ្វីប្ដូរ");return false}
+  if(!confirm("រក្សាទុកការគិតពិន្ទុ «"+sjName(k)+"»? ពិន្ទុប្រចាំខែនឹងគណនាតាមតម្លៃថ្មី។"))return false;
+  if(math){if(p.w||p.gr)rs.ms=Object.assign({},rs.ms,p);if(mxCh)rs.mx=next;savR();notify("បានរក្សាទុកការកំណត់")}
+  else{if(p.w||p.gr)c.ms=Object.assign({},c.ms,p);if(mxCh)c.mx=next;SCFG[k]=c;sjPut().then(function(){notify("បានផ្ញើការកំណត់ «"+sjName(k)+"»")})}
+  sjPanelFill();
+  if(typeof refreshView==="function")refreshView();
+  return true;
+}
+if(typeof document!=="undefined"&&document.addEventListener){
+  document.addEventListener("change",function(e){
+    var t=e.target;if(!t)return;
+    if(t.id==="sjcS")sjPanelFill();
+    else if(t.id==="sjcU")Array.prototype.forEach.call(document.querySelectorAll("#sjcB input[type=number],#sjcSave"),function(el){el.disabled=!t.checked});
+  });
+  document.addEventListener("click",function(e){if(e.target&&e.target.id==="sjcSave")sjPanelSave()});
 }
 
 /* ---------- ក្បាលទំព័រ · ម៉ឺនុយ · ប្រអប់ប្ដូរមុខវិជ្ជា ---------- */

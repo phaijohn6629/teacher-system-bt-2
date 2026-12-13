@@ -1199,6 +1199,7 @@ function autoPrint(){
   var c=cls();if(!c)return;$("prt").innerHTML=khSeg(printHtml(c));B.classList.add("pm");
 }
 if(window.addEventListener)window.addEventListener("beforeprint",autoPrint);
+window.MSCFG=cfg;
 window.MSPRINT={html:printHtml,screen:msHtml,auto:autoPrint,widths:PRW};
 window.MSEXP={modes:EXM,name:exportName,html:exportHtml};
 window.MSSCH={head:SCHH,modes:SCHM,build:buildSchool,workbook:schoolWorkbook,name:schoolName};

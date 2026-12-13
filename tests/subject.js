@@ -72,4 +72,25 @@ var base=JSON.stringify(calc(mc,R0,F0));subjectConfig.khmer={calc:function(c,R,F
 eq(calc(kc,R0,F0).tot,1,"custom hook");eq(JSON.stringify(calc(mc,R0,F0)),base,"math unaffected by khmer hook");
 subjectConfig.khmer={w:{a:.5}};eq(maxes(kc).a,50,"khmer weights");SCFG={khmer:{ms:{w:{a:.3}}}};eq(maxes(kc).a,30,"admin setting wins");eq(maxes(mc).a,25,"math unchanged");
 ok(R.indexOf("inScope('sc', tid)")>0&&R.indexOf("inScope('hd', tid)")>0,"rules scopes");
+/* ---------- ⚙️ ផ្ទាំងកំណត់ការគិតពិន្ទុ (Admin) ---------- */
+window.MSCFG=cfg;subjectConfig={};
+var F={},warned="",put=0;function alert(m){warned=m}function esc(v){return String(v)}
+var document={getElementById:function(i){return F[i]||(F[i]={value:""})}};
+window.db={};window.FB={doc:function(){},setDoc:function(){put++;return Promise.resolve()}};
+function form(k,w,gr,mx,unlock){F={sjcS:{value:k},sjcU:{checked:unlock}};warned="";
+  ["a","t","h","b","c","o"].forEach(function(x,i){F["sjc_w_"+x]={value:String(w[i])}});
+  gr.forEach(function(x,i){F["sjc_g_"+i]={value:String(x)}});
+  [7,8,9,10,11,12].forEach(function(g){F["sjc_m_"+g]={value:mx[g]===undefined?"":String(mx[g])}})}
+var W0=[15,15,15,15,20,20],G0=[90,80,70,60,50];
+adm=true;who={id:"M1"};said=true;rs={mx:{12:125},c:{}};SCFG={};sjLoaded=true;saved=0;
+form("math",[20,10,10,20,20,20],G0,{},false);ok(!sjPanelSave()&&!saved,"math locked");
+form("math",W0,G0,{},true);ok(!sjPanelSave()&&!saved&&!rs.ms,"math unchanged → no write, blank max keeps");
+form("math",W0,G0,{12:150},true);ok(sjPanelSave()&&rs.mx[12]===150&&!rs.ms&&saved===1&&!put,"math max only");
+form("khmer",[15,15,15,15,20,10],G0,{},false);ok(!sjPanelSave()&&warned&&!put,"sum must be 100");
+form("khmer",W0,[90,80,80,60,50],{},false);ok(!sjPanelSave()&&warned&&!put,"grades must descend");
+form("khmer",[10,20,15,15,20,20],G0,{12:75},false);ok(sjPanelSave()&&put===1&&SCFG.khmer.mx[12]===75&&SCFG.khmer.ms.w.t===.2&&!SCFG.khmer.ms.gr&&rs.mx[12]===150&&!rs.ms,"khmer saved, math untouched");
+form("khmer",[10,20,15,15,20,20],G0,{},false);ok(sjPanelSave()&&!("12" in SCFG.khmer.mx),"blank removes override");
+sjLoaded=false;form("phys",[10,20,15,15,20,20],G0,{},false);ok(!sjPanelSave()&&!SCFG.phys,"no write before cloud load");
+adm=false;sjLoaded=true;form("khmer",W0,G0,{12:60},false);ok(!sjPanelSave()&&sjPanel()==="","non-admin blocked");
+ok(S.indexOf("sjPanelOpen()")>0&&M.indexOf("window.MSCFG=cfg")>0,"panel wiring");
 print("subject: checks "+n+" bad "+bad);

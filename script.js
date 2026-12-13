@@ -4817,8 +4817,9 @@ function openSettings(){
     "<div><label for=stYear>ឆ្នាំសិក្សា</label><select id=stYear "+(adm?"":"disabled")+">"+yo+"</select></div>"+
     (adm?"<div class=full><label for=stDrive>Google Drive Client ID (សម្រាប់រក្សាលទ្ធផលតេស្តចូល Drive របស់គ្រូ)</label><input id=stDrive placeholder='xxxxxxxx.apps.googleusercontent.com'></div>":"")+"</div>"+
     (adm?"<div class=st-g style='margin-top:10px'><button type=button data-st=tch>👥 គ្រប់គ្រងគ្រូ និងគណនី<small>បន្ថែម · កែ · តួនាទី · សិទ្ធិប្រើ</small></button><button type=button data-st=grade>📊 ស្តង់ដារពិន្ទុ និងនិទ្ទេស<small>ពិន្ទុអតិបរមា · ភាគរយ A–F</small></button><button type=button data-st=obs>🔍 កម្រិតនិទ្ទេសសង្កេត<small>ភាគរយនៃ ១៦៥</small></button></div>":"")+
-   "</section>"+(window.STOADM?STOADM.html():"")+"</div><div class=dlgf><button type=button data-st=x class=primary>បិទ</button></div>";
+   "</section>"+(typeof sjPanel==="function"?sjPanel():"")+(window.STOADM?STOADM.html():"")+"</div><div class=dlgf><button type=button data-st=x class=primary>បិទ</button></div>";
   m.showModal();
+  if(typeof sjPanelOpen==="function")sjPanelOpen();
   if(adm&&window.FB)window.FB.getDoc(window.FB.doc(window.db,"cfg","drive")).then(function(d){var i=$("stDrive");if(i&&d.exists())i.value=d.data().cid||""}).catch(function(){});
 }
 $("btnSet").onclick=openSettings;
