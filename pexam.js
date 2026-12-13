@@ -391,7 +391,7 @@ var certP=null;
 function certLoad(){
   if(window.CERT)return Promise.resolve();
   if(certP)return certP;
-  certP=new Promise(function(ok,no){var s=document.createElement("script");s.src="cert.js?v=11";s.onload=ok;s.onerror=function(){certP=null;s.remove();no(new Error("cert.js"))};document.head.appendChild(s)});
+  certP=new Promise(function(ok,no){var s=document.createElement("script");s.src="cert.js?v=12";s.onload=ok;s.onerror=function(){certP=null;s.remove();no(new Error("cert.js"))};document.head.appendChild(s)});
   return certP;
 }
 function certHtml(rec){
