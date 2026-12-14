@@ -181,8 +181,8 @@ function planParts(d,y,opt){
     a=a.concat(question(d,r));
   });
   a.push("<div class=pgp-str><div class=pgp-qt>"+STR_Q+"</div>"+strTable(d)+"</div>");
-  a=a.concat(STR_AFTER.map(function(t){return para(t)}));
-  a.push("<div><div class='pgp-sh pgp-mu'>"+GOAL_H+"</div>"+para(GOAL_P[0])+"</div>",para(GOAL_P[1]));
+  a=a.concat(STR_AFTER.map(function(t){return para(t,"pgp-after")}));
+  a.push("<div><div class='pgp-sh pgp-mu pgp-after-h'>"+GOAL_H+"</div>"+para(GOAL_P[0],"pgp-after")+"</div>",para(GOAL_P[1],"pgp-after"));
   var goals=d.goals.map(function(g,i){return"<div class=pgp-goal>"+goalHead(g,i)+(g.text?"<div class=pgp-goaltext>"+h(g.text)+"</div>":ruled(2))+"<div class=pgp-level><div>"+L_LEVEL+LEVEL_NOTE+"</div>"+scale(g.score)+"</div></div>"});
   var sk=SKL.map(function(t,i){var k=SKL_ID[i];return ckItem(i,h(t)+(k===SKL_SUB?" <span class=pgp-sub>៖ មុខវិជ្ជា "+val(d.skillSubject,"..........")+"</span>":""),d.skills.indexOf(k)>=0)}).join("");
   a=a.concat(goals);
@@ -192,11 +192,28 @@ function planParts(d,y,opt){
   strat=strat.concat(CLOSE.map(function(t){return para(t)}));
   return{groups:[a,strat],tail:planSign(d,opt)};
 }
-function sheets(list,pages,tail){list=pages.list||list;var open=pages.lv?"<div class='pgp-sheet "+pages.lv+"'>":"<div class=pgp-sheet>";return pages.map(function(ids,n){var o=pages.air&&n===pages.length-1?open.slice(0,-1)+" style='--pgp-air:"+pages.air+"mm'>":open;return o+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
+function sheets(list,pages,tail){list=pages.list||list;var open=pages.lv?"<div class='pgp-sheet "+pages.lv+"'>":"<div class=pgp-sheet>";return pages.map(function(ids,n){var o=pages.air&&n===pages.length-1?open.slice(0,-1)+" style='--pgp-air:"+pages.air+"mm'>":open;if(pages.room&&n===pages.roomAt)o=roomy(o,pages.room);return o+ids.map(function(i){return list[i]}).join("")+(n===pages.length-1?tail:"")+"</div>"}).join("")}
 /* ចន្លោះបន្ថែមលើទំព័រគោលដៅ/ផែនការ (ទំព័រ ៤)៖ free = កន្លែងសល់ · per = កម្ពស់កើនពេល --pgp-air = 1mm (ឯកតាដូចគ្នា)
    → តម្លៃ mm (ខ្ទង់ ០.១ បង្គត់ចុះ · មិនលើស AIR_MAX) ដូច្នេះការចែកទំព័រមិនប្រែ */
 var AIR_MAX=3.2;
 function airFor(free,per){return free>0&&per>0?Math.floor(Math.min(AIR_MAX,free/per)*10)/10:0}
+/* ទំព័រតារាងភាពខ្លាំង៖ room 0–1 = សមាមាត្រចន្លោះបន្ថែម (1 = ក្រឡាបញ្ឈរ 7px · បន្ទាត់ 1.5/1.6) */
+function roomy(open,k){
+  open=/class='pgp-sheet/.test(open)?open.replace("class='pgp-sheet","class='pgp-sheet pgp-roomy"):open.replace("class=pgp-sheet","class='pgp-sheet pgp-roomy'");
+  return open.slice(0,-1)+" style='--pgp-room:"+k+"'>";
+}
+/* តម្លៃធំបំផុត (0–1 ជំហាន .05) ដែល fits(k) ពិត */
+function roomFor(fits){var lo=0,hi=20;while(lo<hi){var m=(lo+hi+1)>>1;if(fits(m/20))lo=m;else hi=m-1}return lo/20}
+/* គោលដៅទី១ មិននៅទំព័រតែមួយជាមួយតារាងភាពខ្លាំងទេ → កាត់ទំព័រមុនវា ហើយចែកផ្នែកដែលនៅសល់ឡើងវិញ */
+function breakBeforeGoal(pages,list,hs,H){
+  var g=-1;for(var i=0;i<list.length;i++)if(/class='?pgp-goal\b/.test(list[i])){g=i;break}
+  for(var n=0;n<pages.length;n++){
+    var k=pages[n].indexOf(g);
+    if(k>0&&pages[n].some(function(j){return list[j].indexOf("pgp-st3")>=0}))
+      return pages.slice(0,n).concat([pages[n].slice(0,k)],paginate(H,0,0,hs.slice(g),0).pages.map(function(p){return p.map(function(j){return j+g})}));
+  }
+  return pages;
+}
 /* កម្រិតអក្សរនៃសន្លឹកផែនការ ("" = ធម្មតា → តឹងបន្តិច → តឹង) · PLAN_PAGES = ចំនួនទំព័រគោលដៅនៃផ្នែកទាំង ២ (សរុប ៥ ដូចទម្រង់ផ្លូវការ) */
 var PLAN_LV=["","pgp-t1","pgp-t2"],PLAN_PAGES=[4,1];
 /* យកកម្រិតធំបំផុតដែលល្មមចំនួនទំព័រគោលដៅ · បើមិនល្មម យកកម្រិតដែលសន្សំទំព័របាន (មិនបង្រួមអក្សរដោយឥតប្រយោជន៍) */
@@ -478,11 +495,11 @@ function splitter(cls,lv){
     }finally{w.remove()}
   };
 }
-function measure(list,mm,cls,lv,air){
+function measure(list,mm,cls,lv,air,room){
   var w=document.createElement("div");
   w.className="pgp-measure"+(cls?" pgp-mplan":"");
   var seg=function(x){var s=typeof khSeg==="function"?khSeg(x):x;return"<div class=pgp-m>"+s+"</div>"};
-  w.innerHTML="<div class='pgp-doc "+(cls||"")+"'><div class='"+(lv||"")+"'"+(air?" style='--pgp-air:"+air+"mm'":"")+">"+list.map(seg).join("")+"<div class=pgp-mm style='height:"+mm+"mm'></div></div></div>";
+  w.innerHTML="<div class='pgp-doc "+(cls||"")+"'><div class='"+(lv||"")+(room?" pgp-roomy":"")+"'"+(air?" style='--pgp-air:"+air+"mm'":room?" style='--pgp-room:"+room+"'":"")+">"+list.map(seg).join("")+"<div class=pgp-mm style='height:"+mm+"mm'></div></div></div>";
   document.body.appendChild(w);
   var hs=[].map.call(w.querySelectorAll(".pgp-m"),function(x){return x.getBoundingClientRect().height});
   var H=w.querySelector(".pgp-mm").getBoundingClientRect().height;w.remove();
@@ -500,10 +517,12 @@ function layoutPlan(opt){
       var M=measure(tail?g.concat(P.tail):g,mm,doc,lv);
       var F=fill(M.H,g,tail?M.hs.slice(0,-1):M.hs,splitter(doc,lv));
       var pages=paginate(M.H,0,0,F.hs,tail?M.hs[M.hs.length-1]:0).pages;
+      if(!tail)pages=breakBeforeGoal(pages,F.list,F.hs,M.H);
       pages.list=F.list;pages.hs=F.hs;pages.H=M.H;return pages;
     });
   });
   spread(L[0],mm,doc);
+  widen(L[0],mm,doc);
   return L;
 }
 /* ពង្រីកចន្លោះលើសន្លឹកចុងក្រោយនៃផ្នែកទី១ (គោលដៅ · មាត្រ ០–១០ · ផែនការ) ពីកន្លែងដែលនៅសល់ */
@@ -522,6 +541,15 @@ function fitNotes(){
   });
 }
 function logHtml(){var opt=popt();return"<div class='pgp-doc pgp-log'>"+S.d.goals.map(function(g,i){var L=layoutGoal(i,opt);return logGoalHtml(L.parts,L.pages)}).join("")+"</div>"}
+/* ពង្រីកតារាងភាពខ្លាំង និងកថាខណ្ឌក្រោមវា ឲ្យពេញកន្លែងសល់ (មិនរុញប្លុកណាទៅទំព័របន្ទាប់) */
+function widen(p,mm,doc){
+  p.forEach(function(ids,n){
+    var list=ids.map(function(i){return p.list[i]});
+    if(list.join("").indexOf("pgp-st3")<0)return;
+    var k=roomFor(function(k){return measure([list.join("")],mm,doc,p.lv,0,k).hs[0]<=p.H});   /* វាស់ជាប្លុកតែមួយ ឲ្យ margin រួមគ្នាដូចលើសន្លឹកពិត */
+    if(k){p.room=k;p.roomAt=n}
+  });
+}
 function print(kind){
   draftSet();
   var go=function(){

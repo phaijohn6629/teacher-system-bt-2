@@ -1575,6 +1575,11 @@ body.mon #allMenu{display:none!important}
 .pgp-plan .pgp-st{margin:0;padding-left:5mm;text-indent:-5mm}.pgp-plan .pgp-st b{display:inline}
 .pgp-plan .pgp-strat .pgp-rule{margin-left:5mm;height:4.8mm}
 .pgp-plan .pgp-sgt,.pgp-plan .pgp-st{line-height:1.45}
+/* ទំព័រតារាងភាពខ្លាំង (widen ក្នុង pgp.js)៖ --pgp-room 0–1 ពីកន្លែងសល់ · មិនដាក់ក្នុង @media print ព្រោះ JS វាស់កម្ពស់លើអេក្រង់ · padding ឆ្វេងស្តាំមិនប្រែ (ការរុំបន្ទាត់ថ្មីធ្វើឲ្យកម្ពស់លោត) */
+.pgp-plan .pgp-roomy .pgp-st3{margin:calc(1.5mm + var(--pgp-room) * 1mm) 0 calc(2.5mm + var(--pgp-room) * 1.5mm)}
+.pgp-plan .pgp-roomy .pgp-st3 td{padding:calc(.2mm + var(--pgp-room) * 1.65mm) 1mm;line-height:calc(1.45 + var(--pgp-room) * .05)}
+.pgp-plan .pgp-roomy .pgp-after{margin-top:calc(var(--pgp-room) * 1.5mm);margin-bottom:calc(1mm + var(--pgp-room) * 1mm);line-height:calc(1.55 + var(--pgp-room) * .05)}
+.pgp-plan .pgp-roomy .pgp-after-h{margin-top:calc(var(--pgp-room) * 2.5mm)}
 /* កម្រិតតឹង (fitLevel ក្នុង pgp.js) · ប្រើតែពេលផ្នែកនោះលើសចំនួនទំព័រគោលដៅ · ហត្ថលេខារក្សាទំហំដដែល */
 .pgp-plan .pgp-t1{font-size:10pt;line-height:1.48}.pgp-plan .pgp-t2{font-size:9.5pt;line-height:1.42}
 .pgp-plan .pgp-t1 :is(.pgp-st,.pgp-sgt,.pgp-goal){line-height:1.4}.pgp-plan .pgp-t2 :is(.pgp-st,.pgp-sgt,.pgp-goal){line-height:1.36}

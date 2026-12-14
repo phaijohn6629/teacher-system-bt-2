@@ -3406,7 +3406,7 @@ function pgpMount(){
     return;
   }
   if(old.length)return;
-  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=10","pgp.js?v=17"]:["pgplead.js?v=10"];
+  if(!LAZY.pgp)LAZY.pgp=careerOwn()?["pgplead.js?v=10","pgp.js?v=18"]:["pgplead.js?v=10"];
   NEED.p23=["pgp"];TAB_SUB.p23=["sig"];
   var t="ផែនការគន្លងអាជីព",tb=document.createElement("button");
   tb.dataset.p="p23";tb.dataset.pgpm="";tb.setAttribute("aria-selected","false");tb.textContent="២២. "+t;$("tabs").appendChild(tb);

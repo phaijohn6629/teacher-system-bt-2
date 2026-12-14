@@ -70,6 +70,14 @@ var GL=[[0,1]];GL.list=["<i1>","<i2>"];ok(planHtml(blank({}),"2026",{tall:true},
 ok(airFor(1000,10)===AIR_MAX&&airFor(25,10)===2.5&&airFor(19.9,10)===1.9&&airFor(0,10)===0&&airFor(-5,10)===0&&airFor(50,0)===0,"extra spacing never exceeds free room");
 var AP=[[0],[1]];AP.list=["<i1>","<i2>"];AP.air=2.5;var ah=planHtml(blank({}),"2026",{},[AP,[[0]]]);
 ok(ah.indexOf("<div class=pgp-sheet><i1></div><div class=pgp-sheet style='--pgp-air:2.5mm'><i2></div>")>0&&ah.split("--pgp-air").length===2,"extra spacing only on the last sheet of part 1");
+/* ចន្លោះទំព័រតារាងភាពខ្លាំង · គោលដៅទី១ ចាប់ផ្ដើមទំព័រថ្មី */
+ok(roomFor(function(){return true})===1&&roomFor(function(){return false})===0&&roomFor(function(k){return k<=.47})===.45,"table page room: largest step that fits");
+var RL=["<p>","<table class=pgp-st3>","<p>","<div class=pgp-goal>","<div class=pgp-goal>","<div class=pgp-skills>"],RH=[90,50,20,20,70,20];
+ok(JSON.stringify(breakBeforeGoal([[0],[1,2,3],[4,5]],RL,RH,100))==="[[0],[1,2],[3,4],[5]]","goal 1 leaves the table page, the rest is paged again");
+ok(JSON.stringify(breakBeforeGoal([[0],[1,2],[3,4,5]],RL,RH,100))==="[[0],[1,2],[3,4,5]]","goal 1 already on a new page: unchanged");
+var RM=[[0],[1]];RM.list=["<i1>","<i2>"];RM.room=.5;RM.roomAt=0;var rh=planHtml(blank({}),"2026",{},[RM,[[0]]]);
+ok(rh.indexOf("<div class='pgp-sheet pgp-roomy' style='--pgp-room:0.5'><i1></div><div class=pgp-sheet><i2>")>0,"room only on the table sheet");
+RM.lv="pgp-t1";ok(planHtml(blank({}),"2026",{},[RM,[[0]]]).indexOf("<div class='pgp-sheet pgp-roomy pgp-t1' style='--pgp-room:0.5'><i1>")>0,"room keeps the type level");
 /* កម្រិតអក្សរ */
 var fake=function(c){return function(lv){return new Array(c[PLAN_LV.indexOf(lv)])}};
 ok(fitLevel(4,fake([4,4,4])).lv===""&&fitLevel(4,fake([5,4,4])).lv==="pgp-t1"&&fitLevel(1,fake([2,2,1])).lv==="pgp-t2","fit: loosest level reaching the target");
