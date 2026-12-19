@@ -459,8 +459,10 @@ service cloud.firestore {
       allow delete: if isAdmin() || isOwner(resource.data.o);
     }
     // ពានរង្វាន់សិស្ស៖ doc ID = "<កូដ>_<k>" · សរសេរបាន (គ្មាន Login) តែពេលតំណបើក · វាលកំណត់ · អានបានតែគ្រូ
+    // rc (ស្ដារឡើងវិញ) = {"មេរៀន-កម្រិត":true} ពានរង្វាន់ដែលផ្ញើពីឧបករណ៍ចាស់បន្ទាប់ពីសិស្សបញ្ជាក់ឈ្មោះ (ជាជម្រើស · មិនមាន = ធម្មតា)
     match /prt/{id} {
-      allow create, update: if request.resource.data.keys().hasOnly(['c','k','n','g','t','u'])
+      allow create, update: if request.resource.data.keys().hasOnly(['c','k','n','g','t','u','rc'])
+        && (!('rc' in request.resource.data) || (request.resource.data.rc is map && request.resource.data.rc.size() <= 300))
         && id == request.resource.data.c + '_' + request.resource.data.k
         && request.resource.data.c is string && request.resource.data.c.size() <= 40
         && request.resource.data.k is string && request.resource.data.k.size() <= 64

@@ -558,6 +558,27 @@ c=fresh();P=plan(c,data([doc("n3","ផ្សេង",["31-1"]),doc("001","ដា�
 eq(P.items,[],"wrong name, wrong grade, removed, guest: nothing");
 ok(noted(P,/«ផ្សេង» — មិនយក/)&&noted(P,/កម្រិតថ្នាក់ផ្សេង/)&&noted(P,/អតីត/)&&noted(P,/ភ្ញៀវ/)&&noted(P,/បញ្ជីឈ្មោះរបស់តំណ.*ស្រីពៅ/),"each case reported");
 c=fresh();c.st[2].pn=["លីចាស់"];eq(P_.rows(c,data([doc("n3","លីចាស់",["31-1"])]),[31],ALL).rows[1],["","លី",1,5],"remembered old name matches");
+/* 🔁 គន្លឹះចាស់ (n១ n២… ឬ ID ប្ដូរ) → ផ្គូផ្គងតាមឈ្មោះតែមួយគត់ + ស្លាក «ស្ដារឡើងវិញ» */
+c=fresh([["001","ដារា"],["002","ស្រីពៅ"],["","លី"],["004","សុខា"]]);
+P=P_.rows(c,data([doc("n1","ដារា",["31-1"]),doc("n9","សុខា",["31-1","31-5"])],["001","002","n3","004"]),[31],ALL);
+eq(P.rows.slice(1),[["001","ដារា",1,5],["004","សុខា",2,5]],"legacy n1 / unknown key matched by unique name");
+ok(noted(P,/ផ្គូផ្គងតាមឈ្មោះ.*ដារា.*សុខា/),"legacy matches are listed");
+P=P_.rows(c,data([doc("n3","ដារា",["31-1"])]),[31],ALL);eq(P.rows.slice(1),[["001","ដារា",1,5]],"roll-number key now held by another student → follows the name");
+c=fresh([["001","ដារា"],["002","ដារា"],["004","សុខា"]]);
+P=P_.rows(c,data([doc("n7","ដារា",["31-1"])],["001","002","004"]),[31],ALL);eq(P.rows.length,1,"same name twice in the class → not guessed");ok(noted(P,/មិននាំចូល.*ដារា/),"…and reported");
+c=fresh();P=P_.rows(c,data([doc("g_abcdef123456","ដារា",["31-1"])]),[31],ALL);eq(P.rows.length,1,"guest key never matched by name");
+c=fresh();d=data([doc("001","ដារា",["31-1","31-5"]),doc("004","សុខា",["31-1"])]);d.docs[0].rc={"31-1":true};d.docs[1].rc={"31-1":true};
+P=P_.rows(c,d,[31],ALL);eq(P.rows.slice(1),[["001","ដារា",2,5],["004","សុខា",1,5]],"recovered trophies still count");
+ok(noted(P,/ស្ដារឡើងវិញ.*ដារា \(១\).*សុខា \(១\)|ស្ដារឡើងវិញ.*ដារា \(1\).*សុខា \(1\)/),"recovered trophies are flagged per student: "+JSON.stringify(P.notes));
+/* ❗ ព្រំដែនកំណត់ត្រាហ្វឹកហាត់៖ កំណត់ត្រាស្ដារឡើងវិញ + ធម្មតាក្នុងគន្លឹះតែមួយ → មិនរាប់ជាស្ដារឡើងវិញ */
+c=fresh();d=data([doc("001","ដារា",["31-1"]),doc("001","ដារា",["31-1"])]);d.docs[0].rc={"31-1":true};P=P_.rows(c,d,[31],ALL);ok(!noted(P,/ស្ដារឡើងវិញ/),"a trophy also earned normally is not marked recovered");
+/* STID.pracSplit / pracMerge (តារាងគ្រូ) */
+var sp=STID.pracSplit([{k:"001",n:"ដារា"},{k:"n2",n:"ស្រីពៅ"}],[{k:"001",n:"ដារា",t:{"1-1":5}},{k:"n1",n:"ដារា",t:{"1-2":6}},{k:"g_x",n:"ភ្ញៀវ",t:{}},{k:"n9",n:"មិនស្គាល់",t:{}}]);
+eq([Object.keys(sp.rows),sp.guests.length,sp.loose.length],[["001"],1,2],"split: matched / guest / loose");
+eq([sp.loose[0].hint&&sp.loose[0].hint.k,sp.loose[1].hint],["001",null],"loose record gets a hint only for a unique name");
+eq(STID.pracMerge([{n:"ក",t:{"1-1":5,"1-2":9},rc:{"1-2":true}},{n:"ក",t:{"1-1":8,"1-2":3}}]),{n:"ក",t:{"1-1":8,"1-2":9},rc:{}},"merge keeps newest time; recovered only if every copy says so");
+eq(STID.pracMerge([{n:"ក",t:{"1-1":5},rc:{"1-1":true}},{n:"ក",t:{"1-2":3}}]).rc,{"1-1":true},"merge: recovered stays where no other copy exists");
+eq(STID.pracMerge([]),{n:"",t:{},rc:{}},"merge of nothing");
 c=fresh([["001","ដារា"],["900","ស្រីពៅ"]]);c.st[0].pk=["i:900"];eq(P_.rows(c,data([doc("900","ស្រីពៅ",["31-1"])]),[31],ALL).rows.length,2,"old ID now held by another student is theirs only");
 
 /* ID ប្ដូរក្រោយនាំ */

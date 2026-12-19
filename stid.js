@@ -162,5 +162,23 @@ function renameAtt(d,list,st){
   })});
   return any;
 }
-root.STID={grade:grade,renameAtt:renameAtt,norm:norm,nameKey:nameKey,sid:sid,key:key,sameId:sameId,dups:dups,dupText:dupText,hasData:hasData,move:move,aliasMap:aliasMap,remapSeat:remapSeat,edit:edit,rosterPlan:rosterPlan,rosterApply:rosterApply};
+/* 🏆 កំណត់ត្រាហ្វឹកហាត់ (prt) → តាមឈ្មោះក្នុងតំណ · ភ្ញៀវ (g_…) · «មិនទាន់ផ្គូផ្គង» (គន្លឹះចាស់ n1 n2… ឬ ID ប្ដូរក្រោយ)
+   hint = សិស្សតែមួយក្នុងបញ្ជីដែលមានឈ្មោះដូចគ្នា (បង្ហាញជាសំណូមពរ · មិនបញ្ចូលស្វ័យប្រវត្តិ) */
+function pracSplit(names,docs){
+  var by={},nm={},o={rows:{},guests:[],loose:[]};
+  (names||[]).forEach(function(e){if(!e||typeof e.k!=="string")return;by[e.k]=e;var q=nameKey(e.n);if(q)(nm[q]=nm[q]||[]).push(e)});
+  (docs||[]).forEach(function(d){
+    if(!d||typeof d.k!=="string")return;
+    if(by[d.k]){(o.rows[d.k]=o.rows[d.k]||[]).push(d);return}
+    if(/^g_/.test(d.k)){o.guests.push(d);return}
+    var c=nm[nameKey(d.n)];o.loose.push({d:d,hint:c&&c.length===1?c[0]:null})});
+  return o}
+/* កំណត់ត្រាច្រើនតំណ/គន្លឹះចាស់ របស់សិស្សម្នាក់ → {n, t:{"មេរៀន-កម្រិត":ms ថ្មីជាងគេ}, rc:{…:true បើគ្រប់កំណត់ត្រាដែលមានពានរង្វាន់នោះជា «ស្ដារឡើងវិញ»}} */
+function pracMerge(list){
+  var t={},has={},flag={},rc={},n="";
+  (list||[]).forEach(function(d){if(!d)return;if(d.n&&!n)n=d.n;var r=d.rc&&typeof d.rc==="object"?d.rc:{};
+    Object.keys(d.t||{}).forEach(function(q){var v=+d.t[q]||0;if(!(q in t)||v>t[q])t[q]=v;has[q]=1;if(r[q]!==true)flag[q]=1})});
+  Object.keys(has).forEach(function(q){if(!flag[q])rc[q]=true});
+  return{n:n,t:t,rc:rc}}
+root.STID={pracSplit:pracSplit,pracMerge:pracMerge,grade:grade,renameAtt:renameAtt,norm:norm,nameKey:nameKey,sid:sid,key:key,sameId:sameId,dups:dups,dupText:dupText,hasData:hasData,move:move,aliasMap:aliasMap,remapSeat:remapSeat,edit:edit,rosterPlan:rosterPlan,rosterApply:rosterApply};
 })(this);

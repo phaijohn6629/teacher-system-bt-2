@@ -1182,31 +1182,123 @@ var GR={12:{les:LES,G:fill56(G)}};
 /* =================== វឌ្ឍនភាព (ក្នុងឧបករណ៍) =================== */
 function PK(){return"prac"+S.g}
 function prog(){try{return JSON.parse(localStorage.getItem(PK())||"{}")}catch(e){return{}}}
-function setProg(l,v){var p=prog();p[l]=p[l]||{};p[l][v]=1;try{localStorage.setItem(PK(),JSON.stringify(p))}catch(e){}if(CL.me)clSend(l,v)}
+function setProg(l,v){var p=prog();p[l]=p[l]||{};p[l][v]=1;try{localStorage.setItem(PK(),JSON.stringify(p))}catch(e){}if(CL.code&&CL.me&&CL.cls)clSend(l,v)}
 function HS(x){return(CL.code?"c="+CL.code+"&":"")+x}   /* hash (រក្សាកូដថ្នាក់) */
 
 /* =================== តារាងហាត់របស់ថ្នាក់ (បើកតាមតំណ #c=កូដ) ===================
    pcls/{កូដ} = {o, cls, g, names:[{k,n}], open} (គ្រូបង្កើត) · prt/{កូដ}_{k} = {c,k,n,g,t:{"មេរៀន-កម្រិត":ms},u} (សិស្សសរសេរ · បន្ថែមបានតែប៉ុណ្ណោះ)
    ទាញ Firebase តែក្នុងរបៀបនេះ */
-var CL={code:"",cls:null,me:null,db:null,F:null,q:[]};
+var CL={code:"",cls:null,me:null,db:null,F:null,off:false,ens:null,why:"",rt:0};
 var FBC={apiKey:"AIzaSyAtfudfLGNHCFYUwGxLM8_lfSZ-jYWQ6J8",authDomain:"math-teacher-system-bt.firebaseapp.com",projectId:"math-teacher-system-bt",storageBucket:"math-teacher-system-bt.firebasestorage.app",messagingSenderId:"134725787928",appId:"1:134725787928:web:50343e4b7c7247833c3e6d"};
-function clInit(code){
-  CL.code=code;$("app").innerHTML="<p style='text-align:center;margin-top:40px'>កំពុងភ្ជាប់ថ្នាក់…</p>";
+/* ---------- 💾 ជំនួយ localStorage (សរសេរធំតាម LSG ដើម្បីកុំឱ្យពេញ) ---------- */
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{if(window.LSG&&LSG.set)LSG.set(localStorage,k,v);else localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function jget(k,d){try{var v=JSON.parse(lsGet(k)||"null");return v==null?d:v}catch(e){return d}}
+function to(p,ms){return Promise.race([p,new Promise(function(_,j){setTimeout(function(){j({code:"deadline-exceeded"})},ms)})])}
+var CODE_RE=/^[A-Za-z0-9_-]{4,40}$/,LAST="pracLast",QK="pracQ2",LAST_TTL=180*864e5;
+/* ---------- 🔗 ចងចាំថ្នាក់ដែលបានចូលចុងក្រោយ (រាល់ទ្វារចូល៖ ផ្ទាំងសិស្ស · QR · តំណបំប៉ន · App) ---------- */
+function lastGet(){var o=jget(LAST,null);return o&&CODE_RE.test(o.code||"")&&(!o.t||Date.now()-o.t<LAST_TTL)?o:null}
+function soloGet(){try{return sessionStorage.getItem("pracSolo")==="1"}catch(e){return false}}
+function soloSet(on){try{if(on)sessionStorage.setItem("pracSolo","1");else sessionStorage.removeItem("pracSolo")}catch(e){}}
+/* ---------- 📤 ជួរពានរង្វាន់រង់ចាំផ្ញើ (localStorage pracQ2) ----------
+   ធាតុនីមួយៗ = {id,c:កូដថ្នាក់,k:គន្លឹះសិស្ស,n,g,l,v,ts,rc?} · ចងជាមួយសិស្ស+ថ្នាក់ពេលទទួលបាន → ឧបករណ៍ជាមួយមិនលាយសិស្ស
+   លុបតាម id ដែលបានបញ្ជាក់ប៉ុណ្ណោះ (មិនកាត់តាមចំនួន) */
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function qOk(e){return!!(e&&typeof e==="object"&&typeof e.id==="string"&&e.id&&CODE_RE.test(e.c||"")&&typeof e.k==="string"&&e.k&&e.k.length<=64&&isFinite(e.l)&&isFinite(e.v)&&isFinite(e.ts))}
+function qRead(){var a=jget(QK,[]);return Array.isArray(a)?a.filter(qOk):[]}
+function qWrite(a){lsSet(QK,JSON.stringify(a))}
+function qAdd(e){var a=qRead();a.push(e);qWrite(a)}
+function qRemove(ids){var s={};ids.forEach(function(i){s[i]=1});qWrite(qRead().filter(function(e){return!s[e.id]}))}
+function qGroups(a){var m={},o=[];a.forEach(function(e){var k=e.c+"\u0000"+e.k,g=m[k];if(!g){g=m[k]={c:e.c,k:e.k,n:e.n,g:e.g,items:[]};o.push(g)}g.items.push(e);if(e.n)g.n=e.n;if(e.g)g.g=e.g});return o}
+/* t = {"មេរៀន-កម្រិត":ms} · rc = {"មេរៀន-កម្រិត":true} តែពេលធាតុទាំងអស់នៃគន្លឹះនោះជា «ស្ដារឡើងវិញ» */
+function qBuildT(items){var t={},all={},rc={},n=0;items.forEach(function(e){var k=e.l+"-"+e.v;if(!(k in t)||e.ts>t[k])t[k]=e.ts;if(all[k]==null)all[k]=true;if(!e.rc)all[k]=false});
+  Object.keys(all).forEach(function(k){if(all[k]){rc[k]=true;n++}});return{t:t,rc:n?rc:null}}
+function qEntry(l,v,rc){var e={id:newId(),c:CL.code,k:String(CL.me.k).slice(0,64),n:String(CL.me.n||"").slice(0,100),g:+(CL.cls&&CL.cls.g)||0,l:+l,v:+v,ts:Date.now()};if(rc)e.rc=true;return e}
+/* ជួរចាស់ pracQ_{កូដ} = [[l,v,ts]…] → ជួរថ្មី (ចងនឹងឈ្មោះដែលបានជ្រើសក្នុងកូដនោះ) · មិនស្គាល់សិស្ស → ទុកដដែល */
+function qMigrate(){
+  var keys=[],n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^pracQ_/.test(k))keys.push(k)}}catch(e){return 0}
+  keys.forEach(function(key){var code=key.slice(6),old=jget(key,[]),me=jget("pracMe_"+code,null),cc=jget("pracCls_"+code,null);
+    if(!Array.isArray(old)||!old.length){lsDel(key);return}
+    if(!CODE_RE.test(code)||!me||!me.k)return;
+    var a=qRead();old.forEach(function(x){if(!Array.isArray(x)||!isFinite(x[0])||!isFinite(x[1]))return;
+      a.push({id:newId(),c:code,k:String(me.k).slice(0,64),n:String(me.n||"").slice(0,100),g:cc&&+cc.g||0,l:+x[0],v:+x[1],ts:+x[2]||Date.now()});n++});
+    qWrite(a);lsDel(key)});
+  return n}
+/* ---------- 📟 ស្ថានភាពភ្ជាប់ + ការផ្ញើ (បង្ហាញជានិច្ចលើអេក្រង់) ---------- */
+function statusOf(s){
+  var cn=s.cls&&s.cls.cls?String(s.cls.cls):"";
+  if(!s.code)return{cls:"off",a:"⚪ មិនទាន់ភ្ជាប់ថ្នាក់",b:s.why||"ពានរង្វាន់រក្សាតែក្នុងឧបករណ៍នេះ · មិនផ្ញើទៅគ្រូ"};
+  if(!s.me)return{cls:"wait",a:"🟡 ថ្នាក់ "+cn,b:"មិនទាន់ជ្រើសឈ្មោះ"};
+  var a="🟢 បានភ្ជាប់ជាមួយ៖ "+s.me.n+(cn?" · ថ្នាក់ "+cn:"");
+  if(s.pending>0)return{cls:"wait",a:a,b:"⏳ កំពុងរង់ចាំបញ្ជូន ("+kn(s.pending)+")"+(s.off?" · គ្មានអ៊ីនធឺណិត":s.why?" · "+s.why:"")};
+  return{cls:"ok",a:a,b:s.off?"📴 គ្មានអ៊ីនធឺណិត · ពានរង្វាន់ថ្មីនឹងរង់ចាំបញ្ជូន":"✅ បានបញ្ជូនរួច"}}
+function pendingOf(code,k){var n=0;qRead().forEach(function(e){if(e.c===code&&e.k===k)n++});return n}
+var FL={busy:false,again:false};
+function clStatus(){
+  var el=$("clst");if(!el)return;
+  var s=statusOf({code:CL.code,cls:CL.cls,me:CL.me,pending:CL.me&&CL.code?pendingOf(CL.code,CL.me.k):0,off:CL.off,why:CL.why});
+  el.className="clst "+s.cls;
+  el.innerHTML="<b>"+esc(s.a)+"</b> <span>"+esc(s.b)+"</span>"+(CL.code?" <button type=button data-leave=1>"+T("🚪 ចាកចេញពីថ្នាក់","🚪 Leave class")+"</button>":"");
+}
+function clBar(){
+  var app=$("app");if(!app||$("clst")||!app.parentNode)return;
+  var st=document.createElement("style");st.textContent=".clst{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;padding:6px 10px;font-size:.82rem;line-height:1.5;border-bottom:2px solid #cbd5e1;background:#f1f5f9;color:#0f172a}.clst.ok{background:#dcfce7;border-color:#86efac}.clst.wait{background:#fef3c7;border-color:#fcd34d}.clst button{font:inherit;font-size:.78rem;border:1px solid #94a3b8;background:#fff;border-radius:999px;padding:1px 10px;cursor:pointer}";
+  document.head.appendChild(st);
+  var el=document.createElement("div");el.id="clst";el.setAttribute("role","status");el.className="clst off";app.parentNode.insertBefore(el,app);
+  el.addEventListener("click",function(e){if(e.target.closest("[data-leave]"))clLeave()});clStatus();
+}
+function clLeave(){
+  if(!confirm(T("ចាកចេញពីថ្នាក់នេះ? ពានរង្វាន់ដែលមិនទាន់ផ្ញើ នៅតែរង់ចាំក្នុងឧបករណ៍ ហើយនឹងផ្ញើនៅពេលភ្ជាប់ម្ដងទៀត។","Leave this class? Unsent trophies stay queued on this device and are sent when you join again.")))return;
+  lsDel(LAST);clearTimeout(CL.rt);CL.code="";CL.cls=null;CL.me=null;CL.off=false;CL.why="";soloSet(true);location.hash="";clStatus();route2();
+}
+/* ---------- 🔥 Firebase (ផ្ទុកតាមតម្រូវការ · តែម្ដង) ---------- */
+function clEnsure(){
+  if(CL.db)return Promise.resolve();
+  if(CL.ens)return CL.ens;
   var B="https://www.gstatic.com/firebasejs/10.8.0/";
-  return Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js")]).then(function(m){
-    var app=m[0].initializeApp(FBC,"prac");CL.F=m[1];CL.db=m[1].getFirestore(app);
-    return CL.F.getDoc(CL.F.doc(CL.db,"pcls",code));
-  }).then(function(d){
-    if(!d.exists())throw"nf";var c=d.data();if(!c.open)throw"closed";
-    CL.cls=c;if(GR[+c.g])S.g=+c.g;
-    try{var me=JSON.parse(localStorage.getItem("pracMe_"+code)||"null");if(me&&(c.names.some(function(x){return x.k===me.k})||(c.guest===true&&me.gu&&/^g_[0-9a-f]{12}$/.test(me.k))))CL.me=me}catch(e){}
-    try{CL.q=JSON.parse(localStorage.getItem("pracQ_"+code)||"[]")}catch(e){CL.q=[]}
-    if(!CL.me&&!/[#&]px=1/.test(location.hash))return pickMe();
-    clFlush();route2();
-  }).catch(function(e){
-    console.error(e);CL.code="";
-    $("app").innerHTML="<div class=hero><h1>⚠️ "+(e==="closed"?"តំណហ្វឹកហាត់របស់ថ្នាក់នេះត្រូវបានបិទ":e==="nf"?"រកមិនឃើញតំណហ្វឹកហាត់នេះ":"មិនអាចភ្ជាប់បានទេ")+"</h1><p>"+(e==="closed"||e==="nf"?"សូមសួរគ្រូរបស់អ្នក។":"សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកម្ដងទៀត។")+" អ្នកនៅតែអាចហាត់បាន (ពានរង្វាន់មិនផ្ញើទៅគ្រូទេ)។</p><div class=gtabs><button type=button data-a=solo>ហាត់ដោយមិនភ្ជាប់ថ្នាក់ ›</button></div></div>";
+  CL.ens=to(Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js")]),15000).then(function(m){var app=m[0].initializeApp(FBC,"prac");CL.F=m[1];CL.db=m[1].getFirestore(app)},function(e){CL.ens=null;throw e});
+  return CL.ens;
+}
+function clAdopt(code,c){
+  CL.cls=c;CL.off=false;CL.why="";if(GR[+c.g])S.g=+c.g;
+  lsSet("pracCls_"+code,JSON.stringify({cls:String(c.cls||""),g:+c.g||0,guest:c.guest===true}));
+  lsSet(LAST,JSON.stringify({code:code,g:+c.g||0,cls:String(c.cls||""),t:Date.now()}));
+  CL.me=null;var me=jget("pracMe_"+code,null);
+  if(me&&me.k&&((c.names||[]).some(function(x){return x.k===me.k})||(c.guest===true&&me.gu&&/^g_[0-9a-f]{12}$/.test(me.k))))CL.me=me;
+}
+/* បរាជ័យភ្ជាប់ → true = បន្តហាត់ (គ្មានអ៊ីនធឺណិតតែស្គាល់ថ្នាក់+ឈ្មោះ · ឬចូលស្វ័យប្រវត្តិមិនបាន → ហាត់ម្នាក់ឯង) · false = បង្ហាញទំព័រកំហុស */
+function clFail(code,auto,e){
+  console.error(e);var net=e!=="nf"&&e!=="closed";
+  if(net){var cc=jget("pracCls_"+code,null),me=jget("pracMe_"+code,null);
+    if(cc&&cc.cls&&me&&me.k){CL.cls={cls:cc.cls,g:+cc.g||0,guest:cc.guest===true,names:[],open:true};CL.me=me;CL.off=true;if(GR[+cc.g])S.g=+cc.g;clRetry();return true}}
+  if(e==="nf")lsDel(LAST);
+  var why=e==="closed"?"តំណថ្នាក់បានបិទ · ពានរង្វាន់នៅរក្សាក្នុងឧបករណ៍":e==="nf"?"រកមិនឃើញតំណថ្នាក់":"មិនអាចភ្ជាប់ថ្នាក់បាន";
+  if(auto){CL.code="";CL.cls=null;CL.me=null;CL.why=why;return true}
+  CL.code="";CL.why=why;return false;
+}
+function clInit(code,auto){
+  CL.code=code;CL.off=false;CL.why="";CL.cls=null;CL.me=null;clearTimeout(CL.rt);clStatus();
+  $("app").innerHTML="<p style='text-align:center;margin-top:40px'>កំពុងភ្ជាប់ថ្នាក់…</p>";
+  return clEnsure().then(function(){return to(CL.F.getDoc(CL.F.doc(CL.db,"pcls",code)),12000)}).then(function(d){
+    if(!d.exists())throw"nf";var c=d.data();if(!c.open)throw"closed";return c;
+  }).then(function(c){clAdopt(code,c);return true},function(e){return clFail(code,auto,e)}).then(function(ok){
+    clStatus();
+    if(ok===false){
+      var e=CL.why;$("app").innerHTML="<div class=hero><h1>⚠️ "+esc(e)+"</h1><p>"+(/បិទ|រកមិនឃើញ/.test(e)?"សូមសួរគ្រូរបស់អ្នក។":"សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកម្ដងទៀត។")+" អ្នកនៅតែអាចហាត់បាន (ពានរង្វាន់មិនផ្ញើទៅគ្រូទេ)។</p><div class=gtabs><button type=button data-a=solo>ហាត់ដោយមិនភ្ជាប់ថ្នាក់ ›</button></div></div>";return}
+    if(CL.code&&!CL.me&&!/[#&]px=1/.test(location.hash))return pickMe();
+    clFlush();route2();setTimeout(clOffer,400);
   });
+}
+/* គ្មានអ៊ីនធឺណិតពេលបើក → ហាត់បន្តតាមថ្នាក់ដែលចងចាំ · ព្យាយាមភ្ជាប់វិញរៀងរាល់ ៣០ វិនាទី និងពេលអ៊ីនធឺណិតត្រឡប់មកវិញ */
+function clRetry(){clearTimeout(CL.rt);CL.rt=setTimeout(clReconnect,30000)}
+function clReconnect(){
+  if(!CL.off||!CL.code)return;var code=CL.code;
+  clEnsure().then(function(){return to(CL.F.getDoc(CL.F.doc(CL.db,"pcls",code)),12000)}).then(function(d){
+    if(!d.exists())throw"nf";var c=d.data();if(!c.open)throw"closed";
+    var me=CL.me;clAdopt(code,c);if(me&&!CL.me&&c.guest!==true){CL.me=me}   /* ឈ្មោះចាស់នៅដដែលទោះបញ្ជីប្ដូរ */
+    clStatus();clFlush();
+  }).catch(function(e){if(e==="nf"||e==="closed"){CL.off=false;CL.why=e==="closed"?"តំណថ្នាក់បានបិទ":"រកមិនឃើញតំណថ្នាក់";clStatus()}else clRetry()});
 }
 function pickMe(){
   var c=CL.cls;
@@ -1214,19 +1306,44 @@ function pickMe(){
     "<input id=meQ class=meq placeholder='🔍 ស្វែងរកឈ្មោះ…' autocomplete=off><div class=mel>"+c.names.map(function(x){return"<button type=button data-me='"+esc(x.k)+"'>"+esc(x.n)+"</button>"}).join("")+"</div>"+(c.guest===true?"<div class=card style='margin:12px 0;padding:12px;border:2px solid #86efac'><b>🟢 🌐 សិស្សក្រៅប្រព័ន្ធ (Guest)</b><input id=gnm maxlength=50 placeholder='👤 ឈ្មោះពេញ (ចាំបាច់)' autocomplete=off style='width:100%;margin-top:6px'><input id=grf maxlength=20 placeholder='🏫 សាលា / លេខសម្គាល់ / ទូរស័ព្ទ (ជាជម្រើស)' autocomplete=off style='width:100%;margin-top:6px'><button type=button data-a=pgst style='margin-top:8px;background:#166534;color:#fff;width:100%'>✅ ចាប់ផ្តើមហាត់ជាភ្ញៀវ</button></div>":"")+(exOn()?"<p style='text-align:center'><button type=button data-a=pex style='background:#1e3a8a;color:#fff'>🏁 ប្រឡង ៦ កម្រិត (សិស្សក្រៅបញ្ជី ក៏បាន)</button></p>":"");
   $("meQ").oninput=function(){var q=this.value.trim().toLowerCase();[].forEach.call($("app").querySelectorAll("[data-me]"),function(b){b.hidden=q&&b.textContent.toLowerCase().indexOf(q)<0})};
 }
-function clSend(l,v){
-  CL.q.push([l,v,Date.now()]);try{localStorage.setItem("pracQ_"+CL.code,JSON.stringify(CL.q))}catch(e){}
-  clFlush();
+function attrSet(g,l,v,code,k){var a=jget("pracAttr",{});a[g+"|"+l+"|"+v]=code+"|"+k;lsSet("pracAttr",JSON.stringify(a))}
+function clSend(l,v){qAdd(qEntry(l,v));attrSet(S.g,l,v,CL.code,CL.me.k);clStatus();clFlush()}
+/* ផ្ញើពានរង្វាន់ដែលនៅសល់ (ទាំងអស់ក្នុងឧបករណ៍ · ចងតាមកូដ+សិស្សរៀងៗខ្លួន) · ១ ការសរសេរក្នុងមួយក្រុម · លុបតាម id ដែលបានបញ្ជាក់ប៉ុណ្ណោះ
+   ហៅជាន់គ្នា → រង់ចាំរហូតដល់ការផ្ញើបច្ចុប្បន្នចប់ រួចផ្ញើម្ដងទៀត (មិនលុបធាតុដែលមិនទាន់បញ្ជាក់) */
+function clSendGroup(g){
+  var c=jget("pracCls_"+g.c,null),gr=+g.g||(c&&+c.g)||(CL.code===g.c&&CL.cls?+CL.cls.g:0);if(!gr)return Promise.resolve();
+  var b=qBuildT(g.items),ids=g.items.map(function(e){return e.id}),F=CL.F;
+  function send(withRc){var d={c:g.c,k:g.k,n:g.n||"",g:gr,t:b.t,u:F.serverTimestamp()};if(withRc&&b.rc)d.rc=b.rc;return to(F.setDoc(F.doc(CL.db,"prt",g.c+"_"+g.k),d,{merge:true}),15000)}
+  return send(true).catch(function(e){if(b.rc&&e&&e.code==="permission-denied")return send(false);throw e}).then(function(){qRemove(ids);if(g.c===CL.code)CL.why=""},function(e){
+    console.warn("prt:",e);if(g.c===CL.code)CL.why=e&&e.code==="permission-denied"?"គ្រូបានបិទតំណ ឬគ្មានសិទ្ធិ":"";});
 }
-/* ផ្ញើពានរង្វាន់ដែលនៅសល់ (បើអ៊ីនធឺណិតដាច់ នឹងផ្ញើលើកក្រោយ) · ១ ការសរសេរ ក្នុងមួយដង */
 function clFlush(){
-  if(!CL.db||!CL.me||!CL.q.length)return;
-  var t={},q=CL.q.slice();q.forEach(function(x){t[x[0]+"-"+x[1]]=x[2]});
-  CL.F.setDoc(CL.F.doc(CL.db,"prt",CL.code+"_"+CL.me.k),{c:CL.code,k:CL.me.k,n:CL.me.n,g:+CL.cls.g,t:t,u:CL.F.serverTimestamp()},{merge:true}).then(function(){
-    CL.q=CL.q.slice(q.length);try{localStorage.setItem("pracQ_"+CL.code,JSON.stringify(CL.q))}catch(e){}
-  },function(e){console.warn("prt:",e)});
+  if(FL.busy){FL.again=true;return Promise.resolve()}
+  if(!qRead().length){clStatus();return Promise.resolve()}
+  FL.busy=true;clStatus();
+  return clEnsure().then(function(){return Promise.all(qGroups(qRead()).map(clSendGroup))}).catch(function(e){console.warn("prt:",e)}).then(function(){
+    FL.busy=false;clStatus();if(FL.again){FL.again=false;return clFlush()}});
 }
-window.addEventListener("online",function(){clFlush()});
+window.addEventListener("online",function(){if(CL.off)clReconnect();else clFlush()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&qRead().length)clFlush()});
+/* ---------- 🏆 ពានរង្វាន់ចាស់ក្នុងឧបករណ៍ (prac{ថ្នាក់}) មុនភ្ជាប់ថ្នាក់ → សុំបញ្ជាក់ឈ្មោះ មុនបញ្ជូន · ស្លាក rc (ស្ដារឡើងវិញ) ---------- */
+function recList(g){
+  var p=jget("prac"+g,{}),at=jget("pracAttr",{}),out=[];
+  Object.keys(p).forEach(function(l){var q=p[l];if(!q||typeof q!=="object")return;Object.keys(q).forEach(function(v){
+    if(q[v]&&GR[g]&&GR[g].G[l]&&GR[g].G[l][v]&&!at[g+"|"+l+"|"+v])out.push([+l,+v])})});
+  return out}
+function recSig(L){return L.map(function(x){return x[0]+"-"+x[1]}).sort().join(",")}
+function clOffer(){
+  if(!CL.code||!CL.me||!CL.cls||CL.off)return;
+  var g=+CL.cls.g;if(!GR[g])return;
+  var L=recList(g);if(!L.length)return;
+  var rk="pracRec_"+CL.code+"_"+CL.me.k,sig=recSig(L),ss=null;try{ss=sessionStorage.getItem(rk)}catch(e){}
+  if(ss===sig)return;   /* បានបដិសេធឈុតនេះរួចហើយក្នុងវគ្គនេះ · វគ្គថ្មី → សួរម្ដងទៀត (ចុចខុសមិនបាត់ជារៀងរហូត) */
+  var ok=confirm("🏆 ឧបករណ៍នេះមានពានរង្វាន់ "+kn(L.length)+" ដែលទទួលបានមុនពេលភ្ជាប់ថ្នាក់។\n\nតើពានរង្វាន់ទាំងនេះជារបស់ «"+CL.me.n+"» មែនទេ?\n\n• យល់ព្រម → បញ្ជូនទៅគ្រូ (ដាក់ស្លាក «ស្ដារឡើងវិញ»)\n• បោះបង់ → មិនបញ្ជូន (ជារបស់អ្នកផ្សេង)");
+  if(!ok){try{sessionStorage.setItem(rk,sig)}catch(e){}return}
+  L.forEach(function(x){qAdd(qEntry(x[0],x[1],true));attrSet(g,x[0],x[1],CL.code,CL.me.k)});
+  try{sessionStorage.removeItem(rk)}catch(e){}clStatus();clFlush();
+}
 /* 🏁 ប្រឡង ៦ កម្រិត (ថ្នាក់ទី ៩ · តាមតំណ #c= · គ្រូបើកក្នុង pcls.ex) · pexam.js ផ្ទុកតាមតម្រូវការ */
 function exLs(){var e=CL.cls&&CL.cls.ex,a=e&&Array.isArray(e.ls)&&e.ls.length?e.ls:(e&&+e.l>0?[e.l]:[]);return a.map(Number).filter(function(x){return x>0&&x%1===0}).slice(0,30)}
 function exOn(){var e=CL.cls&&CL.cls.ex;return !!(e&&e.on===true&&+e.g>=7&&+e.g<=12&&+e.g%1===0&&exLs().length&&!(typeof e.t==="number"&&Date.now()>=e.t))}
@@ -1376,7 +1493,7 @@ function bind(){
   var app=$("app");
   app.addEventListener("click",function(e){
     var b=e.target.closest("button");if(!b)return;
-    if(b.dataset.me!=null){var x=CL.cls.names.filter(function(n){return n.k===b.dataset.me})[0];if(!x)return;CL.me=x;try{localStorage.setItem("pracMe_"+CL.code,JSON.stringify(x))}catch(e){}clFlush();return home()}
+    if(b.dataset.me!=null){var x=CL.cls.names.filter(function(n){return n.k===b.dataset.me})[0];if(!x)return;CL.me=x;lsSet("pracMe_"+CL.code,JSON.stringify(x));clStatus();clFlush();home();setTimeout(clOffer,300);return}
     if(b.dataset.g){S.g=+b.dataset.g;try{localStorage.setItem("pracG",S.g);localStorage.setItem("pracG_"+(EN()?"en":"km"),S.g)}catch(x){}return home()}
     if(b.dataset.cur){var cu=b.dataset.cur,lg=0;try{lg=+localStorage.getItem("pracG_"+cu)||0}catch(x){}var gs=grades().filter(function(g){return!!GR[g].en===(cu==="en")});
       S.g=gs.indexOf(lg)>=0?lg:cu==="en"?(gs.indexOf(110)>=0?110:gs[0]):(gs.indexOf(12)>=0?12:gs[gs.length-1]);try{localStorage.setItem("pracG",S.g)}catch(x){}return home()}
@@ -1389,9 +1506,9 @@ function bind(){
       if(!gn){alert("សូមវាយឈ្មោះពេញរបស់អ្នក");return}
       var dv="";try{dv=localStorage.getItem("rmp_dev_id")||"";if(dv.length<16){var ar=new Uint8Array(16);crypto.getRandomValues(ar);dv=Array.from(ar,function(x){return x.toString(16).padStart(2,"0")}).join("");localStorage.setItem("rmp_dev_id",dv)}}catch(x){}
       if(dv.length<16){alert("កម្មវិធីរុករកមិនអនុញ្ញាតឱ្យរក្សាទុកទិន្នន័យ");return}
-      var gm={k:"g_"+dv.slice(0,12),n:gn+(gr?" ("+gr+")":"")+" [ភ្ញៀវ]",gu:1};CL.me=gm;try{localStorage.setItem("pracMe_"+CL.code,JSON.stringify(gm))}catch(x){}clFlush();return home()}
-    if(a==="chme"){if(confirm(T("ប្ដូរឈ្មោះ? (សូមជ្រើសតែឈ្មោះរបស់ខ្លួនឯងប៉ុណ្ណោះ)","Change name? (choose only your own name)"))){CL.me=null;try{localStorage.removeItem("pracMe_"+CL.code)}catch(e){}pickMe()}return}
-    if(a==="solo"){location.hash="";return route()}
+      var gm={k:"g_"+dv.slice(0,12),n:gn+(gr?" ("+gr+")":"")+" [ភ្ញៀវ]",gu:1};CL.me=gm;lsSet("pracMe_"+CL.code,JSON.stringify(gm));clStatus();clFlush();home();setTimeout(clOffer,300);return}
+    if(a==="chme"){if(CL.off||!CL.cls||!(CL.cls.names||[]).length){alert(T("ត្រូវការអ៊ីនធឺណិតដើម្បីប្ដូរឈ្មោះ","An internet connection is needed to change the name"));return}if(confirm(T("ប្ដូរឈ្មោះ? (សូមជ្រើសតែឈ្មោះរបស់ខ្លួនឯងប៉ុណ្ណោះ)","Change name? (choose only your own name)"))){CL.me=null;lsDel("pracMe_"+CL.code);clStatus();pickMe()}return}
+    if(a==="solo"){soloSet(true);location.hash="";clStatus();return route()}
     if(a==="pex")return pexGo(false);
     if(a==="ptall"){S.pt=null;return open(S.l,S.v)}
     if(a==="home")home();else if(a==="check")doCheck();else if(a==="new")open(S.l,S.v);else if(a==="qr")qr();
@@ -1409,7 +1526,10 @@ function bind(){
 }
 function route(){
   var c=/c=([A-Za-z0-9_-]{4,40})/.exec(location.hash);
-  if(c&&c[1]!==CL.code)return clInit(c[1]);
+  if(c&&c[1]!==CL.code){soloSet(false);return clInit(c[1],false)}
+  /* 🔗 គ្មាន #c= (ផ្ទាំងសិស្ស · QR · តំណបំប៉ន · App) → ចូលថ្នាក់ចុងក្រោយដែលចងចាំដោយស្វ័យប្រវត្តិ (លុះត្រាតែសិស្សបានជ្រើស «ហាត់ម្នាក់ឯង» / «ចាកចេញ») */
+  if(!c&&!CL.code&&!soloGet()){var L=lastGet(),hg=/[#&]g=(\d+)/.exec(location.hash);
+    if(L&&(!hg||+hg[1]===+L.g))return clInit(L.code,true)}
   route2();
 }
 function route2(){
@@ -1424,6 +1544,8 @@ function route2(){
   }else home();
 }
 window.PRACT={parse:parse,check:check,tex:tex,G:G,S:S,GR:GR,
+  /* 🏆 ជួរផ្ញើពានរង្វាន់ + ស្ថានភាព (tests/pracsync.js) */
+  TQ:{CL:CL,qRead:qRead,qAdd:qAdd,qRemove:qRemove,qGroups:qGroups,qBuildT:qBuildT,qEntry:qEntry,qMigrate:qMigrate,statusOf:statusOf,flush:clFlush,send:clSend,recList:recList,offer:clOffer,adopt:clAdopt,fail:clFail,lastGet:lastGet,setProg:setProg,route:route,init:clInit,leave:clLeave},
   /* 🏁 ជំនួយសម្រាប់ម៉ូដប្រឡង (pexam.js) · មិនប្តូរអាកប្បកិរិយាហាត់ធម្មតា */
   X:{esc:esc,mathSafe:mathSafe,kn:kn,T:T,N:N,EN:EN,lv:lv,lvls:lvls,lname:lname,LVO:LVO,math:math,open:open,home:home,
     kbFocus:function(i){lastInp=i;var k=$("kb");if(k)k.hidden=false},
@@ -1432,5 +1554,5 @@ window.PRACT={parse:parse,check:check,tex:tex,G:G,S:S,GR:GR,
       catch(e){el.textContent="⚠️ "+(EN()?"invalid":typeof e==="string"?e:"");el.classList.add("err")}}}};
 /* ជំនួយសម្រាប់ឯកសារថ្នាក់ផ្សេង (practice11.js …) */
 window.PX={LIM11:LIM11,Q:Q,A:A,ri:ri,nz:nz,pick:pick,fr:fr,sg:sg,co:co,poly:poly,polyT:polyT,cx:cx,cxf:cxf,cxT:cxT,cnk:cnk,sgp:sgp,v3:v3,gcd:gcd,G12:G,
-  reg:function(g,o){fill56(o.G);GR[g]=o},start:function(){kb();bind();route()}};
+  reg:function(g,o){fill56(o.G);GR[g]=o},start:function(){qMigrate();kb();bind();clBar();route();clFlush()}};
 })();

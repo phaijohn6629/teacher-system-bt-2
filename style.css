@@ -2208,3 +2208,6 @@ body.vnomath [data-go=p15],body.vnomath [data-go=p20],body.vnomath [data-go=p21]
 body.vnomath [data-mts-slides],body.vnomath .sn-lab,body.vnomath .am-lab,body.vnomath .qa[href*=geometry],body.nomath .prime-logo{display:none!important}
 body.nomath .brand-logo{display:block!important}
 #sjView{max-width:190px}
+/* 🏆 តារាងហាត់ថ្នាក់៖ ស្លាក «ស្ដារឡើងវិញ» ↺ + ផ្នែកកំណត់ត្រាមិនទាន់ផ្គូផ្គង */
+.pc-rc{color:#92400e;background:#fef3c7;border-radius:999px;padding:0 5px;font-size:.7rem;letter-spacing:0;margin-left:2px}
+.pc-loose{margin-top:12px;border:2px solid #fbbf24}.pc-loose code{font-size:.8rem}

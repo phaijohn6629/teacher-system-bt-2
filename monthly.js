@@ -925,26 +925,40 @@ function practiceRows(c,data,lessons,levels){
   if(STID.dups(c).length)return{error:"មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ — សូមកែ ID ជាមុន៖\n"+STID.dupText(c)};
   if(!lessons.length||!levels.length)return{error:"សូមជ្រើសមេរៀន និងកម្រិត"};
   var g=STID.grade(c.n),docs=data.docs||[],used=[],full=lessons.length*levels.length,rows=[["ID","Name","score","full"]];
-  var cur=c.st.map(function(s,i){return STID.sid(s,i)}),listed={},none=[],zero=[],fresh=[],bad=[],wrongG=0;
+  var cur=c.st.map(function(s,i){return STID.sid(s,i)}),listed={},none=[],zero=[],fresh=[],bad=[],wrongG=0,legacy=[],rcSt=[],badN={};
   (data.links||[]).forEach(function(l){(l.names||[]).forEach(function(e){listed[e.k]=1})});
+  /* គន្លឹះទាំងអស់របស់សិស្សម្នាក់ៗ (បច្ចុប្បន្ន + ចាស់ពី s.pk) · ឈ្មោះ (បច្ចុប្បន្ន + ចាស់ពី s.pn) */
+  var skeys=c.st.map(function(s,i){var ks=[cur[i]];oldKeys(c,s).forEach(function(k){if(k.indexOf("i:")!==0)return;var q=STID.sid({id:k.slice(2)},i);if(cur.indexOf(q)<0&&ks.indexOf(q)<0)ks.push(q)});return ks});
+  var snames=c.st.map(function(s,i){return[s.n||("សិស្ស "+(i+1))].concat(s.pn||[]).map(nk)}),byKey={},byName={};
+  skeys.forEach(function(ks,i){ks.forEach(function(k){(byKey[k]=byKey[k]||[]).push(i)})});
+  snames.forEach(function(ns,i){ns.forEach(function(n){if(!n)return;var a=byName[n]=byName[n]||[];if(a.indexOf(i)<0)a.push(i)})});
+  /* ម្ចាស់នៃកំណត់ត្រានីមួយៗ៖ គន្លឹះ + ឈ្មោះត្រូវគ្នា → ធម្មតា · បើមិនដូច្នោះ (គន្លឹះចាស់ n១ n២… ឬ ID ប្ដូរ) → ឈ្មោះតែមួយគត់ក្នុងថ្នាក់ · ភ្ញៀវ/ឈ្មោះជាន់គ្នា → មិនយក */
+  var owner=docs.map(function(d,j){
+    var ks=byKey[d.k]||[],nm=nk(d.n);
+    if(ks.length===1&&snames[ks[0]].indexOf(nm)>=0)return{i:ks[0],how:"key"};
+    if(!/^g_/.test(d.k)){var nn=byName[nm]||[];if(nm&&nn.length===1){return{i:nn[0],how:"name"}}}
+    if(ks.length===1){bad.push({j:j,t:"«"+(c.st[ks[0]].n||"")+"» ៖ លេខសម្គាល់ "+d.k+" ក្នុងទិន្នន័យហ្វឹកហាត់ជាឈ្មោះ «"+d.n+"» — មិនយក"});used[j]="bad";badN[ks[0]]=(badN[ks[0]]||0)+1}
+    return null});
   c.st.forEach(function(s,i){
-    var keys=[cur[i]];
-    oldKeys(c,s).forEach(function(k){if(k.indexOf("i:")!==0)return;var q=STID.sid({id:k.slice(2)},i);if(cur.indexOf(q)<0&&keys.indexOf(q)<0)keys.push(q)});
-    var nm=s.n||("សិស្ស "+(i+1)),names=[nm].concat(s.pn||[]).map(nk),got={},seen=0,okDoc=0;
+    var nm=s.n||("សិស្ស "+(i+1)),got={},rcq={},seen=badN[i]||0,okDoc=0,lg=0;
     docs.forEach(function(d,j){
-      if(keys.indexOf(d.k)<0)return;
-      if(names.indexOf(nk(d.n))<0){seen++;used[j]=used[j]||"bad";bad.push({j:j,t:"«"+nm+"» ៖ លេខសម្គាល់ "+d.k+" ក្នុងទិន្នន័យហ្វឹកហាត់ជាឈ្មោះ «"+d.n+"» — មិនយក"});return}
+      var o=owner[j];if(!o||o.i!==i)return;
       used[j]="ok";seen++;
       if(+d.g!==g){wrongG++;return}
-      okDoc++;lessons.forEach(function(l){levels.forEach(function(v){var q=l+"-"+v;if(d.t&&d.t[q])got[q]=1})});
+      okDoc++;if(o.how==="name")lg++;
+      lessons.forEach(function(l){levels.forEach(function(v){var q=l+"-"+v;if(d.t&&d.t[q]){got[q]=1;if(d.rc&&d.rc[q]===true)rcq[q]=(rcq[q]==null||rcq[q])?true:false;else rcq[q]=false}})});
     });
-    if(!keys.some(function(k){return listed[k]}))fresh.push(nm);
-    var n=Object.keys(got).length;
+    if(!skeys[i].some(function(k){return listed[k]}))fresh.push(nm);
+    if(lg)legacy.push(nm);
+    var n=Object.keys(got).length,rn=Object.keys(rcq).filter(function(q){return rcq[q]&&got[q]}).length;
+    if(rn)rcSt.push(nm+" ("+kn(rn)+")");
     if(n)rows.push([String(s.id||""),s.n||"",n,full]);else if(okDoc)zero.push(nm);else if(!seen)none.push(nm);
   });
   var notes=bad.filter(function(b){return used[b.j]!=="ok"}).map(function(b){return b.t}),gone=[],guest=0;
   docs.forEach(function(d,j){if(used[j])return;if(/^g_/.test(d.k))guest++;else gone.push(d.n||d.k)});
   if(wrongG)notes.push("ទិន្នន័យហ្វឹកហាត់ "+kn(wrongG)+" ជាកម្រិតថ្នាក់ផ្សេងពីថ្នាក់ទី"+kn(g)+" — មិនយក");
+  if(legacy.length)notes.push("ផ្គូផ្គងតាមឈ្មោះ (គន្លឹះចាស់ n១ n២… ឬ ID ប្ដូរ) ("+kn(legacy.length)+")៖ "+legacy.join(" · "));
+  if(rcSt.length)notes.push("ក្នុងនោះមានពានរង្វាន់ «ស្ដារឡើងវិញ» ពីឧបករណ៍ចាស់ (សិស្សបញ្ជាក់ឈ្មោះខ្លួនឯង · មិនទាន់ផ្ទៀងផ្ទាត់) ("+kn(rcSt.length)+" នាក់)៖ "+rcSt.join(" · ")+" — នៅតែរាប់ក្នុងពិន្ទុ");
   if(fresh.length)notes.push("មិនមានក្នុងបញ្ជីឈ្មោះរបស់តំណ ("+kn(fresh.length)+")៖ "+fresh.join(" · ")+" — ចុច «🔄 ធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ» នៅ «📝 តេស្ត → 🏆 តារាងហាត់ថ្នាក់»");
   if(none.length)notes.push("មិនទាន់ប្រើតំណ ("+kn(none.length)+") · មិនសរសេរ ០៖ "+none.join(" · "));
   if(zero.length)notes.push("គ្មានពានរង្វាន់ក្នុងមេរៀន/កម្រិតដែលជ្រើស ("+kn(zero.length)+") · ពិន្ទុដែលមាននៅដដែល៖ "+zero.join(" · "));

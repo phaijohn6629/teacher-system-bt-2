@@ -1059,41 +1059,64 @@ window.renderQuiz=renderQuiz;
 window.QUIZVIEW=function(){return QV};
 /* ===================== 🏆 តារាងហាត់ថ្នាក់ (practice.html#c=កូដ) =====================
    pcls/{កូដ} = {o, cls, g, names:[{k,n}], open, cr} · prt/{កូដ}_{k} = ពានរង្វាន់របស់សិស្ស {t:{"មេរៀន-កម្រិត":ms}} */
-var PC={list:null,ci:0,rows:{},certs:{},busy:false};
+var PC={list:null,ci:0,rows:{},rerr:{},at:0,certs:{},busy:false};
 function pcKey(s,i){return STID.sid(s,i)}
 function pcDup(c){if(!c||!STID.dups(c).length)return false;alert("មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return true}
 function pcNames(c){return c.st.map(function(s,i){return{k:pcKey(s,i),n:s.n||("សិស្ស "+(i+1))}})}
 function pcUrl(code){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"practice.html#c="+code}
-function pcLoad(){return qGet("pcls",["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.list=a},function(e){console.error("pcls:",e);PC.list=[];PC.err=e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ (សូម Admin Publish firestore.rules កំណែថ្មី · មាន pcls/prt)":"មិនអាចផ្ទុកបានទេ"})}
-function pcRows(code){return qGet("prt",["c","==",code]).then(function(sn){var o={};sn.forEach(function(d){var v=d.data();o[v.k]=v});PC.rows[code]=o},function(e){console.error("prt:",e);PC.rows[code]={}})}
+function pcMsg(e,what){return e&&e.code==="permission-denied"?"គ្មានសិទ្ធិអាន"+what+" (សូម Admin Publish firestore.rules កំណែថ្មី · មាន pcls/prt)":e&&e.code==="deadline-exceeded"?"ការតភ្ជាប់យឺតពេក":"មិនអាចផ្ទុក"+what+"បានទេ · សូមពិនិត្យអ៊ីនធឺណិត"}
+function pcLoad(){return qGet("pcls",["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.list=a;PC.err="";PC.at=Date.now()},function(e){console.error("pcls:",e);PC.list=[];PC.err=pcMsg(e,"តំណហ្វឹកហាត់")})}
+function pcRows(code){return qGet("prt",["c","==",code]).then(function(sn){var o={};sn.forEach(function(d){var v=d.data();o[v.k]=v});PC.rows[code]=o;delete PC.rerr[code]},function(e){console.error("prt:",e);PC.rows[code]={};PC.rerr[code]=pcMsg(e,"កំណត់ត្រាពានរង្វាន់")})}
+/* តំណទាំងអស់របស់ថ្នាក់ (បើកមុន · ថ្មីមុន) · [0] = តំណចម្បងសម្រាប់ប៊ូតុងគ្រប់គ្រង · កំណត់ត្រាបូករួមពីគ្រប់តំណ */
+function pcLinks(c){return(PC.list||[]).filter(function(x){return c&&x.cls===c.n}).sort(function(a,b){return(b.open?1:0)-(a.open?1:0)||String(b.cr||"").localeCompare(String(a.cr||""))})}
+function pcMain(c){return pcLinks(c)[0]}
+/* បើកផ្ទាំងនេះ → អានថ្មីម្ដងទៀត បើទិន្នន័យចាស់ជាង ១ នាទី ឬមានកំហុសពីមុន */
+function pcFresh(){if(!PC.list||PC.err||Object.keys(PC.rerr).length||Date.now()-PC.at>60000){PC.list=null;PC.rows={};PC.rerr={};PC.err=""}}
+/* ជួរសិស្ស៖ ឈ្មោះពីគ្រប់តំណ (តំណចម្បងមុន) · កំណត់ត្រាបូករួម · «មិនទាន់ផ្គូផ្គង» = គន្លឹះមិនស្គាល់ (n1 n2… ចាស់ ឬ ID ប្ដូរ) */
+function pcCombine(links){
+  var names=[],seen={},docs=[];
+  links.forEach(function(l){(l.names||[]).forEach(function(x){if(x&&!seen[x.k]){seen[x.k]=1;names.push(x)}});var r=PC.rows[l.id]||{};Object.keys(r).forEach(function(k){docs.push(r[k])})});
+  return{names:names,sp:STID.pracSplit(names,docs)}}
 function renderPrac(){
   if(!PC.list){$("qzBody").innerHTML="<p class=note>កំពុងផ្ទុក…</p>";pcLoad().then(renderPrac);return}
   var cl=myClasses(who.id);if(PC.ci>=cl.length)PC.ci=0;var c=cl[PC.ci],g=c?XC.gc(c):0;
   var h="<div class=bar><label>ថ្នាក់៖</label><select id=pcC>"+(cl.length?cl.map(function(x,i){return"<option value="+i+(i===PC.ci?" selected":"")+">"+esc(x.n)+XC.tag(x)+" ("+kn(x.st.length)+" នាក់)</option>"}).join(""):"<option>— មិនទាន់មានថ្នាក់ —</option>")+"</select>"+
     "<a href='practice.html' target=_blank rel=noopener class=qz-prac style='margin-left:0'>🧮 បើកទំព័រហ្វឹកហាត់បន្ថែម</a></div>"+
-    (PC.err?"<p class=cxwarn>⚠️ "+esc(PC.err)+"</p>":"")+
+    (PC.err?"<p class=cxwarn role=alert>⚠️ "+esc(PC.err)+" <button type=button data-qa=pcreload>🔄 ព្យាយាមម្ដងទៀត</button></p>":"")+
     "<p class=note style='margin:0 0 10px'>សិស្សបើកតំណ/QR របស់ថ្នាក់ → ជ្រើសឈ្មោះខ្លួន (ម្ដង) → ហាត់។ ពេលឆ្លើយត្រូវទាំងកម្រិត ពានរង្វាន់ 🏆 ចូលតារាងខាងក្រោម។</p>";
   if(!c){$("qzBody").innerHTML=h;return}
-  var p=PC.list.filter(function(x){return x.cls===c.n})[0];
-  if(!p){$("qzBody").innerHTML=h+"<div class=card style='text-align:center;padding:24px'><p>ថ្នាក់ <b>"+esc(c.n)+"</b> មិនទាន់មានតំណហ្វឹកហាត់ទេ។</p><button type=button class=primary data-qa=pcnew"+(PC.busy?" disabled":"")+">＋ បង្កើតតំណហ្វឹកហាត់សម្រាប់ថ្នាក់នេះ</button></div>";return}
-  var u=pcUrl(p.id),rows=PC.rows[p.id];
+  var LK=pcLinks(c),p=LK[0];
+  if(!p){$("qzBody").innerHTML=h+"<div class=card style='text-align:center;padding:24px'><p>ថ្នាក់ <b>"+esc(c.n)+"</b> មិនទាន់មានតំណហ្វឹកហាត់ទេ។</p><button type=button class=primary data-qa=pcnew"+(PC.busy||PC.err?" disabled":"")+">＋ បង្កើតតំណហ្វឹកហាត់សម្រាប់ថ្នាក់នេះ</button></div>";return}
+  var u=pcUrl(p.id);
   h+="<div class='card pc-link'><div class=pc-lr><b>🔗 តំណហ្វឹកហាត់ថ្នាក់ "+esc(c.n)+"</b> <span class='pc-st"+(p.open?" on":"")+"'>"+(p.open?"✅ កំពុងបើក":"⏸️ បានបិទ")+"</span></div>"+
     "<input readonly value='"+esc(u)+"' onclick='this.select()'>"+
     "<div class=bar style='margin:6px 0 0'><button type=button data-qa=pccp>📋 ចម្លងតំណ</button><button type=button data-qa=pcqr>📱 QR</button><button type=button data-qa=pcnm title='ប្រើបញ្ជីឈ្មោះសិស្សបច្ចុប្បន្នរបស់ថ្នាក់'>🔄 ធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+kn(p.names.length)+")</button><button type=button data-qa=pctg>"+(p.open?"⏸️ បិទតំណ":"▶️ បើកតំណវិញ")+"</button><button type=button data-qa=pcgu title='អនុញ្ញាតឱ្យសិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងដើម្បីហាត់'>"+(p.guest?"🌐 Guest៖ បើក ✅":"🌐 Guest៖ បិទ")+"</button></div></div>";
   h+=pcExHtml(p,g);
-  if(!rows){$("qzBody").innerHTML=h+"<p class=note>កំពុងផ្ទុកតារាង…</p>";pcRows(p.id).then(renderPrac);return}
+  var miss=LK.filter(function(l){return!PC.rows[l.id]});
+  if(miss.length){$("qzBody").innerHTML=h+"<p class=note>កំពុងផ្ទុកតារាង…</p>";Promise.all(miss.map(function(l){return pcRows(l.id)})).then(function(){PC.at=Date.now()}).then(renderPrac);return}
+  var CB=pcCombine(LK),sp=CB.sp,NM=CB.names;
   var C=window.CUR&&window.CUR[g],L=C?Object.keys(C.LS).sort(function(a,b){return a-b}):[],done=0;
-  var cnt=function(r,l){var n=0;if(r&&r.t)[1,2,3,4,5,6].forEach(function(v){if(r.t[l+"-"+v])n++});return n};   /* កម្រិត ១–៥ + PISA */
-  var body=p.names.map(function(x,i){
-    var r=rows[x.k],tot=0,last=0;if(r&&r.t)Object.keys(r.t).forEach(function(k){tot++;if(r.t[k]>last)last=r.t[k]});if(tot)done++;
-    return"<tr><td>"+kn(i+1)+"</td><td class=nm>"+esc(x.n)+"</td>"+L.map(function(l){var n=cnt(r,l);return"<td class='pc-c n"+n+"' title='"+esc(lsName(g,l))+"'>"+(n?(n>3?"🏆×"+kn(n):"🏆".repeat(n)):"")+"</td>"}).join("")+
-      "<td class=pc-t><b>"+kn(tot)+"</b></td><td class=pc-d>"+(last?kn(new Date(last).toLocaleDateString("en-GB")):"—")+"</td></tr>";
-  }).join("");
-  Object.keys(rows).filter(function(k){return/^g_/.test(k)}).forEach(function(k,j){var r=rows[k],tot=0,last=0;if(r&&r.t)Object.keys(r.t).forEach(function(q){tot++;if(r.t[q]>last)last=r.t[q]});
-    body+="<tr><td>🌐</td><td class=nm>"+esc(r.n||k)+"</td>"+L.map(function(l){var n=cnt(r,l);return"<td class='pc-c n"+n+"'>"+(n?(n>3?"🏆×"+kn(n):"🏆".repeat(n)):"")+"</td>"}).join("")+"<td class=pc-t><b>"+kn(tot)+"</b></td><td class=pc-d>"+(last?kn(new Date(last).toLocaleDateString("en-GB")):"—")+"</td></tr>"});
-  h+="<div class=bar><b>🏆 កំណត់ត្រាហ្វឹកហាត់</b><span class=note style='margin:0'>សិស្សបានហ្វឹកហាត់ "+kn(done)+" / "+kn(p.names.length)+" នាក់</span><button type=button data-qa=pcrf>🔄 ផ្ទុកឡើងវិញ</button></div>"+
+  var cnt=function(r,l){var n=0,x=0;if(r&&r.t)[1,2,3,4,5,6].forEach(function(v){var q=l+"-"+v;if(r.t[q]){n++;if(r.rc&&r.rc[q])x++}});return[n,x]};   /* កម្រិត ១–៥ + PISA · x = ស្ដារឡើងវិញ */
+  var tot=function(r){var n=0,x=0,last=0;if(r&&r.t)Object.keys(r.t).forEach(function(q){n++;if(r.rc&&r.rc[q])x++;if(r.t[q]>last)last=r.t[q]});return{n:n,x:x,last:last}};
+  var dt=function(m){return m?kn(new Date(m).toLocaleDateString("en-GB")):"—"};
+  var rcB=function(x){return x?" <small class=pc-rc title='ពានរង្វាន់ស្ដារឡើងវិញពីឧបករណ៍ចាស់ · សិស្សបានបញ្ជាក់ឈ្មោះខ្លួនឯង · មិនទាន់ផ្ទៀងផ្ទាត់ដោយគ្រូ'>↺"+kn(x)+"</small>":""};
+  var cells=function(r){return L.map(function(l){var c2=cnt(r,l),n=c2[0];return"<td class='pc-c n"+n+"' title='"+esc(lsName(g,l))+"'>"+(n?(n>3?"🏆×"+kn(n):"🏆".repeat(n))+(c2[1]?"<small class=pc-rc>↺</small>":""):"")+"</td>"}).join("")};
+  var body=NM.map(function(x,i){
+    var r=STID.pracMerge(sp.rows[x.k]),t=tot(r);if(t.n)done++;
+    return"<tr><td>"+kn(i+1)+"</td><td class=nm>"+esc(x.n)+rcB(t.x)+"</td>"+cells(r)+"<td class=pc-t><b>"+kn(t.n)+"</b></td><td class=pc-d>"+dt(t.last)+"</td></tr>"}).join("");
+  var gk={};sp.guests.forEach(function(d){(gk[d.k]=gk[d.k]||[]).push(d)});
+  Object.keys(gk).forEach(function(k){var r=STID.pracMerge(gk[k]),t=tot(r);
+    body+="<tr><td>🌐</td><td class=nm>"+esc(r.n||k)+rcB(t.x)+"</td>"+cells(r)+"<td class=pc-t><b>"+kn(t.n)+"</b></td><td class=pc-d>"+dt(t.last)+"</td></tr>"});
+  var ek=Object.keys(PC.rerr).filter(function(k){return LK.some(function(l){return l.id===k})});
+  h+=(ek.length?"<p class=cxwarn role=alert>⚠️ "+esc(PC.rerr[ek[0]])+(ek.length>1?" (+"+kn(ek.length-1)+" តំណ)":"")+" — តារាងខាងក្រោមអាចមិនពេញលេញ។ <button type=button data-qa=pcrf>🔄 ព្យាយាមម្ដងទៀត</button></p>":"")+
+    "<div class=bar><b>🏆 កំណត់ត្រាហ្វឹកហាត់</b><span class=note style='margin:0'>សិស្សបានហ្វឹកហាត់ "+kn(done)+" / "+kn(NM.length)+" នាក់"+(LK.length>1?" · បូករួមពី "+kn(LK.length)+" តំណរបស់ថ្នាក់នេះ":"")+"</span><button type=button data-qa=pcrf>🔄 ផ្ទុកឡើងវិញ</button></div>"+
     "<div class=wrap><table class=pc-tb><thead><tr><th>ល.រ</th><th>ឈ្មោះ</th>"+L.map(function(l){return"<th title='"+esc(lsName(g,l))+"'>"+esc(lsName(g,l).replace(/^ជំពូកទី\S+ · /,"").replace(/^មេរៀនទី\S+ /,"").slice(0,14))+"</th>"}).join("")+"<th>សរុប</th><th>ចុងក្រោយ</th></tr></thead><tbody>"+body+"</tbody></table></div>"+
-    "<p class=note>🏆 មួយ = កម្រិតមួយដែលឆ្លើយត្រូវទាំងអស់ (អតិបរមា ៥ ក្នុងមួយមេរៀន · ៦ បើមានកម្រិត 🌐 PISA)។ ដាក់ម៉ៅស៍លើក្បាលជួរ ដើម្បីមើលឈ្មោះមេរៀនពេញ។</p>";
+    "<p class=note>🏆 មួយ = កម្រិតមួយដែលឆ្លើយត្រូវទាំងអស់ (អតិបរមា ៥ ក្នុងមួយមេរៀន · ៦ បើមានកម្រិត 🌐 PISA)។ ដាក់ម៉ៅស៍លើក្បាលជួរ ដើម្បីមើលឈ្មោះមេរៀនពេញ។ <b>↺</b> = ពានរង្វាន់ស្ដារឡើងវិញពីឧបករណ៍ចាស់ (សិស្សបញ្ជាក់ឈ្មោះខ្លួនឯង · មិនទាន់ផ្ទៀងផ្ទាត់)។</p>";
+  if(sp.loose.length){
+    h+="<div class='card pc-loose'><b>⚠️ កំណត់ត្រាមិនទាន់ផ្គូផ្គង / ចាស់ ("+kn(sp.loose.length)+")</b><p class=note style='margin:4px 0 8px'>ពានរង្វាន់ដែលរក្សាក្រោមគន្លឹះចាស់ (n១ n២ …) ឬ ID ដែលបានប្ដូរ ហើយមិនមានក្នុងបញ្ជីឈ្មោះរបស់តំណ — <b>មិនបាត់ទេ</b>។ ពេលនាំចូលពិន្ទុប្រចាំខែ ប្រព័ន្ធផ្គូផ្គងតាមឈ្មោះ (ត្រូវតែមានតែមួយក្នុងថ្នាក់)។ ចុច «🔄 ធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ» ដើម្បីបញ្ចូលសិស្សថ្មី។</p>"+
+      "<div class=wrap><table class=pc-tb><thead><tr><th>ឈ្មោះក្នុងកំណត់ត្រា</th><th>គន្លឹះ</th><th>ពានរង្វាន់</th><th>ចុងក្រោយ</th><th>សំណូមពរ</th></tr></thead><tbody>"+
+      sp.loose.map(function(o){var r=STID.pracMerge([o.d]),t=tot(r);return"<tr><td class=nm>"+esc(o.d.n||o.d.k)+rcB(t.x)+"</td><td><code>"+esc(o.d.k)+"</code></td><td class=pc-t><b>"+kn(t.n)+"</b></td><td class=pc-d>"+dt(t.last)+"</td><td>"+(o.hint?"ប្រហែលជា៖ <b>"+esc(o.hint.n)+"</b>":"—")+"</td></tr>"}).join("")+"</tbody></table></div></div>";
+  }
   setBody(h);
 }
 /* 🏁 ប្រឡង ៦ កម្រិត (ថ្នាក់ទី ៩ · practice.html#c=កូដ) · pcls.ex = {on,g,l,t,p,ext:[{k,n,h}]} · ប្រើ updateDoc (dotted path) មិនប៉ះវាល pcls ផ្សេង
@@ -1160,7 +1183,7 @@ function pcCertHtml(p,g){
       "<td style='white-space:nowrap'><button type=button data-qa=pcc1 data-pxd="+i+" title='មើល / បោះពុម្ព'>🖨️</button> <button type=button data-qa=pccd data-pxd="+i+" title='លុប (សិស្សអាចផ្ញើថ្មីបាន)'>🗑️</button></td></tr>"}).join("")+"</tbody></table></div>";
 }
 function pcCertAct(a,i){
-  var c=myClasses(who.id)[PC.ci],p=c&&PC.list.filter(function(x){return x.cls===c.n})[0];if(!p)return;
+  var c=myClasses(who.id)[PC.ci],p=c&&pcMain(c);if(!p)return;
   if(a==="pccr"){delete PC.certs[p.id];renderPrac();return}
   var L=PC.certs[p.id];if(!L||L.err)return;
   if(a==="pccd"){var x=L[i];if(!x||!confirm("លុបវិញ្ញាបនបត្ររបស់ «"+pcCertName(p,x).n+"»?"))return;
@@ -1183,7 +1206,7 @@ function pcExSave(p,patch,msg){
   return FB.updateDoc(FB.doc(db,"pcls",p.id),u).then(function(){p.ex=Object.assign({},pcExOf(p),patch);renderPrac();if(msg)notify(msg)},function(e){alert(e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ":"មិនអាចរក្សាទុកបានទេ")});
 }
 function pcExDel(i){
-  var cl=myClasses(who.id),c=cl[PC.ci],p=c&&PC.list.filter(function(x){return x.cls===c.n})[0];if(!p)return;
+  var cl=myClasses(who.id),c=cl[PC.ci],p=c&&pcMain(c);if(!p)return;
   var ext=(pcExOf(p).ext||[]).slice(),x=ext[i];if(!x||!confirm("លុបសិស្សក្រៅបញ្ជី «"+x.n+"» ("+x.k+")?"))return;
   ext.splice(i,1);pcExSave(p,{ext:ext},"បានលុប");
 }
@@ -1218,7 +1241,8 @@ function pcExAct(a,p){
   }
 }
 function pcAct(a){
-  var cl=myClasses(who.id),c=cl[PC.ci];if(!c)return;var p=PC.list.filter(function(x){return x.cls===c.n})[0];
+  var cl=myClasses(who.id),c=cl[PC.ci];if(!c)return;var p=pcMain(c);
+  if(a==="pcreload"){PC.list=null;PC.rows={};PC.rerr={};PC.err="";renderPrac();return}
   if(a==="pcnew"){
     if(pcDup(c))return;
     var code=uid().slice(-10),doc={o:who.id,cls:c.n,g:XC.gc(c)||0,ext:!!c.isExternal,names:pcNames(c),open:true,cr:new Date().toISOString()};PC.busy=true;renderPrac();
@@ -1229,7 +1253,7 @@ function pcAct(a){
   if(/^pcx/.test(a)){pcExAct(a,p);return}
   if(a==="pccp"){var u=pcUrl(p.id);try{navigator.clipboard.writeText(u)}catch(x){}notify("បានចម្លងតំណ");return}
   if(a==="pcqr"){showLinkUrl(pcUrl(p.id),"🧮 តំណហ្វឹកហាត់ថ្នាក់ "+c.n);return}
-  if(a==="pcrf"){delete PC.rows[p.id];renderPrac();return}
+  if(a==="pcrf"){pcLinks(c).forEach(function(l){delete PC.rows[l.id];delete PC.rerr[l.id]});renderPrac();return}
   if(a==="pcgu"){var gv=!p.guest;FB.updateDoc(FB.doc(db,"pcls",p.id),{guest:gv}).then(function(){p.guest=gv;renderPrac();notify(gv?"បានបើក Guest Mode · សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងបាន":"បានបិទ Guest Mode")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
   if(a==="pcnm"){if(pcDup(c))return;var nm=pcNames(c);FB.updateDoc(FB.doc(db,"pcls",p.id),{names:nm}).then(function(){p.names=nm;renderPrac();notify("បានធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+nm.length+" នាក់)")},function(){alert("មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ")});return}
   if(a==="pctg"){var o=!p.open;FB.updateDoc(FB.doc(db,"pcls",p.id),{open:o}).then(function(){p.open=o;renderPrac();notify(o?"បានបើកតំណ":"បានបិទតំណ · សិស្សមិនអាចផ្ញើពានរង្វាន់បានទេ")},function(){alert("មិនអាចប្ដូរបានទេ")})}
@@ -1329,7 +1353,7 @@ $("qzBody").addEventListener("change",function(e){if(e.target.id==="pcC"){PC.ci=
 $("qzBody").addEventListener("toggle",function(e){if(e.target.id==="pxD"&&PC.xd)PC.xd.open=e.target.open},true);
 $("qzSeg").onclick=function(e){
   if(e.target.closest("#qzDrive"))return driveClick();
-  var b=e.target.closest("[data-qv]");if(!b)return;if(QV==="exam"&&b.dataset.qv!=="exam"&&window.EXAM)EXAM.leave();QV=b.dataset.qv;
+  var b=e.target.closest("[data-qv]");if(!b)return;if(QV==="exam"&&b.dataset.qv!=="exam"&&window.EXAM)EXAM.leave();QV=b.dataset.qv;if(QV==="prac")pcFresh();
   if(QV==="res"){curTest=null;watchSubs(null);loadTests().then(renderQuiz);return}
   renderQuiz();
 };
