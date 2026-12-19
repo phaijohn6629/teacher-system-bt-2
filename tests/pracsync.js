@@ -141,6 +141,19 @@ ok(S.sids({st:[{id:"១២៣",n:"ក"}]})[0]==="123","Khmer-digit ID normalised
 var C2={st:[{id:"",n:"កែវ"},{id:"",n:"ដារ៉ា",pn:["ដារា"]}]};
 eq(S.keyAliases(C2,1),[S.nameSid("ដារា"),"n2"],"renamed student: old-name hash + old roll key are aliases");
 eq(S.keyAliases({st:[{id:"X1",n:"ក"}]},0),[],"students with an ID have no aliases");
+/* ID លេខបាត់ «0» នាំមុខ → alias (ឈ្មោះត្រូវតែត្រូវគ្នា ដោយអ្នកហៅ) */
+var CZ={st:[{id:"0109305",n:"ក"},{id:"0110070",n:"ខ"},{id:"110070x",n:"គ"},{id:"2001",n:"ឃ"},{id:"02001",n:"ង"}]};
+eq(S.keyAliases(CZ,0),["109305"],"leading-zero ID gets the stripped alias");
+eq(S.keyAliases(CZ,3),[],"ID without leading zero: no alias");
+eq(S.keyAliases(CZ,2),[],"non-numeric ID: no alias");
+eq(S.keyAliases(CZ,4),[],"alias skipped when it equals another student's real ID");
+var ZI={classes:[{o:"T1",n:"9B",st:CZ.st.slice(0,2).concat([{id:"",n:"ច"},{id:"",n:"ឆ"}])}],pcls:[{id:"Z",o:"T1",cls:"9B",g:9,names:[]}],prt:[
+ {id:"Z_109305",c:"Z",k:"109305",n:"ក",g:9,t:{"1-1":1}},
+ {id:"Z_110070",c:"Z",k:"110070",n:"ណ",g:9,t:{"1-1":1}},
+ {id:"Z_999",c:"Z",k:"999",n:"ក",g:9,t:{"1-1":1}}]};
+var ZR=(function(){(new Function(read("tools/check_prt_recovery.js")))();return window.PRTCHECK})().analyse(S,ZI);
+eq([ZR.summary.legacyUnique,ZR.summary.orphan],[2,1],"zero-stripped key + same name recovers; wrong name for that key is not forced");
+eq(ZR.plan.map(function(x){return x.from+">"+x.to}).sort(),["109305>0109305","999>0109305"],"plan maps stripped key to real ID");
 ok(S.isAnon("n12")&&S.isAnon(K0[0])&&S.isAnon(K0[0]+"-2")&&!S.isAnon("A1")&&!S.isAnon("g_0123456789ab"),"isAnon recognises legacy and new anonymous keys only");
 /* ត្រូវគ្នាជាមួយ monthly.practiceRows: n1/n2 ចាស់ ផ្គូផ្គងដោយឈ្មោះ · hash ថ្មី ផ្គូផ្គងដោយគន្លឹះ */
 var MS=read("monthly.js");

@@ -43,6 +43,11 @@ function keyAliases(c,i){
   var s=c.st[i],cur=sids(c)[i],a=[];
   function add(k){if(k&&k!==cur&&a.indexOf(k)<0)a.push(k)}
   if(!norm(s.id)){(s.pn||[]).forEach(function(n){add(nameSid(n))});add("n"+(i+1))}
+  else{
+    /* ID លេខសុទ្ធ ដែលបាត់ «0» នាំមុខ (ឧ. 109305 ↔ 0109305) → ជា alias ប៉ុណ្ណោះបើមិនជាន់នឹង ID សិស្សផ្សេង · ការផ្ទៀងផ្ទាត់ឈ្មោះនៅធ្វើដោយអ្នកហៅ */
+    var z=cur.replace(/^0+(?=\d)/,"");
+    if(z!==cur&&/^\d+$/.test(cur)&&sids(c).every(function(k,j){return j===i||k.toLowerCase()!==z.toLowerCase()}))add(z);
+  }
   return a;
 }
 /* គន្លឹះក្នុងទិន្នន័យជាប្រភេទ «មិនមែន ID» (n3 ចាស់ ឬ hash ថ្មី)? */
