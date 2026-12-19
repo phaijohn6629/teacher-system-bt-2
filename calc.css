@@ -1,0 +1,40 @@
+/* 🧮 ម៉ាស៊ីនគិតលេខ (calc.js) · ស្រាលដូច practice.html (ប្រើអថេរ --brand --line --card --ink) · ងងឹតតាម prefers-color-scheme */
+.cc-fab{position:fixed;right:12px;bottom:84px;z-index:60;width:48px;height:48px;padding:0;border-radius:50%;border:0;background:var(--brand,#2563eb);color:#fff;font:700 17px/1 system-ui,sans-serif;font-style:italic;box-shadow:0 4px 14px rgba(30,58,138,.35);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.cc-fab:active{transform:scale(.92)}
+.cc-fab[hidden],.cc-box[hidden]{display:none}
+.cc-box{--ccbg:var(--card,#fff);--cck:#f1f5f9;--ccf:#e2e8f0;--ccs:#f8fafc;--ccink:var(--ink,#1c2541);--ccline:var(--line,#d8e0ef);
+  position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:64vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));
+  background:var(--ccbg);color:var(--ccink);border:1px solid var(--ccline);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(15,23,42,.22);
+  transform:translateY(105%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s;touch-action:manipulation}
+.cc-box.open{transform:none;visibility:visible;transition:transform .2s ease}
+.cc-hd{display:flex;align-items:center;justify-content:space-between}
+.cc-tt{font-size:14px}
+.cc-x{width:34px;height:30px;padding:0;border-radius:8px;font-size:14px;background:var(--cck);color:var(--ccink);border:1px solid var(--ccline)}
+.cc-scr{background:var(--ccs);border:1px solid var(--ccline);border-radius:10px;padding:6px 10px;text-align:right;font-family:system-ui,"Segoe UI",sans-serif}
+.cc-ex{min-height:1.5em;font-size:18px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;color:var(--mute,#5b6787)}
+.cc-ex::-webkit-scrollbar{display:none}
+.cc-rs{min-height:1.4em;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;overflow-x:auto;white-space:nowrap}
+.cc-rs.pre{font-size:18px;font-weight:400;color:var(--mute,#5b6787)}
+.cc-rs.bad{font-size:16px;color:var(--bad,#dc2626)}
+.cc-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.cc-k{height:40px;min-width:0;padding:0;border-radius:9px;font:600 16px system-ui,"Segoe UI",sans-serif;background:var(--cck);color:var(--ccink);border:1px solid var(--ccline);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .08s}
+.cc-k:active{transform:scale(.94);background:var(--ccf)}
+.cc-k.fn{font-size:14px;background:var(--ccf)}
+.cc-k.op{background:#dbeafe;color:#1e3a8a;font-size:20px}
+.cc-k.clr{background:#fee2e2;color:#991b1b}
+.cc-k.eq{background:var(--brand,#2563eb);color:#fff;border-color:var(--brand,#2563eb);font-size:20px}
+.cc-k.wide{grid-column:span 2}
+.cc-k.eq:active{background:#1d4ed8}
+.cc-k[data-k=deg]{background:#fef3c7;color:#92400e}
+@media (min-width:720px){
+  .cc-box{left:auto;right:16px;bottom:16px;width:330px;max-height:none;border-bottom:1px solid var(--ccline);border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.28)}
+  .cc-fab{right:18px}
+}
+@media (max-width:719px){body.calc-open{padding-bottom:calc(64vh + 16px)}}
+@media (prefers-color-scheme:dark){
+  .cc-box{--ccbg:#1e293b;--cck:#334155;--ccf:#3b4a63;--ccs:#0f172a;--ccink:#f1f5f9;--ccline:#475569}
+  .cc-k.op{background:#1e3a8a;color:#dbeafe}.cc-k.clr{background:#7f1d1d;color:#fecaca}.cc-k[data-k=deg]{background:#78350f;color:#fde68a}
+  .cc-ex,.cc-rs.pre{color:#94a3b8}
+}
+@media (prefers-reduced-motion:reduce){.cc-box,.cc-box.open,.cc-fab,.cc-k{transition:none}}
+@media print{.cc-fab,.cc-box{display:none!important}}

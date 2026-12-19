@@ -1235,7 +1235,9 @@ function statusOf(s){
   return{cls:"ok",a:a,b:s.off?"📴 គ្មានអ៊ីនធឺណិត · ពានរង្វាន់ថ្មីនឹងរង់ចាំបញ្ជូន":"✅ បានបញ្ជូនរួច"}}
 function pendingOf(code,k){var n=0;qRead().forEach(function(e){if(e.c===code&&e.k===k)n++});return n}
 var FL={busy:false,again:false};
+function calcSync(){if(window.CALC&&CALC.sync)CALC.sync(CALC.allowed(CL.cls))}   /* 🧮 គ្រូបិទ (calc:false) → លាក់ប៊ូតុង + ថត */
 function clStatus(){
+  calcSync();
   var el=$("clst");if(!el)return;
   var s=statusOf({code:CL.code,cls:CL.cls,me:CL.me,pending:CL.me&&CL.code?pendingOf(CL.code,CL.me.k):0,off:CL.off,why:CL.why});
   el.className="clst "+s.cls;
@@ -1262,7 +1264,7 @@ function clEnsure(){
 }
 function clAdopt(code,c){
   CL.cls=c;CL.off=false;CL.why="";if(GR[+c.g])S.g=+c.g;
-  lsSet("pracCls_"+code,JSON.stringify({cls:String(c.cls||""),g:+c.g||0,guest:c.guest===true}));
+  lsSet("pracCls_"+code,JSON.stringify({cls:String(c.cls||""),g:+c.g||0,guest:c.guest===true,calc:c.calc!==false}));
   lsSet(LAST,JSON.stringify({code:code,g:+c.g||0,cls:String(c.cls||""),t:Date.now()}));
   CL.me=null;var me=jget("pracMe_"+code,null);
   if(me&&me.k&&((c.names||[]).some(function(x){return x.k===me.k})||(c.guest===true&&me.gu&&/^g_[0-9a-f]{12}$/.test(me.k))))CL.me=me;
@@ -1271,7 +1273,7 @@ function clAdopt(code,c){
 function clFail(code,auto,e){
   console.error(e);var net=e!=="nf"&&e!=="closed";
   if(net){var cc=jget("pracCls_"+code,null),me=jget("pracMe_"+code,null);
-    if(cc&&cc.cls&&me&&me.k){CL.cls={cls:cc.cls,g:+cc.g||0,guest:cc.guest===true,names:[],open:true};CL.me=me;CL.off=true;if(GR[+cc.g])S.g=+cc.g;clRetry();return true}}
+    if(cc&&cc.cls&&me&&me.k){CL.cls={cls:cc.cls,g:+cc.g||0,guest:cc.guest===true,calc:cc.calc!==false,names:[],open:true};CL.me=me;CL.off=true;if(GR[+cc.g])S.g=+cc.g;clRetry();return true}}
   if(e==="nf")lsDel(LAST);
   var why=e==="closed"?"តំណថ្នាក់បានបិទ · ពានរង្វាន់នៅរក្សាក្នុងឧបករណ៍":e==="nf"?"រកមិនឃើញតំណថ្នាក់":"មិនអាចភ្ជាប់ថ្នាក់បាន";
   if(auto){CL.code="";CL.cls=null;CL.me=null;CL.why=why;return true}
@@ -1554,5 +1556,5 @@ window.PRACT={parse:parse,check:check,tex:tex,G:G,S:S,GR:GR,
       catch(e){el.textContent="⚠️ "+(EN()?"invalid":typeof e==="string"?e:"");el.classList.add("err")}}}};
 /* ជំនួយសម្រាប់ឯកសារថ្នាក់ផ្សេង (practice11.js …) */
 window.PX={LIM11:LIM11,Q:Q,A:A,ri:ri,nz:nz,pick:pick,fr:fr,sg:sg,co:co,poly:poly,polyT:polyT,cx:cx,cxf:cxf,cxT:cxT,cnk:cnk,sgp:sgp,v3:v3,gcd:gcd,G12:G,
-  reg:function(g,o){fill56(o.G);GR[g]=o},start:function(){qMigrate();kb();bind();clBar();route();clFlush()}};
+  reg:function(g,o){fill56(o.G);GR[g]=o},start:function(){qMigrate();kb();bind();clBar();if(window.CALC&&CALC.mount)CALC.mount({en:EN});calcSync();route();clFlush()}};
 })();

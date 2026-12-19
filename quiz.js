@@ -1089,7 +1089,7 @@ function renderPrac(){
   var u=pcUrl(p.id);
   h+="<div class='card pc-link'><div class=pc-lr><b>🔗 តំណហ្វឹកហាត់ថ្នាក់ "+esc(c.n)+"</b> <span class='pc-st"+(p.open?" on":"")+"'>"+(p.open?"✅ កំពុងបើក":"⏸️ បានបិទ")+"</span></div>"+
     "<input readonly value='"+esc(u)+"' onclick='this.select()'>"+
-    "<div class=bar style='margin:6px 0 0'><button type=button data-qa=pccp>📋 ចម្លងតំណ</button><button type=button data-qa=pcqr>📱 QR</button><button type=button data-qa=pcnm title='ប្រើបញ្ជីឈ្មោះសិស្សបច្ចុប្បន្នរបស់ថ្នាក់'>🔄 ធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+kn(p.names.length)+")</button><button type=button data-qa=pctg>"+(p.open?"⏸️ បិទតំណ":"▶️ បើកតំណវិញ")+"</button><button type=button data-qa=pcgu title='អនុញ្ញាតឱ្យសិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងដើម្បីហាត់'>"+(p.guest?"🌐 Guest៖ បើក ✅":"🌐 Guest៖ បិទ")+"</button></div></div>";
+    "<div class=bar style='margin:6px 0 0'><button type=button data-qa=pccp>📋 ចម្លងតំណ</button><button type=button data-qa=pcqr>📱 QR</button><button type=button data-qa=pcnm title='ប្រើបញ្ជីឈ្មោះសិស្សបច្ចុប្បន្នរបស់ថ្នាក់'>🔄 ធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+kn(p.names.length)+")</button><button type=button data-qa=pctg>"+(p.open?"⏸️ បិទតំណ":"▶️ បើកតំណវិញ")+"</button><button type=button data-qa=pcgu title='អនុញ្ញាតឱ្យសិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងដើម្បីហាត់'>"+(p.guest?"🌐 Guest៖ បើក ✅":"🌐 Guest៖ បិទ")+"</button><button type=button data-qa=pccl title='អនុញ្ញាត ឬបិទម៉ាស៊ីនគិតលេខក្នុងទំព័រហ្វឹកហាត់ និងប្រឡងរបស់ថ្នាក់នេះ'>"+(p.calc===false?"🧮 ម៉ាស៊ីនគិតលេខ៖ បិទ ⛔":"🧮 អនុញ្ញាតម៉ាស៊ីនគិតលេខ ✅")+"</button></div></div>";
   h+=pcExHtml(p,g);
   var miss=LK.filter(function(l){return!PC.rows[l.id]});
   if(miss.length){$("qzBody").innerHTML=h+"<p class=note>កំពុងផ្ទុកតារាង…</p>";Promise.all(miss.map(function(l){return pcRows(l.id)})).then(function(){PC.at=Date.now()}).then(renderPrac);return}
@@ -1254,6 +1254,7 @@ function pcAct(a){
   if(a==="pcqr"){showLinkUrl(pcUrl(p.id),"🧮 តំណហ្វឹកហាត់ថ្នាក់ "+c.n);return}
   if(a==="pcrf"){pcLinks(c).forEach(function(l){delete PC.rows[l.id];delete PC.rerr[l.id]});renderPrac();return}
   if(a==="pcgu"){var gv=!p.guest;FB.updateDoc(FB.doc(db,"pcls",p.id),{guest:gv}).then(function(){p.guest=gv;renderPrac();notify(gv?"បានបើក Guest Mode · សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងបាន":"បានបិទ Guest Mode")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
+  if(a==="pccl"){var cv=p.calc===false;FB.updateDoc(FB.doc(db,"pcls",p.id),{calc:cv}).then(function(){p.calc=cv;renderPrac();notify(cv?"បានអនុញ្ញាតម៉ាស៊ីនគិតលេខ":"បានបិទម៉ាស៊ីនគិតលេខ · សិស្សមិនឃើញប៊ូតុង 🧮 ទេ")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
   if(a==="pcnm"){if(pcDup(c))return;var nm=pcNames(c);FB.updateDoc(FB.doc(db,"pcls",p.id),{names:nm}).then(function(){p.names=nm;renderPrac();notify("បានធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+nm.length+" នាក់)")},function(){alert("មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ")});return}
   if(a==="pctg"){var o=!p.open;FB.updateDoc(FB.doc(db,"pcls",p.id),{open:o}).then(function(){p.open=o;renderPrac();notify(o?"បានបើកតំណ":"បានបិទតំណ · សិស្សមិនអាចផ្ញើពានរង្វាន់បានទេ")},function(){alert("មិនអាចប្ដូរបានទេ")})}
 }
