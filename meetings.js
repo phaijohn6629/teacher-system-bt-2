@@ -85,7 +85,7 @@ function shr(at){return(at||[]).filter(function(a){return a.n&&String(a.r||"").t
 function mine(id){var m=mts[id];return !!(who&&m&&owner(id,m)===who.id)}
 function myAt(){var x=data.filter(function(q){return q.id===who.id})[0];return{t:x&&x.g==="ស្រី"?"អ្នកគ្រូ":"លោកគ្រូ",n:who.name,r:"គ្រូទទួល"}}
 function nextN(ty,skip){return Object.keys(mts).filter(function(id){return !mts[id].x&&id!==skip&&tyOf(mts[id])===ty&&((ty!=="p"&&!isDL(ty))||mine(id))&&(!dept(ty)||msj(mts[id])===viewSj())}).reduce(function(s,id){return Math.max(s,+mts[id].n||0)},0)+1}
-function list(){return Object.keys(mts).filter(function(id){return !mts[id].x&&tyOf(mts[id])===fTy&&vis(id)}).sort(function(a,b){return isDL(fTy)?(String(mts[b].d).localeCompare(mts[a].d)||(mts[b].n-mts[a].n)):((mts[b].n-mts[a].n)||String(mts[b].d).localeCompare(mts[a].d))})}
+function list(){return Object.keys(mts).filter(function(id){return !mts[id].x&&tyOf(mts[id])===fTy&&vis(id)}).sort(function(a,b){return isDL(fTy)?(String(mts[b].d).localeCompare(mts[a].d)||(nv(mts[b].n)-nv(mts[a].n))):((nv(mts[b].n)-nv(mts[a].n))||String(mts[b].d).localeCompare(mts[a].d))})}
 
 /* កំពុងផ្ទុក → ប្រើ promise ដដែល (ការគូរឡើងវិញមិនអានស្ទួន) */
 function load(){
@@ -124,7 +124,8 @@ function ymd(s){var a=String(s||"").split("-").map(Number);return a.length===3&&
 function lunar(s,noWd){var a=ymd(s);return a&&window.KhCal?KhCal.fmt(a[0],a[1],a[2],{noWd:noWd}):""}
 function greg(s){var a=ymd(s);return a?"ត្រូវនឹងថ្ងៃទី"+kn(a[2])+" ខែ"+M[a[1]-1]+" ឆ្នាំ"+kn(a[0]):""}
 function tm(s){return kn(String(s||""))}
-function n2(n){return kn((n<10?"០":"")+n)}
+function n2(n){return kn(typeof n==="number"?(n<10?"០":"")+n:String(n==null?"":n))}
+function nv(n){var v=parseFloat(String(n==null?"":n).replace(/[០-៩]/g,function(c){return"០១២៣៤៥៦៧៨៩".indexOf(c)}));return isNaN(v)?0:v}
 function prHtml(s){
   return String(s||"").split("\n").map(function(l){
     var t=l.trim();if(!t)return"";
@@ -271,7 +272,7 @@ function draw(){
 function newMt(){
   if(isDL(fTy))return newDL(fTy);
   /* សមាសភាពស្រាប់ = តាមប្រជុំចុងក្រោយ (ដើមឡើយ ៨ នាក់ក្នុងក្រុម) */
-  var ids=list(),n=nextN(fTy),d=new Date(),p=function(x){return("0"+x).slice(-2)};
+  var ids=list(),n="",d=new Date(),p=function(x){return("0"+x).slice(-2)};
   var last=fTy!=="p"&&ids.length?mts[ids[0]].at:null;
   return{ty:fTy,n:n,d:d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()),pl:"BT",md:"ដោយផ្ទាល់",st:"11:20",en:"12:20",at:last&&last.length?JSON.parse(JSON.stringify(last)):(fTy==="p"?[myAt(),{t:"លោកគ្រូ",n:"",r:"គ្រូចែករំលែក"}]:fTy==="b"&&viewSj()!=="math"?peers().map(function(t){return{t:t.g==="ស្រី"?"អ្នកគ្រូ":"លោកគ្រូ",n:t.name,r:t.rl==="ប្រធាន"?"ប្រធានក្រុម":t.rl==="អនុប្រធាន"?t.rl:""}}):conv(AT0,fTy)),sj:viewSj(),ag:fTy==="a"?AGA:"",pr:"",dc:"",rc:who.id,rn:who.name};
 }
@@ -282,7 +283,7 @@ function drawEdit(){
   $("mtBody").innerHTML="<div class='card mt-form'>"+
    "<h3>"+(edit.id?"✏️ កែកំណត់ហេតុ":"➕ ប្រជុំថ្មី")+"</h3>"+
    "<p class=note>ក្បាល ជើង និងកាលបរិច្ឆេទចន្ទគតិ បង្កើតស្វ័យប្រវត្តិ · អ្នកកត់ត្រា៖ <b>"+esc(e.rn)+"</b></p>"+
-   "<div class=mt-grid><label>ប្រភេទប្រជុំ<select data-k=ty><option value=b"+(tyOf(e)==="b"?" selected":"")+">🛠️ ប្រជុំក្រុមបច្ចេកទេស</option><option value=r"+(tyOf(e)==="r"?" selected":"")+">👥 ប្រជុំរួម</option><option value=p"+(tyOf(e)==="p"?" selected":"")+">📚 ប្រជុំ PLC</option><option value=a"+(tyOf(e)==="a"?" selected":"")+">🏛️ ប្រជុំគណៈកម្មការស្វ័យភាព</option></select></label>"+inp("n","លើកទី","number","90px")+inp("d","កាលបរិច្ឆេទ","date")+inp("pl","ទីកន្លែងប្រជុំ")+
+   "<div class=mt-grid><label>ប្រភេទប្រជុំ<select data-k=ty><option value=b"+(tyOf(e)==="b"?" selected":"")+">🛠️ ប្រជុំក្រុមបច្ចេកទេស</option><option value=r"+(tyOf(e)==="r"?" selected":"")+">👥 ប្រជុំរួម</option><option value=p"+(tyOf(e)==="p"?" selected":"")+">📚 ប្រជុំ PLC</option><option value=a"+(tyOf(e)==="a"?" selected":"")+">🏛️ ប្រជុំគណៈកម្មការស្វ័យភាព</option></select></label>"+inp("n","លើកទី","text","90px")+inp("d","កាលបរិច្ឆេទ","date")+inp("pl","ទីកន្លែងប្រជុំ")+
     "<label>មធ្យោបាយប្រជុំ<input data-k=md list=mtMd value='"+esc(e.md||"")+"'><datalist id=mtMd><option>ដោយផ្ទាល់</option><option>Online</option><option>ដោយផ្ទាល់និង online</option></datalist></label>"+
     inp("st","ម៉ោងចាប់ផ្ដើម","time")+inp("en","បញ្ចប់ម៉ោង","time")+"</div>"+
    "<div class=mt-lun id=mtLun>"+esc(lunar(e.d))+" "+esc(greg(e.d))+"</div>"+
@@ -322,8 +323,8 @@ function bind(){
   body.addEventListener("input",function(ev){
     if(!edit)return;var t=ev.target,e=edit.m;
     if(t.id==="mtShr")return;   /* អនុវត្តពេល change (setShr) */
-    if(t.dataset.k==="ty"){e.ty=vTy(t.value);if(!edit.id||tyOf(mts[edit.id])!==e.ty)e.n=nextN(e.ty,edit.id);e.at=e.ty==="p"&&!edit.id?[myAt()].concat(shr(e.at)):conv(e.at,e.ty);if(e.ty==="a"&&!edit.id&&!String(e.ag||"").trim())e.ag=AGA;drawEdit()}
-    else if(t.dataset.k){e[t.dataset.k]=t.dataset.k==="n"?(+t.value||1):t.value;if(t.dataset.k==="d"&&$("mtLun"))$("mtLun").textContent=lunar(e.d)+" "+greg(e.d)}
+    if(t.dataset.k==="ty"){e.ty=vTy(t.value);e.at=e.ty==="p"&&!edit.id?[myAt()].concat(shr(e.at)):conv(e.at,e.ty);if(e.ty==="a"&&!edit.id&&!String(e.ag||"").trim())e.ag=AGA;drawEdit()}
+    else if(t.dataset.k){e[t.dataset.k]=t.value;if(t.dataset.k==="d"&&$("mtLun"))$("mtLun").textContent=lunar(e.d)+" "+greg(e.d)}
     else if(t.dataset.a){var a=t.dataset.a.split("|");e.at[+a[0]][a[1]]=t.value}
   });
   /* គ្រូចែករំលែក៖ គ្រូក្នុងប្រព័ន្ធ (ភេទ → លោកគ្រូ/អ្នកគ្រូ) ឬឈ្មោះដែលវាយផ្ទាល់ (គ្រូមុខវិជ្ជាផ្សេង · រក្សាងារដើម បើមាន) */
