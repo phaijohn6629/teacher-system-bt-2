@@ -72,8 +72,8 @@
   "v": 175
  },
  "excerpt.js": {
-  "hash": "43adc771af9dc5e06cca866bac4d7b3f1749eaa8",
-  "v": 32
+  "hash": "20624a7de3ea1a751e41dc78dfe646d6cecd008b",
+  "v": 33
  },
  "exgen.js": {
   "hash": "1208abbbd120f67fc83860133c2cbbf3d0f556a3",
@@ -96,8 +96,8 @@
   "v": 25
  },
  "hubdata.js": {
-  "hash": "d72d5d3ef4c50e1dd7ec1c410d24ed7c5e2d275a",
-  "v": 17
+  "hash": "159c5252cea913fbba4f41418b5eb4b71dac7f8a",
+  "v": 19
  },
  "hubdata_en.js": {
   "hash": "9ccadc99421740afc23cea3bf348faf886c5f90e",
@@ -280,8 +280,8 @@
   "v": 40
  },
  "script.js": {
-  "hash": "fea5815a61fe03f89e1df029de200088ed692f9b",
-  "v": 373
+  "hash": "cb4186ce619713d82e0bdbe7712dc37b1e90cf31",
+  "v": 375
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",

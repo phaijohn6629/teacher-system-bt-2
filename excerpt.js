@@ -303,7 +303,7 @@ $("cxBody").onchange=function(e){
   }
   var row=rec.rows[+el.dataset.ci];if(!row)return;
   if(el.dataset.ck==="ls"){
-    var g=cxG(row.cls,tid);if(!g)return;
+    var g=cxG(row.cls,cxT);if(!g)return;
     row.ls=el.value?+el.value:"";
     if(row.ls){
       var hd=CURX.text({t:"L",n:row.ls,mk:0,g:g,s:[]}),c=row.c||"",ln=c.split("\n");
