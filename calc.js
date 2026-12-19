@@ -214,7 +214,7 @@ function sync(allow){
 function mount(o){
   if(ST.mounted)return;
   o=o||{};ST.en=o.en;ST.mounted=true;
-  var btn=$c("button","cc-fab","<b>fx</b>");btn.type="button";btn.id="ccFab";
+  var btn=$c("button","cc-fab",'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><rect x="4" y="2.5" width="16" height="19" rx="3" fill="#fff"/><rect x="6.5" y="5" width="11" height="4.2" rx="1" fill="#2563eb"/><g fill="#2563eb"><circle cx="8.5" cy="12.6" r="1.25"/><circle cx="12" cy="12.6" r="1.25"/><circle cx="15.5" cy="12.6" r="1.25"/><circle cx="8.5" cy="16" r="1.25"/><circle cx="12" cy="16" r="1.25"/><circle cx="15.5" cy="16" r="1.25"/><circle cx="8.5" cy="19" r="1.1"/><circle cx="12" cy="19" r="1.1"/></g><rect x="14.2" y="17.9" width="2.6" height="2.2" rx="1.1" fill="#f59e0b"/></svg>');btn.type="button";btn.id="ccFab";
   var box=$c("div","cc-box");box.id="ccBox";box.setAttribute("role","dialog");box.setAttribute("aria-hidden","true");box.setAttribute("inert","");
   var hd=$c("div","cc-hd"),tt=$c("b","cc-tt"),cl=$c("button","cc-x","✕");cl.type="button";
   hd.appendChild(tt);hd.appendChild(cl);
