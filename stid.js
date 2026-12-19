@@ -1,7 +1,8 @@
 /* ========================================================================
    🆔 អត្តលេខសិស្ស (Student ID) — តក្កវិជ្ជារួម (មិនប៉ះ DOM · តេស្តបាន៖ tests/monthly_io.js)
    - STID.norm(id)      លេខខ្មែរ → ឡាតាំង
-   - STID.sid(s,i)      លេខសម្គាល់ក្នុងតេស្ត/ប្រឡង/ហ្វឹកហាត់ (ID ផ្សេងគ្នា = លទ្ធផលផ្សេងគ្នា)
+   - STID.sid(s,i)      លេខសម្គាល់ពី ID (គ្មាន ID → n+លេខលំដាប់ = ចាស់ · ប្រើ STID.sids(c) សម្រាប់ថ្នាក់ទាំងមូល)
+   - STID.sids(c)       គន្លឹះតេស្ត/ប្រឡង/ហ្វឹកហាត់៖ គ្មាន ID = h+hash(ឈ្មោះ) មិនអាស្រ័យលេខលំដាប់
    - STID.key(s)        គន្លឹះទិន្នន័យ "i:ID" | "n:ឈ្មោះ" (ពិន្ទុប្រចាំខែ · ក្រុម · កៅអី · វត្តមាន)
    - STID.edit(...)     កែ ID/ឈ្មោះ ដោយផ្ទេរទិន្នន័យតាមគន្លឹះ · រារាំង ID ជាន់
    - STID.rosterPlan()  ផ្គូផ្គងបញ្ជីនាំចូលជាមួយសិស្សដែលមានស្រាប់ (មិនបង្កើតស្ទួន)
@@ -16,6 +17,36 @@ function grade(name){var m=norm(name).match(/^\D*?(\d+)/);return m?+m[1]:0}
 function nameKey(s){return String(s==null?"":s).replace(/[\s​-‍﻿]+/g,"")}
 /* ID ឡាតាំង/លេខ → ដូចទម្រង់ចាស់ (សញ្ញា ASCII → "_") · អក្សរមិនមែន ASCII → "u<កូដ>" ដើម្បីកុំឱ្យ ID ផ្សេងគ្នាក្លាយជា "___" ដូចគ្នា */
 function sid(s,i){return String(norm(s&&s.id)||("n"+(i+1))).replace(/[^A-Za-z0-9_-]/g,function(c){var n=c.charCodeAt(0);return n<128?"_":"u"+n.toString(16)}).slice(0,64)}
+/* 🔑 គន្លឹះស្ថិរភាពរបស់សិស្សគ្មាន ID៖ "h"+hash(ឈ្មោះ) (មិនអាស្រ័យលេខលំដាប់ក្នុងបញ្ជី → ចូល/រៀបបញ្ជីឡើងវិញ មិនប្ដូរ)
+   ឈ្មោះដូចគ្នា (ឬ hash ជាន់) → ដាក់ "-2" "-3" តាមលំដាប់ · គ្មានឈ្មោះ → "n"+លេខលំដាប់ (ចាស់) · សិស្សមាន ID → ដូចមុន
+   សិស្សប្ដូរឈ្មោះ → គន្លឹះថ្មី · គន្លឹះចាស់ត្រូវរក្សាជា keyAliases (ឈ្មោះចាស់ s.pn + លេខលំដាប់ n១ n២…) */
+var HKEY=/^h[0-9a-f]{16}(-\d+)?$/;
+function hash16(t){
+  var a=0x811c9dc5,b=0x9747b28c;
+  for(var i=0;i<t.length;i++){var c=t.charCodeAt(i);a^=c;a=Math.imul(a,0x01000193)>>>0;b=Math.imul(b^c,0x85ebca6b)>>>0;b^=b>>>13}
+  return("00000000"+a.toString(16)).slice(-8)+("00000000"+b.toString(16)).slice(-8);
+}
+function nameSid(n){var k=nameKey(norm(n));return k?"h"+hash16(k):""}
+function sids(c){
+  var st=(c&&c.st)||[],out=[],seen={};
+  st.forEach(function(s,i){if(norm(s&&s.id)){var k=sid(s,i);out[i]=k;seen[k.toLowerCase()]=1}});
+  st.forEach(function(s,i){
+    if(out[i]!=null)return;
+    var b=nameSid(s&&s.n);if(!b){out[i]=sid(s||{},i);return}
+    var k=b,j=1;while(seen[k]){j++;k=b+"-"+j}
+    seen[k]=1;out[i]=k});
+  return out;
+}
+/* គន្លឹះផ្សេងទៀតដែលអាចជារបស់សិស្សនេះ ៖ ឈ្មោះចាស់ (pn) + លេខលំដាប់ចាស់ n១ n២…
+   ⚠ គ្រាន់តែជាសំណូម៖ ត្រូវផ្ទៀងផ្ទាត់ជាមួយឈ្មោះក្នុងកំណត់ត្រា (លេខលំដាប់ប្ដូរបាន) */
+function keyAliases(c,i){
+  var s=c.st[i],cur=sids(c)[i],a=[];
+  function add(k){if(k&&k!==cur&&a.indexOf(k)<0)a.push(k)}
+  if(!norm(s.id)){(s.pn||[]).forEach(function(n){add(nameSid(n))});add("n"+(i+1))}
+  return a;
+}
+/* គន្លឹះក្នុងទិន្នន័យជាប្រភេទ «មិនមែន ID» (n3 ចាស់ ឬ hash ថ្មី)? */
+function isAnon(k){return /^n\d+$/i.test(k)||HKEY.test(k)}
 function key(s){return s.id?"i:"+s.id:"n:"+s.n}
 function sameId(x,y){x=norm(x);y=norm(y);if(!x||!y)return false;return x.toLowerCase()===y.toLowerCase()||sid({id:x},0).toLowerCase()===sid({id:y},0).toLowerCase()}
 /* ក្រុមសិស្សដែល ID ជាន់គ្នា៖ [[i,j,…],…] */
@@ -180,5 +211,5 @@ function pracMerge(list){
     Object.keys(d.t||{}).forEach(function(q){var v=+d.t[q]||0;if(!(q in t)||v>t[q])t[q]=v;has[q]=1;if(r[q]!==true)flag[q]=1})});
   Object.keys(has).forEach(function(q){if(!flag[q])rc[q]=true});
   return{n:n,t:t,rc:rc}}
-root.STID={pracSplit:pracSplit,pracMerge:pracMerge,grade:grade,renameAtt:renameAtt,norm:norm,nameKey:nameKey,sid:sid,key:key,sameId:sameId,dups:dups,dupText:dupText,hasData:hasData,move:move,aliasMap:aliasMap,remapSeat:remapSeat,edit:edit,rosterPlan:rosterPlan,rosterApply:rosterApply};
+root.STID={pracSplit:pracSplit,pracMerge:pracMerge,grade:grade,renameAtt:renameAtt,norm:norm,nameKey:nameKey,sid:sid,sids:sids,nameSid:nameSid,keyAliases:keyAliases,isAnon:isAnon,key:key,sameId:sameId,dups:dups,dupText:dupText,hasData:hasData,move:move,aliasMap:aliasMap,remapSeat:remapSeat,edit:edit,rosterPlan:rosterPlan,rosterApply:rosterApply};
 })(this);

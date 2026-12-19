@@ -494,7 +494,7 @@ eq(att["01"]["1"].tx,"ដារា(A), ស្រីពៅ(L)","excerpt text rebu
 /* ---------- ការភ្ជាប់ក្នុងកូដ ---------- */
 var q=read("quiz.js"),sj=read("script.js"),ix=read("index.html");
 ok(/function openTest2\(\)\{[\s\S]{0,1500}STID\.dups\(c\)/.test(q),"test creation blocks duplicate IDs");
-ok(/STID\.sid\(s,i\)/.test(q)&&/STID\.sid\(s,i\)/.test(read("exam.js")),"quiz and exam use the shared sid");
+ok(/STID\.sids\(c\)/.test(q)&&/STID\.sids\(c\)/.test(read("exam.js")),"quiz and exam issue keys through the shared sids");
 ok(/stuBind\("rtb","r"\);stuBind\("ptb","p"\)/.test(sj)&&!/s\.id=e\.target\.value/.test(sj),"IDs are committed, not saved per keystroke");
 ok(ix.indexOf("stid.js")>0&&ix.indexOf("stid.js")<ix.indexOf('"script.js'),"stid.js loads before script.js");
 /* ---------- 🏆 ពីការហ្វឹកហាត់ ---------- */
@@ -564,6 +564,26 @@ P=P_.rows(c,data([doc("n1","ដារា",["31-1"]),doc("n9","សុខា",["31
 eq(P.rows.slice(1),[["001","ដារា",1,5],["004","សុខា",2,5]],"legacy n1 / unknown key matched by unique name");
 ok(noted(P,/ផ្គូផ្គងតាមឈ្មោះ.*ដារា.*សុខា/),"legacy matches are listed");
 P=P_.rows(c,data([doc("n3","ដារា",["31-1"])]),[31],ALL);eq(P.rows.slice(1),[["001","ដារា",1,5]],"roll-number key now held by another student → follows the name");
+/* 🔑 គន្លឹះស្ថិរភាព (STID.sids)៖ ចូល/រៀបបញ្ជីឡើងវិញ មិនបំបែកកំណត់ត្រា · n១ n២… ចាស់នៅតែផ្គូផ្គង */
+c=fresh([["001","ដារា"],["002","ស្រីពៅ"],["","លី"],["","វិបុល"]]);var K=STID.sids(c);
+c.st.splice(0,0,{id:"",n:"សិស្សថ្មី"});c.st.splice(3,0,{id:"",n:"កែវ"});   /* ចូលសិស្ស ២ នាក់ → លេខលំដាប់ក្រោយៗប្ដូរ */
+var K2=STID.sids(c);
+P=P_.rows(c,data([doc(K[2],"លី",["31-1","31-5"]),doc(K[3],"វិបុល",["31-1"])],[K[2],K[3]]),[31],ALL);
+eq(P.rows.slice(1),[["","លី",2,5],["","វិបុល",1,5]],"new keys follow the student after roster insertions");ok(!noted(P,/ផ្គូផ្គងតាមឈ្មោះ/),"…by key, not by name guessing");
+P=P_.rows(c,data([doc("n3","លី",["31-1"]),doc("n4","វិបុល",["31-1","31-5"])],["001","002","n3","n4"]),[31],ALL);
+eq(P.rows.slice(1),[["","លី",1,5],["","វិបុល",2,5]],"legacy n3/n4 records still reach the right student although positions moved");
+P=P_.rows(c,data([doc("n3","វិបុល",["31-1"])]),[31],ALL);   /* n3 ឥឡូវជាគន្លឹះលំដាប់របស់ «កែវ»? ឈ្មោះមិនត្រូវ → ទៅតាមឈ្មោះតែមួយគត់ */
+eq(P.rows.slice(1),[["","វិបុល",1,5]],"a legacy key now sitting on another student follows the name");
+c=fresh([["001","ដារា"],["002","ស្រីពៅ"],["","លី"],["004","សុខា"]]);c.st[2].n="លី ណា";c.st[2].pn=["លី"];
+P=P_.rows(c,data([doc(STID.nameSid("លី"),"លី",["31-1"])],[]),[31],ALL);eq(P.rows.slice(1),[["","លី ណា",1,5]],"renamed no-ID student: record under the old-name hash follows via the remembered old name");
+/* test ចាស់ (n១ n២…) និងថ្មី (h…) ក្នុង matchFull */
+c=mkc("12A",[["","ដារា"],["","ស្រីពៅ"],["","កែវ"]]);var KK=STID.sids(c);
+eq(IO.match(c,tst("q",30,[[KK[1],"ស្រីពៅ",9],[KK[2],"កែវ",7]])).s,{1:9,2:7},"new-key test matches by key");
+c.st.unshift({id:"",n:"ថ្មី"});
+eq(IO.match(c,tst("q",30,[[KK[1],"ស្រីពៅ",9],[KK[2],"កែវ",7]])).s,{2:9,3:7},"…and still after a student is inserted at the top");
+eq(IO.match(c,tst("q",30,[["n1","ដារា",5],["n2","ស្រីពៅ",9]])).s,{1:5,2:9},"old n1/n2 test after insertion: matched by unique name, never by position");
+eq(IO.match(mkc("12A",[["","ក"],["","ក"]]),tst("q",30,[["n1","ក",9]])).s,{},"duplicate names, legacy key: nobody (unchanged)");
+ok(STID.isAnon("n7")&&STID.isAnon(KK[0])&&!STID.isAnon("001"),"CSV import treats both key shapes as anonymous");
 c=fresh([["001","ដារា"],["002","ដារា"],["004","សុខា"]]);
 P=P_.rows(c,data([doc("n7","ដារា",["31-1"])],["001","002","004"]),[31],ALL);eq(P.rows.length,1,"same name twice in the class → not guessed");ok(noted(P,/មិននាំចូល.*ដារា/),"…and reported");
 c=fresh();P=P_.rows(c,data([doc("g_abcdef123456","ដារា",["31-1"])]),[31],ALL);eq(P.rows.length,1,"guest key never matched by name");

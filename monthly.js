@@ -163,7 +163,7 @@ var syncing=false,lastSync={},syncAgain=false;
 function matchFull(c,x){
   var nk2=QUIZ.nmKey,out={},from={},used={},tn={},cnt={},ncnt={},mis=[];
   (x.names||[]).forEach(function(e){tn[e.k]=e.n});
-  var sids=c.st.map(function(s,i){return sidOf(s,i)});
+  var sids=STID.sids(c);
   sids.forEach(function(k){var l=k.toLowerCase();cnt[l]=(cnt[l]||0)+1});
   c.st.forEach(function(s){var k=nk2(s.n);ncnt[k]=(ncnt[k]||0)+1});
   var acnt={};c.st.forEach(function(s){(s.pn||[]).forEach(function(n){var k=nk2(n);acnt[k]=(acnt[k]||0)+1})});
@@ -472,7 +472,6 @@ $("msC").onchange=function(){mI=+this.value||0;renderMs()};
 $("msM").onchange=function(){mM=this.value||mM;renderMs()};
 
 /* លេខសម្គាល់សិស្សក្នុងតេស្ត (ដូច quiz.js) */
-function sidOf(s,i){return STID.sid(s,i)}
 
 /* ---------- 📥 នាំចូលពិន្ទុពី Excel ----------
    ទទួលតែ ២ ទម្រង់៖ ១) គំរូ «ប្រព័ន្ធដាក់ពិន្ទុប្រចាំខែ.xlsx» (C2 = ថ្នាក់ទី · ជួរ ៤ ពិន្ទុពេញ · ជួរ ៨ ឡើង)
@@ -824,7 +823,7 @@ function planSection(c,R,rows,hr,map,k,defFull){
     if(!got)continue;
     if(got.error){out.errs.push(L+" · "+got.error+" — រំលង");continue}
     var st;
-    if(/^n\d+$/i.test(id)&&!c.st.some(function(s){return STID.sameId(s.id,id)})){   /* CSV តេស្ត ៖ n3 = លេខលំដាប់របស់សិស្សគ្មាន ID → ផ្គូផ្គងតាមឈ្មោះ */
+    if(STID.isAnon(id)&&!c.st.some(function(s){return STID.sameId(s.id,id)})){   /* CSV តេស្ត ៖ n3 = លេខលំដាប់របស់សិស្សគ្មាន ID → ផ្គូផ្គងតាមឈ្មោះ */
       var hit=[];c.st.forEach(function(s,i){if(name&&[s.n].concat(s.pn||[]).map(nk).indexOf(nk(name))>=0)hit.push(i)});
       st=hit.length===1?{i:hit[0],by:"name"}:{error:hit.length?"ឈ្មោះដូចគ្នាច្រើននាក់ — ត្រូវមានអត្តលេខ":"រកឈ្មោះនេះក្នុងថ្នាក់មិនឃើញ"};
     }else st=findStu(c,id,name);
@@ -925,10 +924,10 @@ function practiceRows(c,data,lessons,levels){
   if(STID.dups(c).length)return{error:"មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ — សូមកែ ID ជាមុន៖\n"+STID.dupText(c)};
   if(!lessons.length||!levels.length)return{error:"សូមជ្រើសមេរៀន និងកម្រិត"};
   var g=STID.grade(c.n),docs=data.docs||[],used=[],full=lessons.length*levels.length,rows=[["ID","Name","score","full"]];
-  var cur=c.st.map(function(s,i){return STID.sid(s,i)}),listed={},none=[],zero=[],fresh=[],bad=[],wrongG=0,legacy=[],rcSt=[],badN={};
+  var cur=STID.sids(c),listed={},none=[],zero=[],fresh=[],bad=[],wrongG=0,legacy=[],rcSt=[],badN={};
   (data.links||[]).forEach(function(l){(l.names||[]).forEach(function(e){listed[e.k]=1})});
-  /* គន្លឹះទាំងអស់របស់សិស្សម្នាក់ៗ (បច្ចុប្បន្ន + ចាស់ពី s.pk) · ឈ្មោះ (បច្ចុប្បន្ន + ចាស់ពី s.pn) */
-  var skeys=c.st.map(function(s,i){var ks=[cur[i]];oldKeys(c,s).forEach(function(k){if(k.indexOf("i:")!==0)return;var q=STID.sid({id:k.slice(2)},i);if(cur.indexOf(q)<0&&ks.indexOf(q)<0)ks.push(q)});return ks});
+  /* គន្លឹះទាំងអស់របស់សិស្សម្នាក់ៗ (បច្ចុប្បន្ន + n១ n២… / hash ឈ្មោះចាស់ + ចាស់ពី s.pk · ត្រូវតែឈ្មោះក្នុងកំណត់ត្រាត្រូវគ្នា) · ឈ្មោះ (បច្ចុប្បន្ន + ចាស់ពី s.pn) */
+  var skeys=c.st.map(function(s,i){var ks=[cur[i]].concat(STID.keyAliases(c,i));oldKeys(c,s).forEach(function(k){if(k.indexOf("i:")!==0)return;var q=STID.sid({id:k.slice(2)},i);if(cur.indexOf(q)<0&&ks.indexOf(q)<0)ks.push(q)});return ks});
   var snames=c.st.map(function(s,i){return[s.n||("សិស្ស "+(i+1))].concat(s.pn||[]).map(nk)}),byKey={},byName={};
   skeys.forEach(function(ks,i){ks.forEach(function(k){(byKey[k]=byKey[k]||[]).push(i)})});
   snames.forEach(function(ns,i){ns.forEach(function(n){if(!n)return;var a=byName[n]=byName[n]||[];if(a.indexOf(i)<0)a.push(i)})});

@@ -736,7 +736,7 @@ function openTest2(){
   var id=uid().slice(-8),items=mk.items.map(function(q){var o={id:q.id,t:q.t,q:q.q};if(q.t==="mc")o.ch=q.ch;if(q.fg)o.fg=q.fg;if(q.im)o.im=1;return o}),keys={};
   mk.items.forEach(function(q){keys[q.id]=q.t==="mc"?{t:"mc",a:+q.a}:{t:"num",a:String(q.a)};if(q.sl)keys[q.id].s=String(q.sl).slice(0,4000)});
   if(STID.dups(c).length){alert("មិនអាចបើកតេស្តបានទេ ព្រោះមាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID នៅផ្ទាំង «សិស្ស និងអវត្តមាន» ជាមុន។");return Promise.resolve()}
-  var names=c.st.map(function(s,i){return{k:STID.sid(s,i),n:s.n}});
+  var SK=STID.sids(c),names=c.st.map(function(s,i){return{k:SK[i],n:s.n}});
   var guest=!!($("qmGu")&&$("qmGu").checked)||!!mk.guest;
   if(guest&&!openTest2.v2){alert("🌐 Guest Mode ត្រូវការ firestore.rules កំណែថ្មី (v2) · សូម Admin Publish ជាមុន");return Promise.resolve()}
   var kind=(c.isExternal||guest)?"g":(mk.kind||"g"),mo=kind==="g"?"":(($("qmM")||{}).value||curMo());
@@ -1060,9 +1060,8 @@ window.QUIZVIEW=function(){return QV};
 /* ===================== 🏆 តារាងហាត់ថ្នាក់ (practice.html#c=កូដ) =====================
    pcls/{កូដ} = {o, cls, g, names:[{k,n}], open, cr} · prt/{កូដ}_{k} = ពានរង្វាន់របស់សិស្ស {t:{"មេរៀន-កម្រិត":ms}} */
 var PC={list:null,ci:0,rows:{},rerr:{},at:0,certs:{},busy:false};
-function pcKey(s,i){return STID.sid(s,i)}
 function pcDup(c){if(!c||!STID.dups(c).length)return false;alert("មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return true}
-function pcNames(c){return c.st.map(function(s,i){return{k:pcKey(s,i),n:s.n||("សិស្ស "+(i+1))}})}
+function pcNames(c){var SK=STID.sids(c);return c.st.map(function(s,i){return{k:SK[i],n:s.n||("សិស្ស "+(i+1))}})}
 function pcUrl(code){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"practice.html#c="+code}
 function pcMsg(e,what){return e&&e.code==="permission-denied"?"គ្មានសិទ្ធិអាន"+what+" (សូម Admin Publish firestore.rules កំណែថ្មី · មាន pcls/prt)":e&&e.code==="deadline-exceeded"?"ការតភ្ជាប់យឺតពេក":"មិនអាចផ្ទុក"+what+"បានទេ · សូមពិនិត្យអ៊ីនធឺណិត"}
 function pcLoad(){return qGet("pcls",["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.list=a;PC.err="";PC.at=Date.now()},function(e){console.error("pcls:",e);PC.list=[];PC.err=pcMsg(e,"តំណហ្វឹកហាត់")})}

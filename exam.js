@@ -367,8 +367,8 @@ function goOnline(){
   if(STID.dups(c).length){alert("មានអត្តលេខសិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return}
   goingOn=true;
   /* names ត្រូវមានតែ {k,n} (Rules ផ្គូផ្គងទាំងស្រុងពេលសិស្សបង្កើត exv) · សិស្សវិញ្ញាសា ខ រក្សាក្នុង abB */
-  var abB=[],code=code6(),endMs=Date.now()+(+E.dur||45)*60000,names=c.st.map(function(s,i){
-    var k=STID.sid(s,i);if(abFor(E,c,s,i)==="ខ")abB.push(k);return{k:k,n:s.n}});
+  var abB=[],code=code6(),endMs=Date.now()+(+E.dur||45)*60000,SK=STID.sids(c),names=c.st.map(function(s,i){
+    var k=SK[i];if(abFor(E,c,s,i)==="ខ")abB.push(k);return{k:k,n:s.n}});
   Promise.all([F.setDoc(F.doc(window.db,"exm",E.id),{o:E.o,t:EXP.head(E),cls:E.cls,ext:!!c.isExternal,sub:E.sub,dur:+E.dur||45,endMs:endMs,open:true,lx:lxOf(E),names:names,abB:abB,guest:!!E.guest,sch:inf().school}),
     F.setDoc(F.doc(window.db,"exq",E.id+"_"+code),{o:E.o,t:E.id,j:pub(E)})]).then(function(){
     E.on={open:true,code:code,endMs:endMs};

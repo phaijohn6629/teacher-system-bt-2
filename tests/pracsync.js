@@ -122,4 +122,52 @@ var src=read("practice.js");
 ok(/id=clst|"clst"/.test(src)&&/data-leave/.test(src),"status bar present");
 ok(/PX\.start\(\)/.test(read("practice.html")),"practice.html starts the app");
 ok(!/CL\.q\b/.test(src),"old shared queue gone");
+
+/* ១០ គន្លឹះស្ថិរភាពសិស្សគ្មាន ID (STID.sids) · ត្រូវតែមិនអាស្រ័យលេខលំដាប់ */
+var SD=read("stid.js");
+var ST={};(new Function("root",SD.replace(/\}\)\(this\);\s*$/,"})(root);")))(ST);var S=ST.STID;
+var C0={st:[{id:"",n:"ដារា"},{id:"A1",n:"ចាន់"},{id:"",n:"ស្រីពៅ"},{id:"",n:"វិបុល"}]};
+var K0=S.sids(C0);
+ok(K0[1]==="A1"&&/^h[0-9a-f]{16}$/.test(K0[0])&&K0[0]!==K0[2],"ID kept; no-ID students get h+hash keys");
+ok(/^[A-Za-z0-9_-]{1,64}$/.test(K0[0])&&!/^g_/.test(K0[0]),"key is rules-safe and never looks like a guest");
+/* ចូល + រៀបលំដាប់ឡើងវិញ → គន្លឹះដដែលតាមឈ្មោះ */
+var C1={st:[{id:"",n:"វិបុល"},{id:"",n:"កែវ"},{id:"",n:"ដារា"},{id:"A1",n:"ចាន់"},{id:"",n:"ស្រីពៅ"}]};var K1=S.sids(C1);
+eq([K1[0],K1[2],K1[4]],[K0[3],K0[0],K0[2]],"insertion and reordering never change a student's key");
+ok(S.sid({n:"ដារា"},0)==="n1"&&S.sid({n:"ដារា"},2)==="n3","legacy sid(s,i) still positional (old records stay readable)");
+eq(S.sids({st:[{id:"",n:" ដារា  "},{id:"",n:"ដារា"}]}).map(function(k){return k.replace(/^h[0-9a-f]{16}/,"H")}),["H","H-2"],"identical names get -2 by order; spaces ignored");
+eq(S.sids({st:[{id:"",n:""},{id:"",n:"ក"},{id:"",n:""}]}).map(function(k){return/^h/.test(k)?"h":k}),["n1","h","n3"],"nameless student falls back to the legacy roll key");
+ok(S.sids({st:[{id:"១២៣",n:"ក"}]})[0]==="123","Khmer-digit ID normalised as before");
+/* ឈ្មោះចាស់ + លេខលំដាប់ចាស់ = aliases */
+var C2={st:[{id:"",n:"កែវ"},{id:"",n:"ដារ៉ា",pn:["ដារា"]}]};
+eq(S.keyAliases(C2,1),[S.nameSid("ដារា"),"n2"],"renamed student: old-name hash + old roll key are aliases");
+eq(S.keyAliases({st:[{id:"X1",n:"ក"}]},0),[],"students with an ID have no aliases");
+ok(S.isAnon("n12")&&S.isAnon(K0[0])&&S.isAnon(K0[0]+"-2")&&!S.isAnon("A1")&&!S.isAnon("g_0123456789ab"),"isAnon recognises legacy and new anonymous keys only");
+/* ត្រូវគ្នាជាមួយ monthly.practiceRows: n1/n2 ចាស់ ផ្គូផ្គងដោយឈ្មោះ · hash ថ្មី ផ្គូផ្គងដោយគន្លឹះ */
+var MS=read("monthly.js");
+ok(/STID\.keyAliases\(c,i\)/.test(MS)&&/STID\.sids\(c\)/.test(MS)&&!/STID\.sid\(s,i\)/.test(MS),"monthly.js uses sids + aliases, no positional sid left");
+var QS=read("quiz.js"),XS=read("exam.js");
+ok(!/STID\.sid\(s,i\)/.test(QS)&&!/STID\.sid\(s,i\)/.test(XS)&&/STID\.sids\(c\)/.test(QS)&&/STID\.sids\(c\)/.test(XS),"quiz.js and exam.js issue keys through sids");
+
+/* ១១ ឧបករណ៍ពិនិត្យ prt (អានតែប៉ុណ្ណោះ) */
+(new Function(read("tools/check_prt_recovery.js")))();var CKX=window.PRTCHECK;
+var CKsrc=read("tools/check_prt_recovery.js");
+ok(!/setDoc|updateDoc|deleteDoc|writeBatch|runTransaction|\.set\(|\.update\(|\.delete\(/.test(CKsrc.replace(/\/\*[\s\S]*?\*\//,"")),"recovery tool contains no write call");
+var RC={st:[{id:"A1",n:"ចាន់"},{id:"",n:"ដារា"},{id:"",n:"ស្រីពៅ"},{id:"",n:"វិបុល"},{id:"",n:"សុខ"},{id:"",n:"សុខ"}]};
+var RK=S.sids(RC);
+var inp={classes:[{o:"T1",n:"12A",st:RC.st}],pcls:[{id:"C1",o:"T1",cls:"12A",g:12,names:[]}],prt:[
+ {id:"C1_"+RK[1],c:"C1",k:RK[1],n:"ដារា",g:12,t:{"22-1":1}},
+ {id:"C1_n3",c:"C1",k:"n3",n:"ស្រីពៅ",g:12,t:{"22-1":1,"22-5":1},rc:{"22-5":true}},
+ {id:"C1_n9",c:"C1",k:"n9",n:"សុខ",g:12,t:{"31-1":1}},
+ {id:"C1_n7",c:"C1",k:"n7",n:"អតីត",g:12,t:{"31-1":1},rc:{"31-1":true}},
+ {id:"C1_g_abc",c:"C1",k:"g_abc",n:"ភ្ញៀវ",g:12,t:{"31-1":1}},
+ {id:"C1_A1",c:"C1",k:"A1",n:"ចាន់",g:12,t:{"31-1":1}},
+ {id:"C1_n2",c:"C1",k:"n2",n:"ដារា",g:12,t:{"31-2":1}}]};
+var snap=JSON.stringify(inp);
+var RP=CKX.analyse(S,inp),SM=RP.summary;
+eq([SM.scanned,SM.matched,SM.legacyUnique,SM.legacyAmbiguous,SM.orphan,SM.guests],[7,2,2,1,1,1],"counts: matched / legacy-unique / ambiguous / orphan / guest");
+eq([SM.rcDocs,SM.rcTrophies,SM.rcInOrphan],[2,2,1],"rc trophies counted, with those in orphan records");
+eq(RP.plan.map(function(x){return x.from+">"+x.student}).sort(),["n2>ដារា","n3>ស្រីពៅ"],"repair plan lists only unique-name matches");
+ok(JSON.stringify(inp)===snap,"analysis never mutates its input");
+ok(/គ្មានសិស្ស/.test(RP.classes[0].items.filter(function(i){return i.k==="n7"})[0].why)&&/ឈ្មោះដូចគ្នា 2/.test(RP.classes[0].items.filter(function(i){return i.k==="n9"})[0].why),"reasons are reported");
+ok(/សរសេរ|មិនសរសេរ/.test(CKX.report(RP))&&/orphan/.test(CKX.report(RP)),"report text produced");
 print("pracsync: checks "+n+" bad "+bad);
