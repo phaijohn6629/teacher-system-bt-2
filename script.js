@@ -20,15 +20,23 @@
     messagingSenderId: "134725787928",
     appId: "1:134725787928:web:50343e4b7c7247833c3e6d"
   };
+  /* 🛡️ Site Key ពិតរបស់ reCAPTCHA Enterprise (public · មិនមែន Secret Key) · "6LcBTk0uAAAAAB4wac93wcohlKMhhSfjuSlI_mkf" = មិនទាន់ដាក់ → បិទ App Check */
+  var APPCHECK_KEY = "YOUR_SITE_KEY";
   var B = "https://www.gstatic.com/firebasejs/10.8.0/";
   /* ផ្ទុក SDK ដោយ dynamic import ដើម្បីឱ្យកូដកម្មវិធីគោលនៅជា script ធម្មតា */
   window.FBREADY = Promise.all([
     import(B + "firebase-app.js"),
     import(B + "firebase-auth.js"),
-    import(B + "firebase-firestore.js")
+    import(B + "firebase-firestore.js"),
+    /* 🛡️ App Check (reCAPTCHA Enterprise)៖ ផ្ទុកស្របគ្នា · បរាជ័យ/Offline/យឺត → null (កម្មវិធីដំណើរការធម្មតា មិនរង់ចាំ) */
+    (APPCHECK_KEY && !/^YOUR_/.test(APPCHECK_KEY)) ? Promise.race([
+      import(B + "firebase-app-check.js"),
+      new Promise(function (r) { setTimeout(function () { r(null); }, 4000); })
+    ]).catch(function () { return null; }) : Promise.resolve(null)
   ]).then(function (m) {
-    var A = m[0], AU = m[1], FS = m[2];
+    var A = m[0], AU = m[1], FS = m[2], AC = m[3];
     var app = A.initializeApp(firebaseConfig);
+    if (AC) { try { AC.initializeAppCheck(app, { provider: new AC.ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); } catch (e) { try { console.warn("App Check:", e && e.message); } catch (e2) {} } }
     /* ☑️ ចងចាំខ្ញុំ៖ remUntil (ពេលផុតកំណត់) ក្នុង localStorage → រក្សា Login ក្នុងឧបករណ៍ · គ្មាន/ផុតកំណត់ → Session តែប៉ុណ្ណោះ (បិទ Tab ត្រូវ Login ឡើងវិញ) */
     var ru = 0; try { ru = +localStorage.getItem("remUntil") || 0; } catch (e) {}
     var rem = ru > Date.now();

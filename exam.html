@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- 🛡️ CSP៖ ទំព័រសិស្ស — Script បានតែពីគម្រោង · cdnjs · Firebase · គ្មាន iframe -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com; frame-src 'none'; default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://www.google.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com; default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://www.google.com/recaptcha/ https://*.googleapis.com https://www.gstatic.com https://cdnjs.cloudflare.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>ប្រឡង · វិទ្យាល័យបឹងត្របែក</title>
@@ -68,8 +68,12 @@ if("serviceWorker"in navigator)window.addEventListener("load",function(){navigat
    ======================================================================== */
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import{getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-lite.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyAtfudfLGNHCFYUwGxLM8_lfSZ-jYWQ6J8",authDomain:"math-teacher-system-bt.firebaseapp.com",projectId:"math-teacher-system-bt",
-  storageBucket:"math-teacher-system-bt.firebasestorage.app",messagingSenderId:"134725787928",appId:"1:134725787928:web:50343e4b7c7247833c3e6d"}));
+/* 🛡️ App Check (reCAPTCHA Enterprise)៖ បរាជ័យ/Offline/យឺត >4វិ → រំលង (ទំព័រដំណើរការធម្មតា) */
+const APC=await Promise.race([import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js"),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
+const fbApp=initializeApp({apiKey:"AIzaSyAtfudfLGNHCFYUwGxLM8_lfSZ-jYWQ6J8",authDomain:"math-teacher-system-bt.firebaseapp.com",projectId:"math-teacher-system-bt",
+  storageBucket:"math-teacher-system-bt.firebasestorage.app",messagingSenderId:"134725787928",appId:"1:134725787928:web:50343e4b7c7247833c3e6d"});
+if(APC){try{APC.initializeAppCheck(fbApp,{provider:new APC.ReCaptchaEnterpriseProvider("6LcBTk0uAAAAAB4wac93wcohlKMhhSfjuSlI_mkf"),isTokenAutoRefreshEnabled:true})}catch(e){console.warn("App Check:",e&&e.message)}}
+const db=getFirestore(fbApp);
 const $=x=>document.getElementById(x),app=$("app"),id=new URLSearchParams(location.search).get("e")||"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const kn=n=>String(n).replace(/\d/g,d=>"០១២៣៤៥៦៧៨៩"[d]);

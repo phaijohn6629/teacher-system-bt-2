@@ -1259,7 +1259,7 @@ function clEnsure(){
   if(CL.db)return Promise.resolve();
   if(CL.ens)return CL.ens;
   var B="https://www.gstatic.com/firebasejs/10.8.0/";
-  CL.ens=to(Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js")]),15000).then(function(m){var app=m[0].initializeApp(FBC,"prac");CL.F=m[1];CL.db=m[1].getFirestore(app)},function(e){CL.ens=null;throw e});
+  CL.ens=to(Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),Promise.race([import(B+"firebase-app-check.js"),new Promise(function(r){setTimeout(function(){r(null)},4000)})]).catch(function(){return null})]),15000).then(function(m){var app=m[0].initializeApp(FBC,"prac");var AC=m[2];if(AC){try{AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider("6LcBTk0uAAAAAB4wac93wcohlKMhhSfjuSlI_mkf"),isTokenAutoRefreshEnabled:true})}catch(e){try{console.warn("App Check:",e&&e.message)}catch(e2){}}}CL.F=m[1];CL.db=m[1].getFirestore(app)},function(e){CL.ens=null;throw e});
   return CL.ens;
 }
 function clAdopt(code,c){
