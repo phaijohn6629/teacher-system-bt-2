@@ -817,7 +817,7 @@ function repFoot(id,name,hn){
    "<div class='rc rc3'>"+(wl?"<div class=rt>"+esc(wl)+"</div>":"")+"<div class=rt>រាជធានីភ្នំពេញ, "+esc(wg)+"</div><div class='rb moul'>អ្នករៀបចំរបាយការណ៍</div><div class=rs>"+(sig?"<img src='"+safeSrc(sig)+"' class=sgi alt=''>":"")+"</div></div></div>";
 }
 $("kpr").onclick=function(){var X=window.SCHX;X.fontsOk().then(function(){X.doPrintNow(kPrintHTML())})};
-$("kpra").onclick=function(){var X=window.SCHX;X.fontsOk().then(function(){X.doPrintNow(kPrintAllHTML())})};
+$("kpra").onclick=function(){var X=window.SCHX;X.fontsOk().then(function(){X.doPrintNow(X.fitHtml?X.fitHtml(kPrintAllHTML()):kPrintAllHTML())})};
 $("mo").innerHTML=MK.map(function(m,i){return"<option value="+i+">"+m+"</option>"}).join("");
 $("mo").onchange=function(){cur=+this.value;renderK()};
 
