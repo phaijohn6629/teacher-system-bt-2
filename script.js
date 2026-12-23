@@ -755,12 +755,35 @@ function kPrintHTML(){
     });
     b+="</tbody>";
   });
-  return"<div class='pg cxp'>"+"<div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
+  return"<div class='pg cxp kpp'>"+"<div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
    "<div class=cxh><img src='"+((document.querySelector(".brand-logo")||{}).src||LOGO)+"' class='cxlogo kplogo' alt=''><div class=cxt><div class=moul style='font-size:12pt'>វិទ្យាល័យបឹងត្របែក</div><div style='font-size:10.5pt;margin:2px 0 4px'>សាលារៀនជំនាន់ថ្មី (NGS) · "+esc(sjGroup(viewSj()))+"</div>"+
     "<div class=moul style='font-size:13pt'>របាយការណ៍ចំនួនកិច្ចតែងការ</div><div class=cxper>ខែ"+esc(MK[cur])+" ឆ្នាំ"+kn(yr)+"</div></div></div>"+
    "<table class='cxg kpg'><colgroup><col style='width:6%'><col style='width:22%'><col style='width:11%'><col span=4 style='width:9%'><col span=2 style='width:12%'></colgroup>"+
    "<thead><tr><th>ល.រ</th><th>ឈ្មោះសមាជិក</th><th>កម្រិតថ្នាក់</th>"+WK.map(function(x){return"<th>"+x+"</th>"}).join("")+"<th>សរុបខែ</th><th>សរុបទាំងអស់</th></tr></thead>"+b+
    "<tfoot><tr><td colspan=3>សរុបរួម</td>"+cs.map(function(c){return"<td>"+kn(c)+"</td>"}).join("")+"<td>"+kn(sm(cs))+"</td><td>"+kn(ga)+"</td></tr></tfoot></table>"+
+   wpFoot(who.id,who.name)+"</div>";
+}
+/* បោះពុម្ពសរុបគ្រប់ខែ (A4 ផ្ដេក)៖ អានតែប៉ុណ្ណោះ — ប្រើ gk/gw/sm ដដែល · មិនសរសេរទិន្នន័យ */
+function kPrintAllHTML(){
+  var y0=parseInt(syStart()),ms=[],mc=[],ga=0,b="";
+  for(var m=0;m<11;m++)if(mt(m)>0)ms.push(m);
+  function nc(v,c){v=+v||0;return"<td class='"+(c||"")+(v?"":" z")+"'>"+kn(v)+"</td>"}
+  peers().forEach(function(t,ti){
+    var k=gk(t.id);b+="<tbody class="+(ti%2?"ev":"od")+">";
+    k.lv.forEach(function(lv,l){
+      var a=lt(t.id,l);ga+=a;
+      b+="<tr>"+(l?"":"<td rowspan="+k.lv.length+" class=no>"+kn(ti+1)+"</td><td rowspan="+k.lv.length+" class=nm>"+esc(t.name)+"</td>")+"<td class=lv>"+esc(kn(lv))+"</td>"+
+        ms.map(function(m,i){var v=sm(gw(t.id,m,l));mc[i]=(mc[i]||0)+v;return nc(v)}).join("")+nc(a,"at")+"</tr>";
+    });
+    b+="</tbody>";
+  });
+  var np=ms.length,cw=np?Math.floor(56/np):0;
+  return"<div class='pg cxp kpp kpa land'>"+"<div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
+   "<div class=cxh><img src='"+((document.querySelector(".brand-logo")||{}).src||LOGO)+"' class='cxlogo kplogo' alt=''><div class=cxt><div class=moul style='font-size:12pt'>វិទ្យាល័យបឹងត្របែក</div><div style='font-size:10.5pt;margin:2px 0 4px'>សាលារៀនជំនាន់ថ្មី (NGS) · "+esc(sjGroup(viewSj()))+"</div>"+
+    "<div class=moul style='font-size:13pt'>របាយការណ៍ចំនួនកិច្ចតែងការសរុបប្រចាំឆ្នាំ</div><div class=cxper>ឆ្នាំសិក្សា "+kn(y0)+"-"+kn(y0+1)+"</div></div></div>"+
+   "<table class='cxg kpy'><colgroup><col style='width:5%'><col style='width:20%'><col style='width:10%'>"+ms.map(function(){return"<col style='width:"+cw+"%'>"}).join("")+"<col style='width:9%'></colgroup>"+
+   "<thead><tr><th>ល.រ</th><th>ឈ្មោះសមាជិក</th><th>កម្រិតថ្នាក់</th>"+ms.map(function(m){return"<th>"+MK[m]+"</th>"}).join("")+"<th>សរុបទាំងអស់</th></tr></thead>"+b+
+   "<tfoot><tr><td colspan=3>សរុបរួម</td>"+ms.map(function(m,i){return"<td>"+kn(mc[i]||0)+"</td>"}).join("")+"<td>"+kn(ga)+"</td></tr></tfoot></table>"+
    wpFoot(who.id,who.name)+"</div>";
 }
 /* ជើងក្រោមតាមគម្រូ Workplan៖ ឆ្វេង = គណៈគ្រប់គ្រង · ស្ដាំ = ថ្ងៃចន្ទគតិ + ទីកន្លែង/ថ្ងៃទី + ហត្ថលេខា និងឈ្មោះ */
@@ -794,6 +817,7 @@ function repFoot(id,name,hn){
    "<div class='rc rc3'>"+(wl?"<div class=rt>"+esc(wl)+"</div>":"")+"<div class=rt>រាជធានីភ្នំពេញ, "+esc(wg)+"</div><div class='rb moul'>អ្នករៀបចំរបាយការណ៍</div><div class=rs>"+(sig?"<img src='"+safeSrc(sig)+"' class=sgi alt=''>":"")+"</div></div></div>";
 }
 $("kpr").onclick=function(){var X=window.SCHX;X.fontsOk().then(function(){X.doPrintNow(kPrintHTML())})};
+$("kpra").onclick=function(){var X=window.SCHX;X.fontsOk().then(function(){X.doPrintNow(kPrintAllHTML())})};
 $("mo").innerHTML=MK.map(function(m,i){return"<option value="+i+">"+m+"</option>"}).join("");
 $("mo").onchange=function(){cur=+this.value;renderK()};
 
