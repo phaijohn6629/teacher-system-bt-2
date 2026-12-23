@@ -778,7 +778,7 @@ function kPrintAllHTML(){
     b+="</tbody>";
   });
   var np=ms.length,cw=np?Math.floor(56/np):0;
-  return"<div class='pg cxp kpp kpa land'>"+"<div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
+  return"<div class='pg cxp kpp kpa land'>"+
    "<div class=cxh><img src='"+((document.querySelector(".brand-logo")||{}).src||LOGO)+"' class='cxlogo kplogo' alt=''><div class=cxt><div class=moul style='font-size:12pt'>វិទ្យាល័យបឹងត្របែក</div><div style='font-size:10.5pt;margin:2px 0 4px'>សាលារៀនជំនាន់ថ្មី (NGS) · "+esc(sjGroup(viewSj()))+"</div>"+
     "<div class=moul style='font-size:13pt'>របាយការណ៍ចំនួនកិច្ចតែងការសរុបប្រចាំឆ្នាំ</div><div class=cxper>ឆ្នាំសិក្សា "+kn(y0)+"-"+kn(y0+1)+"</div></div></div>"+
    "<table class='cxg kpy'><colgroup><col style='width:5%'><col style='width:20%'><col style='width:10%'>"+ms.map(function(){return"<col style='width:"+cw+"%'>"}).join("")+"<col style='width:9%'></colgroup>"+
