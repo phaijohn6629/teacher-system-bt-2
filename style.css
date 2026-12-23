@@ -2254,7 +2254,7 @@ body.nomath .brand-logo{display:block!important}
 .kpa :is(.cxh,.cxt){background:transparent!important;border:none!important;box-shadow:none!important}
 .kpa .cxlogo{width:15mm;height:15mm;object-fit:cover;border-radius:50%!important;background:transparent!important;border:none!important;padding:0!important;box-shadow:none!important}
 .kpa .kpy :is(th,td){padding:1.5px 3px!important;font-size:8.5pt;line-height:1.2;vertical-align:middle}
-.kpa .kpy :is(td:nth-child(n+3),th){text-align:center}
+.kpa .kpy :is(td:not(.no):not(.nm),th){text-align:center}
 .kpa .kpy td.nm{text-align:left}
 .kpa .kpy tfoot td{font-weight:700;text-align:center}
 .kpa .kpy tfoot{display:table-row-group}
