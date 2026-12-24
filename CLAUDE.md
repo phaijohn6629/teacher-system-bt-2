@@ -79,7 +79,8 @@
 - 20 plans, same format as G7-2; sub-points use the main point's plan. π = 3.14. `7_22#1` «ក្រាបឆ្និត» = pie chart. «វ៉ាប៉ទ័រ» → «រ៉ាប៉ទ័រ» in `curriculum7.js` and `ptmap.js`.
 - Checked: tests `bad 0` (`lpmap` asserts every grade 7 main point has a new plan); 41 numeric equalities + 74 recomputed values, 0 wrong; headless Chrome 47 cases (20 single @45/90 + 7 combined @90), 0 flagged; print-to-PDF 47/47 pages = sheets (297); all 15 figures looked at. Not tested: WebKit/Safari, phones, live site. Khmer wording not reviewed by a teacher.
 - **Hub summaries:** Grade 7 lessons 16–22 rewritten in `data/summaries_data.json` → `hubdata.js` (they described other topics); `sw.js` v331. Committed and pushed with the grade 7 plans.
-- **Known, not fixed:** Grade 7 hub summaries for lessons **7–15** also describe the wrong topics. 64 summaries in grades 7, 8 and 11 hold a literal `\n` in `k` (tips show «\n» instead of a line break).
+- **Known, not fixed:** Grade 7 hub summaries for lessons **7–15** also describe the wrong topics. Grade 8 has **0** literal `\n` (the earlier matches were LaTeX `\neq`/`\notin`; real newlines are used). Grades 7 and 11 were **not rechecked**, so the old «64 summaries» count is unverified.
+- **Grade 8 hub summaries rewritten (2026-12-24, not committed)** — `data/summaries_data.json` (grade 8 only) → `hubdata.js`: 19 lessons now match `curriculum8.js`/`practice8.js` (old hub 6→merged into 5; 7→6; 8→7; 9→8; 11→9; 13→12; 15→13; 19 split into 10 + 11; 16 split into 15 + 16; old 10, 12, 17 dropped; new 4, 16, 17, 19; 14 and 18 unchanged). The old note about grade 8 hub summaries being on the wrong topics no longer applies. Khmer terms «ទីប្រជុំទម្ងន់», «អរតូសង់» not yet reviewed by a teacher.
 - **Next:** Grade 8, then Grade 11.
 
 ### 🚧 p21 Grade 7, Batch G7-5: lessons 14–16, 17 main points (2026-12-13, **not committed**) — `lp7n.js`, `tests/lpmap.js`, `sw.js` v329
