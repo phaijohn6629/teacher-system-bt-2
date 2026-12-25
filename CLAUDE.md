@@ -73,7 +73,14 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-25 · `sw.js` cache = `ngs-app-v356`, `script.js?v=393`)
+## Current State (up to date as of 2026-12-25 · `sw.js` cache = `ngs-app-v357`, `script.js?v=395`)
+
+### 🚧 p21 Grade 11, Batch G11-1: lessons 11, 12, 13 — 12 main points (2026-12-25) — `lp11n.js` (new, `?v=3`), `script.js` (`LPN` 11, `?v=395`), `tests/lpmap.js`, `tools/lp_check/mkh.py`, `sw.js` v357
+- New `lp11n.js` loads after `lp11.js` through `LPN[11]` (same helpers as `lp10n.js`: `rows`/`mkR`/`Q`, `[#N]` blocks in all 3 columns). Plans: 11 ស្វ៊ីតចំនួនពិត `#1`–`#3` · 12 ស្វ៊ីតនព្វន្ត `#1`–`#4` · 13 ស្វ៊ីតធរណីមាត្រ `#1`–`#5`. 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`. Sub-points inherit their main point's plan. `lp11.js` stays intact as fallback.
+- Plans follow the Grade 11 curriculum tree (`curriculum11.js`) and `lp11.js`, not `data/summaries_data.json` (its Grade 11 lesson numbers are shifted).
+- `tests/lpmap.js` has a Grade 11 block (12 main points are new plans, sub-points have no old plan of their own, blocks aligned, 3+6 rows, worksheet 6+3, balanced `$`, figures render). Tests `bad 0` (`lpmap` 6,633).
+- **Remaining for Grade 11:** every other lesson (14–16 next = finish the sequences chapter) still uses the old `lp11.js` plans or the automatic plan.
+
 
 ### ✅ p21 Grade 8 COMPLETE (67/67 main points): Batch G8-3b, lessons 12, 13, 16, 18 — 14 main points (2026-12-25) — `lp8n.js` (`?v=10`), `tests/lpmap.js`, `script.js?v=393`, `sw.js` v356
 - Commits: hub summaries alignment `8eec81c` (lessons 1–19) · G8-1 `2369411` (lessons 1–5, 19 pts) · G8-2 `340dbae` (lessons 6–10, 19 pts) · G8-3a `f8a0e52` (lessons 11, 14, 15, 17, 19; 15 pts) · G8-3b = this batch (lessons 12, 13, 16, 18; 14 pts). `tests/lpmap.js` now loops lessons 1–19 and asserts 67 main points.
