@@ -73,7 +73,19 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-13 · `sw.js` cache = `ngs-app-v318`, `script.js?v=354`)
+## Current State (up to date as of 2026-12-25 · `sw.js` cache = `ngs-app-v354`, `script.js?v=386`)
+
+### ✅ p21 Grade 8, Batch G8-2: lessons 6–10, 19 main points (2026-12-25, committed) — `lp8n.js` (`?v=3`), `tests/lpmap.js`, `script.js?v=386`, `sw.js` v354
+- Plans: 6 កន្សោមសនិទាន `#1`–`#6` (definition/conditions · numerical value · simplifying · ×÷ · +− · fraction over fraction) · 7 សមីការ `#1`–`#4` · 8 វិសមីការ `#1`–`#3` · 9 ប្លង់កូអរដោនេ និងក្រាប `#1`–`#3` · 10 ស្ថិតិ `#1`–`#3`. Same format as G8-1 (45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework, no `$\square$`). Grade 8 total: **38 / 67** main points (G8-1 + G8-2).
+- **User decisions:** range R stays out of lesson 10 (curriculum has no range; `data/summaries_data.json` not changed); `8_6#2` and `8_7#2` are their own plans (old `lp8.js` bundled 1+2); `8_9#2` = table of values, plotting, point-on-graph check, reading graphs, `y=x^2` dots-only contrast; classes are written `[a;b[` as in Grade 9.
+- Figure helpers in `lp8n.js`: `NR` (number line for inequalities), `BAR4`, `HIST`.
+- Checked: tests `bad 0` (`lpmap` 6,117); 92 identity chains, 49 implication chains, 23 exercise answers parsed from the text plus 219 sympy checks, 0 wrong; headless Chrome 45 cases (19 single @45/90 + 7 combined @90), 302 sheets, 0 flagged; 12 figures looked at. Not tested: WebKit/Safari, phones, print-to-PDF, live site. Khmer wording not reviewed by a teacher.
+- Hub summaries for lessons 6–10 are coarser than the curriculum (2/2/2/1/2 topics vs 6/4/3/3/3 points); plans follow the curriculum.
+- **Remaining (29 main points):** G8-3a = lessons 11, 14, 15, 17, 19 (15 points) · G8-3b = lessons 12, 13, 16, 18 (14 points).
+
+### ✅ p21 Grade 8, Batch G8-1: lessons 1–5, 19 main points (2026-12-24, committed `2369411`) — `lp8n.js` (new), `script.js` (`LPN` 8), `tests/lpmap.js`, `tools/lp_check/mkh.py`
+- Plans for lessons 1 ចំនួនសនិទាន · 2 ស្វ័យគុណ · 3 ទំហំសមាមាត្រ និងភាគរយ · 4 រង្វាស់រង្វាល់ · 5 កន្សោមពីជគណិត; sub-points use their main point's plan. `lp8n.js` loads after `lp8.js` (`LPN`), keys override the old ones; `lp8.js` stays untouched as fallback for the rest.
+
 
 ### ✅ p21 Grade 7 complete (99/99 main points): Batch G7-6, lessons 17–22 (2026-12-13, committed; G7-1…G7-5 below are in the same commit) — `lp7n.js`, `tests/lpmap.js`, `curriculum7.js`, `ptmap.js`, `sw.js` v330
 - 20 plans, same format as G7-2; sub-points use the main point's plan. π = 3.14. `7_22#1` «ក្រាបឆ្និត» = pie chart. «វ៉ាប៉ទ័រ» → «រ៉ាប៉ទ័រ» in `curriculum7.js` and `ptmap.js`.
