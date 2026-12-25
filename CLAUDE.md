@@ -73,7 +73,14 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-25 · `sw.js` cache = `ngs-app-v357`, `script.js?v=395`)
+## Current State (up to date as of 2026-12-25 · `sw.js` cache = `ngs-app-v358`, `script.js?v=398`)
+
+### ✅ p21 Grade 11, Batch G11-2: lessons 14, 15, 16 — 11 main points; sequences chapter (lessons 11–16) complete, 23 Grade 11 main points done (2026-12-25) — `lp11n.js` (`?v=6`), `tests/lpmap.js`, `script.js?v=398`, `sw.js` v358
+- Plans: 14 `#1`–`#5` · 15 `#1`–`#4` · 16 `#1`–`#2`. Same format as G11-1 (45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework, no `$\square$`); sub-points inherit their main point's plan; `lp11.js` stays intact as fallback. With G11-1 (12 points) = **23 / ?** Grade 11 main points; the whole sequences chapter 11–16 is new.
+- Optional extensions are marked «ពង្រីក (លើសពីចំណងជើងមេរៀន)» in the content column: `15#2` (`f(n)=3^n`, example 5) and `15#4` (Fibonacci closed form). A first draft of `15#4` had a wrong `A`,`B` (caught before shipping; correct `A=-2`, `B=2` for its check).
+- Known gap: the exact-math check of G11-2 did not parse answers from the `lp11n.js` text itself; G11-3 closes this.
+- Versions as shipped: `lp11n.js?v=6` (v5 was bumped before the «ពង្រីក» markers were added), `script.js?v=398`, `sw.js` v358.
+
 
 ### 🚧 p21 Grade 11, Batch G11-1: lessons 11, 12, 13 — 12 main points (2026-12-25) — `lp11n.js` (new, `?v=3`), `script.js` (`LPN` 11, `?v=395`), `tests/lpmap.js`, `tools/lp_check/mkh.py`, `sw.js` v357
 - New `lp11n.js` loads after `lp11.js` through `LPN[11]` (same helpers as `lp10n.js`: `rows`/`mkR`/`Q`, `[#N]` blocks in all 3 columns). Plans: 11 ស្វ៊ីតចំនួនពិត `#1`–`#3` · 12 ស្វ៊ីតនព្វន្ត `#1`–`#4` · 13 ស្វ៊ីតធរណីមាត្រ `#1`–`#5`. 45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework items, no `$\square$`. Sub-points inherit their main point's plan. `lp11.js` stays intact as fallback.
