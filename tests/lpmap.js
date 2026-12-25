@@ -322,12 +322,12 @@ B7.forEach(function(key){var P=D7[key];ok(!!P&&P!==G7OLD[key],key+" has a new pl
   ok(all.every(function(x){return!/\*\*|⟦img|\\square|\bNaN\b|undefined/.test(String(x))}),key+" no markdown, image, \\square or undefined");
   ok(P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})}),key+" every figure renders");
 });
-/* 📗 ថ្នាក់ទី៨ (lp8n.js · Batch G8-1 + G8-2 មេរៀន ១–១០ ចំណុចធំ ៣៨) */
+/* 📗 ថ្នាក់ទី៨ (lp8n.js · Batch G8-1 + G8-2 + G8-3a មេរៀន ១–១០ · ១១ · ១៤ · ១៥ · ១៧ · ១៩ ចំណុចធំ ៥៣) */
 window={};eval(read("lessonplans.js"));eval(read("lp8.js"));var G8OLD={};Object.keys(window.LP_DB).forEach(function(k){G8OLD[k]=window.LP_DB[k]});eval(read("lp8n.js"));var D8=window.LP_DB;eval(read("fig.js"));
 var G8W=window,CUR8;window={};load("khcal.js");load("curriculum7.js");load("curriculum8.js");load("curtree.js");CUR8=window.CUR[8];var CT8=window.CURTREE;window=G8W;
-var B8=[];[1,2,3,4,5,6,7,8,9,10].forEach(function(l){var T=CT8.get(CUR8,l);T.roots.forEach(function(N){B8.push("8_"+l+"#"+N.k)});
+var B8=[];[1,2,3,4,5,6,7,8,9,10,11,14,15,17,19].forEach(function(l){var T=CT8.get(CUR8,l);T.roots.forEach(function(N){B8.push("8_"+l+"#"+N.k)});
   T.list.forEach(function(N){if(N.d>1)ok(!D8["8_"+l+"#"+N.k],"8_"+l+"#"+N.k+" has no old plan of its own (falls back to the new main-point plan)")})});
-ok(B8.length===38,"lessons 1-10 of grade 8 have 38 main points: "+B8.length);
+ok(B8.length===53,"lessons 1-10, 11, 14, 15, 17, 19 of grade 8 have 53 main points: "+B8.length);
 B8.forEach(function(key){var P=D8[key];ok(!!P&&P!==G8OLD[key],key+" has a new plan in lp8n.js");if(!P)return;
   ok(P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");
   [2,3].forEach(function(i){
