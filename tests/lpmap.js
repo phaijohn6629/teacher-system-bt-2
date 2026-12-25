@@ -162,7 +162,7 @@ var CB=lpCombine("2","1",[S1("1"),S1("2")]).P;
 P2={lpM:"",lpT:""};
 /* 📘 ថ្នាក់ទី១២ Batch 1–9B */
 window={};eval(read("lessonplans.js"));var LPB=window.LPB,LPX1=window.LPX;eval(read("lp12.js"));var D=window.LP_DB;
-var B1="11#1 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3 101#1 101#2 101#2.ក 101#2.ខ 101#3 101#3.ក 101#3.ខ 102#1 102#1.ក 102#1.ខ 102#1.គ 102#2 102#2.ក 102#3 102#3.ក 102#3.ខ 41#1 41#1.ក 41#1.ខ 41#2 41#2.ក 41#2.ខ 42#1 42#2 42#3 43#1 43#2 51#1 51#2 51#2.ក 51#2.ខ 51#2.គ 51#2.ឃ 51#2.ង 51#2.ច 51#2.ឆ 51#3 51#3.ក 51#3.ខ 51#3.គ 61#1 61#2 61#2.ក 61#2.ខ 62#1 62#1.ក 62#1.ខ 71#1 71#1.ក 71#1.ខ 71#2 71#2.ក 71#2.ខ 71#3 71#3.ក 71#3.ខ 71#4 81#1 81#2 81#2.ក 81#2.ខ 82#1 82#2 82#2.ក 82#2.ខ 83#1 83#2 83#2.ក 83#2.ខ 11#3 11#5 11#6 11#7 11#8 11#9 11#10 11#11 22#1 22#_indet 22#3 22#4 22#5 23#2 23#3 23#4 23#5 31#1 31#3 31#4 31#5 31#6 31#7 32#1 32#2 32#_marginal".split(" ");
+var B1="11#1 11#2 11#3.ខ 11#3.គ 11#3.ឃ 11#4 22#2 22#4.ឃ 22#5.ខ 22#5.គ 23#1 31#2 32#3 101#1 101#2 101#2.ក 101#2.ខ 101#3 101#3.ក 101#3.ខ 102#1 102#1.ក 102#1.ខ 102#1.គ 102#2 102#2.ក 102#3 102#3.ក 102#3.ខ 41#1 41#1.ក 41#1.ខ 41#2 41#2.ក 41#2.ខ 42#1 42#2 42#3 43#1 43#2 51#1 51#2 51#2.ក 51#2.ខ 51#2.គ 51#2.ឃ 51#2.ង 51#2.ច 51#2.ឆ 51#3 51#3.ក 51#3.ខ 51#3.គ 61#1 61#2 61#2.ក 61#2.ខ 62#1 62#1.ក 62#1.ខ 71#1 71#1.ក 71#1.ខ 71#2 71#2.ក 71#2.ខ 71#3 71#3.ក 71#3.ខ 71#4 81#1 81#2 81#2.ក 81#2.ខ 82#1 82#2 82#2.ក 82#2.ខ 83#1 83#2 83#2.ក 83#2.ខ 11#3 11#5 11#6 11#7 11#8 11#9 11#10 11#11 22#1 22#_indet 22#3 22#4 22#5 23#2 23#3 23#4 23#5 31#1 31#3 31#4 31#5 31#6 31#7 32#1 32#2 32#_marginal".split(" ");
 ok(D["12_22#4.ក"]===D["12_22#4"]&&D["12_22#4.ខ"]===D["12_22#_indet"]&&D["12_22#4.គ"]===D["12_22#_indet"]&&D["12_22#5.ក"]===D["12_22#5"],"grade 12 nested keys");
 B1.forEach(function(k){
   var key="12_"+k,P=D[key];ok(P&&!LPX1[key]&&P.dur===45&&P.steps.reduce(function(a,s){return a+s.t},0)===45,key+" 45-minute plan");if(!P)return;
@@ -189,9 +189,18 @@ ok(B1.every(function(k){var P=D["12_"+k];return P.title.indexOf("$")<0}),"Batch 
 var SV=window.FIG.svg("area y=sqrt(x) [0,4]\ny=-sqrt(x) [0,4]\n(x-4)^2/0.12+y^2/4=1 blue\nwindow x=-0.8..5.4 y=-2.8..2.8\nratio 0.65");
 ok(/<ellipse|<path/.test(SV)&&!/fig-err|NaN/.test(SV),"solid-of-revolution figure draws without errors");
 ok(B1.every(function(k){var P=D["12_"+k];return P.steps.every(function(s){return(s.fg||[]).every(function(f){var h=window.FIG.svg(f.replace(/^#\d+\n/,""));return h&&!/fig-err|NaN/.test(h)})})}),"every Batch 1–8 figure renders");
+/* 📘 ថ្នាក់ទី១២ ៖ ចំណុចធំទាំងអស់ មានផែនការទម្រង់ប្លុកផ្ទាល់ខ្លួន (មិនមែន «12_11» ចាស់ ឬ alias) */
+(function(){var w0=window;window={};try{load("khcal.js")}catch(e){}try{load("curriculum7.js")}catch(e){}window.CUR=window.CUR||{};load("curriculum12.js");load("curtree.js");var CT=window.CURTREE,C12=window.CUR[12],tot=0,blockOk=0;
+  Object.keys(C12.LS).forEach(function(l){CT.get(C12,l).roots.forEach(function(N){var k="12_"+l+"#"+N.k,P=D[k];tot++;
+    if(P&&P!==D["12_"+l]&&P.steps&&/^\[#1\] /.test(P.steps[2].ct[0]||""))blockOk++;
+    ok(!!P&&P!==D["12_"+l],k+" has its own plan (not the legacy whole-lesson plan or an alias)");
+    ok(!!P&&/^\[#1\] /.test(P.steps[2].ct[0]||""),k+" is a block-format plan")})});
+  ok(tot===60,"grade 12 has 60 main points: "+tot);ok(blockOk===tot,"every grade 12 main point has a block-format plan: "+blockOk+"/"+tot);
+  ok(D["12_11#2"]&&D["12_11#2"]!==D["12_11"]&&D["12_11#2"].title==="ចំនួនកុំផ្លិចទម្រង់ពីជគណិត"&&!/lessonPlanDB\["12_11#2"\]=/.test(S),"12_11#2 has its own plan (no alias to the legacy 12_11 in script.js)");
+  window=w0})();
 /* 📘 ថ្នាក់ទី៩ Batch 1 (lp9n.js · ផ្ទុកបន្ទាប់ពី lp9.js · ១២ ចំណុច) */
 window={};eval(read("lessonplans.js"));eval(read("lp9.js"));var G9OLD=window.LP_DB,G9OLDK={};Object.keys(G9OLD).forEach(function(k){G9OLDK[k]=G9OLD[k]});eval(read("lp9n.js"));var D9=window.LP_DB;eval(read("fig.js"));
-var B9="18#1 18#1.1 18#1.2 18#2 18#3 9#1 4#4 4#1 4#2 4#3 5#3 5#4 6#1 6#2 6#3 7#1 7#2 7#3 7#4 8#1 8#2 8#3 9#2 9#3 10#1 10#2 10#3 11#1 11#2 11#3 11#4 1#1 1#2 1#3.1 1#3.2 1#3.3 1#3.4 1#3.5 1#3.6 2#1 2#2 2#3 2#4 3#1 3#2 3#3 3#3.1 3#3.2 12#1.1 12#1.2 12#2 12#3 12#4 12#5 12#6 13#1 13#2.1 13#2.2 13#3 13#4 13#5 13#6 13#7 14#1 14#2 14#3 14#3.1 15#1.1 15#1.2 15#2 16#1 16#2 16#3 16#4 17#1 17#1.1 17#2.1 17#2.2".split(" ");
+var B9="18#1 18#1.1 18#1.2 18#2 18#3 9#1 4#4 4#1 4#2 4#3 5#1 5#2 5#3 5#4 6#1 6#2 6#3 7#1 7#2 7#3 7#4 8#1 8#2 8#3 9#2 9#3 10#1 10#2 10#3 11#1 11#2 11#3 11#4 1#1 1#2 1#3.1 1#3.2 1#3.3 1#3.4 1#3.5 1#3.6 2#1 2#2 2#3 2#4 3#1 3#2 3#3 3#3.1 3#3.2 12#1.1 12#1.2 12#2 12#3 12#4 12#5 12#6 13#1 13#2.1 13#2.2 13#3 13#4 13#5 13#6 13#7 14#1 14#2 14#3 14#3.1 15#1 15#1.1 15#1.2 15#2 16#1 16#2 16#3 16#4 17#1 17#1.1 17#2 17#2.1 17#2.2".split(" ");
 ok(/LPN=\{7:"lp7n\.js\?v=\d+",8:"lp8n\.js\?v=\d+",9:"lp9n\.js\?v=\d+",10:"lp10n\.js\?v=\d+",11:"lp11n\.js\?v=\d+"\}/.test(read("script.js"))&&/t\.src=LPN\[g\]/.test(read("script.js")),"script.js loads lp7n.js, lp8n.js, lp9n.js, lp10n.js and lp11n.js after the legacy files (LPN)");
 (function(){var C={},w0=window;window={};try{load("curriculum7.js")}catch(e){}window.CUR=window.CUR||{};load("curriculum9.js");load("curtree.js");var T=window.CURTREE.get(window.CUR[9],1),T4=window.CURTREE.get(window.CUR[9],4),T9=window.CURTREE.get(window.CUR[9],9),T18=window.CURTREE.get(window.CUR[9],18),T2=window.CURTREE.get(window.CUR[9],2),T3=window.CURTREE.get(window.CUR[9],3),T5=window.CURTREE.get(window.CUR[9],5),T6=window.CURTREE.get(window.CUR[9],6),T7=window.CURTREE.get(window.CUR[9],7),T8=window.CURTREE.get(window.CUR[9],8),T10=window.CURTREE.get(window.CUR[9],10),T11=window.CURTREE.get(window.CUR[9],11),T12=window.CURTREE.get(window.CUR[9],12),T13=window.CURTREE.get(window.CUR[9],13),T14=window.CURTREE.get(window.CUR[9],14),T15=window.CURTREE.get(window.CUR[9],15),T16=window.CURTREE.get(window.CUR[9],16),T17=window.CURTREE.get(window.CUR[9],17);
   var by={14:T14,15:T15,16:T16,17:T17,12:T12,13:T13,1:T,2:T2,3:T3,4:T4,5:T5,6:T6,7:T7,8:T8,9:T9,10:T10,11:T11,18:T18};
@@ -200,13 +209,11 @@ ok(/LPN=\{7:"lp7n\.js\?v=\d+",8:"lp8n\.js\?v=\d+",9:"lp9n\.js\?v=\d+",10:"lp10n\
   T18.list.forEach(function(N){ok(!!D9["9_18#"+N.k],"9_18#"+N.k+" has its own plan (no automatic plan)")});
   ok(!!D9["9_9#1"]&&!!D9["9_4#4"],"9_9#1 and 9_4#4 have their own plans");
   [T,T2,T3].forEach(function(TT,i){var l=[1,2,3][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 2)")})});
-  /* ៥#១ · ៥#២ ទើបដាក់លេខក្នុង curriculum9.js (ចំណុចរងនៃវិញ្ញាសា) ៖ មិនទាន់មានកិច្ចតែងការផ្ទាល់ (ប្រើផែនការស្វ័យប្រវត្តិ) */
-  var NOPLAN={"9_5#1":1,"9_5#2":1};
-  [T4,T5,T6,T7].forEach(function(TT,i){var l=[4,5,6,7][i];TT.list.forEach(function(N){if(NOPLAN["9_"+l+"#"+N.k])return;ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 3)")})});
+  [T4,T5,T6,T7].forEach(function(TT,i){var l=[4,5,6,7][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 3)")})});
   [T8,T10,T11].forEach(function(TT,i){var l=[8,10,11][i];TT.list.forEach(function(N){ok(!!D9["9_"+l+"#"+N.k],"9_"+l+"#"+N.k+" has its own plan (Batch 4)")})});
   T9.list.forEach(function(N){ok(!!D9["9_9#"+N.k],"9_9#"+N.k+" has its own plan (Batch 4)")});
   /* Batch 5 ៖ ១២ · ១៣ — គ្រប់ចំណុចរងមានផែនការ ហើយចំណុចរងថ្មីទាំងអស់ (លើកលែងម្តាយ ១២#១ · ១៣#២ ដែលនៅជាផែនការចាស់ lp9.js) ជាផែនការថ្មីក្នុង lp9n.js */
-  [T14,T15,T16,T17].forEach(function(TT,i){var l=[14,15,16,17][i];TT.list.forEach(function(N){var k="9_"+l+"#"+N.k;ok(!!D9[k],k+" has a plan (Batch 6)");if(!(l===15&&N.k==="1")&&!(l===17&&N.k==="2"))ok(D9[k]!==G9OLDK[k],k+" is a new lp9n.js plan")})});
+  [T14,T15,T16,T17].forEach(function(TT,i){var l=[14,15,16,17][i];TT.list.forEach(function(N){var k="9_"+l+"#"+N.k;ok(!!D9[k],k+" has a plan (Batch 6)");ok(D9[k]!==G9OLDK[k],k+" is a new lp9n.js plan")})});
   [T12,T13].forEach(function(TT,i){var l=[12,13][i];TT.list.forEach(function(N){var k="9_"+l+"#"+N.k;ok(!!D9[k],k+" has a plan (Batch 5)");if(!(l===12&&N.k==="1")&&!(l===13&&N.k==="2"))ok(D9[k]!==G9OLDK[k],k+" is a new lp9n.js plan")})});
   window=w0})();
 B9.forEach(function(k){
