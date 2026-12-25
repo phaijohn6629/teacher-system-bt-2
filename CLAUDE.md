@@ -73,12 +73,20 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-25 · `sw.js` cache = `ngs-app-v358`, `script.js?v=398`)
+## Current State (up to date as of 2026-12-25 · `sw.js` cache = `ngs-app-v359`, `script.js?v=399`)
+
+### ✅ p21 Grade 11, Batch G11-3: lessons 21, 22 — 11 main points (2026-12-25, committed) — `lp11n.js` (`?v=7`), `tests/lpmap.js`, `script.js?v=399`, `sw.js` v359
+- Lesson 21 អនុគមន៍អិចស្ប៉ូណង់ស្យែល `#1`–`#6` (ស្វ័យគុណ · ឬសទី n + និទស្សន្តប្រភាគ · អនុគមន៍ · សមីការ · វិសមីការ · អនុវត្តន៍) · lesson 22 អនុគមន៍លោការីត `#1`–`#5` (អនុគមន៍ច្រាស · លោការីត + បញ្ញត្តិ · ក្រាប · សមីការ/វិសមីការ · អនុវត្តន៍). The curriculum tree has **5** main points in lesson 22 (not 4); `lp11.js` had no `22#5`. Same format as G11-1/G11-2. `lp11.js` stays intact.
+- Grade 11 now has **34** main points with new plans (lessons 11–16 and 21–22); `tests/lpmap.js` asserts 34. Remaining for Grade 11: lessons 31–34 next, then 51–53, 61–63, 81–85 (still old `lp11.js` or automatic plans).
+- Checked: tests `bad 0` (`lpmap` 6,897); 66 numeric claim chains parsed from the plan text (65 ok, 1 deliberate «កុំសរសេរ» counter-example `2^{-1}+3^{-1}≠5^{-1}`) + 321 independent checks of the equations, inequalities, inverse functions and values (sympy + numeric scans, each tied to a string that must appear in the text), 0 wrong (2 flags were only rounding in the text: `10lg2≈3`, `∛54≈3.78`); headless Chrome 30 runs (22 single @45/90 + 8 combined @90), 0 cut sheets, 0 KaTeX errors, 0 misaligned cells, 0 split syllables; all 13 figures looked at. Not tested: WebKit/Safari, phones, print-to-PDF, live site. Khmer wording not reviewed by a teacher.
+- Harness note: `tools/lp_check/mkh.py` pages need stubs for `sjPeers`/`peers`/`viewSj`/`subjOf`/`sjPickT` (added to the scratch `harness.html` only; also true for any new run).
+- `22#5` uses `lg` values rounded in the text (`lg2≈0.30103`, `lg1.05≈0.02119`); `15#2`/`15#4` extensions of G11-2 are marked «ពង្រីក».
 
 ### ✅ p21 Grade 11, Batch G11-2: lessons 14, 15, 16 — 11 main points; sequences chapter (lessons 11–16) complete, 23 Grade 11 main points done (2026-12-25) — `lp11n.js` (`?v=6`), `tests/lpmap.js`, `script.js?v=398`, `sw.js` v358
-- Plans: 14 `#1`–`#5` · 15 `#1`–`#4` · 16 `#1`–`#2`. Same format as G11-1 (45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework, no `$\square$`); sub-points inherit their main point's plan; `lp11.js` stays intact as fallback. With G11-1 (12 points) = **23 / ?** Grade 11 main points; the whole sequences chapter 11–16 is new.
+- Plans: 14 `#1`–`#5` · 15 `#1`–`#4` · 16 `#1`–`#2`. Same format as G11-1 (45 min, 6 `[#N]` blocks, 3 table exercises, 6 class + 3 homework, no `$\square$`); sub-points inherit their main point's plan; `lp11.js` stays intact as fallback. With G11-1 (12 points) = 23 Grade 11 main points; the whole sequences chapter 11–16 is new.
 - Optional extensions are marked «ពង្រីក (លើសពីចំណងជើងមេរៀន)» in the content column: `15#2` (`f(n)=3^n`, example 5) and `15#4` (Fibonacci closed form). A first draft of `15#4` had a wrong `A`,`B` (caught before shipping; correct `A=-2`, `B=2` for its check).
 - Known gap: the exact-math check of G11-2 did not parse answers from the `lp11n.js` text itself; G11-3 closes this.
+- Spelling: root = «ឫស» (U+17AB), never «ឬស» (= "or" + ស); 7 occurrences in `lp11n.js` (21#2) fixed before commit. Use «ឫស» in all later plans.
 - Versions as shipped: `lp11n.js?v=6` (v5 was bumped before the «ពង្រីក» markers were added), `script.js?v=398`, `sw.js` v358.
 
 
