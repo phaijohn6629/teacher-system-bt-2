@@ -20,8 +20,8 @@
     messagingSenderId: "134725787928",
     appId: "1:134725787928:web:50343e4b7c7247833c3e6d"
   };
-  /* 🛡️ Site Key ពិតរបស់ reCAPTCHA Enterprise (public · មិនមែន Secret Key) · "6LcBTk0uAAAAAB4wac93wcohlKMhhSfjuSlI_mkf" = មិនទាន់ដាក់ → បិទ App Check */
-  var APPCHECK_KEY = "YOUR_SITE_KEY";
+  /* 🛡️ Site Key របស់ reCAPTCHA Enterprise / Fraud Defense (public · មិនមែន Secret Key) · ផ្ទៀងផ្ទាត់ក្នុង Firebase Console → App Check → Teacher Web App · Enforcement នៅបិទ (Monitoring តែប៉ុណ្ណោះ) · ដាក់ "YOUR_SITE_KEY" = បិទ App Check */
+  var APPCHECK_KEY = "6LcBTk0uAAAAACjKqpX59ci6Mx3jfW3BsTzub8n-";
   var B = "https://www.gstatic.com/firebasejs/10.8.0/";
   /* ផ្ទុក SDK ដោយ dynamic import ដើម្បីឱ្យកូដកម្មវិធីគោលនៅជា script ធម្មតា */
   window.FBREADY = Promise.all([
