@@ -3744,63 +3744,77 @@ function bkCloud(bulk){
   var F=window.FB,out={},err=[],gd=F&&F.getDocsFromServer,gg=F&&F.getDocFromServer;
   if(!F||!window.db||!gd||!gg)return Promise.resolve({cloud:null,err:["offline"]});
   var wait=function(ms){return window.setTimeout?new Promise(function(ok){window.setTimeout(ok,ms)}):Promise.resolve()};
-  var retryable=function(c){return c==="unavailable"||c==="deadline-exceeded"||c==="internal"};
+  var retryable=function(c){return c==="unavailable"||c==="deadline-exceeded"||c==="internal"||c==="aborted"||c==="resource-exhausted"||/fetch|network|timeout/i.test(c)};
   var codeOf=function(e){return e&&e.code||e&&e.message||String(e)};
-  var one=function(c,q){
-    return function(){
-      return gd(q||F.collection(window.db,c)).then(function(sn){
-        if(sn&&sn.metadata&&sn.metadata.fromCache){err.push(c+": fromCache");return}
-        var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()});
-      });
+  var canLite=typeof location!=="undefined"&&/^https?:/.test(location.protocol)&&typeof fetch==="function";
+  var loadLite=function(){
+    if(bkCloud._lp)return bkCloud._lp;
+    bkCloud._lp=import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-lite.js")
+      .then(function(L){return{L:L,db:L.getFirestore()}})
+      .catch(function(e){if(typeof console!=="undefined"&&console.warn)console.warn("[bkCloud] firestore-lite failed, fallback SDK:",e);bkCloud._lp=null;return null});
+    return bkCloud._lp;
+  };
+  var run=function(lite){
+    var A=lite?lite.L:F,adb=lite?lite.db:window.db;
+    var lgd=lite?lite.L.getDocs:gd,lgg=lite?lite.L.getDoc:gg;
+    if(lite&&typeof console!=="undefined"&&console.info)console.info("[bkCloud] mode: firestore-lite (REST)");
+    var one=function(c,q){
+      return function(){
+        return lgd(q||A.collection(adb,c)).then(function(sn){
+          if(sn&&sn.metadata&&sn.metadata.fromCache){err.push(c+": fromCache");return}
+          var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()});
+        });
+      };
     };
-  };
-  /* ឯកសារមួយៗ (get)៖ app (rules មិនអនុញ្ញាត list ព្រោះ app/wr) · wr (តែរបស់ខ្លួន ឬមិនអានសោះ) */
-  var doc1=function(c,id){
-    return function(){
-      return gg(F.doc(window.db,c,id)).then(function(d){
-        if(d&&d.metadata&&d.metadata.fromCache){err.push(c+"/"+id+": fromCache");return}
-        if(d.exists())(out[c]||(out[c]={}))[id]=d.data();
-      });
+    /* ឯកសារមួយៗ (get)៖ app (rules មិនអនុញ្ញាត list ព្រោះ app/wr) · wr (តែរបស់ខ្លួន ឬមិនអានសោះ) */
+    var doc1=function(c,id){
+      return function(){
+        return lgg(A.doc(adb,c,id)).then(function(d){
+          if(d&&d.metadata&&d.metadata.fromCache){err.push(c+"/"+id+": fromCache");return}
+          if(d.exists())(out[c]||(out[c]={}))[id]=d.data();
+        });
+      };
     };
-  };
-  var jobs=[];
-  BKC.concat(bulk?BKB:[]).filter(function(c){return c!=="app"}).forEach(function(c){jobs.push([c,one(c)])});
-  BKAPP.forEach(function(id){jobs.push(["app/"+id,doc1("app",id)])});
-  if(wrCan())jobs.push(["wr/"+who.id,doc1("wr",who.id)]);
-  jobs.push(["dl",one("dl",F.query(F.collection(window.db,"dl"),F.where("o","==",who.id)))]);   /* កំណត់ហេតុប្រចាំថ្ងៃ = ឯកជន → តែរបស់ខ្លួន */
-  jobs.push(["pgp",one("pgp",F.query(F.collection(window.db,"pgp"),F.where("o","==",who.id)))]);   /* 🧭 ផែនការគន្លងអាជីព = ឯកជន → តែរបស់ខ្លួន */
-  /* ជុំទី ១៖ ទាញម្ដង 2 · បើជួប unavailable → ទុកទៅជុំទី ២ (កុំបាញ់ញឹកលើ stream ដែលកំពុងដាច់) */
-  var retryJobs=[],idx=0;
-  var worker=function(){
-    if(idx>=jobs.length)return Promise.resolve();
-    var j=jobs[idx++];
-    return j[1]().catch(function(e){
-      var code=codeOf(e);
-      if(retryable(code))retryJobs.push(j);
-      else err.push(j[0]+": "+code);
-    }).then(worker);
-  };
-  var ws=[],lim=Math.min(2,jobs.length);
-  for(var wi=0;wi<lim;wi++)ws.push(worker());
-  /* ជុំទី ២៖ រង់ចាំ 4s ឱ្យ WebChannel ភ្ជាប់ឡើងវិញ រួចសាកម្ដង 1 (backoff 3s → 6s) */
-  var pass2=function(){
-    if(!retryJobs.length)return Promise.resolve();
-    var rIdx=0,dead=0;
-    var tryJob=function(j,n){
-      return j[1]().then(function(){dead=0}).catch(function(e){
+    var jobs=[];
+    BKC.concat(bulk?BKB:[]).filter(function(c){return c!=="app"}).forEach(function(c){jobs.push([c,one(c)])});
+    BKAPP.forEach(function(id){jobs.push(["app/"+id,doc1("app",id)])});
+    if(wrCan())jobs.push(["wr/"+who.id,doc1("wr",who.id)]);
+    jobs.push(["dl",one("dl",A.query(A.collection(adb,"dl"),A.where("o","==",who.id)))]);   /* កំណត់ហេតុប្រចាំថ្ងៃ = ឯកជន → តែរបស់ខ្លួន */
+    jobs.push(["pgp",one("pgp",A.query(A.collection(adb,"pgp"),A.where("o","==",who.id)))]);   /* 🧭 ផែនការគន្លងអាជីព = ឯកជន → តែរបស់ខ្លួន */
+    /* ជុំទី ១៖ REST ទាញម្ដង 3 (SDK ម្ដង 2) · បើជួបកំហុសបណ្ដោះអាសន្ន → ទុកទៅជុំទី ២ */
+    var retryJobs=[],idx=0;
+    var worker=function(){
+      if(idx>=jobs.length)return Promise.resolve();
+      var j=jobs[idx++];
+      return j[1]().catch(function(e){
         var code=codeOf(e);
-        if(retryable(code)&&dead<2&&n<2)return wait(3000*(n+1)).then(function(){return tryJob(j,n+1)});
-        if(retryable(code))dead++;
-        err.push(j[0]+": "+code);
-      });
+        if(retryable(code))retryJobs.push(j);
+        else err.push(j[0]+": "+code);
+      }).then(worker);
     };
-    var next=function(){
-      if(rIdx>=retryJobs.length)return Promise.resolve();
-      return tryJob(retryJobs[rIdx++],0).then(next);
+    var ws=[],lim=Math.min(lite?3:2,jobs.length);
+    for(var wi=0;wi<lim;wi++)ws.push(worker());
+    /* ជុំទី ២៖ សាកម្ដង 1 ចំពោះតែ collection ដែលធ្លាក់ */
+    var pass2=function(){
+      if(!retryJobs.length)return Promise.resolve();
+      var rIdx=0,dead=0;
+      var tryJob=function(j,n){
+        return j[1]().then(function(){dead=0}).catch(function(e){
+          var code=codeOf(e);
+          if(retryable(code)&&dead<2&&n<2)return wait((lite?2000:3000)*(n+1)).then(function(){return tryJob(j,n+1)});
+          if(retryable(code))dead++;
+          err.push(j[0]+": "+code);
+        });
+      };
+      var next=function(){
+        if(rIdx>=retryJobs.length)return Promise.resolve();
+        return tryJob(retryJobs[rIdx++],0).then(next);
+      };
+      return wait(lite?2000:4000).then(next);
     };
-    return wait(4000).then(next);
+    return Promise.all(ws).then(pass2).then(function(){return{cloud:out,err:err}});
   };
-  return Promise.all(ws).then(pass2).then(function(){return{cloud:out,err:err}});
+  return canLite?loadLite().then(run):run(null);
 }
 function bkPlans(){   /* 🧩 Backup របស់គ្រូ ៖ កិច្ចតែងការដែលបានរក្សាទុក (តែរបស់ខ្លួន) · អានមិនបាន/យឺត → null ហើយប្រាប់អ្នកប្រើ */
   var F=window.FB,gd=F&&F.getDocsFromServer;if(!F||!window.db||!gd||!who)return Promise.resolve(null);
