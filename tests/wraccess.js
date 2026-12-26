@@ -126,6 +126,8 @@ ok(Object.keys(b.cloud.wr).join()==="T001","own report is in the backup");
 failCol="cx";b=backup(ADM);failCol=null;ok(b.err.indexOf("cx: unavailable")>=0&&!("cx"in b.cloud),"server unavailable recorded, not stored as empty");
 cacheCol="ts";b=backup(ADM);cacheCol=null;ok(b.err.indexOf("ts: fromCache")>=0&&!("ts"in b.cloud),"fromCache rejected, not stored as empty");
 failCol="app/tasks";b=backup(ADM);failCol=null;ok(b.err.indexOf("app/tasks: unavailable")>=0&&(!b.cloud.app||!("tasks"in b.cloud.app)),"app doc unavailable recorded");
+var flakies={sig:1},origList=FB.getDocsFromServer;FB.getDocsFromServer=function(r){if(flakies[r.c]>0){flakies[r.c]--;calls.push("list "+r.c);return Promise.reject({code:"unavailable"})}return origList(r)};
+b=backup(ADM);FB.getDocsFromServer=origList;ok(b.err.length===0&&("sig"in b.cloud),"transient unavailable retries and succeeds");
 ok(/reports:wrOwn\(\),/.test(S),"payload.reports = own only");
 ok(/all=BKC\.concat\(BKB\)\.filter\(function\(c\)\{return c!=="app"\}\)/.test(S),"document count skips app");
 var cols=JSON.parse(/var COLS=(\[[\s\S]*?\]);/.exec(A)[1]);ok(cols.indexOf("wr")<0&&cols.indexOf("app")<0&&cols.indexOf("ts")>=0,"storage panel does not count wr/app");

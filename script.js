@@ -3743,15 +3743,45 @@ var BKB=["qbq","qimg","qbs","qbsimg","timg","subs","prt","pcert","mclog","att"];
 function bkCloud(bulk){
   var F=window.FB,out={},err=[],gd=F&&F.getDocsFromServer,gg=F&&F.getDocFromServer;
   if(!F||!window.db||!gd||!gg)return Promise.resolve({cloud:null,err:["offline"]});
-  var one=function(c,q){return gd(q||F.collection(window.db,c)).then(function(sn){if(sn&&sn.metadata&&sn.metadata.fromCache){err.push(c+": fromCache");return}var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()})}).catch(function(e){err.push(c+": "+(e&&e.code||e&&e.message||e))})};
+  var wait=function(ms){return window.setTimeout?new Promise(function(ok){window.setTimeout(ok,ms)}):Promise.resolve()};
+  var retryable=function(c){return c==="unavailable"||c==="deadline-exceeded"||c==="internal"};
+  var run=function(label,fn){
+    var go=function(n){
+      return fn().catch(function(e){
+        var code=e&&e.code||e&&e.message||String(e);
+        if(n<2&&retryable(code))return wait(800*(n+1)).then(function(){return go(n+1)});
+        err.push(label+": "+code);
+      });
+    };
+    return go(0);
+  };
+  var one=function(c,q){
+    return function(){
+      return gd(q||F.collection(window.db,c)).then(function(sn){
+        if(sn&&sn.metadata&&sn.metadata.fromCache){err.push(c+": fromCache");return}
+        var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()});
+      });
+    };
+  };
   /* ឯកសារមួយៗ (get)៖ app (rules មិនអនុញ្ញាត list ព្រោះ app/wr) · wr (តែរបស់ខ្លួន ឬមិនអានសោះ) */
-  var docs=function(c,ids){return Promise.all(ids.map(function(id){return gg(F.doc(window.db,c,id)).then(function(d){if(d&&d.metadata&&d.metadata.fromCache){err.push(c+"/"+id+": fromCache");return}if(d.exists())(out[c]||(out[c]={}))[id]=d.data()}).catch(function(e){err.push(c+"/"+id+": "+(e&&e.code||e&&e.message||e))})}))};
-  var ps=BKC.concat(bulk?BKB:[]).filter(function(c){return c!=="app"}).map(function(c){return one(c)});
-  ps.push(docs("app",BKAPP));
-  if(wrCan())ps.push(docs("wr",[who.id]));
-  ps.push(one("dl",F.query(F.collection(window.db,"dl"),F.where("o","==",who.id))));   /* កំណត់ហេតុប្រចាំថ្ងៃ = ឯកជន → តែរបស់ខ្លួន */
-  ps.push(one("pgp",F.query(F.collection(window.db,"pgp"),F.where("o","==",who.id))));   /* 🧭 ផែនការគន្លងអាជីព = ឯកជន → តែរបស់ខ្លួន */
-  return Promise.all(ps).then(function(){return{cloud:out,err:err}});
+  var doc1=function(c,id){
+    return function(){
+      return gg(F.doc(window.db,c,id)).then(function(d){
+        if(d&&d.metadata&&d.metadata.fromCache){err.push(c+"/"+id+": fromCache");return}
+        if(d.exists())(out[c]||(out[c]={}))[id]=d.data();
+      });
+    };
+  };
+  var jobs=[];
+  BKC.concat(bulk?BKB:[]).filter(function(c){return c!=="app"}).forEach(function(c){jobs.push([c,one(c)])});
+  BKAPP.forEach(function(id){jobs.push(["app/"+id,doc1("app",id)])});
+  if(wrCan())jobs.push(["wr/"+who.id,doc1("wr",who.id)]);
+  jobs.push(["dl",one("dl",F.query(F.collection(window.db,"dl"),F.where("o","==",who.id)))]);   /* កំណត់ហេតុប្រចាំថ្ងៃ = ឯកជន → តែរបស់ខ្លួន */
+  jobs.push(["pgp",one("pgp",F.query(F.collection(window.db,"pgp"),F.where("o","==",who.id)))]);   /* 🧭 ផែនការគន្លងអាជីព = ឯកជន → តែរបស់ខ្លួន */
+  var idx=0,worker=function(){if(idx>=jobs.length)return Promise.resolve();var j=jobs[idx++];return run(j[0],j[1]).then(worker)};
+  var ws=[],lim=Math.min(2,jobs.length);
+  for(var wi=0;wi<lim;wi++)ws.push(worker());
+  return Promise.all(ws).then(function(){return{cloud:out,err:err}});
 }
 function bkPlans(){   /* 🧩 Backup របស់គ្រូ ៖ កិច្ចតែងការដែលបានរក្សាទុក (តែរបស់ខ្លួន) · អានមិនបាន/យឺត → null ហើយប្រាប់អ្នកប្រើ */
   var F=window.FB,gd=F&&F.getDocsFromServer;if(!F||!window.db||!gd||!who)return Promise.resolve(null);
