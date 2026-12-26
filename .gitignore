@@ -45,3 +45,10 @@ tools/lp_check/out/
 # prt recovery check (contains student names)
 prt-input*.json
 prt-recovery-report*.json
+
+*.pem
+*.key
+*.p12
+*.dmg
+*serviceAccount*.json
+.claude/settings.local.json
