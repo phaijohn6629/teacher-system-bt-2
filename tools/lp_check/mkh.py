@@ -14,6 +14,7 @@ var M=["មករា","កុម្ភៈ","មីនា","មេសា","ឧស
 function realPrint(h){document.body.innerHTML+="<div id=prt>"+h+"</div>";document.body.classList.add("pm");return}
 function safeSrc(u){u=String(u==null?"":u);return/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=\s]+$/.test(u)||/^https:\/\/[^\s]+$/.test(u)?u:""}function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}var errs=[];window.onerror=function(m){errs.push(m)};
 var EXAM=undefined;function lazy(){return Promise.resolve()}
+function sjPeers(){return data}function peers(){return data}function viewSj(){return"math"}function subjOf(){return"math"}function sjPickT(c){return c}
 '''
 files=['khcal.js','khseg.js','fig.js','curriculum7.js','curriculum8.js','curriculum9.js','curriculum10.js','curriculum11.js','curriculum12.js','curriculum.js','lp7.js','lp8.js','lp9.js','lp10.js','lp11.js','lessonplans.js','lp12.js','lp7n.js','lp8n.js','lp9n.js','lp10n.js','lp11n.js','curtree.js','tmstage.js','teachmethods.js']
 tags=''.join(f'<script src="file://{R}{f}"></script>' for f in files)
