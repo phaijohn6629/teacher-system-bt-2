@@ -73,7 +73,11 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-26 · `sw.js` cache = `ngs-app-v372`, `script.js?v=414`, `hubdata.js?v=24`)
+## Current State (up to date as of 2026-12-26 · `sw.js` cache = `ngs-app-v373`, `script.js?v=415`, `hubdata.js?v=25`)
+
+### ✅ Grade 10 hub lessons 91–93 (transformations) (2026-12-26, committed) — `data/summaries_data.json`, `hubdata.js?v=25`, `script.js?v=415`, `sw.js` `ngs-app-v373` (`./tests/run.sh`: 44/44 `bad 0`)
+- Lessons 91, 92, 93 each have 3 cards + 🌐 PISA; 53 sympy exact checks, 0 wrong. `import_summaries.js --check`: 79 lessons / 194 cards, 0 errors, 0 warnings. This fixes the old lesson 93 (probability text, literal `\n`).
+- Grades 7 (22/22), 8 (19/19) and 11 (25/25) in `hubdata.js` verified clean. **13 Grade 10 hub lessons remain to audit:** 41–44, 51–52, 61–63, 71–72, 81–82.
 
 ### ✅ Grade 10 hub lesson 94 + `tools/lp_check/` smoke-ready + CLAUDE.md cleanup (2026-12-26, **not committed**) — `data/summaries_data.json`, `hubdata.js?v=24`, `script.js?v=414`, `tools/lp_check/{mkh.py,run1.sh,README.md}`, `sw.js` `ngs-app-v372`
 - **State of the repo:** all six grades (7–12) are 100% block-format lesson plans (`lp7n.js`…`lp12.js`; Grade 9 finished in `07e2b91`, Grade 7 and 8 hub summaries aligned in `8dbc93d`/`8eec81c`). No legacy-plan or hub-alignment gap is known.
