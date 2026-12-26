@@ -110,10 +110,10 @@ ok(/if\(!wrOk\)qa=qa\.filter\(function\(x\)\{return x\[0\]!=="p9"\}\)/.test(D),"
 ok((D.match(/"p9"\]\)/g)||[]).length===1&&/if\(wrOk&&!rep\)nt\.push/.test(D),"only one reminder: your own");
 
 /* ---------- ៤) Backup · Restore · ទំហំផ្ទុក ---------- */
-var calls=[];
+var calls=[],failCol=null,cacheCol=null;
 var FB={collection:function(d,c){return{c:c}},query:function(c){return c},where:function(){return{}},doc:function(d,c,i){return{p:c+"/"+i}},
-  getDocs:function(r){calls.push("list "+r.c);return Promise.resolve({forEach:function(){}})},
-  getDoc:function(r){calls.push("get "+r.p);return Promise.resolve({exists:function(){return true},data:function(){return{p:r.p}}})}};
+  getDocsFromServer:function(r){calls.push("list "+r.c);if(r.c===failCol)return Promise.reject({code:"unavailable"});return Promise.resolve({metadata:{fromCache:r.c===cacheCol},forEach:function(){}})},
+  getDocFromServer:function(r){calls.push("get "+r.p);if(r.p===failCol)return Promise.reject({code:"unavailable"});return Promise.resolve({metadata:{fromCache:r.p===cacheCol},exists:function(){return true},data:function(){return{p:r.p}}})}};
 window={FB:FB,db:{}};
 eval(grab(S,"var BKC=[","function bkPlans("));
 function backup(a){as(a);calls=[];var out;bkCloud(false).then(function(r){out=r});drainMicrotasks();return out}
@@ -123,6 +123,9 @@ b=backup(T1);
 eq(calls.filter(function(c){return/ wr($|\/)/.test(c)}),["get wr/T001"],"T001 backup reads own report only");
 ok(calls.indexOf("list app")<0&&calls.indexOf("get app/teachers")>=0&&calls.indexOf("get app/wr")<0,"app read document by document, never app/wr");
 ok(Object.keys(b.cloud.wr).join()==="T001","own report is in the backup");
+failCol="cx";b=backup(ADM);failCol=null;ok(b.err.indexOf("cx: unavailable")>=0&&!("cx"in b.cloud),"server unavailable recorded, not stored as empty");
+cacheCol="ts";b=backup(ADM);cacheCol=null;ok(b.err.indexOf("ts: fromCache")>=0&&!("ts"in b.cloud),"fromCache rejected, not stored as empty");
+failCol="app/tasks";b=backup(ADM);failCol=null;ok(b.err.indexOf("app/tasks: unavailable")>=0&&(!b.cloud.app||!("tasks"in b.cloud.app)),"app doc unavailable recorded");
 ok(/reports:wrOwn\(\),/.test(S),"payload.reports = own only");
 ok(/all=BKC\.concat\(BKB\)\.filter\(function\(c\)\{return c!=="app"\}\)/.test(S),"document count skips app");
 var cols=JSON.parse(/var COLS=(\[[\s\S]*?\]);/.exec(A)[1]);ok(cols.indexOf("wr")<0&&cols.indexOf("app")<0&&cols.indexOf("ts")>=0,"storage panel does not count wr/app");

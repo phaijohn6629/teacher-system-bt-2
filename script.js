@@ -112,7 +112,7 @@
       updatePassword: AU.updatePassword, deleteUser: AU.deleteUser, reauthenticateWithCredential: AU.reauthenticateWithCredential,
       EmailAuthProvider: AU.EmailAuthProvider,
       GoogleAuthProvider: AU.GoogleAuthProvider, signInWithPopup: AU.signInWithPopup, linkWithPopup: AU.linkWithPopup,
-      getAdditionalUserInfo: AU.getAdditionalUserInfo, getDocFromServer: FS.getDocFromServer,
+      getAdditionalUserInfo: AU.getAdditionalUserInfo, getDocFromServer: FS.getDocFromServer, getDocsFromServer: FS.getDocsFromServer,
       terminate: FS.terminate, clearIndexedDbPersistence: FS.clearIndexedDbPersistence, orderBy: FS.orderBy, limit: FS.limit,
       setRemember: function (on) { return AU.setPersistence(auth, on ? AU.indexedDBLocalPersistence : AU.browserSessionPersistence); }
     };
@@ -3741,10 +3741,11 @@ var BKC=["app","cfg","users","tasks","rs","ah","sched","ts","cx","mc","lsn","sig
 var BKAPP=["teachers","tasks","ex","rs","obs","ah","lib"];
 var BKB=["qbq","qimg","qbs","qbsimg","timg","subs","prt","pcert","mclog","att"];
 function bkCloud(bulk){
-  var F=window.FB,out={},err=[];if(!F||!window.db||!F.getDocs)return Promise.resolve({cloud:null,err:["offline"]});
-  var one=function(c,q){return F.getDocs(q||F.collection(window.db,c)).then(function(sn){var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()})}).catch(function(e){err.push(c+": "+(e.code||e.message))})};
+  var F=window.FB,out={},err=[],gd=F&&F.getDocsFromServer,gg=F&&F.getDocFromServer;
+  if(!F||!window.db||!gd||!gg)return Promise.resolve({cloud:null,err:["offline"]});
+  var one=function(c,q){return gd(q||F.collection(window.db,c)).then(function(sn){if(sn&&sn.metadata&&sn.metadata.fromCache){err.push(c+": fromCache");return}var o=out[c]||(out[c]={});sn.forEach(function(d){o[d.id]=d.data()})}).catch(function(e){err.push(c+": "+(e&&e.code||e&&e.message||e))})};
   /* ឯកសារមួយៗ (get)៖ app (rules មិនអនុញ្ញាត list ព្រោះ app/wr) · wr (តែរបស់ខ្លួន ឬមិនអានសោះ) */
-  var docs=function(c,ids){return Promise.all(ids.map(function(id){return F.getDoc(F.doc(window.db,c,id)).then(function(d){if(d.exists())(out[c]||(out[c]={}))[id]=d.data()}).catch(function(e){err.push(c+"/"+id+": "+(e.code||e.message))})}))};
+  var docs=function(c,ids){return Promise.all(ids.map(function(id){return gg(F.doc(window.db,c,id)).then(function(d){if(d&&d.metadata&&d.metadata.fromCache){err.push(c+"/"+id+": fromCache");return}if(d.exists())(out[c]||(out[c]={}))[id]=d.data()}).catch(function(e){err.push(c+"/"+id+": "+(e&&e.code||e&&e.message||e))})}))};
   var ps=BKC.concat(bulk?BKB:[]).filter(function(c){return c!=="app"}).map(function(c){return one(c)});
   ps.push(docs("app",BKAPP));
   if(wrCan())ps.push(docs("wr",[who.id]));
@@ -3753,8 +3754,8 @@ function bkCloud(bulk){
   return Promise.all(ps).then(function(){return{cloud:out,err:err}});
 }
 function bkPlans(){   /* 🧩 Backup របស់គ្រូ ៖ កិច្ចតែងការដែលបានរក្សាទុក (តែរបស់ខ្លួន) · អានមិនបាន/យឺត → null ហើយប្រាប់អ្នកប្រើ */
-  var F=window.FB;if(!F||!window.db||!F.getDocs||!who)return Promise.resolve(null);
-  var get=F.getDocs(F.query(F.collection(window.db,"lpsaved"),F.where("o","==",who.id))).then(function(sn){var o={};sn.forEach(function(d){o[d.id]=d.data()});return o});
+  var F=window.FB,gd=F&&F.getDocsFromServer;if(!F||!window.db||!gd||!who)return Promise.resolve(null);
+  var get=gd(F.query(F.collection(window.db,"lpsaved"),F.where("o","==",who.id))).then(function(sn){if(sn&&sn.metadata&&sn.metadata.fromCache)return null;var o={};sn.forEach(function(d){o[d.id]=d.data()});return o});
   return Promise.race([get,new Promise(function(ok){setTimeout(function(){ok(null)},8000)})]).catch(function(e){console.warn("backup lpsaved:",e);return null});
 }
 function bkPayload(full,bulk){
@@ -3808,10 +3809,14 @@ function bkRun(b,opt){
   if(!o){if(askD&&b&&b.tagName)b.disabled=false;return}
   if(full){if(b&&b.tagName)b.disabled=true;notify("⏳ កំពុងទាញទិន្នន័យទាំងអស់ពី Cloud ...")}
   var pr=bkPayload(full,o.bulk).then(function(r){
+    var bad=full&&r.err.length;
     var a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(r.p,null,2)],{type:"application/json"}));
-    a.download=bkName(full);document.body.appendChild(a);a.click();a.remove();
-    if(full){bkMark();notify("✅ Backup ពេញលេញ៖ "+kn(r.n)+" ឯកសារ ពី "+kn(r.nc)+" ប្រភេទ"+(r.err.length?" · ⚠️ "+r.err.length+" ប្រភេទអានមិនបាន":""));if(r.err.length)console.warn("backup errors",r.err)}
+    a.download=bkName(full).replace(/\.json$/,bad?"-partial.json":".json");document.body.appendChild(a);a.click();a.remove();
+    if(full){
+      if(bad){console.warn("backup errors",r.err);notify("⚠️ Backup មិនពេញលេញ ("+kn(r.err.length)+" ប្រភេទអានពី Server មិនបាន) — កុំយក Restore! · "+kn(r.n)+" ឯកសារ ពី "+kn(r.nc)+" ប្រភេទ")}
+      else{bkMark();notify("✅ Backup ពេញលេញ៖ "+kn(r.n)+" ឯកសារ ពី "+kn(r.nc)+" ប្រភេទ")}
+    }
     else notify(r.err.length?"⚠️ បានទាញយក Backup ប៉ុន្តែកិច្ចតែងការដែលបានរក្សាទុកអានមិនបាន":"បានទាញយកឯកសារបម្រុងទុក (Backup) រួចរាល់!");
   });
   return pr.finally(function(){if(b&&b.tagName)b.disabled=false});
@@ -3845,9 +3850,14 @@ if($("btnBackupD"))$("btnBackupD").onclick=function(){
   bkAsk().then(function(o){if(!o)throw"cancel";bulk=o.bulk;return D.tok()?Promise.resolve():D.connect(false)}).then(function(){
     b.textContent="⏳ កំពុងទាញទិន្នន័យ...";return bkPayload(true,bulk);
   }).then(function(r){
+    if(r.err.length){
+      console.warn("drive backup errors",r.err);
+      alert("⚠️ Backup មិនពេញលេញ ("+r.err.length+" ប្រភេទអានពី Server មិនបាន) — មិនបានផ្ញើទៅ Google Drive ទេ។\n\n"+r.err.slice(0,8).join("\n"));
+      return;
+    }
     b.textContent="⏳ កំពុងផ្ញើទៅ Drive...";var json=JSON.stringify(r.p);
     return bkUpload(json,bkName(true)).then(function(x){
-      bkMark();notify("✅ បានផ្ញើ Backup ទៅ Google Drive › «"+BKF+"» ("+kn(r.n)+" ឯកសារ · "+(json.length/1048576).toFixed(1)+" MB)"+(r.err.length?" · ⚠️ "+r.err.length+" ប្រភេទអានមិនបាន":""));
+      bkMark();notify("✅ បានផ្ញើ Backup ទៅ Google Drive › «"+BKF+"» ("+kn(r.n)+" ឯកសារ · "+(json.length/1048576).toFixed(1)+" MB)");
     });
   }).catch(function(e){
     if(e==="cancel")return;
