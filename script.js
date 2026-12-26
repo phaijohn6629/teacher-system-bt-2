@@ -410,10 +410,13 @@ function secStudents(){
   return r.join(", ");
 }
 /* ផ្ញើកំណត់ត្រា (ស្រាល · មិនរារាំងអ្វី · បរាជ័យស្ងាត់) */
-function secAlert(type,id,n){
+/* id កំណត់ = ឧបករណ៍ + ថ្ងៃ (UTC) + ប្រភេទ (w=ព្រមាន · l=ចាក់សោ) → ជាន់គ្នា/ផ្ញើម្ដងទៀត ត្រូវ rules បដិសេធ (create តែមួយ) */
+function secDev(){var d="";try{d=localStorage.getItem("secDev")||"";if(!/^[a-z0-9]{8,16}$/.test(d)){d="";for(var i=0;i<12;i++)d+="abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random()*36));localStorage.setItem("secDev",d)}}catch(e){}
+  return /^[a-z0-9]{8,16}$/.test(d)?d:Math.random().toString(36).slice(2,14).padEnd(8,"x")}
+function secAlert(type,id,n,kind){
   try{
     window.FBREADY.then(function(){
-      var rid="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      var rid=secDev()+"_"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"_"+(kind==="l"?"l":"w");
       return window.FB.setDoc(window.FB.doc(window.db,"security_alerts",rid),{
         at:window.FB.serverTimestamp(),ts:Date.now(),ty:String(type).slice(0,200),id:String(id||"").slice(0,40),n:n|0,
         ua:String(navigator.userAgent||"").slice(0,300),sc:(screen.width||0)+"x"+(screen.height||0),stu:secStudents().slice(0,200),rd:false});
@@ -423,8 +426,8 @@ function secAlert(type,id,n){
 function secFail(id){
   var o=secGet();o.n=(o.n||0)+1;
   var adm=/^T001$|ADMIN/i.test(id)||(typeof usersById!=="undefined"&&usersById[id]&&usersById[id].role==="admin");
-  if(o.n===SEC_WARN)secAlert("វាយលេខសម្ងាត់"+(adm?" Admin":"គ្រូ")+" ខុស "+SEC_WARN+" ដង",id,o.n);
-  if(o.n>=SEC_LOCK){o.until=Date.now()+SEC_MIN*6e4;secAlert("ចាក់សោ "+SEC_MIN+" នាទី (វាយខុស "+o.n+" ដង)",id,o.n);o.n=0}
+  if(o.n===SEC_WARN)secAlert("វាយលេខសម្ងាត់"+(adm?" Admin":"គ្រូ")+" ខុស "+SEC_WARN+" ដង",id,o.n,"w");
+  if(o.n>=SEC_LOCK){o.until=Date.now()+SEC_MIN*6e4;secAlert("ចាក់សោ "+SEC_MIN+" នាទី (វាយខុស "+o.n+" ដង)",id,o.n,"l");o.n=0}
   secSet(o);
 }
 $("btnLogin").onclick=function(){

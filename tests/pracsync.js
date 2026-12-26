@@ -183,4 +183,16 @@ eq(RP.plan.map(function(x){return x.from+">"+x.student}).sort(),["n2>ដារ�
 ok(JSON.stringify(inp)===snap,"analysis never mutates its input");
 ok(/គ្មានសិស្ស/.test(RP.classes[0].items.filter(function(i){return i.k==="n7"})[0].why)&&/ឈ្មោះដូចគ្នា 2/.test(RP.classes[0].items.filter(function(i){return i.k==="n9"})[0].why),"reasons are reported");
 ok(/សរសេរ|មិនសរសេរ/.test(CKX.report(RP))&&/orphan/.test(CKX.report(RP)),"report text produced");
+/* 🛡️ prt update៖ គ្មានគន្លឹះ t បាត់ · កែបានតែវាលដែលអនុញ្ញាត · security_alerts៖ id កំណត់ + create តែមួយ */
+ok(/allow create: if prtOk\(\)/.test(pr)&&/allow update: if prtOk\(\)/.test(pr),"prt create and update both use the shape check");
+ok(/affectedKeys\(\)\.hasOnly\(\['n','g','t','u','rc'\]\)/.test(pr),"prt update limited to n/g/t/u/rc");
+ok(/t\.keys\(\)\.hasAll\(resource\.data\.get\('t', \{\}\)\.keys\(\)\)/.test(pr),"prt update never drops a t key");
+ok(!/allow create, update/.test(pr),"prt no longer shares one rule for create and update");
+var sa=rules.slice(rules.indexOf("match /security_alerts/{aid}"),rules.indexOf("pgp.js"));
+ok(/aid\.matches\('\[a-z0-9\]\{8,16\}_20\[0-9\]\{6\}_\[wl\]'\)/.test(sa)&&/allow update: if isAdmin\(\) && changedOnly\(\['rd'\]\)/.test(sa),"security_alerts: fixed id format, update Admin-only rd");
+var sj=read("script.js"),m=/function secDev\(\)[\s\S]*?function secAlert\(type,id,n,kind\)\{[\s\S]*?\.catch/.exec(sj);
+ok(!!m&&/secDev\(\)\+"_"\+new Date\(\)\.toISOString\(\)\.slice\(0,10\)/.test(m[0])&&!/Math\.random\(\)\.toString\(36\)\.slice\(2,8\)\);\s*return window\.FB\.setDoc/.test(m[0]),"secAlert builds device_day_kind id");
+ok(/,"w"\);/.test(sj)&&/,"l"\);o\.n=0/.test(sj),"both secAlert callers pass a kind");
+var ids=["abcd1234wxyz_20261226_w","abcd1234_20261226_l"],bads=["a_20261226_w","abcd1234_2026122_w","abcd1234_20261226_x","ABCD1234_20261226_w","abcd1234_20261226_w/x"];
+var rx=/^[a-z0-9]{8,16}_20[0-9]{6}_[wl]$/;ok(ids.every(function(x){return rx.test(x)})&&bads.every(function(x){return !rx.test(x)}),"id pattern accepts good and rejects bad samples");
 print("pracsync: checks "+n+" bad "+bad);

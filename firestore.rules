@@ -461,17 +461,24 @@ service cloud.firestore {
     // ពានរង្វាន់សិស្ស៖ doc ID = "<កូដ>_<k>" · សរសេរបាន (គ្មាន Login) តែពេលតំណបើក · វាលកំណត់ · អានបានតែគ្រូ
     // rc (ស្ដារឡើងវិញ) = {"មេរៀន-កម្រិត":true} ពានរង្វាន់ដែលផ្ញើពីឧបករណ៍ចាស់បន្ទាប់ពីសិស្សបញ្ជាក់ឈ្មោះ (ជាជម្រើស · មិនមាន = ធម្មតា)
     match /prt/{id} {
-      allow create, update: if request.resource.data.keys().hasOnly(['c','k','n','g','t','u','rc'])
-        && (!('rc' in request.resource.data) || (request.resource.data.rc is map && request.resource.data.rc.size() <= 300))
-        && id == request.resource.data.c + '_' + request.resource.data.k
-        && request.resource.data.c is string && request.resource.data.c.size() <= 40
-        && request.resource.data.k is string && request.resource.data.k.size() <= 64
-        && request.resource.data.g is int && request.resource.data.g >= 1 && request.resource.data.g <= 200
-        && request.resource.data.n is string && request.resource.data.n.size() <= 100
-        && request.resource.data.t is map && request.resource.data.t.size() <= 300
-        && request.resource.data.u == request.time
-        && get(/databases/$(database)/documents/pcls/$(request.resource.data.c)).data.open == true
-        && (resource == null || (resource.data.c == request.resource.data.c && resource.data.k == request.resource.data.k));
+      function prtOk() {
+        return request.resource.data.keys().hasOnly(['c','k','n','g','t','u','rc'])
+          && (!('rc' in request.resource.data) || (request.resource.data.rc is map && request.resource.data.rc.size() <= 300))
+          && id == request.resource.data.c + '_' + request.resource.data.k
+          && request.resource.data.c is string && request.resource.data.c.size() <= 40
+          && request.resource.data.k is string && request.resource.data.k.size() <= 64
+          && request.resource.data.g is int && request.resource.data.g >= 1 && request.resource.data.g <= 200
+          && request.resource.data.n is string && request.resource.data.n.size() <= 100
+          && request.resource.data.t is map && request.resource.data.t.size() <= 300
+          && request.resource.data.u == request.time
+          && get(/databases/$(database)/documents/pcls/$(request.resource.data.c)).data.open == true;
+      }
+      allow create: if prtOk();
+      // 🛡️ update៖ c/k មិនប្ដូរ · កែបានតែ n/g/t/u/rc · t ដុះបានតែបន្ថែម (គ្មានគន្លឹះណាបាត់ → គេមិនអាចសម្អាតពានរង្វាន់សិស្សបាន) · រួមជាមួយ merge:true របស់ practice.js
+      allow update: if prtOk()
+        && resource.data.c == request.resource.data.c && resource.data.k == request.resource.data.k
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n','g','t','u','rc'])
+        && request.resource.data.t.keys().hasAll(resource.data.get('t', {}).keys());
       allow read: if active();
       allow delete: if isAdmin() || isOwner(get(/databases/$(database)/documents/pcls/$(resource.data.c)).data.o);
     }
@@ -750,8 +757,10 @@ service cloud.firestore {
 
     // ហាមផ្សេងទៀតទាំងអស់
     // 🚨 security_alerts: Login (គ្មាន auth) សរសេរបានតែ create ជាមួយទម្រង់តឹងរ៉ឹង · Admin តែប៉ុណ្ណោះអាន/កែ rd/លុប
+    // id = "<ឧបករណ៍>_<YYYYMMDD>_<w|l>" → create តែមួយ ក្នុងមួយឧបករណ៍/ថ្ងៃ/ប្រភេទ (ជាន់គ្នា = update = Admin តែប៉ុណ្ណោះ → មិនអាចសរសេរជាន់/លាក់ការជូនដំណឹងបាន)
     match /security_alerts/{aid} {
-      allow create: if request.resource.data.keys().hasOnly(['at','ts','ty','id','n','ua','sc','stu','rd'])
+      allow create: if aid.matches('[a-z0-9]{8,16}_20[0-9]{6}_[wl]')
+        && request.resource.data.keys().hasOnly(['at','ts','ty','id','n','ua','sc','stu','rd'])
         && request.resource.data.at == request.time
         && request.resource.data.ty is string && request.resource.data.ty.size() <= 200
         && request.resource.data.id is string && request.resource.data.id.size() <= 40
