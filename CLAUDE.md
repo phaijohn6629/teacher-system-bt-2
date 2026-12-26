@@ -73,7 +73,11 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-26 · `sw.js` cache = `ngs-app-v374`, `script.js?v=416`, `hubdata.js?v=26`)
+## Current State (up to date as of 2026-12-26 · `sw.js` cache = `ngs-app-v375`, `script.js?v=417`, `hubdata.js?v=27`)
+
+### ✅ Grade 10 hub lessons 51, 52, 61, 62, 63 (trig and functions) (2026-12-26, committed) — `data/summaries_data.json`, `hubdata.js?v=27`, `script.js?v=417`, `sw.js` `ngs-app-v375` (`./tests/run.sh`: 44/44 `bad 0`)
+- 24 cards in total (52 has 3 concept cards + PISA); 71 sympy exact checks, 0 wrong. `import_summaries.js --check`: 88 lessons / 238 cards, 0 errors, 0 warnings. Only `10/51`, `52`, `61`, `62`, `63` changed in `hubdata.js`; Khmer-digit card titles.
+- **Only 4 Grade 10 hub lessons remain:** Batch 4 = 71, 72, 81, 82.
 
 ### ✅ Grade 10 hub lessons 41–44 (coordinate geometry, inequalities) (2026-12-26, committed) — `data/summaries_data.json`, `hubdata.js?v=26`, `script.js?v=416`, `sw.js` `ngs-app-v374` (`./tests/run.sh`: 44/44 `bad 0`)
 - Each lesson has 4 concept cards + 🌐 PISA (the old hub 41–44 were on the wrong topics). 54 sympy checks tied to card strings, 0 wrong. `import_summaries.js --check`: 83 lessons / 214 cards, 0 errors, 0 warnings. Only `10/41`–`10/44` changed in `hubdata.js`. Card titles use Khmer digits `៤១.១` like 11–34 and 91–94.
