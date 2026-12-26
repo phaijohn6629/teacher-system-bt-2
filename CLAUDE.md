@@ -73,16 +73,24 @@
 - How it works: step data stays flat (`tc`/`ct`/`st` line arrays, so editing and saved plans are unchanged). `lpRows()` (`script.js`) builds the rows from two line markers: `[… · ជំហាន N]` (method/tactic phase) and `▸ ផ្នែកទី N` (sub-point). Any new generator of step content must emit these markers in all 3 columns.
 - **Definition/example blocks inside one sub-point:** `[#N] ` at the start of the **first** line of block N, in all 3 columns (`tc`/`ct`/`st`) of steps 3–4; following lines belong to that block. Each block is its own `<tr>` (`.lp-rk`, not split across pages unless taller than a sheet) and the marker is not shown. Numbering restarts inside each `▸ ផ្នែកទី N` part, so it never collides with `▸ ផ្នែកទី N`. A figure belongs to a block when its `fg` string starts with `#N` + newline. New plans use `rows()`/`mkR()` in `lp12.js`, which adds the markers.
 
-## Current State (up to date as of 2026-12-26 · `sw.js` cache = `ngs-app-v375`, `script.js?v=417`, `hubdata.js?v=27`)
+## Current State (up to date as of 2026-12-26 · `sw.js` cache = `ngs-app-v376`, `script.js?v=419`, `hubdata.js?v=29`)
+
+### ✅ Grade 10 hub COMPLETE (26/26 lessons): Batch 4 = lessons 71, 72, 81, 82 (2026-12-26, **not committed**) — `data/summaries_data.json`, `hubdata.js?v=29`, `script.js?v=419`, `sw.js` `ngs-app-v376` (`./tests/run.sh`: 44/44 `bad 0`)
+- 18 new cards, Khmer-digit titles, each lesson with a 🌐 PISA card and a Level 1 card: 71 = 4 + PISA (variables · frequency table and charts · grouped data/histogram · cumulative frequency) · 72 = 3 + PISA (mean · median · mode and comparison; the grouped-mode formula is marked «ពង្រីក») · 81 = 4 + PISA (meaning · add/subtract · scalar multiple/collinear/unit · coordinates) · 82 = 3 + PISA (position vectors and dividing points · lines and normal vectors · geometric applications). Notation follows `lp10n.js`.
+- `import_summaries.js --check`: 92 lessons / 256 cards, 0 errors, 0 warnings. `data/summaries_data.json` is +530 insertions, 0 deletions. Only `10/71`, `72`, `81`, `82` changed in `hubdata.js` (every other Grade 10 lesson and Grades 7, 8, 11 identical to HEAD).
+- 60 Python exact-math assertions (`fractions`/`statistics`, each tied to a string in the card text), 0 wrong (a couple are trivial; this was not sympy). 26/26 Grade 10 hub audit clean for these rules: lessons match `curriculum10.js`, 0 literal `\n`, 0 `$\square$`, 0 Khmer inside math, consistent titles.
+- **Optional polish left for later (not part of this batch):** unbraced `\sqrt2`-style forms in G10 lessons `21–63` (valid KaTeX), and G10 lesson `23` has no Level 1 card (the importer does not flag it).
+- **`hub.js` read-only audit (no edits):** Grade 9 = 18/18 lessons, 70 cards · Grade 12 = 17/17 lessons, 129 cards (name-level check on the first card of each lesson); both match `curriculum9.js` / `curriculum12.js`, 0 literal `\n`, 0 `$\square$`, 0 Khmer inside math.
+- **All remaining items before production are non-code or manual:** publish `firestore.rules` (`59523e9`) in Firebase Console (try Rules Playground first) · watch the App Check `Verified` % (Enforcement stays **OFF**) · local `.env`/secret audit · real-device pilot (phones, WebKit, print-to-PDF) · Khmer teacher review of new wording.
 
 ### ✅ Grade 10 hub lessons 51, 52, 61, 62, 63 (trig and functions) (2026-12-26, committed) — `data/summaries_data.json`, `hubdata.js?v=27`, `script.js?v=417`, `sw.js` `ngs-app-v375` (`./tests/run.sh`: 44/44 `bad 0`)
 - 24 cards in total (52 has 3 concept cards + PISA); 71 sympy exact checks, 0 wrong. `import_summaries.js --check`: 88 lessons / 238 cards, 0 errors, 0 warnings. Only `10/51`, `52`, `61`, `62`, `63` changed in `hubdata.js`; Khmer-digit card titles.
-- **Only 4 Grade 10 hub lessons remain:** Batch 4 = 71, 72, 81, 82.
+- Only Batch 4 (71, 72, 81, 82) remained; it is now done (see above).
 
 ### ✅ Grade 10 hub lessons 41–44 (coordinate geometry, inequalities) (2026-12-26, committed) — `data/summaries_data.json`, `hubdata.js?v=26`, `script.js?v=416`, `sw.js` `ngs-app-v374` (`./tests/run.sh`: 44/44 `bad 0`)
 - Each lesson has 4 concept cards + 🌐 PISA (the old hub 41–44 were on the wrong topics). 54 sympy checks tied to card strings, 0 wrong. `import_summaries.js --check`: 83 lessons / 214 cards, 0 errors, 0 warnings. Only `10/41`–`10/44` changed in `hubdata.js`. Card titles use Khmer digits `៤១.១` like 11–34 and 91–94.
 - `hub.js` read-only check: Grade 9 (18/18) and Grade 12 (17/17) match curriculum titles, 0 literal `\n`; `$…$` in some older card titles left as is.
-- **9 Grade 10 hub lessons remain:** Batch 3 = 51, 52, 61, 62, 63 · Batch 4 = 71, 72, 81, 82.
+- (History) 9 Grade 10 hub lessons remained after this batch; all are now done: Batch 3 = 51, 52, 61, 62, 63 · Batch 4 = 71, 72, 81, 82.
 
 ### ✅ Grade 10 hub lessons 91–93 (transformations) (2026-12-26, committed) — `data/summaries_data.json`, `hubdata.js?v=25`, `script.js?v=415`, `sw.js` `ngs-app-v373` (`./tests/run.sh`: 44/44 `bad 0`)
 - Lessons 91, 92, 93 each have 3 cards + 🌐 PISA; 53 sympy exact checks, 0 wrong. `import_summaries.js --check`: 79 lessons / 194 cards, 0 errors, 0 warnings. This fixes the old lesson 93 (probability text, literal `\n`).
