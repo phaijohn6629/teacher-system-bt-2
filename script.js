@@ -3745,16 +3745,7 @@ function bkCloud(bulk){
   if(!F||!window.db||!gd||!gg)return Promise.resolve({cloud:null,err:["offline"]});
   var wait=function(ms){return window.setTimeout?new Promise(function(ok){window.setTimeout(ok,ms)}):Promise.resolve()};
   var retryable=function(c){return c==="unavailable"||c==="deadline-exceeded"||c==="internal"};
-  var run=function(label,fn){
-    var go=function(n){
-      return fn().catch(function(e){
-        var code=e&&e.code||e&&e.message||String(e);
-        if(n<2&&retryable(code))return wait(800*(n+1)).then(function(){return go(n+1)});
-        err.push(label+": "+code);
-      });
-    };
-    return go(0);
-  };
+  var codeOf=function(e){return e&&e.code||e&&e.message||String(e)};
   var one=function(c,q){
     return function(){
       return gd(q||F.collection(window.db,c)).then(function(sn){
@@ -3778,10 +3769,38 @@ function bkCloud(bulk){
   if(wrCan())jobs.push(["wr/"+who.id,doc1("wr",who.id)]);
   jobs.push(["dl",one("dl",F.query(F.collection(window.db,"dl"),F.where("o","==",who.id)))]);   /* កំណត់ហេតុប្រចាំថ្ងៃ = ឯកជន → តែរបស់ខ្លួន */
   jobs.push(["pgp",one("pgp",F.query(F.collection(window.db,"pgp"),F.where("o","==",who.id)))]);   /* 🧭 ផែនការគន្លងអាជីព = ឯកជន → តែរបស់ខ្លួន */
-  var idx=0,worker=function(){if(idx>=jobs.length)return Promise.resolve();var j=jobs[idx++];return run(j[0],j[1]).then(worker)};
+  /* ជុំទី ១៖ ទាញម្ដង 2 · បើជួប unavailable → ទុកទៅជុំទី ២ (កុំបាញ់ញឹកលើ stream ដែលកំពុងដាច់) */
+  var retryJobs=[],idx=0;
+  var worker=function(){
+    if(idx>=jobs.length)return Promise.resolve();
+    var j=jobs[idx++];
+    return j[1]().catch(function(e){
+      var code=codeOf(e);
+      if(retryable(code))retryJobs.push(j);
+      else err.push(j[0]+": "+code);
+    }).then(worker);
+  };
   var ws=[],lim=Math.min(2,jobs.length);
   for(var wi=0;wi<lim;wi++)ws.push(worker());
-  return Promise.all(ws).then(function(){return{cloud:out,err:err}});
+  /* ជុំទី ២៖ រង់ចាំ 4s ឱ្យ WebChannel ភ្ជាប់ឡើងវិញ រួចសាកម្ដង 1 (backoff 3s → 6s) */
+  var pass2=function(){
+    if(!retryJobs.length)return Promise.resolve();
+    var rIdx=0,dead=0;
+    var tryJob=function(j,n){
+      return j[1]().then(function(){dead=0}).catch(function(e){
+        var code=codeOf(e);
+        if(retryable(code)&&dead<2&&n<2)return wait(3000*(n+1)).then(function(){return tryJob(j,n+1)});
+        if(retryable(code))dead++;
+        err.push(j[0]+": "+code);
+      });
+    };
+    var next=function(){
+      if(rIdx>=retryJobs.length)return Promise.resolve();
+      return tryJob(retryJobs[rIdx++],0).then(next);
+    };
+    return wait(4000).then(next);
+  };
+  return Promise.all(ws).then(pass2).then(function(){return{cloud:out,err:err}});
 }
 function bkPlans(){   /* 🧩 Backup របស់គ្រូ ៖ កិច្ចតែងការដែលបានរក្សាទុក (តែរបស់ខ្លួន) · អានមិនបាន/យឺត → null ហើយប្រាប់អ្នកប្រើ */
   var F=window.FB,gd=F&&F.getDocsFromServer;if(!F||!window.db||!gd||!who)return Promise.resolve(null);
