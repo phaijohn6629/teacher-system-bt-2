@@ -2264,7 +2264,8 @@ body.nomath .brand-logo{display:block!important}
 .lp-tt .lp-mu { white-space: nowrap; }
 /* 🎞️ រូបចលនាមេរៀនសង្ខេប (lsg7.js) */
 .lg-fig{width:min(100%,50vh,640px);margin:0 auto}.lg-fig svg{display:block;width:100%;overflow:visible}
-.lg-fig text{font-family:"Khmer OS Siemreap","Siemreap",sans-serif}
+@font-face{font-family:"LMMath";src:url(fonts/latinmodern-math.woff2) format("woff2");font-display:swap}
+.lg-fig text{font-family:"LMMath","Khmer OS Siemreap","Siemreap",sans-serif}
 .lg-a{opacity:0;animation:lgIn .5s forwards;animation-delay:calc(var(--i)*.45s + .4s)}
 .lg-d{stroke-dasharray:1;stroke-dashoffset:1;animation:lgDraw .8s forwards;animation-delay:calc(var(--i)*.45s + .4s)}
 @keyframes lgIn{to{opacity:1}}@keyframes lgDraw{to{stroke-dashoffset:0}}

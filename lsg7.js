@@ -21,7 +21,7 @@ function arc(cx,cy,r,a0,a1){var p=P(cx,cy,r,a0),q=P(cx,cy,r,a1);return"M"+p+"A"+
 function wedge(cx,cy,r,a0,a1,c,i){return"<g"+a(i)+"><path d='M"+cx+" "+cy+"L"+P(cx,cy,r,a0)+arc(cx,cy,r,a0,a1).replace(/^M[^A]+/,"")+"Z' fill='"+c+"' stroke='#fff' stroke-width=2 /></g>"}
 /* ---- រូបរួម ---- */
 function flow(rows){return function(){var h=Math.min(64,280/rows.length),y0=150-h*rows.length/2;
-  return svg(rows.map(function(r,i){var y=y0+i*h;return box(30,y+4,340,h-12,i===rows.length-1?"#ecf6f2":"#eef3fb",i,i===rows.length-1?GR:BL)+tx(200,y+h/2+4,r,i,"#1c2b27",17)}).join(""))}}
+  return svg(rows.map(function(r,i){var y=y0+i*h;return box(30,y+4,340,h-12,i===rows.length-1?"#ecf6f2":"#eef3fb",i,i===rows.length-1?GR:BL)+tx(200,y+h/2+5,r,i,"#1c2b27",20)}).join(""))}}
 function numline(lo,hi,o){return function(){var W=360,X=function(v){return 20+(v-lo)/(hi-lo)*W},y=170,s=ln(8,y,392,y,"#333",0)+pa("M384 "+(y-6)+"L394 "+y+"L384 "+(y+6),"#333",0),st=o.step||1;
   for(var v=lo;v<=hi+1e-9;v+=st){var u=+v.toFixed(2);s+=ln(X(u),y-6,X(u),y+6,"#333",0,2)+tx(X(u),y+28,u,0,u<0?RD:"#1c2b27",14)}
   if(o.ray){var r=o.ray,x=X(r[0]),e=r[1]>0?392:8;s+=ln(x,y-24,e,y-24,OR,2,6)+ln(x,y-24,x,y,OR,2,2)+"<g"+a(1)+"><circle cx='"+x+"' cy='"+(y-24)+"' r=8 fill='"+(r[2]?OR:"#fff")+"' stroke='"+OR+"' stroke-width=3 /></g>"}

@@ -308,10 +308,22 @@ function body(t){
   return out+(ul?"</ul>":"");
 }
 var KI={def:["📘","និយមន័យ"],ex:["✏️","ឧទាហរណ៍"],sol:["✅","ចម្លើយ"],tip:["💡","គន្លឹះ"],warn:["⚠️","ប្រយ័ត្ន"],sum:["📌","សង្ខេប"],plot:["📈",""],img:["🖼️",""]};
+/* អក្សរគណិតក្នុងរូបចលនា ៖ អថេរទ្រេត ស្វ័យគុណ និងសន្ទស្សន៍ សម្រាប់ font Latin Modern Math */
+function mathSvg(svg){
+  var SUP="⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ",SUB="₀₁₂₃₄₅₆₇₈₉";
+  return String(svg).replace(/(<text\b[^>]*>)([^<]*)<\/text>/g,function(m,open,s){
+    if(s!=="H"&&s!=="T")s=s.replace(/[A-Za-z]+/g,function(w,i,all){
+      if(w.length>1||/\d\s$/.test(all.slice(0,i))||/[0-9]/.test(all.charAt(i+1)))return w;   /* ពាក្យ ឬខ្នាត */
+      var c=w.charCodeAt(0);return w==="h"?"ℎ":String.fromCodePoint(c>96?0x1D44E+c-97:0x1D434+c-65)});
+    s=s.replace(/(^|[^\u1780-\u17FF\w])-(?=\d)/g,"$1−").replace(/½/g,"1/2").replace(/⅓/g,"1/3")
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+|[₀-₉]+/g,function(r){var up=SUB.indexOf(r[0])<0,o=Array.from(r).map(function(ch){
+        return up?"0123456789−n"[SUP.indexOf(ch)]:SUB.indexOf(ch)}).join("");
+        return"<tspan baseline-shift='"+(up?"super":"sub")+"' font-size='70%'>"+o+"</tspan>"});
+    return open+s+"</text>"})}
 function blk(b,i){
   var ki=KI[b.k]||KI.def,h=b.h!=null?b.h:ki[1];
   if(b.k==="img")return"<figure class='ls-blk ls-imgb' style='--d:"+i+"'>"+(/^data:image\//.test(b.b||"")?"<img src='"+safeSrc(b.b)+"' alt=''>":"<div class=ls-noimg>🖼️ គ្មានរូបភាព</div>")+(h?"<figcaption class=ls-cap>"+esc(ds(h))+"</figcaption>":"")+"</figure>";
-  if(b.k==="fig")return typeof b.f==="function"?"<div class='ls-blk ls-plotb' style='--d:"+i+"'><div class=lg-fig>"+b.f()+"</div>"+(h?"<div class=ls-cap>"+esc(h)+"</div>":"")+"</div>":"";
+  if(b.k==="fig")return typeof b.f==="function"?"<div class='ls-blk ls-plotb' style='--d:"+i+"'><div class=lg-fig>"+mathSvg(b.f())+"</div>"+(h?"<div class=ls-cap>"+esc(h)+"</div>":"")+"</div>":"";
   if(b.k==="plot"&&(!b.b||typeof b.b!=="object"))return"<div class='ls-blk ls-warn' style='--d:"+i+"'><div class=ls-bb><p>⚠️ ទិន្នន័យក្រាហ្វមិនត្រឹមត្រូវ</p></div></div>";
   if(b.k==="plot")return"<div class='ls-blk ls-plotb' style='--d:"+i+"'>"+plot(b.b)+(h?"<div class=ls-cap>"+esc(ds(h))+"</div>":"")+"</div>";
   return"<div class='ls-blk ls-"+b.k+"' style='--d:"+i+"'><div class=ls-bh><span aria-hidden=true>"+ki[0]+"</span> "+esc(ds(h||ki[1]))+"</div><div class=ls-bb>"+body(b.b)+"</div></div>";

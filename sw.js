@@ -17,7 +17,7 @@ var HTML_WAIT = 3500;
 var CDN = /^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.gstatic\.com)$/;
 /* ទំព័រសិស្ស៖ ត្រូវតែផ្ទុកបានគ្រប់ · លេខ ?v= ត្រូវដូចក្នុង HTML (tools/bump.py កែទាំងពីរ) */
 var SHELL = ["student.html", "exam.html", "test.html", "stlink.js?v=3", "lsguard.js?v=3", "khcal.js?v=1", "fig.js?v=9", "expaper.js?v=28"];
-var EXTRA = ["manifest-student.json", "icon-180.png", "icon-192.png", "fonts/khmer-os-muol-light.ttf"];   /* ខ្វះក៏បាន */
+var EXTRA = ["manifest-student.json", "icon-180.png", "icon-192.png", "fonts/khmer-os-muol-light.ttf", "fonts/latinmodern-math.woff2"];   /* ខ្វះក៏បាន */
 var FB = "https://www.gstatic.com/firebasejs/10.8.0/", KX = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/";
 var LIBS = [FB + "firebase-app.js", FB + "firebase-firestore-lite.js", KX + "katex.min.css", KX + "katex.min.js", KX + "contrib/auto-render.min.js",
   KX + "fonts/KaTeX_Main-Regular.woff2", KX + "fonts/KaTeX_Math-Italic.woff2", KX + "fonts/KaTeX_Size1-Regular.woff2", KX + "fonts/KaTeX_Size2-Regular.woff2"];
