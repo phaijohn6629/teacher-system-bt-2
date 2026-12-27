@@ -2948,7 +2948,8 @@ function lpHeader(){
   var cl=(($("lpK")||{}).value||"").trim();v("lpHG",X.g?"ថ្នាក់ទី"+kn(X.g)+(cl?" · "+cl:""):"");
   /* LS[n] = [ឈ្មោះមេរៀន, ម៉ោង, "", លេខជំពូក, ឈ្មោះជំពូក, លេខមេរៀន] */
   var C=window.CUR&&window.CUR[+X.g],L=C&&C.LS&&X.l!==""?C.LS[X.l]:null;
-  $("lpKC").textContent="ជំពូកទី"+(L&&L[3]!=null?kn(L[3]):"");v("lpHC",L?L[4]:"");
+    $("lpKC").textContent="ជំពូកទី"+(L&&L[3]!=null?kn(L[3]):"");v("lpHC",L?L[4]:"");
+  $("lpKC").hidden=$("lpKC").nextElementSibling.hidden=$("lpHC").hidden=+X.g<10;
   $("lpKL").textContent="មេរៀនទី"+(L&&L[5]!=null?kn(L[5]):"");v("lpHL",L?L[0]:"");
   v("lpHD",lpDateTxt());lpDur();
   lpCN();lpExtra();
