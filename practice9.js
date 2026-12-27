@@ -1009,6 +1009,19 @@ vx(8,1,[
      "ករណីស្មើឱកាស $"+n+"$ · ករណីស្រប $"+r+"$ ⇒ $P="+P.t+"$")},
  function(){var C=pick([["ចេញលេខ $7$",0,"គ្មានមុខណាមានលេខ $7$ ⇒ ព្រឹត្តិការណ៍មិនអាច"],["ចេញលេខតូចជាង $7$",1,"គ្រប់មុខ $1$ ដល់ $6$ តូចជាង $7$ ⇒ ព្រឹត្តិការណ៍ប្រាកដ"],["ចេញលេខ $0$",0,"គ្មានមុខលេខ $0$ ⇒ ព្រឹត្តិការណ៍មិនអាច"],["ចេញលេខធំជាង $0$",1,"គ្រប់មុខធំជាង $0$ ⇒ ព្រឹត្តិការណ៍ប្រាកដ"]]);
    return K("n_imp","បោះគ្រាប់ឡុកឡាក់មួយ (មុខ $1$ ដល់ $6$) ។ គណនាប្រូបាបដែល"+C[0],[A(C[1],null,"num","P =")],C[2]+" ⇒ $P="+C[1]+"$")}]);
+/* 🎯 ចំណុចរងដែលខ្វះលំហាត់ (kd = m9_{មេរៀន}_{ចំណុច}{a|b}) */
+function MP(l,pre,f1,f2){[f1,f2].forEach(function(f,i){var kd="m9_"+l+"_"+pre.replace(/ក/,"k").replace(/ខ/,"x").replace(/គ/,"g").replace(/ឃ/,"q")+"ab".charAt(i);vx(l,i+1,[function(){var r=f(),v=r[1],a=typeof v==="object"?A(v.s,v.t,"num",r[3]||"="):A(v,null,"num",r[3]||"=");return K(kd,r[0],[a],r[2],r[4])}])})}
+function mch(q,ok,bad){var o=[ok].concat(bad).sort(function(){return Math.random()-.5});return[q+" (ឆ្លើយដោយលេខជម្រើស) "+o.map(function(x,i){return"("+(i+1)+") "+x}).join("  "),o.indexOf(ok)+1,"ចម្លើយត្រឹមត្រូវ៖ "+ok,"ជម្រើសទី"]}
+function mcq(q,ok,b){return function(){return mch(q,ok,b)}}
+function mnm(q,v,s,l){return[q,v,s||"ចម្លើយ $"+(typeof v==="object"?v.t:v)+"$",l]}
+function mdf(n,d){return"\\dfrac{"+n+"}{"+d+"}"}
+function mr(x){return Math.round(x*1000)/1000}
+MP(5,"1",function(){var a=ri(2,20),b=ri(21,40),c=ri(2,9);return mch("បើ $a<b$ នោះ $a+"+c+"$ និង $b+"+c+"$ ប្រៀបធៀបដូចម្ដេច?","$a+"+c+"<b+"+c+"$",["$a+"+c+">b+"+c+"$","$a+"+c+"=b+"+c+"$"])},
+ function(){var c=ri(2,9);return mch("បើ $a<b$ នោះ៖","$-"+c+"a>-"+c+"b$",["$-"+c+"a<-"+c+"b$","$-"+c+"a=-"+c+"b$"])});
+MP(12,"12",function(){var d=ri(3,12),h=ri(8,20);return mnm("ក្នុងរង្វង់តែមួយ អង្កត់ធ្នូ $AB=CD="+h+"$ cm ហើយ $AB$ ឆ្ងាយពីផ្ចិត $"+d+"$ cm ។ រកចម្ងាយពីផ្ចិតទៅ $CD$ (cm) ។",d,"អង្កត់ធ្នូស្មើគ្នា ស្ថិតស្មើចម្ងាយពីផ្ចិត")},
+ function(){var a=ri(30,150);return mnm("អង្កត់ធ្នូ $AB=CD$ ក្នុងរង្វង់ផ្ចិត $O$ ហើយ $\\widehat{AOB}="+a+"^\\circ$ ។ រក $\\widehat{COD}$ (ដឺក្រេ) ។",a,"អង្កត់ធ្នូស្មើ ⇒ មុំផ្ចិតស្មើ")});
+MP(13,"21",mcq("មុំចារឹកក្នុងរង្វង់ជាមុំដែល៖","មានកំពូលលើរង្វង់ ហើយជ្រុងកាត់រង្វង់",["មានកំពូលត្រង់ផ្ចិត","មានកំពូលក្រៅរង្វង់","មានជ្រុងប៉ះរង្វង់ទាំងពីរ"]),
+ function(){var a=2*ri(15,85);return mnm("មុំចារឹកមួយស្កាត់ធ្នូ $"+a+"^\\circ$ ។ រករង្វាស់មុំនោះ (ដឺក្រេ) ។",a/2,"មុំចារឹក = ពាក់កណ្ដាលធ្នូស្កាត់")});
 /* គំរូដើម (គ្មាន kd) → kd = b{មេរៀន}_{កម្រិត} ដើម្បីឱ្យម៉ាស៊ីនប្រឡងស្គាល់ទម្រង់ច្បាស់ (មិនពឹងលើពាក្យក្នុងសំណួរ) */
 Object.keys(G).forEach(function(l){[1,2,3].forEach(function(v){var r=VXF[l+"_"+v],o=r?r.L[0]:G[l][v];if(!o)return;var w=function(){var x=o();if(x&&!x.kd)x.kd="b"+l+"_"+v;return x};if(r&&r.fn===G[l][v])r.L[0]=w;else if(!r)G[l][v]=w})});  /* បញ្ជី vx រក្សាទុក ៖ ដាក់ស្លាក kd លើទម្រង់ដើម (L[0]) មិនរុំ G ឡើងវិញ */
 

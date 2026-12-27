@@ -1149,6 +1149,19 @@ mix(G[71],3,[function(){var m=ri(4,7),T=0,E=0;for(var v=100;v<1000;v++){var s=St
   return K12("t71_spc","គេបង្កើតចំនួនមានលេខ $3$ ខ្ទង់ ដែលមានលេខខុសៗគ្នា ពីលេខ $0,1,\\dots,"+m+"$ រួចចាប់យកមួយ ។ រក $n(\\Omega)$ និងចំនួនធាតុនៃព្រឹត្តិការណ៍ $A$ ៖ «បានចំនួនគូ»",[A(T,null,"num","n(Ω) ="),A(E,null,"num","n(A) =")],
     "ខ្ទង់រយមិនមែន $0$ ៖ $n(\\Omega)="+m+"\\cdot"+m+"\\cdot"+(m-1)+"="+T+"$ · រាប់ចំនួនខ្ទង់រាយគូ (ញែកករណីខ្ទង់រាយ $0$ និងមិនមែន $0$) ⇒ $n(A)="+E+"$")}],.12);
 
+/* 🎯 ចំណុចរងដែលខ្វះលំហាត់ (kd = m12_{មេរៀន}_{ចំណុច}{a|b}) */
+function MP(l,pre,f1,f2){[f1,f2].forEach(function(f,i){var kd="m12_"+l+"_"+pre.replace(/ក/,"k").replace(/ខ/,"x").replace(/គ/,"g").replace(/ឃ/,"q")+"ab".charAt(i);vx12(l,i+1,[function(){var r=f(),v=r[1],a=typeof v==="object"?A(v.s,v.t,"num",r[3]||"="):A(v,null,"num",r[3]||"=");return K12(kd,r[0],[a],r[2],r[4])}])})}
+function mch(q,ok,bad){var o=[ok].concat(bad).sort(function(){return Math.random()-.5});return[q+" (ឆ្លើយដោយលេខជម្រើស) "+o.map(function(x,i){return"("+(i+1)+") "+x}).join("  "),o.indexOf(ok)+1,"ចម្លើយត្រឹមត្រូវ៖ "+ok,"ជម្រើសទី"]}
+function mcq(q,ok,b){return function(){return mch(q,ok,b)}}
+function mnm(q,v,s,l){return[q,v,s||"ចម្លើយ $"+(typeof v==="object"?v.t:v)+"$",l]}
+function mdf(n,d){return"\\dfrac{"+n+"}{"+d+"}"}
+function mr(x){return Math.round(x*1000)/1000}
+MP(11,"1",mcq("ឯកតានិមិត្ត $i$ ផ្ទៀងផ្ទាត់៖","$i^2=-1$",["$i^2=1$","$i=-1$","$i^2=0$"]),
+ function(){var a=ri(2,12);return mnm("$\\sqrt{-"+a*a+"}=ki$ ។ រក $k$ ។",a,"$\\sqrt{-1}=i$","k =")});
+MP(23,"3",function(){var a=nz(-9,9),b=nz(-9,9),k=ri(2,5);return mnm("$f$ និង $g$ ជាប់ត្រង់ $x=c$ ដោយ $f(c)="+a+"$ , $g(c)="+b+"$ ។ រក $\\displaystyle\\lim_{x\\to c}["+k+"f(x)+g(x)]$ ។",k*a+b,"ផលបូកអនុគមន៍ជាប់ ជាអនុគមន៍ជាប់")},
+ function(){var a=nz(-6,6),b=nz(-6,6);return mnm("$f$ , $g$ ជាប់ត្រង់ $c$ ដោយ $f(c)="+a*b+"$ , $g(c)="+b+"$ ។ រកតម្លៃត្រង់ $c$ នៃ $h=\\dfrac{f}{g}$ ។",a,"$g(c)\\ne0$ ⇒ $h$ ជាប់ត្រង់ $c$")});
+MP(51,"2ក",mcq("$F$ ជាព្រីមីទីវនៃ $f$ នោះ $\\displaystyle\\int f(x)\\,dx$ ស្មើ៖","$F(x)+C$",["$f'(x)+C$","$F(x)\\cdot C$","$f(x)+C$"]),
+ function(){var n=ri(1,4),a=ri(2,6);return mnm("$\\displaystyle\\int "+a*(n+1)+"x^{"+n+"}\\,dx=kx^{"+(n+1)+"}+C$ ។ រក $k$ ។",a,"ដេរីវេ $kx^{"+(n+1)+"}$ ត្រូវស្មើអនុគមន៍ក្រោមសញ្ញា","k =")});
 var LES=[
   ["ជំពូកទី១ ចំនួនកុំផ្លិច",[[11,"ចំនួនកុំផ្លិច"]]],
   ["ជំពូកទី២ លីមីត",[[22,"លីមីតនៃអនុគមន៍"],[23,"ភាពជាប់នៃអនុគមន៍"]]],
