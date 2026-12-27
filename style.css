@@ -2265,7 +2265,9 @@ body.nomath .brand-logo{display:block!important}
 /* 🎞️ រូបចលនាមេរៀនសង្ខេប (lsg7.js) */
 .lg-fig{width:min(100%,50vh,640px);margin:0 auto}.lg-fig svg{display:block;width:100%;overflow:visible}
 @font-face{font-family:"LMMath";src:url(fonts/latinmodern-math.woff2) format("woff2");font-display:swap}
-.lg-fig text{font-family:"LMMath","Khmer OS Siemreap","Siemreap",sans-serif}
+/* ឫសការេ និងបន្ទាត់ពីលើ (Latin Modern Math ដាក់ √ ទាបពេកក្នុងអក្សរធម្មតា) */
+@font-face{font-family:"RMRad";src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMmdyNIQAAAEoAAAAYGNtYXCd+mSRAAABnAAAADxnbHlmB7W56gAAAegAAACaaGVhZCz17lQAAACsAAAANmhoZWECWwFyAAAA5AAAACRobXR4AU37EAAAAYgAAAASbG9jYQCZAGYAAAHYAAAADm1heHAACAANAAABCAAAACBuYW1lG+U2kAAAAoQAAABacG9zdNmO490AAALgAAAASgABAAAAAQAAPevpRV8PPPUAAwPoAAAAAOdWVTkAAAAA51ZVOfzu/+ICRAMgAAAAAwACAAAAAAAAAAEAAAMm/z4AAAI6/O7/9gJEAAEAAAAAAAAAAAAAAAAAAAADAAEAAAAGAAsAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwIXAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAQAAAAAAAAAAAPz8/PwAAIhrgAwMm/z4AAAPoAPoAAAAAAAAAAAAAAAAAAAAgAAAB9AAAAjoAHgAA/gT+c/zu/qsAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQAKAAAAAYABAABAAIiGuAD//8AACIa4AD//93nIAIAAQAAAAAAAAAAAAAAGQAmADMAQABNAAAAAQAe/+ICRAMgAAoAABMXNxMzATM1IwMDHg9GkyMBBxRA2IIBWU0j/rMDEiz9ZwEbAAAB/gQC9AAEAyAAAwAAATUhFf4EAgAC9CwsAAH+cwL0AAQDIAADAAABNSEV/nMBkQL0LCwAAfzuAvQABAMgAAMAAAE1IRX87gMWAvQsLAAB/qsC9AAEAyAAAwAAATUhFf6rAVkC9CwsAAAAAAAEADYAAQAAAAAAAQAFAAAAAQAAAAAAAgAHAAUAAwABBAkAAQAKAAwAAwABBAkAAgAOABZSTVJhZFJlZ3VsYXIAUgBNAFIAYQBkAFIAZQBnAHUAbABhAHIAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAClAQIBAwEEAQUGYmFyNTAwBmJhcjM4OQZiYXI3NzgGYmFyMzMzAAA=) format("truetype");unicode-range:U+221A,U+E000-E003}
+.lg-fig text{font-family:"RMRad","LMMath","Khmer OS Siemreap","Siemreap",sans-serif}
 .lg-a{opacity:0;animation:lgIn .5s forwards;animation-delay:calc(var(--i)*.45s + .4s)}
 .lg-d{stroke-dasharray:1;stroke-dashoffset:1;animation:lgDraw .8s forwards;animation-delay:calc(var(--i)*.45s + .4s)}
 @keyframes lgIn{to{opacity:1}}@keyframes lgDraw{to{stroke-dashoffset:0}}

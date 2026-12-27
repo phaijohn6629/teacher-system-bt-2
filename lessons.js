@@ -313,8 +313,12 @@ function mathSvg(svg){
   var SUP="⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ",SUB="₀₁₂₃₄₅₆₇₈₉";
   return String(svg).replace(/(<text\b[^>]*>)([^<]*)<\/text>/g,function(m,open,s){
     if(s!=="H"&&s!=="T")s=s.replace(/[A-Za-z]+/g,function(w,i,all){
+      if(/^[A-Z]{2,3}$/.test(w)&&!/^[HT]+$/.test(w))return Array.from(w,function(ch){return String.fromCodePoint(0x1D434+ch.charCodeAt(0)-65)}).join("");
       if(w.length>1||/\d\s$/.test(all.slice(0,i))||/[0-9]/.test(all.charAt(i+1)))return w;   /* ពាក្យ ឬខ្នាត */
       var c=w.charCodeAt(0);return w==="h"?"ℎ":String.fromCodePoint(c>96?0x1D44E+c-97:0x1D434+c-65)});
+    /* √50 ឬ √(25×2) ៖ អក្សរ U+E000–E003 ជាបន្ទាត់ពីលើលេខ តាមទទឹងអក្សរនីមួយៗ */
+    s=s.replace(/√(\(([^()]*)\)|\d+)/g,function(m2,all,inner){return"√"+Array.from(inner===undefined?all:inner).map(function(ch){
+      return ch+(ch===" "?"\uE003":"+−×÷=".indexOf(ch)>=0?"\uE002":"()".indexOf(ch)>=0?"\uE001":"\uE000")}).join("")});
     s=s.replace(/(^|[^\u1780-\u17FF\w])-(?=\d)/g,"$1−").replace(/½/g,"1/2").replace(/⅓/g,"1/3")
       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ]+|[₀-₉]+/g,function(r){var up=SUB.indexOf(r[0])<0,o=Array.from(r).map(function(ch){
         return up?"0123456789−n"[SUP.indexOf(ch)]:SUB.indexOf(ch)}).join("");
