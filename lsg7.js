@@ -255,5 +255,6 @@ $f=\dfrac{\alpha}{360^\circ}\times N$`),E(R`ចម្រៀកមួយមាន
 - គូសរង្វង់ដោយដែកឈាន
 - វាស់មុំបន្តគ្នាដោយរ៉ាប៉ទ័រ
 - ពិនិត្យ ផលបូកមុំ $=360^\circ$`),F(pie([[144,"ក",BL],[126,"ខ",OR],[90,"គ",GR]])))];
+window.LSKIT={S:S,D:D,E:E,A:A,T:T,W:W,M:M,F:F,a:a,tx:tx,ln:ln,pa:pa,box:box,dot:dot,poly:poly,svg:svg,P:P,arc:arc,wedge:wedge,flow:flow,numline:numline,bars:bars,chart:chart,pie:pie,angle:angle};
 window.LSG7=L;
 })();

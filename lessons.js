@@ -346,7 +346,7 @@ function recall(){
       var sec=!x[3],k=sec?(x[2]==="ធ"?2:1):x[3],t=sec?(k===2?"ធរណីមាត្រ":"ពីជគណិត"):x[4];
       var c=LSUM[g].filter(function(c){return c.ch===k})[0];
       if(!c){c={ch:k,t:t,sec:sec,ls:[]};LSUM[g].push(c)}
-      c.ls.push(L(x[0],"រំឭកមេរៀន",(g===7&&window.LSG7&&LSG7[n])||s));
+      c.ls.push(L(x[0],"រំឭកមេរៀន",(window["LSG"+g]||{})[n]||s));
     });
   });
 }
