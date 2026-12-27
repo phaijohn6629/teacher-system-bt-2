@@ -132,8 +132,8 @@
   "v": 8
  },
  "lessons.js": {
-  "hash": "b14081cbdf87169a40f7a9a862a7368b0df12b84",
-  "v": 5
+  "hash": "954671936f156d17ae1481df67c001d83e4f238c",
+  "v": 11
  },
  "lp10.js": {
   "hash": "4f36e372ee1074dd92525ca6f58d8e8f24486abf",
@@ -182,6 +182,22 @@
  "lpstore.js": {
   "hash": "6d87d4b77dfd23bc892fd17e52c21c4f3a296de5",
   "v": 5
+ },
+ "lsg10.js": {
+  "hash": "6f33e54c50e2d026255da8cca436b02141943a6b",
+  "v": 3
+ },
+ "lsg7.js": {
+  "hash": "3786ff17523eeff575c4566634e15620ab4be63b",
+  "v": 4
+ },
+ "lsg8.js": {
+  "hash": "78b197e42500c31bc168c235550f77fa4f6d89f4",
+  "v": 2
+ },
+ "lsg9.js": {
+  "hash": "1ab1128bf647bf9a807ef0702ce61703d396210c",
+  "v": 3
  },
  "lsguard.js": {
   "hash": "f39ffd98b9a45a8f9128f7ecfc0fdb12d60e8cc0",
@@ -300,8 +316,8 @@
   "v": 41
  },
  "script.js": {
-  "hash": "1b09dd57fd307070e3ba84b56867c11bd34b9d5c",
-  "v": 423
+  "hash": "173bb903738c7305ca2b900ebd18c8e1db0b6085",
+  "v": 424
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -328,8 +344,8 @@
   "v": 11
  },
  "style.css": {
-  "hash": "6824510b619a36e5aef28a1efa211014358b3002",
-  "v": 239
+  "hash": "67b121b2c92e2896440cc16b116483b89ba7cbc1",
+  "v": 242
  },
  "subject.js": {
   "hash": "e19066d1262799adbf51f5447268466ca5321f92",
