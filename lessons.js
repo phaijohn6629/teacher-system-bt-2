@@ -319,17 +319,41 @@ function slides(ls,ch){
   var t=[{title:1}].concat(ls.s,[{end:1}]);return t;
 }
 function slideHtml(ls,ch,s,n,tot){
-  if(s.title)return"<div class='ls-sl ls-title'><div class=ls-chip>ជំពូកទី"+kn(ch.ch)+" · "+esc(ch.t)+"</div><h2 class=ls-blk style='--d:0'>"+esc(ls.t)+"</h2>"+
+  if(s.title)return"<div class='ls-sl ls-title'><div class=ls-chip>"+esc(chName(ch))+"</div><h2 class=ls-blk style='--d:0'>"+esc(ls.t)+"</h2>"+
     "<div class='ls-blk ls-meta' style='--d:1'>"+(ls.m?"🎯 វិធីសាស្ត្រ ៖ "+esc(ls.m):"✍️ "+esc(ls.by||""))+"</div><div class='ls-blk ls-meta' style='--d:2'>📑 "+kn(ls.s.length)+" ចំណុចសំខាន់ · ចុច ➜ ដើម្បីបន្ត</div></div>";
   if(s.end)return"<div class='ls-sl ls-title ls-end'><h2 class=ls-blk style='--d:0'>✅ ចប់មេរៀន</h2><div class='ls-blk ls-meta' style='--d:1'>"+esc(ls.t)+"</div>"+
     "<div class='ls-blk ls-recap' style='--d:2'>"+ls.s.map(function(x,i){return"<button type=button data-go-sl="+(i+1)+">"+kn(i+1)+". "+esc(x.h)+"</button>"}).join("")+"</div></div>";
   var cols=s.b.length>1&&s.b.some(function(b){return b.k==="plot"||b.k==="img"})?" ls-2c":"";
   return"<div class='ls-sl"+cols+"'><h3 class=ls-sh>"+esc(s.h)+"</h3><div class=ls-grid2>"+s.b.map(blk).join("")+"</div></div>";
 }
+/* 🔁 រំឭកមេរៀនថ្នាក់ ៧–១១ ៖ បង្កើតពីមេរៀនសង្ខេបក្នុង hub.js / hubdata.js (ថ្នាក់ ៧–៩ គ្មានជំពូក → ពីជគណិត/ធរណីមាត្រ) */
+function recallSlide(x){
+  var b=[],f=(x.f||[]).map(function(t){return t.indexOf("$")<0?"$"+t+"$":t}),e=(x.ex||[])[0];
+  if(x.s)b.push(B("def","ខ្លឹមសារ",x.s));
+  if(f.length)b.push(B("sum","រូបមន្ត",f.join("\n")));
+  if(x.k)b.push(B("tip","ចំណុចត្រូវចាំ",x.k));
+  if(e){b.push(B("ex","ឧទាហរណ៍",e[0]));b.push(B("sol","ចម្លើយ",e[1]))}
+  return{h:x.t,b:b};
+}
+function recall(){
+  if(!window.HUB||!window.CUR)return;
+  [7,8,9,10,11].forEach(function(g){
+    var C=CUR[g];if(LSUM[g].length||!C||!C.LS)return;
+    Object.keys(C.LS).sort(function(a,b){return a-b}).forEach(function(n){
+      var x=C.LS[n],s=(HUB.starter(g,+n)||[]).filter(function(u){return!/^(★|🌐|🎬)/.test(u.t)}).map(recallSlide).filter(function(u){return u.b.length});
+      if(!s.length)return;
+      var sec=!x[3],k=sec?(x[2]==="ធ"?2:1):x[3],t=sec?(k===2?"ធរណីមាត្រ":"ពីជគណិត"):x[4];
+      var c=LSUM[g].filter(function(c){return c.ch===k})[0];
+      if(!c){c={ch:k,t:t,sec:sec,ls:[]};LSUM[g].push(c)}
+      c.ls.push(L(x[0],"រំឭកមេរៀន",s));
+    });
+  });
+}
+function chName(c){return(c.sec?"":"ជំពូកទី"+kn(c.ch)+" · ")+c.t}
 /* មេរៀនភ្ជាប់មកស្រាប់ + មេរៀនដែលគ្រូបង្កើត (lessonedit.js · Firestore lsn/) តាមជំពូក */
 var MG={};
 function mg(g){
-  var chs=LSUM[g].map(function(c){return{ch:c.ch,t:c.t,ls:c.ls.slice()}});
+  var chs=LSUM[g].map(function(c){return{ch:c.ch,t:c.t,sec:c.sec,ls:c.ls.slice()}});
   (window.LSC?LSC.list(g):[]).forEach(function(x){
     var c=chs.filter(function(c){return c.ch===x.ch})[0];
     if(!c){c={ch:x.ch,t:x.cht||"",ls:[]};chs.push(c)}else if(!c.t&&x.cht)c.t=x.cht;
@@ -341,12 +365,13 @@ function mg(g){
 function render(){
   var host=$("lsBody");if(!host)return;
   if(window.LSC)LSC.tools();
+  recall();
   $("lsG").innerHTML=[7,8,9,10,11,12].map(function(g){var n=mg(g).reduce(function(a,c){return a+c.ls.length},0);
     return"<button type=button data-g="+g+" aria-selected="+(g===gSel)+">ថ្នាក់ទី"+kn(g)+(n?" <small>("+kn(n)+")</small>":"")+"</button>"}).join("");
   var chs=mg(gSel);
   if(!chs.length){host.innerHTML="<div class=ls-empty>📭 ថ្នាក់ទី"+kn(gSel)+" មិនទាន់មានមេរៀនសង្ខេបនៅឡើយ ។<br><small>ចុច «＋ បង្កើតមេរៀនថ្មី» ដើម្បីបន្ថែម ។</small></div>";return}
   host.innerHTML=chs.map(function(ch,ci){
-    return"<section class=ls-ch><h3>📚 ជំពូកទី"+kn(ch.ch)+" · "+esc(ch.t)+" <small>("+kn(ch.ls.length)+" មេរៀន)</small></h3><div class=ls-cards>"+
+    return"<section class=ls-ch><h3>📚 "+esc(chName(ch))+" <small>("+kn(ch.ls.length)+" មេរៀន)</small></h3><div class=ls-cards>"+
       ch.ls.map(function(l,li){return"<div class=ls-cw><button type=button class=ls-card data-ls='"+ci+"|"+li+"' style='--h:"+(150+li*17)%360+"'><b>"+kn(li+1)+"</b><span>"+esc(l.t)+"</span><em>"+kn(l.s.length+2)+" ស្លាយ · "+esc(String(l.m||"").split("·")[0])+"</em></button>"+(window.LSC?LSC.acts(l,gSel,ch):"")+"</div>"}).join("")+"</div></section>"}).join("");
   math(host);
 }
@@ -362,7 +387,7 @@ function show1(dir){
   var sl=st.firstChild;sl.classList.add(dir<0?"ls-inL":"ls-inR");
   math(st);
   $("lsCnt").textContent=kn(idx+1)+" / "+kn(n);
-  $("lsTt").textContent="ជំពូកទី"+kn(cur.ch.ch)+" · មេរៀនទី"+kn(cur.li+1)+" ៖ "+cur.ls.t.replace(/\$/g,"");
+  $("lsTt").textContent=(cur.ch.sec?cur.ch.t:"ជំពូកទី"+kn(cur.ch.ch))+" · មេរៀនទី"+kn(cur.li+1)+" ៖ "+cur.ls.t.replace(/\$/g,"");
   $("lsBar").style.width=((idx+1)/n*100)+"%";
   $("lsDots").innerHTML=cur.list.map(function(_,i){return"<button type=button data-dot="+i+(i===idx?" class=on":"")+" aria-label='ស្លាយ "+(i+1)+"'></button>"}).join("");
   $("lsPrev").disabled=idx===0;$("lsNext").disabled=idx===n-1;
