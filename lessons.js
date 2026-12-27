@@ -311,6 +311,7 @@ var KI={def:["📘","និយមន័យ"],ex:["✏️","ឧទាហរណ៍
 function blk(b,i){
   var ki=KI[b.k]||KI.def,h=b.h!=null?b.h:ki[1];
   if(b.k==="img")return"<figure class='ls-blk ls-imgb' style='--d:"+i+"'>"+(/^data:image\//.test(b.b||"")?"<img src='"+safeSrc(b.b)+"' alt=''>":"<div class=ls-noimg>🖼️ គ្មានរូបភាព</div>")+(h?"<figcaption class=ls-cap>"+esc(ds(h))+"</figcaption>":"")+"</figure>";
+  if(b.k==="fig")return typeof b.f==="function"?"<div class='ls-blk ls-plotb' style='--d:"+i+"'><div class=lg-fig>"+b.f()+"</div>"+(h?"<div class=ls-cap>"+esc(h)+"</div>":"")+"</div>":"";
   if(b.k==="plot"&&(!b.b||typeof b.b!=="object"))return"<div class='ls-blk ls-warn' style='--d:"+i+"'><div class=ls-bb><p>⚠️ ទិន្នន័យក្រាហ្វមិនត្រឹមត្រូវ</p></div></div>";
   if(b.k==="plot")return"<div class='ls-blk ls-plotb' style='--d:"+i+"'>"+plot(b.b)+(h?"<div class=ls-cap>"+esc(ds(h))+"</div>":"")+"</div>";
   return"<div class='ls-blk ls-"+b.k+"' style='--d:"+i+"'><div class=ls-bh><span aria-hidden=true>"+ki[0]+"</span> "+esc(ds(h||ki[1]))+"</div><div class=ls-bb>"+body(b.b)+"</div></div>";
@@ -323,7 +324,7 @@ function slideHtml(ls,ch,s,n,tot){
     "<div class='ls-blk ls-meta' style='--d:1'>"+(ls.m?"🎯 វិធីសាស្ត្រ ៖ "+esc(ls.m):"✍️ "+esc(ls.by||""))+"</div><div class='ls-blk ls-meta' style='--d:2'>📑 "+kn(ls.s.length)+" ចំណុចសំខាន់ · ចុច ➜ ដើម្បីបន្ត</div></div>";
   if(s.end)return"<div class='ls-sl ls-title ls-end'><h2 class=ls-blk style='--d:0'>✅ ចប់មេរៀន</h2><div class='ls-blk ls-meta' style='--d:1'>"+esc(ls.t)+"</div>"+
     "<div class='ls-blk ls-recap' style='--d:2'>"+ls.s.map(function(x,i){return"<button type=button data-go-sl="+(i+1)+">"+kn(i+1)+". "+esc(x.h)+"</button>"}).join("")+"</div></div>";
-  var cols=s.b.length>1&&s.b.some(function(b){return b.k==="plot"||b.k==="img"})?" ls-2c":"";
+  var cols=s.b.length>1&&s.b.some(function(b){return b.k==="plot"||b.k==="img"||b.k==="fig"})?" ls-2c":"";
   return"<div class='ls-sl"+cols+"'><h3 class=ls-sh>"+esc(s.h)+"</h3><div class=ls-grid2>"+s.b.map(blk).join("")+"</div></div>";
 }
 /* 🔁 រំឭកមេរៀនថ្នាក់ ៧–១១ ៖ បង្កើតពីមេរៀនសង្ខេបក្នុង hub.js / hubdata.js (ថ្នាក់ ៧–៩ គ្មានជំពូក → ពីជគណិត/ធរណីមាត្រ) */
@@ -345,7 +346,7 @@ function recall(){
       var sec=!x[3],k=sec?(x[2]==="ធ"?2:1):x[3],t=sec?(k===2?"ធរណីមាត្រ":"ពីជគណិត"):x[4];
       var c=LSUM[g].filter(function(c){return c.ch===k})[0];
       if(!c){c={ch:k,t:t,sec:sec,ls:[]};LSUM[g].push(c)}
-      c.ls.push(L(x[0],"រំឭកមេរៀន",s));
+      c.ls.push(L(x[0],"រំឭកមេរៀន",(g===7&&window.LSG7&&LSG7[n])||s));
     });
   });
 }

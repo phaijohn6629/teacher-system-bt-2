@@ -2262,3 +2262,12 @@ body.nomath .brand-logo{display:block!important}
 .kpa .cxf .sb{min-height:0}.kpa .sgi{max-height:10mm}
 .pg.land.kpa{height:186mm!important;overflow:visible!important}
 .lp-tt .lp-mu { white-space: nowrap; }
+/* 🎞️ រូបចលនាមេរៀនសង្ខេប (lsg7.js) */
+.lg-fig{width:min(100%,50vh,640px);margin:0 auto}.lg-fig svg{display:block;width:100%;overflow:visible}
+.lg-fig text{font-family:"Khmer OS Siemreap","Siemreap",sans-serif}
+.lg-a{opacity:0;animation:lgIn .5s forwards;animation-delay:calc(var(--i)*.45s + .4s)}
+.lg-d{stroke-dasharray:1;stroke-dashoffset:1;animation:lgDraw .8s forwards;animation-delay:calc(var(--i)*.45s + .4s)}
+@keyframes lgIn{to{opacity:1}}@keyframes lgDraw{to{stroke-dashoffset:0}}
+/* ស្លាយមានរូបពីរ ៖ រូបនៅជួរឈរស្តាំ ដាក់ត្រួតគ្នា */
+.ls-2c .ls-grid2>.ls-plotb:has(~.ls-plotb),.ls-2c .ls-grid2>.ls-plotb~.ls-plotb{grid-row:auto}.ls-2c .ls-grid2>.ls-plotb~.ls-plotb .lg-fig,.ls-2c .ls-grid2>.ls-plotb:has(~.ls-plotb) .lg-fig{width:min(100%,28vh)}
+@media (max-width:700px){.lg-fig{width:min(100%,340px)}}
