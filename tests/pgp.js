@@ -119,7 +119,7 @@ ok(S.indexOf('var CAREER_HEAD="T001";')>0&&S.indexOf('function careerOwn(){retur
 ok(P.indexOf('function adm(){return typeof isAdm==="function"&&isAdm()&&!!who&&who.id==="T001"}')>0,"pgp.js refuses to paint for anyone but T001");
 ok(!/var LAZY=\{[^\n]*pgp/.test(S)&&!/var SNG=[^\n]*p23/.test(S)&&!/var FN=[^\n]*p23/.test(S),"not in static lists");
 ok(S.indexOf('if(p==="p23"&&!careerUser())p="p0"')>0,"show() guard");
-ok(!/var BKC=\[[^\]]*"pgp"/.test(S)&&S.indexOf('F.collection(window.db,"pgp"),F.where("o","==",who.id)')>0,"backup uses owner query");
+ok(!/var BK[CB]=\[[^\]]*"pgp"/.test(S)&&S.indexOf('one("pgp",A.query(A.collection(adb,"pgp"),A.where("o","==",who.id)))')>0,"backup uses owner query");
 var rb=R.slice(R.indexOf("match /pgp/{id}"),R.indexOf("function careerHead()"));
 var al=rb.match(/allow [^;]+;/g)||[];
 ok(al.length===5&&al.every(function(a){return a.indexOf("isAdmin()")>0&&a.indexOf("myId()")>0}),"every pgp rule: Admin + own");
