@@ -148,7 +148,16 @@ function cxf(re,im){   /* re, im ជាប្រភាគ {n,d} */
 }
 function cxT(re,im){var r=re.n?re.t:"",ia=fr(Math.abs(im.n),im.d),ip=im.n?((ia.s==="1"?"":ia.t)+"i"):"";if(!ip)return re.t;return r?r+(im.n<0?"-":"+")+ip:(im.n<0?"-":"")+ip}
 /* លំហាត់មួយ៖ {q:សំណួរ(LaTeX), fig, a:[{l:ស្លាក, k, v:ចម្លើយ, t:LaTeX ចម្លើយ}], s:ដំណោះស្រាយ, mc:[ជម្រើស]} */
-function Q(q,a,s,fig){return{q:q,a:a,s:s||"",fig:fig||""}}
+/* រៀបចំសញ្ញាឱ្យស្អាត ៖ 1x → x , +-3 → -3 , x--2 → x+2 , x+0 → x */
+function tidy(t){return String(t)
+  .replace(/(^|[^\d.,A-Za-z\\_^])1(?=x(?![a-z])|\\pi|\\alpha|\\beta)/g,"$1")
+  .replace(/(\\\\|\\[gl]e)1(?=x(?![a-z]))/g,"$1")
+  .replace(/([xy0-9)}])--(?=\d)/g,"$1+")
+  .replace(/\+-(?=[\d\\a-z(])/g,"-")
+  .replace(/([xyz]|[^\\a-z]t|[xt]\^\{?2\}?|\\dfrac\{x\}\{\d+\}|\\sqrt\{x\})\+0(?![\d.A-Za-z^{(]|\\times|\\cdot)/g,"$1")
+  .replace(/=\+(?=0\$? )/g,"=")}
+function tidyM(t){return String(t).replace(/\$[^$]*\$/g,tidy)}
+function Q(q,a,s,fig){a.forEach(function(o){o.t=tidy(o.t)});return{q:tidyM(q),a:a,s:tidyM(s||""),fig:fig||""}}
 function A(v,t,k,l){return{v:String(v),t:t==null?String(v):t,k:k||"num",l:l||""}}
 
 /* =================== លំហាត់តាមមេរៀន (ថ្នាក់ទី១២) =================== */
