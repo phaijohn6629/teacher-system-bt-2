@@ -1254,14 +1254,22 @@ function clStatus(){
   var el=$("clst");if(!el)return;
   var s=statusOf({code:CL.code,cls:CL.cls,me:CL.me,pending:CL.me&&CL.code?pendingOf(CL.code,CL.me.k):0,off:CL.off,why:CL.why});
   el.className="clst "+s.cls;
-  el.innerHTML="<b>"+esc(s.a)+"</b> <span>"+esc(s.b)+"</span>"+(CL.code?" <button type=button data-leave=1>"+T("🚪 ចាកចេញពីថ្នាក់","🚪 Leave class")+"</button>":"");
+  el.innerHTML="<b>"+esc(s.a)+"</b> <span>"+esc(s.b)+"</span>"+(CL.code?" <button type=button data-leave=1>"+T("🚪 ចាកចេញពីថ្នាក់","🚪 Leave class")+"</button>":" <button type=button data-join=1>"+T("🔗 ភ្ជាប់ថ្នាក់","🔗 Join class")+"</button>");
 }
 function clBar(){
   var app=$("app");if(!app||$("clst")||!app.parentNode)return;
   var st=document.createElement("style");st.textContent=".clst{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;padding:6px 10px;font-size:.82rem;line-height:1.5;border-bottom:2px solid #cbd5e1;background:#f1f5f9;color:#0f172a}.clst.ok{background:#dcfce7;border-color:#86efac}.clst.wait{background:#fef3c7;border-color:#fcd34d}.clst button{font:inherit;font-size:.78rem;border:1px solid #94a3b8;background:#fff;border-radius:999px;padding:1px 10px;cursor:pointer}";
   document.head.appendChild(st);
   var el=document.createElement("div");el.id="clst";el.setAttribute("role","status");el.className="clst off";app.parentNode.insertBefore(el,app);
-  el.addEventListener("click",function(e){if(e.target.closest("[data-leave]"))clLeave()});clStatus();
+  el.addEventListener("click",function(e){if(e.target.closest("[data-leave]"))clLeave();else if(e.target.closest("[data-join]"))clJoin()});clStatus();
+}
+/* 🔗 អេបដែលបានដំឡើងគ្មានរបារអាសយដ្ឋាន → សិស្សបិទភ្ជាប់តំណ (ឬកូដ) ថ្នាក់នៅទីនេះ ម្ដងគត់ */
+function joinCode(s){s=String(s||"").trim();var m=/[#&?]c=([A-Za-z0-9_-]{4,40})/.exec(s);return m?m[1]:CODE_RE.test(s)?s:""}
+function clJoin(){
+  var v=prompt(T("បិទភ្ជាប់ (Paste) តំណថ្នាក់ដែលគ្រូផ្ញើឱ្យ៖","Paste the class link from your teacher:"));
+  if(v==null)return;var code=joinCode(v);
+  if(!code){alert(T("តំណមិនត្រឹមត្រូវ · សូមចម្លងតំណថ្នាក់ទាំងមូលពីគ្រូ","That is not a class link"));return}
+  soloSet(false);location.hash="c="+code;if(CL.code!==code)clInit(code,false);
 }
 function clLeave(){
   if(!confirm(T("ចាកចេញពីថ្នាក់នេះ? ពានរង្វាន់ដែលមិនទាន់ផ្ញើ នៅតែរង់ចាំក្នុងឧបករណ៍ ហើយនឹងផ្ញើនៅពេលភ្ជាប់ម្ដងទៀត។","Leave this class? Unsent trophies stay queued on this device and are sent when you join again.")))return;
