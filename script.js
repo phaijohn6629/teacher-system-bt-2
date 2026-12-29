@@ -643,8 +643,12 @@ function tcStatus(t){return"<span class='st "+(t.stt==="កំពុងបម្
 function tcPaint(rows){
   if(!tcSetup())return;
   $("tcGrid").innerHTML=rows.length?rows.map(function(t0){var t=tinfo(t0),rl=t.rl||"សមាជិក";
-    return"<button type=button class='tc-card"+(rl==="សមាជិក"?"":" lead")+"' data-tc='"+esc(t.id)+"'><span class=tc-ph>"+avHtml(t.id,t.name,76)+"</span><b>"+esc(t.name)+"</b><em>"+esc(rl)+"</em><small>"+esc(t.id)+(sjKey(t.sj)!=="math"?" · "+esc(sjName(t.sj)):"")+"</small>"+
-      (tcClasses(t)?"<span class=tc-cl>"+tcClasses(t)+"</span>":"")+(t.stt==="កំពុងបម្រើការងារ"?"":tcStatus(t))+"</button>";
+    var row=function(k,v){return"<span class=tc-row><i>"+k+"</i><span>"+v+"</span></span>"};
+    return"<button type=button class='tc-card"+(rl==="សមាជិក"?"":" lead")+"' data-tc='"+esc(t.id)+"'>"+
+      "<span class=tc-top><img src='"+LOGOBTP()+"' alt=''><span><strong>វិទ្យាល័យបឹងត្របែក</strong><small>បណ្ណសម្គាល់គ្រូបង្រៀន</small></span></span>"+
+      "<span class=tc-ph>"+avInner(t.id,t.name)+"</span><b>"+esc(t.name)+"</b><em>"+esc(rl)+"</em>"+
+      "<span class=tc-rows>"+row("អត្តលេខ",esc(t.id))+row("ភេទ",esc(t.g||"—"))+row("មុខវិជ្ជា",esc((sjKey(t.sj)!=="math"?sjName(t.sj):t.sub)||"—"))+row("ថ្នាក់",tcClasses(t)||"—")+"</span>"+
+      (t.stt==="កំពុងបម្រើការងារ"?"":tcStatus(t))+"<span class=tc-foot></span></button>";
   }).join(""):"<p class=empty>រកមិនឃើញទិន្នន័យ។</p>";
   tcView(tcMode());
 }
