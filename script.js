@@ -950,8 +950,19 @@ function renderSY(){
 }
 function ccf(c,p){return(c&&c.cf&&c.cf[p])||(p===1?[1,1,1,1,1,1]:[1,1,1,1,1])}
 function ac(c,p){var f=ccf(c,p),o=[];for(var i=0;i<f.length;i++)if(f[i])o.push(i);return o}
-function sa(s,k,c){var p=k==="a"?1:2;return ac(c,p).reduce(function(x,j){return x+(+(s[k]||[])[j]||0)},0)}
-function fl(s,k,c){var A=ac(c,k==="a"?1:2);var v=s[k]||[];return A.length>0&&A.every(function(j){return v[j]!==""&&v[j]!=null})}
+/* 🔄 លទ្ធផលសិក្សា ← ពិន្ទុប្រចាំខែ៖ ក្រឡាខែទទេ → បង្ហាញសរុបប្រចាំខែស្វ័យប្រវត្តិ (មិនសរសេរចូលទិន្នន័យ) · ពិន្ទុវាយដោយដៃ/Excel មានអាទិភាព
+   យកតែខែដែលមានពិន្ទុប្រឡង (បិទ ឬបើក) · ជួរ «ប្រឡងឆមាស» មិនយកពីប្រចាំខែ */
+var SMM={a:[10,11,12,1,2],b:[3,4,5,6]};
+function msAuto(s,c,k,j){
+  var m=SMM[k][j];if(!m||!c.ms||!window.MSIO)return"";
+  var y=parseInt(syStart())+(m<10?1:0),R=c.ms[y+"-"+("0"+m).slice(-2)],r=R&&R.r&&R.r[STID.key(s)];
+  if(!r||!(has(r.c)||has(r.o)))return"";
+  var t=MSIO.calc(c,r,R.f||{}).tot;return t==null?"":Math.round(t*100)/100;
+  function has(v){return v!=null&&v!==""}
+}
+function sv(s,c,k,j){var v=(s[k]||[])[j];return v!==""&&v!=null?v:msAuto(s,c,k,j)}
+function sa(s,k,c){var p=k==="a"?1:2,t=ac(c,p).reduce(function(x,j){return x+(+sv(s,c,k,j)||0)},0);return Math.round(t*100)/100}
+function fl(s,k,c){var A=ac(c,k==="a"?1:2);return A.length>0&&A.every(function(j){return sv(s,c,k,j)!==""})}
 function kn(n){return String(n).replace(/\d/g,function(d){return"០១២៣៤៥៦៧៨៩"[d]})}
 function canM(){return !!(who&&(isAdm()||who.id===rt))}
 function curCls(){return(rs.c[rt]||[])[rc]}
@@ -1051,7 +1062,7 @@ function renderR(){
       var s=c.st[i],t1=sa(s,"a",c),t2=sa(s,"b",c),g=gof(s,c,rp);
       b+="<tr><td>"+(i+1)+"</td><td><input data-r='"+i+"|id' value='"+esc(s.id||"")+"' placeholder='ID' style='width:95px' "+(manage?"":"readonly")+"></td><td><input data-r='"+i+"|n' value='"+esc(s.n)+"' placeholder='ឈ្មោះសិស្ស...' style='min-width:150px' "+(manage?"":"readonly")+"></td>"+
         (rp===3?"<td>"+t1+"</td><td>"+t2+"</td><td><b>"+(t1+t2)+"</b></td><td><b>"+((t1+t2)/2).toFixed(2)+"</b></td>":
-        act.map(function(j){return"<td><input class=n type=number min=0 max="+mxScore+" step=any data-r='"+i+"|"+k+"|"+j+"' value='"+s[k][j]+"' "+(manage?"":"readonly")+"></td>"}).join("")+"<td id='rsum-"+i+"' style='font-weight:700'>"+sa(s,k,c)+"</td>")+
+        act.map(function(j){var v=sv(s,c,k,j),au=v!==""&&(s[k][j]===""||s[k][j]==null);return"<td><input class=n type=number min=0 max="+mxScore+" step=any data-r='"+i+"|"+k+"|"+j+"' value='"+v+"' "+(au?"style='color:#2563eb;font-weight:600' title='🔄 ស្វ័យប្រវត្តិពីពិន្ទុប្រចាំខែ' ":"")+(manage?"":"readonly")+"></td>"}).join("")+"<td id='rsum-"+i+"' style='font-weight:700'>"+sa(s,k,c)+"</td>")+
         "<td id='rgr-"+i+"'>"+gbadge(g)+"</td><td id='rrk-"+i+"'>"+(rk[i]===""?"—":rk[i])+"</td><td class=acts><button data-rc='"+i+"' title='ប័ណ្ណពិន្ទុ'>🧾 ប័ណ្ណ</button>"+(manage?"<button class=danger data-rd='"+i+"'>លុប</button>":"")+"</td></tr>";
     });
     $("rtb").innerHTML="<thead><tr><th>ល.រ</th><th>លេខសម្គាល់ (ID)</th><th>ឈ្មោះសិស្ស</th>"+(rp===3?"<th>ឆមាសទី១</th><th>ឆមាសទី២</th><th>សរុបពីរឆមាស</th><th>មធ្យមភាគ</th>":act.map(function(j){return"<th>"+cols[j]+" <span style='font-weight:400;font-size:.78rem'>(/"+mxScore+")</span></th>"}).join("")+"<th>សរុប</th>")+"<th>និទ្ទេស</th><th>ចំ.ថ្នាក់</th><th></th></tr></thead><tbody>"+(b||"<tr><td colspan=13 class=empty>មិនទាន់មានឈ្មោះសិស្សទេ។</td></tr>")+"</tbody>";
@@ -1186,7 +1197,7 @@ $("rex").onclick=function(){
   var c=curCls();if(!c)return;
   var rk1=ranks(c,1),rk2=ranks(c,2),rk3=ranks(c,3);
   var rows=[["ល.រ","ID","ឈ្មោះសិស្ស"].concat(SM1).concat(["សរុបឆមាស១","និទ្ទេសឆមាស១","ចំ.ឆមាស១"]).concat(SM2).concat(["សរុបឆមាស២","និទ្ទេសឆមាស២","ចំ.ឆមាស២","សរុបពីរឆមាស","មធ្យមភាគ","និទ្ទេសប្រចាំឆ្នាំ","ចំ.ប្រចាំឆ្នាំ"])];
-  c.st.forEach(function(s,i){var t1=sa(s,"a",c),t2=sa(s,"b",c);rows.push([i+1,s.id||"",s.n].concat(s.a).concat([t1,gof(s,c,1),rk1[i]]).concat(s.b).concat([t2,gof(s,c,2),rk2[i],t1+t2,(t1+t2)/2,gof(s,c,3),rk3[i]]))});
+  c.st.forEach(function(s,i){var t1=sa(s,"a",c),t2=sa(s,"b",c);rows.push([i+1,s.id||"",s.n].concat([0,1,2,3,4,5].map(function(j){return sv(s,c,"a",j)})).concat([t1,gof(s,c,1),rk1[i]]).concat([0,1,2,3,4].map(function(j){return sv(s,c,"b",j)})).concat([t2,gof(s,c,2),rk2[i],t1+t2,(t1+t2)/2,gof(s,c,3),rk3[i]]))});
   dlCSV(rows,"results-"+c.n+".csv");
 };
 
@@ -1336,7 +1347,7 @@ function cardHTML(c,i,RK){
   function rkt(p){var r=RK[p][i];return r===""?"—":r+" / "+nranked(RK[p])}
   function sem(p){
     var k=p===1?"a":"b",cols=p===1?SM1:SM2,A=ac(c,p),tot=sa(s,k,c),done=fl(s,k,c);
-    return"<table class=ct><thead><tr><th colspan="+(A.length+4)+" style='text-align:left'>ឆមាសទី"+kn(p)+"</th></tr><tr>"+A.map(function(j){return"<th>"+cols[j]+"</th>"}).join("")+"<th>សរុប</th><th>មធ្យម %</th><th>និទ្ទេស</th><th>ចំ.ថ្នាក់</th></tr></thead><tbody><tr>"+A.map(function(j){return"<td>"+(s[k][j]===""?"":s[k][j])+"</td>"}).join("")+"<td><b>"+(done?tot:"—")+"</b></td><td>"+(done?(tot/(mx*A.length)*100).toFixed(1):"—")+"</td><td><b>"+(gof(s,c,p)||"—")+"</b></td><td>"+rkt(p)+"</td></tr></tbody></table>";
+    return"<table class=ct><thead><tr><th colspan="+(A.length+4)+" style='text-align:left'>ឆមាសទី"+kn(p)+"</th></tr><tr>"+A.map(function(j){return"<th>"+cols[j]+"</th>"}).join("")+"<th>សរុប</th><th>មធ្យម %</th><th>និទ្ទេស</th><th>ចំ.ថ្នាក់</th></tr></thead><tbody><tr>"+A.map(function(j){return"<td>"+sv(s,c,k,j)+"</td>"}).join("")+"<td><b>"+(done?tot:"—")+"</b></td><td>"+(done?(tot/(mx*A.length)*100).toFixed(1):"—")+"</td><td><b>"+(gof(s,c,p)||"—")+"</b></td><td>"+rkt(p)+"</td></tr></tbody></table>";
   }
   var t1=sa(s,"a",c),t2=sa(s,"b",c),n=ac(c,1).length+ac(c,2).length,ok=!!gof(s,c,3),a1=abp(s,1),a2=abp(s,2);
   return"<div class='pg card-pr'><div class=hd><div class=moul>ព្រះរាជាណាចក្រកម្ពុជា</div><div class=moul style='font-size:11pt'>ជាតិ សាសនា ព្រះមហាក្សត្រ</div></div>"+
