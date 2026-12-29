@@ -62,7 +62,8 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (ownsMonitor(request.resource.data)
             && request.resource.data.keys().hasOnly(['id','name','role','enabled','mustChange','t','k','c','r','sk','sn'])
-            && request.resource.data.k.split('_')[0] == myId());
+            && request.resource.data.k.split('_')[0] == myId()
+&& !request.resource.data.id.matches('T[0-9]+'));
       allow delete: if isAdmin() || ownsMonitor(resource.data);
       // គ្រូម្នាក់ៗអាចកែបានតែ mustChange: true -> false (បន្ទាប់ពីប្ដូរលេខសម្ងាត់)
       // គ្រូបិទ/បើកគណនីប្រធានថ្នាក់របស់ខ្លួនបាន (enabled តែប៉ុណ្ណោះ)
@@ -105,6 +106,15 @@ service cloud.firestore {
       allow read: if active();
       allow create, update: if (isAdmin() || isOwner(tid)) && request.resource.data.o == tid;
       allow delete: if isAdmin();
+    }
+        match /rsp/{tid} {
+      allow get: if isAdmin() || isOwner(tid);
+      allow list: if isAdmin();
+      allow create, update: if (isAdmin() || isOwner(tid))
+        && request.resource.data.o == tid
+        && request.resource.data.keys().hasOnly(['o','j'])
+        && request.resource.data.j is string && request.resource.data.j.size() < 900000;
+      allow delete: if isAdmin() || isOwner(tid);
     }
     // របាយការណ៍ការងារ (ផ្ទាំង p9)៖ តែ T001 និង T002 · ម្នាក់ៗលើឯកសារខ្លួនឯងប៉ុណ្ណោះ · Admin មិនអាចរំលងបាន
     // (កម្មវិធីអានដោយ get ឯកសារ wr/{ID ខ្លួន} ផ្ទាល់ មិនមែន query) · ត្រូវដូច wrCan() ក្នុង script.js
@@ -719,6 +729,17 @@ service cloud.firestore {
     // exm/{id} = ព័ត៌មានប្រឡងអនឡាញ (សិស្សអានបានពេលបើក) · endMs = ម៉ោងបញ្ចប់
     function exmDoc(id) { return get(/databases/$(database)/documents/exm/$(id)).data; }
     function exmLive(id) { return exmDoc(id).open == true && request.time.toMillis() < exmDoc(id).endMs + 300000; }
+    function exRoster(id) {
+      return exists(/databases/$(database)/documents/exn/$(id))
+        ? get(/databases/$(database)/documents/exn/$(id)).data.names
+        : exmDoc(id).get('names', []);
+    }
+    match /exn/{id} {
+      allow get: if isAdmin() || (active() && resource.data.o == myId());
+      allow create: if isAdmin() || isOwner(request.resource.data.o);
+      allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);
+      allow delete: if isAdmin() || isOwner(resource.data.o);
+    }
     match /exm/{id} {
       allow get: if resource.data.open == true || active();
       allow list: if active() || resource.data.open == true;   // 📲 student.html៖ query where(open==true) ដោយមិនបាច់ Login
@@ -742,7 +763,7 @@ service cloud.firestore {
         && request.resource.data.dv is string && request.resource.data.dv.size() >= 16 && request.resource.data.dv.size() <= 64
         && request.resource.data.lv == 0 && request.resource.data.cp == 0 && request.resource.data.lt == 0
         && exmLive(request.resource.data.t)
-        && ({'k': request.resource.data.sid, 'n': request.resource.data.sn} in exmDoc(request.resource.data.t).get('names', [])
+        && ({'k': request.resource.data.sid, 'n': request.resource.data.sn} in exRoster(request.resource.data.t)
           || guestOk(exmDoc(request.resource.data.t).get('guest', false), request.resource.data.sid, request.resource.data.sn, request.resource.data.dv));
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lv','lt','cp','k2'])
         && request.resource.data.k2 is string

@@ -3,8 +3,8 @@
    - ផ្នែក I, II, … = មេរៀន + កម្រិត + ចំនួនលំហាត់រង (ក ខ គ …) + ពិន្ទុ · 🔄 បង្កើតឡើងវិញ · ✏️ កែដោយដៃ
    - 🖨️ បោះពុម្ព A4 (ក្បាល/ជើងតាមគំរូសាលា · ថ្ងៃចន្ទគតិ) · វិញ្ញាសា ក/ខ (លេខខុសគ្នា) · 🔑 ចម្លើយ និងដំណោះស្រាយ
    - 📱 អនឡាញ៖ សិស្សមើលប្រធានលើទូរស័ព្ទ (exam.html) ក្នុងនាទីកំណត់ · សរសេរចម្លើយលើក្រដាស · មិនទទួលចម្លើយ
-   Firestore៖ exams/{id} = {o, cls, t, u, j:JSON} (គ្រូ) · exm/{id} = {o,t,cls,dur,endMs,open,names,abB,sch} (សាធារណៈពេលបើក)
-              exq/{id}_{លេខកូដ} = {o, t:id, j:JSON វិញ្ញាសា (គ្មានចម្លើយ)} · exv/{id}_{សិស្ស} = អ្នកកំពុងមើល (🚩)
+   Firestore៖ exams/{id} = {o, cls, t, u, j:JSON} (គ្រូ) · exm/{id} = {o,t,cls,dur,endMs,open,sch} (សាធារណៈពេលបើក · គ្មានឈ្មោះសិស្ស) · exn/{id} = {o,names} (Rules និងគ្រូ)
+              exq/{id}_{លេខកូដ} = {o, t:id, j:JSON វិញ្ញាសា (គ្មានចម្លើយ), names, abB} · exv/{id}_{សិស្ស} = អ្នកកំពុងមើល (🚩)
    ត្រូវផ្ទុកបន្ទាប់ពី quiz.js · expaper.js
    ======================================================================== */
 (function(){
@@ -420,15 +420,16 @@ function goOnline(){
   /* names ត្រូវមានតែ {k,n} (Rules ផ្គូផ្គងទាំងស្រុងពេលសិស្សបង្កើត exv) · សិស្សវិញ្ញាសា ខ រក្សាក្នុង abB */
   var abB=[],code=code6(),endMs=Date.now()+(+E.dur||45)*60000,SK=STID.sids(c),names=c.st.map(function(s,i){
     var k=SK[i];if(abFor(E,c,s,i)==="ខ")abB.push(k);return{k:k,n:s.n}});
-  Promise.all([F.setDoc(F.doc(window.db,"exm",E.id),{o:E.o,t:EXP.head(E),cls:E.cls,ext:!!c.isExternal,sub:E.sub,dur:+E.dur||45,endMs:endMs,open:true,lx:lxOf(E),names:names,abB:abB,guest:!!E.guest,sch:inf().school}),
-    F.setDoc(F.doc(window.db,"exq",E.id+"_"+code),{o:E.o,t:E.id,j:pub(E)})]).then(function(){
+  Promise.all([F.setDoc(F.doc(window.db,"exm",E.id),{o:E.o,t:EXP.head(E),cls:E.cls,ext:!!c.isExternal,sub:E.sub,dur:+E.dur||45,endMs:endMs,open:true,lx:lxOf(E),guest:!!E.guest,sch:inf().school}),
+    F.setDoc(F.doc(window.db,"exq",E.id+"_"+code),{o:E.o,t:E.id,j:pub(E),names:names,abB:abB}),
+    F.setDoc(F.doc(window.db,"exn",E.id),{o:E.o,names:names})]).then(function(){
     E.on={open:true,code:code,endMs:endMs};
     try{save(true)}catch(x){console.error("save:",x)}
     try{editor()}catch(x){console.error("editor:",x)}
     try{watch()}catch(x){console.error("watch:",x)}
     goingOn=false;
     showLink();   /* ត្រូវបង្ហាញតំណ/QR ជានិច្ច ទោះជំហានមុនមានកំហុស */
-  },function(e){goingOn=false;console.error(e);alert(e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ · សូម Admin Publish firestore.rules កំណែថ្មី (មាន exm · exq · exv)":"មិនអាចបើកបានទេ · សូមពិនិត្យអ៊ីនធឺណិត")});
+  },function(e){goingOn=false;console.error(e);alert(e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ · សូម Admin Publish firestore.rules កំណែថ្មី (មាន exm · exn · exq · exv)":"មិនអាចបើកបានទេ · សូមពិនិត្យអ៊ីនធឺណិត")});
 }
 function stopOnline(){
   var E=X.E,F=window.FB;if(!E.on)return;if(!confirm("បិទប្រឡងអនឡាញឥឡូវនេះ? សិស្សនឹងមើលប្រធានលែងឃើញ"))return;
@@ -496,7 +497,7 @@ function act(a,q){
       .catch(function(e){console.error("exam open:",e);alert(e&&e.code==="timeout"?"បើកវិញ្ញាសាយូរពេក (អ៊ីនធឺណិតយឺត) · សូមព្យាយាមម្ដងទៀត":"មិនអាចបើកវិញ្ញាសានេះបានទេ");render()});return}
   if(a==="del"){var y=(X.list||[]).filter(function(z){return z.id===q[1]})[0];if(!y||!confirm("លុបវិញ្ញាសា «"+(y.t||"")+"»?"))return;
     var e3={on:y.on};
-    Promise.all([F.deleteDoc(F.doc(window.db,"exams",y.id)),F.deleteDoc(F.doc(window.db,"exams",y.id+"__c")).catch(function(){}),F.deleteDoc(F.doc(window.db,"exm",y.id)).catch(function(){}),e3.on&&e3.on.code?F.deleteDoc(F.doc(window.db,"exq",y.id+"_"+e3.on.code)).catch(function(){}):0])
+    Promise.all([F.deleteDoc(F.doc(window.db,"exams",y.id)),F.deleteDoc(F.doc(window.db,"exams",y.id+"__c")).catch(function(){}),F.deleteDoc(F.doc(window.db,"exm",y.id)).catch(function(){}),F.deleteDoc(F.doc(window.db,"exn",y.id)).catch(function(){}),e3.on&&e3.on.code?F.deleteDoc(F.doc(window.db,"exq",y.id+"_"+e3.on.code)).catch(function(){}):0])
       .then(function(){if(window.ANX&&ANX.stale)ANX.stale();X.list=X.list.filter(function(z){return z.id!==y.id});lPut();try{var st=ST();if(st)st.removeItem("exC_"+y.id)}catch(e){}render();notify("បានលុបវិញ្ញាសា")},function(){alert("មិនអាចលុបបានទេ")});return}
   if(!E)return;
   if(a==="back"){if(X.dirty)save(true);unwatch();upList(E);X.E=null;X.fresh=false;render();return}   /* បញ្ជីបង្ហាញភ្លាម (រួមទាំងការកែចុងក្រោយ) · ធ្វើបច្ចុប្បន្នភាពនៅពីក្រោយ */

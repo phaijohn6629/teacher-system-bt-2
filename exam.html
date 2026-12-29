@@ -93,7 +93,10 @@ function devId(){let d=LS.get("rmp_dev_id");if(!d||d.length<16){d=rand();try{loc
 function fsOn(){try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 /* 🌐 Guest Mode (M.guest)៖ សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯង · sid = "g_" + ១២ តួដំបូងនៃ rmp_dev_id (Rules ពិនិត្យ dv → ១ ឧបករណ៍ = ១ សិស្សភ្ញៀវ) */
 const gOf=k=>{try{const g=JSON.parse(LS.get("exg_"+id)||"null");return g&&g.k===k?g:null}catch(e){return null}};
-const findMe=(m,k)=>m.names.find(x=>x.k===k)||(m.guest?gOf(k):null);
+const findMe=(m,k)=>(m.me&&m.me.k===k?m.me:null)||(m.names||[]).find(x=>x.k===k)||(m.guest?gOf(k):null);
+/* 🔒 បញ្ជីឈ្មោះមកជាមួយ exq (ត្រូវដឹងលេខកូដ) · ក្នុងទូរស័ព្ទរក្សាតែឈ្មោះខ្លួនឯង (exm_.me) */
+let Q=null;
+const oldMe=()=>{try{return JSON.parse(LS.get("exm_"+id)||"null").me||null}catch(e){return null}};
 const isB=()=>(M.abB||[]).includes(me.k)||me.ab==="ខ";   /* me.ab = ប្រឡងដែលបើកដោយកំណែចាស់ */
 function armed(){return acOn&&!over&&Date.now()>=graceEnd}
 function rand(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("")}
@@ -114,14 +117,14 @@ function hdr(){$("tt").textContent=M.t||"ប្រឡង";$("ts").textContent=(M
 function fastResume(){
   let M0=null,P=null;try{M0=JSON.parse(LS.get("exm_"+id)||"null");P=JSON.parse(LS.get("exp_"+id)||"null")}catch(e){return false}
   const k0=LS.get("exk_"+id);
-  if(!M0||!P||!k0||!M0.open||!Array.isArray(M0.names)||!(+M0.endMs>now()))return false;
+  if(!M0||!P||!k0||!M0.open||!(+M0.endMs>now()))return false;
   const m0=findMe(M0,k0);if(!m0)return false;
   M=M0;endMs=+M.endMs;hdr();me=m0;K=id+"_"+me.k;return show(P,true);
 }
 async function start(){
   if(!id)return msg("⚠️","តំណមិនត្រឹមត្រូវ","សូមសួរគ្រូរបស់អ្នកម្ដងទៀត");
   if(fastResume())return;
-  try{const d=await retry(()=>getDoc(doc(db,"exm",id)),"កំពុងផ្ទុក",4);if(!d.exists())return msg("🔍","រកមិនឃើញប្រឡង","");M=d.data();LS.set("exm_"+id,JSON.stringify(M))}
+  try{const d=await retry(()=>getDoc(doc(db,"exm",id)),"កំពុងផ្ទុក",4);if(!d.exists())return msg("🔍","រកមិនឃើញប្រឡង","");M=d.data();const om=oldMe();if(om)M.me=om;LS.set("exm_"+id,JSON.stringify(M))}
   catch(e){if(e&&e.code==="permission-denied")return ended("ប្រឡងនេះបានបិទ");try{M=JSON.parse(LS.get("exm_"+id)||"null")}catch(x){}
     if(!M){app.innerHTML=`<div class="card msg"><div class=big>📶</div><h2>អ៊ីនធឺណិតខ្សោយ</h2><p class=note>មិនអាចផ្ទុកបានទេ</p><button class=btn id=rt>🔄 ព្យាយាមម្ដងទៀត</button></div>`;$("rt").onclick=()=>location.reload();return}}
   endMs=+M.endMs||0;
@@ -132,20 +135,35 @@ async function start(){
   /* បើកឡើងវិញលើឧបករណ៍ដដែល → បន្តភ្លាម */
   const k0=LS.get("exk_"+id),p0=LS.get("exp_"+id),m0=k0&&findMe(M,k0);
   if(m0&&p0){let P=null;try{P=JSON.parse(p0)}catch(e){LS.del("exp_"+id)}if(P){me=m0;K=id+"_"+me.k;if(show(P,true))return}}
-  app.innerHTML=`<div class=card><label for=nm>ជ្រើសឈ្មោះរបស់អ្នក</label><select id=nm><option value="">— ឈ្មោះសិស្ស —</option>${M.names.map(x=>`<option value="${esc(x.k)}">${esc(x.n)}</option>`).join("")}${M.guest?`<option value="__g">🌐 ខ្ញុំជាសិស្សក្រៅប្រព័ន្ធ (វាយឈ្មោះខ្លួនឯង)</option>`:""}</select>${M.guest?`<div id=gbox style="margin-top:10px"${M.names.length?" hidden":""}><label for=gn>👤 ឈ្មោះពេញ (ចាំបាច់)</label><input type=text id=gn maxlength=50 autocomplete=off><label for=gr style="margin-top:8px">🏫 សាលា / លេខសម្គាល់ / លេខទូរស័ព្ទ (ជាជម្រើស)</label><input type=text id=gr maxlength=20 autocomplete=off></div>`:""}
-    <label for=pc style="margin-top:12px">🔑 លេខកូដចូល (គ្រូនឹងប្រាប់)</label><input id=pc class=code inputmode=numeric maxlength=6 autocomplete=off>
+  app.innerHTML=`<div class=card><label for=pc>🔑 លេខកូដចូល (គ្រូនឹងប្រាប់)</label><input id=pc class=code inputmode=numeric maxlength=6 autocomplete=off><div id=who hidden></div>
     <p class=note>• មើលប្រធានលើទូរស័ព្ទ ហើយ<b>សរសេរចម្លើយលើក្រដាស</b>របស់អ្នក<br>• អស់ម៉ោង ប្រធាននឹងលាក់ដោយស្វ័យប្រវត្តិ<br>• ឈ្មោះមួយបើកបានតែលើឧបករណ៍មួយ</p>
     <div class=acn>🚫 <b>កុំចាកចេញពីទំព័រនេះ</b> (ប្ដូរ Tab · បើកកម្មវិធីផ្សេង · ថតអេក្រង់)។ ប្រព័ន្ធកត់ត្រារាល់ការចាកចេញ ហើយគ្រូនឹងឃើញ។<ul style="margin:6px 0 6px 18px;padding:0;text-align:left"><li>ហាមប្តូរ Tab ឬចាកចេញពីអេក្រង់ប្រឡង។</li><li>ហាមបំបែកអេក្រង់ (Split Screen) ឬបើកកម្មវិធីអណ្តែតពីលើ (Floating Window)។</li><li>ហាមប្រើមុខងារគូសរង្វង់ស្វែងរក (Circle to Search) ឬកម្មវិធី AI ជំនួយផ្សេងៗ។</li><li>ប្រព័ន្ធនឹងធ្វើឱ្យអេក្រង់ព្រាលដោយស្វ័យប្រវត្តិ និងរាប់ចូលជាការបំពានវិន័យ (ដល់កម្រិតកំណត់នឹងបញ្ជូនសន្លឹកប្រឡងដោយស្វ័យប្រវត្តិ)។</li></ul>${LX()?`<br>⚠️ <b>ច្បាប់៖</b> បើចាកចេញដល់ <b>${kn(LX())} ដង</b> វិញ្ញាសានឹង<b>បិទដោយស្វ័យប្រវត្តិ</b> (រួមទាំងការ Refresh ទំព័រក៏រាប់ជាការចាកចេញដែរ)។`:""}</div>
-    <p id=er class=acn hidden></p><button class=btn id=go>📄 បើកវិញ្ញាសា</button></div>`;
-  if(M.guest&&!M.names.length)$("nm").value="__g";
+    <p id=er class=acn hidden></p><button class=btn id=go>➡️ បន្ត</button></div>`;
+  Q=null;$("go").onclick=go;
+}
+/* ជំហានទី ២៖ លេខកូដត្រឹមត្រូវ → បង្ហាញបញ្ជីឈ្មោះ */
+function showNames(){
+  const L=Q.names;
+  $("who").innerHTML=`<label for=nm style="margin-top:12px">ជ្រើសឈ្មោះរបស់អ្នក</label><select id=nm><option value="">— ឈ្មោះសិស្ស —</option>${L.map(x=>`<option value="${esc(x.k)}">${esc(x.n)}</option>`).join("")}${M.guest?`<option value="__g">🌐 ខ្ញុំជាសិស្សក្រៅប្រព័ន្ធ (វាយឈ្មោះខ្លួនឯង)</option>`:""}</select>${M.guest?`<div id=gbox style="margin-top:10px"${L.length?" hidden":""}><label for=gn>👤 ឈ្មោះពេញ (ចាំបាច់)</label><input type=text id=gn maxlength=50 autocomplete=off><label for=gr style="margin-top:8px">🏫 សាលា / លេខសម្គាល់ / លេខទូរស័ព្ទ (ជាជម្រើស)</label><input type=text id=gr maxlength=20 autocomplete=off></div>`:""}`;
+  $("who").hidden=false;$("pc").disabled=true;
+  if(M.guest&&!L.length)$("nm").value="__g";
   $("nm").onchange=e=>{if($("gbox"))$("gbox").hidden=e.target.value!=="__g"};
-  $("go").onclick=go;
 }
 function ended(t){LS.del("exp_"+id);msg("⏰",t,"សូមប្រគល់ក្រដាសចម្លើយឱ្យគ្រូ")}
 function err(t){const e=$("er");if(e){e.innerHTML=t;e.hidden=!t}}
 async function go(){
-  const k=$("nm").value,pc=$("pc").value.replace(/[០-៩]/g,d=>"០១២៣៤៥៦៧៨៩".indexOf(d)).trim();
-  if(!k)return err("សូមជ្រើសឈ្មោះរបស់អ្នក");if(!/^\d{6}$/.test(pc))return err("🔑 សូមបញ្ចូលលេខកូដ ៦ ខ្ទង់ដែលគ្រូប្រាប់");
+  const pc=$("pc").value.replace(/[០-៩]/g,d=>"០១២៣៤៥៦៧៨៩".indexOf(d)).trim(),b=$("go");
+  if(!/^\d{6}$/.test(pc))return err("🔑 សូមបញ្ចូលលេខកូដ ៦ ខ្ទង់ដែលគ្រូប្រាប់");
+  const back=t=>{b.disabled=false;b.textContent=Q?"📄 បើកវិញ្ញាសា":"➡️ បន្ត";err(t)};
+  if(!Q){
+    b.disabled=true;b.textContent="កំពុងពិនិត្យ…";err("");
+    try{const d=await retry(()=>getDoc(doc(db,"exq",id+"_"+pc)),"កំពុងពិនិត្យលេខកូដ",5);if(!d.exists())return back("⛔ លេខកូដមិនត្រឹមត្រូវ");
+      const x=d.data();Q={P:JSON.parse(x.j),names:Array.isArray(x.names)?x.names:M.names,abB:x.abB||M.abB||[]}}   /* M.names = ប្រឡងដែលបើកដោយកំណែចាស់ */
+    catch(e){return back(e&&e.code==="permission-denied"?"⛔ លេខកូដមិនត្រឹមត្រូវ ឬប្រឡងបានបិទ/អស់ម៉ោង":"📶 អ៊ីនធឺណិតខ្សោយ · សូមព្យាយាមម្ដងទៀត")}
+    showNames();return back("");
+  }
+  const k=$("nm").value;
+  if(!k)return err("សូមជ្រើសឈ្មោះរបស់អ្នក");
   let kk=k;
   if(k==="__g"&&M.guest){
     const gn=($("gn").value||"").replace(/\s+/g," ").trim().slice(0,50),gr=($("gr").value||"").replace(/\s+/g," ").trim().slice(0,20);
@@ -154,13 +172,11 @@ async function go(){
     /* ឧបករណ៍នេះធ្លាប់ចុះឈ្មោះរួច → រក្សាឈ្មោះដើម (ត្រូវនឹង exv ដែលមានស្រាប់) */
     me=old||{k:kk,gn,gr,n:gn+(gr?" ("+gr+")":"")+" [ភ្ញៀវ]"};
     LS.set("exg_"+id,JSON.stringify(me));
-  }else me=M.names.find(x=>x.k===k);
+  }else{const x=Q.names.find(y=>y.k===k);me=x&&{k:x.k,n:x.n,ab:Q.abB.includes(x.k)?"ខ":x.ab}}
   if(!me)return err("សូមជ្រើសឈ្មោះរបស់អ្នក");
-  K=id+"_"+kk;const b=$("go");b.disabled=true;b.textContent="កំពុងបើក…";err("");
-  const back=t=>{b.disabled=false;b.textContent="📄 បើកវិញ្ញាសា";err(t)};
-  let P=null;
-  try{const d=await retry(()=>getDoc(doc(db,"exq",id+"_"+pc)),"កំពុងបើកវិញ្ញាសា",5);if(!d.exists())return back("⛔ លេខកូដមិនត្រឹមត្រូវ");P=JSON.parse(d.data().j)}
-  catch(e){return back(e&&e.code==="permission-denied"?"⛔ លេខកូដមិនត្រឹមត្រូវ ឬប្រឡងបានបិទ/អស់ម៉ោង":"📶 អ៊ីនធឺណិតខ្សោយ · សូមព្យាយាមម្ដងទៀត")}
+  M.me=me;LS.set("exm_"+id,JSON.stringify(M));
+  K=id+"_"+kk;b.disabled=true;b.textContent="កំពុងបើក…";err("");
+  const P=Q.P;
   /* មួយឈ្មោះ មួយឧបករណ៍ · dv_K រក្សាទុកតែក្រោយជោគជ័យ (មុននេះរក្សាមុន → ចុចលើកទី ២ ចូលបានដោយគ្មានការពិនិត្យ) */
   const dv0=LS.get("dv_"+K),dev=devId(),dv=dv0||dev;
   /* ចូលម្ដងទៀត៖ សិស្សអាន exv មិនបាន → សាក update k2 · Rules ទទួលតែពេល dv ត្រូវនឹងឯកសារដែលមានស្រាប់ (ឧបករណ៍ដដែល)
@@ -200,7 +216,7 @@ function show(P,reload){
     if(!s){clearInterval(tick);timeUp()}};
   tick=setInterval(f,1000);f();
   /* ពិនិត្យម៉ោងថ្មីពីគ្រូ (បន្ថែមម៉ោង ឬបិទមុន) រៀងរាល់ ៦០ វិនាទី · Refresh → ពិនិត្យភ្លាម (នៅពីក្រោយ) */
-  const chk=()=>to(getDoc(doc(db,"exm",id)),9000).then(d=>{if(!d.exists())return;const m=d.data();LS.set("exm_"+id,JSON.stringify(m));M.lx=m.lx;if(!m.open){clearInterval(tick);timeUp("គ្រូបានបិទប្រឡង")}else if(+m.endMs!==endMs){endMs=+m.endMs;over=false}}).catch(e=>{if(e&&e.code==="permission-denied"){clearInterval(tick);timeUp("គ្រូបានបិទប្រឡង")}});
+  const chk=()=>to(getDoc(doc(db,"exm",id)),9000).then(d=>{if(!d.exists())return;const m=d.data();m.me=M.me;LS.set("exm_"+id,JSON.stringify(m));M.lx=m.lx;if(!m.open){clearInterval(tick);timeUp("គ្រូបានបិទប្រឡង")}else if(+m.endMs!==endMs){endMs=+m.endMs;over=false}}).catch(e=>{if(e&&e.code==="permission-denied"){clearInterval(tick);timeUp("គ្រូបានបិទប្រឡង")}});
   /* ⚡ Quota៖ ៥ នាទីម្ដង · មិនអានពេលទំព័រលាក់ · ត្រឡប់មកវិញ (≥ ៣ នាទី) → ពិនិត្យភ្លាម */
   let lastChk=Date.now();const chk2=()=>{if(over||document.hidden)return;lastChk=Date.now();chk()};
   clearInterval(show.poll);show.poll=setInterval(chk2,300000);if(reload)chk();
