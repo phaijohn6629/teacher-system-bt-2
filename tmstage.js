@@ -619,7 +619,117 @@ function polya(){
   ]};
 }
 
-var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry,pbl:pbl,prbl:prbl,discover:discover,deduct:deduct,combo:combo,direct:direct,tps:tps,kwl:kwl,coop:coop,gallery:gallery,carousel:carousel,recip:recip,qa:qa,polya:polya},CACHE={};
+/* ---------- ជំនួយសម្រាប់ scene ២១–២៦ ---------- */
+function four(mixed){var A=[],g,r;for(g=0;g<3;g++)for(r=0;r<4;r++)A.push(stu("s"+g+r,COL[mixed?r:g]));return A}
+var S4=[[-48,-6],[48,-6],[-24,28],[24,28]];
+function groups4(y,tx,ty){var o={},g,r;for(g=0;g<3;g++)for(r=0;r<4;r++)o["s"+g+r]=[G3[g]+S4[r][0],y+S4[r][1]];return withT(o,tx,ty)}
+function desk4(y){var s="",g;for(g=0;g<3;g++)s+=TABLE(G3[g],y+2,30)+T(G3[g],y+56,"ក្រុម "+(g+1),{f:10,b:1,c:"#92400e"});return s}
+function paper(x,y){return R(x-11,y-11,22,24,"#fff",MUTE,{r:2,sw:1})+P("M"+(x-7)+" "+(y-5)+"h14M"+(x-7)+" "+(y+1)+"h14M"+(x-7)+" "+(y+7)+"h9",NAVY,{sw:1.2})}
+function note(t1,t2,h){return BOARD(180,8,400,h||70)+T(380,34,t1,{f:12,b:1,c:"#fde047"})+MT(380,60,t2,{f:12.5,b:1,c:"#fff"})}
+
+/* ---------- ២១. STAD ---------- */
+function stad(){
+  var A=four(true);A.push(teacher());
+  function rows(tx,ty){var o={},k;for(k=0;k<12;k++)o["s"+Math.floor(k/4)+k%4]=[150+(k%6)*92,k<6?160:212];return withT(o,tx,ty)}
+  function solo(tx,ty){var o={},k;for(k=0;k<12;k++)o["s"+Math.floor(k/4)+k%4]=[72+(k%6)*122,k<6?80:178];return withT(o,tx,ty)}
+  var sheet="",test="",ck="",talk="",score="",g,k;
+  for(g=0;g<3;g++){sheet+=paper(G3[g],172);talk+=POP(n1(.6+g*.3),ARC(G3[g]-44,146,G3[g],118,G3[g]+44,146,GOLD,{sw:2}))+QM(G3[g]-62,142,n1(.9+g*.2),8)+BULB(G3[g]+64,142,n1(1.3+g*.2));
+    score+=POP(n1(.4+g*.35),BOX(G3[g]-82,30,164,68,COL[g],"ក្រុម "+(g+1),["ពិន្ទុរីកចម្រើន","+"+[18,26,21][g]],{gap:17,b:1}))}
+  for(k=0;k<12;k++){var x=72+(k%6)*122,y=k<6?80:178;test+=paper(x,y+30);ck+=CHECK(x+17,y+38,n1(1+k*.12),7)}
+  return {actors:A,steps:[
+    {pos:rows(652,56),under:note("គ្រូបង្ហាញមេរៀន","2x + 3 = 11   →   2x = 8   →   x = 4",82),over:QM(96,120,1,10),cap:["គ្រូពន្យល់ខ្លឹមសារ និងធ្វើឧទាហរណ៍គំរូ","សិស្សស្ដាប់ កត់ត្រា និងសួរចម្ងល់"]},
+    {pos:groups4(172,260,92),under:note("រៀនជាក្រុមចម្រុះ","ពន្យល់គ្នា រហូតគ្រប់រូបយល់",62)+desk4(172),over:sheet+talk,tour:{id:"T",pts:[[260,92],[500,92],[724,92]]},cap:["ក្រុមចម្រុះ 4 នាក់ ធ្វើសន្លឹកកិច្ចការរួមគ្នា","អ្នកយល់មុន ជួយពន្យល់មិត្ត"]},
+    {pos:solo(728,128),under:test,over:ck,cap:["តេស្តខ្លីបុគ្គល៖ ម្នាក់ៗធ្វើដោយខ្លួនឯង","មិនជួយគ្នា ដើម្បីឃើញការរីកចម្រើនពិត"]},
+    {pos:groups4(182,724,128),under:desk4(182),over:score+POP(1.5,STAR(380,20,16,GOLD)+STAR(352,27,10,GOLD)+STAR(408,27,10,GOLD))+POP(1.7,RING(332,176,0)+RING(428,176,.5)),cap:["បូកពិន្ទុរីកចម្រើនរបស់សមាជិកជាពិន្ទុក្រុម","សរសើរក្រុមដែលរីកចម្រើនខ្លាំង"]}
+  ]};
+}
+
+/* ---------- ២២. TGT ---------- */
+function tgt(){
+  var A=four(false);A.push(teacher());
+  var TX=[95,285,475,665],TS=[[-42,0],[42,0],[0,40]];
+  function tour(tx,ty){var o={},g,r;for(g=0;g<3;g++)for(r=0;r<4;r++)o["s"+g+r]=[TX[r]+TS[g][0],150+TS[g][1]];return withT(o,tx,ty)}
+  var cards="",tb="",bars="",win="",g,t;
+  for(g=0;g<3;g++){cards+=POP(n1(.4+g*.2),paper(G3[g],172));
+    bars+=POP(n1(.4+g*.35),BOX(G3[g]-78,32,156,66,COL[g],"ក្រុម "+(g+1),["ពិន្ទុសរុប "+[14,19,16][g]],{gap:17,b:1}))}
+  for(t=0;t<4;t++){tb+=E(TX[t],154,26,19,"#fef3c7","#d6a756")+T(TX[t],232,"តុទី "+(t+1),{f:10,b:1,c:"#92400e"});
+    win+=POP(n1(.4+t*.25),R(TX[t]-10,142,20,26,"#fff",NAVY,{r:3,sw:1.5})+T(TX[t],160,"?",{f:14,b:1,c:"#6d28d9"}))}
+  return {actors:A,steps:[
+    {pos:groups4(176,650,52),under:note("ច្បាប់ប្រកួត","ចាប់បណ្ណ → ឆ្លើយ → ផ្ទៀងផ្ទាត់ → បានពិន្ទុ",74)+desk4(176),over:QM(78,130,1,10),cap:["គ្រូបង្ហាញមេរៀន និងពន្យល់ច្បាប់ប្រកួត","សិស្សនៅជាមួយក្រុមរបស់ខ្លួន (ពណ៌ = ក្រុម)"]},
+    {pos:groups4(172,260,92),under:note("ហ្វឹកហាត់ជាក្រុម","(−3) × (+4) = −12    ·    (−5) + (+8) = 3",72)+desk4(172),over:cards+BULB(76,120,1.2)+BULB(316,120,1.4)+BULB(556,120,1.6),tour:{id:"T",pts:[[260,104],[500,104],[724,104]]},cap:["ក្រុមជួយគ្នាត្រៀមសមាជិកគ្រប់រូប","ហ្វឹកហាត់លំហាត់គំរូមុនប្រកួត"]},
+    {pos:tour(718,44),under:note("ការប្រកួតតាមតុ","(−6) × (−7) = ?",70)+tb,over:win+POP(1.4,RING(53,150,0)+RING(327,150,.5)+RING(475,190,1)+RING(623,150,1.5)),cap:["មួយតុមានសិស្សកម្រិតប្រហាក់ប្រហែលពីក្រុមផ្សេងគ្នា","ចាប់បណ្ណសំណួរ ហើយឆ្លើយវេនគ្នា"]},
+    {pos:groups4(182,724,128),under:desk4(182),over:bars+POP(1.5,STAR(380,20,16,GOLD)+STAR(352,27,10,GOLD)+STAR(408,27,10,GOLD))+CHECK(455,40,1.8,10),cap:["សមាជិកនាំពិន្ទុត្រឡប់មកបូកជាពិន្ទុក្រុម","ប្រកាសក្រុមឈ្នះ ហើយកែចម្លើយដែលខុស"]}
+  ]};
+}
+
+/* ---------- ២៣. Numbered Heads Together ---------- */
+function nht(){
+  var A=four(true);A.forEach(function(a,i){a.art+=C(10,-10,7.5,"#fff",NAVY,{sw:1.5})+T(10,-6.5,String(i%4+1),{f:10,b:1,c:NAVY})});A.push(teacher());
+  var tri=BOARD(180,8,400,104)+P("M232 92V34L312 92Z","#fde047",{sw:2.5})+R(232,82,10,10,"none","#fde047",{r:1,sw:1.2})+T(218,68,"6",{f:12,b:1,c:"#fff"})+T(270,107,"8",{f:12,b:1,c:"#fff"})+T(283,58,"c = ?",{f:12,b:1,c:"#fff"})+T(455,48,"សំណួរ",{f:12,b:1,c:"#fde047"})+T(455,74,"រកប្រវែងអ៊ីប៉ូតេនុស c",{f:12,c:"#fff"});
+  var talk="",g;for(g=0;g<3;g++)talk+=POP(n1(.4+g*.3),ARC(G3[g]-46,150,G3[g],118,G3[g]+46,150,GREEN,{sw:2}))+BULB(G3[g],112,n1(1+g*.3))+paper(G3[g],174);
+  var p4=groups4(188,690,64),ring="";for(g=0;g<3;g++){p4["s"+g+"2"]=[G3[g],118];ring+=RING(G3[g],118,g*.7)}
+  return {actors:A,steps:[
+    {pos:groups4(172,660,54),under:note("ចែកក្រុម និងលេខ","ក្រុម 4 នាក់ · លេខ 1 · 2 · 3 · 4",72)+desk4(172),over:"",cap:["សិស្សម្នាក់ៗទទួលលេខរៀងខ្លួនក្នុងក្រុម","ចាំលេខរបស់ខ្លួនឱ្យច្បាស់"]},
+    {pos:groups4(186,690,64),under:tri+desk4(186),over:QM(80,146,1,10)+QM(320,146,1.2,10)+QM(560,146,1.4,10),cap:["គ្រូដាក់សំណួរ ហើយកំណត់ពេល","សិស្សគិតម្នាក់ៗមួយភ្លែតមុនពិភាក្សា"]},
+    {pos:groups4(176,260,64),under:note("ក្បាលរួមគ្នា","ធ្វើឱ្យសមាជិកគ្រប់រូបពន្យល់បាន",62)+desk4(176),over:talk,tour:{id:"T",pts:[[84,64],[380,96],[676,64]]},cap:["ក្រុមពិភាក្សា ហើយព្រមព្រៀងលើចម្លើយ","ពិនិត្យថាគ្រប់លេខអាចពន្យល់បាន"]},
+    {pos:p4,under:note("គ្រូហៅ៖ លេខ 3 !","c^{2} = 36 + 64 = 100   →   c = 10 cm",72)+desk4(188),over:POP(.8,ring)+CHECK(170,108,1.4,10)+CHECK(410,108,1.7,10)+CHECK(650,108,2,10),cap:["លេខដែលត្រូវបានហៅ ក្រោកឡើងឆ្លើយ","ពន្យល់ហេតុផលជំនួសក្រុមទាំងមូល"]}
+  ]};
+}
+
+/* ---------- ២៤. Game-Based Learning ---------- */
+function game(){
+  var A=nine();A.push(teacher());
+  var NUM=[8,16,25,32,9,27,4,36,49],HIT={0:1,2:1,4:1};
+  function grid(x,y,w,h,mark,dl){var s="",i;for(i=0;i<9;i++){var cx=x+(i%3)*w,cy=y+Math.floor(i/3)*h;s+=R(cx,cy,w-3,h-3,"#fff","#7c3aed",{r:4,sw:1.2})+T(cx+(w-3)/2,cy+h/2+3,String(NUM[i]),{f:12,b:1})}
+    if(mark)for(i=0;i<9;i++)if(HIT[i])s+=POP(n1(dl+i*.3),C(x+(i%3)*w+(w-3)/2,y+Math.floor(i/3)*h+(h-3)/2,h*.42,"rgba(245,158,11,.35)",GOLD,{sw:2.5}));
+    return s}
+  var three="",g;for(g=0;g<3;g++)three+=grid(G3[g]-48,66,33,27,true,.6+g*.2);
+  var sum=BOARD(190,8,380,130)+T(380,32,"យើងបានរៀនអ្វី?",{f:12,b:1,c:"#fde047"})+MT(380,60,"2^{3} = 2 × 2 × 2 = 8",{f:13,b:1,c:"#fff"})+MT(380,88,"3^{2} = 3 × 3 = 9",{f:13,b:1,c:"#fff"})+MT(380,116,"5^{2} = 5 × 5 = 25",{f:13,b:1,c:"#fff"});
+  return {actors:A,steps:[
+    {pos:withT(round(190),680,64),under:note("ល្បែងប៊ីងហ្គោស្វ័យគុណ","គ្រូអានស្វ័យគុណ · សិស្សគូសចម្លើយ · គ្រប់ 3 ក្នុងមួយជួរ",90)+tables3(190),over:QM(80,130,.8,10)+QM(680,140,1.1,10),cap:["គ្រូប្រាប់គោលដៅ និងច្បាប់ល្បែង","សិស្សសួរបញ្ជាក់ មុនចាប់ផ្ដើម"]},
+    {pos:withT(round(196),640,70),under:grid(314,42,45,33,false)+T(380,30,"ជុំសាកល្បង៖ 2³ = ?",{f:13,b:1,c:NAVY})+tables3(196),over:POP(1,C(335,57,15,"rgba(245,158,11,.35)",GOLD,{sw:2.5}))+CHECK(470,56,1.5,11),cap:["លេងសាកមួយជុំ ដើម្បីយល់ច្បាប់","2³ = 8 ដូច្នេះគូសប្រអប់លេខ 8"]},
+    {pos:withT(round(188),260,50),under:MT(380,34,"គ្រូអាន៖  2^{3} , 3^{2} , 5^{2}",{f:15,b:1,c:NAVY})+tables3(188,false),over:three+POP(2,STAR(620,62,14,GOLD))+POP(2.2,R(576,40,88,22,"#dc2626",null,{r:11})+T(620,55,"BINGO!",{f:12,b:1,c:"#fff"})),tour:{id:"T",pts:[[72,110],[260,50],[500,50],[716,110]]},cap:["សិស្សលេងជាក្រុម គណនា ហើយគូសលើកាត","គ្រូសង្កេត និងសម្របសម្រួល"]},
+    {pos:withT(round(190),680,64),under:sum+tables3(190),over:CHECK(230,56,.8,10)+CHECK(230,84,1.1,10)+CHECK(230,112,1.4,10),cap:["សង្ខេបចំណុចគណិតវិទ្យាដែលបានប្រើក្នុងល្បែង","ស្វ័យគុណ គឺការគុណកត្តាដដែលៗ"]}
+  ]};
+}
+
+/* ---------- ២៥. Mind Mapping ---------- */
+function mindmap(){
+  var A=[],i,NM=["ប្រលេឡូក្រាម","ចតុកោណកែង","ចតុកោណស្មើ","ការេ"],CL=["#2563eb","#16a34a","#d97706","#9333ea"],BP=[[150,44],[610,44],[150,160],[610,160]],SX=[];
+  A.push({id:"c0",kind:"card",art:R(-70,-22,140,44,"#1e3a8a",GOLD,{r:22,sw:3})+T(0,5,"ចតុកោណ",{f:15,b:1,c:"#fff"})});
+  for(i=0;i<4;i++)A.push({id:"c"+(i+1),kind:"card",art:R(-72,-17,144,34,"#fff",CL[i],{r:10,sw:2.5})+T(0,5,NM[i],{f:12,b:1,c:CL[i]})});
+  for(i=0;i<8;i++){SX.push(70+i*88);A.push(stu("s"+i,COL[Math.floor(i/2)]))}
+  A.push(teacher());
+  function pos(show,tx,ty){var o={},i;o.c0=[380,104,1,1];for(i=0;i<4;i++)o["c"+(i+1)]=show?[BP[i][0],BP[i][1],1,1]:[SX[i*2],222,.2,0];for(i=0;i<8;i++)o["s"+i]=[SX[i],222];return withT(o,tx,ty)}
+  function lines(){var s="",i;for(i=0;i<4;i++){var x=BP[i][0],y=BP[i][1],ex=x<380?x+72:x-72;s+=P("M380 104Q"+(x<380?292:468)+" "+y+" "+ex+" "+y,CL[i],{sw:4})}return s}
+  var PR=["ជ្រុងឈមស្រប និងស្មើគ្នា","មុំកែង 4 · អង្កត់ទ្រូងស្មើ","ជ្រុង 4 ស្មើគ្នា","ជ្រុងស្មើ និងមុំកែង"];
+  function props(anim){var s="",i;for(i=0;i<4;i++){var h=R(BP[i][0]-82,BP[i][1]+22,164,20,"#fef9c3","#facc15",{r:10,sw:1})+T(BP[i][0],BP[i][1]+36,PR[i],{f:10,b:1});s+=anim?POP(n1(.3+i*.35),h):h}return s}
+  var ck="";for(i=0;i<4;i++)ck+=CHECK(BP[i][0]+70,BP[i][1]-16,n1(.6+i*.3),10);
+  return {actors:A,steps:[
+    {pos:pos(false,690,60),under:C(380,104,82,"none",GOLD,{sw:2,d:"6 5",cls:"tms-spin"}),over:QM(276,70,.8,10)+QM(484,70,1.1,10)+QM(380,178,1.4,10),cap:["សរសេរប្រធានបទនៅកណ្ដាលក្រដាស","សួរ៖ តើមានចតុកោណប្រភេទណាខ្លះ?"]},
+    {pos:pos(true,380,190),from:pos(false,380,190),under:lines(),over:BULB(286,30,1.2)+BULB(474,30,1.4),cap:["គូរមែកធំសម្រាប់ប្រភេទនីមួយៗ","ប្រើពណ៌ផ្សេងគ្នា ដើម្បីងាយចងចាំ"]},
+    {pos:pos(true,380,190),under:lines(),over:props(true),tour:{id:"T",pts:[[268,186],[380,190],[492,186]]},cap:["បន្ថែមមែកតូច៖ លក្ខណៈ និងឧទាហរណ៍","ប្រើពាក្យគន្លឹះខ្លីៗ"]},
+    {pos:pos(true,380,178),under:lines()+props(false),over:ck+POP(1.6,ARC(196,70,238,108,200,152,CL[3],{sw:2})+ARC(564,70,522,108,560,152,CL[3],{sw:2}))+POP(1.8,RING(70,222,0)+RING(686,222,.8)),cap:["ក្រុមបង្ហាញផែនទីគំនិត ហើយកែលម្អ","ឃើញទំនាក់ទំនង៖ ការេ ជាចតុកោណកែងផង ចតុកោណស្មើផង"]}
+  ]};
+}
+
+/* ---------- ២៦. CPA ---------- */
+function cpa(){
+  var A=nine();A.push(teacher());
+  function strip(x,y,w,h,n,anim){var s=R(x,y,w,h,"#fff","#b45309",{r:2,sw:2}),i,d="";s+=R(x,y,w/2,h,"#fbbf24","#b45309",{r:2,sw:1});for(i=1;i<n;i++)d+="M"+n1(x+i*w/n)+" "+y+"v"+h;s+=P(d,"#b45309",{sw:1.5,d:"4 3"});return anim===undefined?s:POP(anim,s)}
+  var real="",g;for(g=0;g<3;g++){var n=[2,4,8][g];real+=strip(G3[g]-70,104,140,34,n,.4+g*.3)+POP(n1(.8+g*.3),T(G3[g],96,["បត់ 1 ដង","បត់ 2 ដង","បត់ 3 ដង"][g],{f:10.5,b:1,c:"#92400e"}))}
+  var pic=BOARD(180,8,400,132),j;for(j=0;j<3;j++){var y=20+j*40;pic+=strip(214,y,240,28,[2,4,8][j],.3+j*.4)+POP(n1(.5+j*.4),MT(520,y+19,["1/2","2/4","4/8"][j],{f:15,b:1,c:"#fff"}))}
+  var abs=BOARD(160,8,440,124)+T(380,32,"និមិត្តសញ្ញា",{f:12,b:1,c:"#fde047"})+MT(380,66,"1/2 = 2/4 = 4/8",{f:19,b:1,c:"#fff"})+MT(380,92,"1/2 = (1 × 4)/(2 × 4) = 4/8",{f:13,c:"#d1fae5"})+MT(380,118,"a/b = (a × n)/(b × n)   (b ≠ 0 , n ≠ 0)",{f:13,b:1,c:"#bbf7d0"});
+  var ex="",ck="";[["2/3 = ?/12","? = 8"],["3/5 = 9/?","? = 15"],["6/8 = 3/?","? = 4"]].forEach(function(t,g){ex+=BOX(G3[g]-78,48,156,72,COL[g],t[0],[t[1]],{b:1,f:13,gap:20});ck+=CHECK(G3[g]+76,50,n1(.8+g*.4),11)});
+  return {actors:A,steps:[
+    {pos:withT(round(190),690,54),under:T(380,44,"រូបវត្ថុ (Concrete)",{f:15,b:1,c:NAVY})+T(380,68,"បត់ក្រដាស ហើយផាត់ពណ៌ពាក់កណ្ដាល",{f:11.5,c:MUTE})+tables3(190),over:real,cap:["សិស្សបត់ក្រដាសពិត ហើយផាត់ពណ៌","ពណ៌ដដែល ទោះចែកជាចំណែកច្រើនជាង"]},
+    {pos:withT(round(192),680,74),under:pic+tables3(192),over:BULB(80,142,1.6)+BULB(680,150,1.8),tour:{id:"T",pts:[[680,74],[84,74]]},cap:["រូបភាព (Pictorial)៖ គូររូបតំណាងអ្វីដែលបានធ្វើ","ប្រៀបធៀបផ្នែកផាត់ពណ៌ទាំងបី"]},
+    {pos:withT(round(190),684,58),under:abs+tables3(190),over:BULB(110,60,1)+CHECK(578,92,1.4,10),cap:["អរូបី (Abstract)៖ សរសេរជានិមិត្តសញ្ញា","រកច្បាប់៖ គុណភាគយក និងភាគបែងដោយចំនួនដូចគ្នា"]},
+    {pos:withT(round(184),716,152),under:T(380,28,"អនុវត្តលើលំហាត់ថ្មី",{f:14,b:1,c:NAVY})+ex+tables3(184,false),over:ck+POP(1.8,STAR(230,24,12,GOLD)+STAR(530,24,12,GOLD)),cap:["ដោះស្រាយលំហាត់ថ្មីដោយប្រើច្បាប់","អ្នកជាប់គាំង អាចត្រឡប់ទៅប្រើក្រដាសបត់"]}
+  ]};
+}
+
+var MAKE={jigsaw:jigsaw,cafe:cafe,e5:e5,flip:flip,induct:induct,inquiry:inquiry,pbl:pbl,prbl:prbl,discover:discover,deduct:deduct,combo:combo,direct:direct,tps:tps,kwl:kwl,coop:coop,gallery:gallery,carousel:carousel,recip:recip,qa:qa,polya:polya,stad:stad,tgt:tgt,nht:nht,game:game,mindmap:mindmap,cpa:cpa},CACHE={};
 function scene(k){return CACHE[k]||(CACHE[k]=MAKE[k]())}
 
 /* ---------- ការផ្គុំ SVG ---------- */
