@@ -638,6 +638,12 @@ function tcView(v){
   document.querySelector(".tc-table").classList.toggle("tc-off",cards);
   [].forEach.call($("tcSw").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v))});
 }
+/* គ្មានរូប → អក្សរកាត់ពីឈ្មោះ (ឧ. «ផ.ច») ដោយពុម្ពអក្សរ Khmer M1 */
+function tcIni(id,name){
+  var p=profs[String(id).toUpperCase()];if(p&&okPhoto(p.photo))return"";
+  var w=String(name||id).trim().split(/\s+/);
+  return"<span class=tc-ini>"+esc(w.slice(0,2).map(function(x){return Array.from(x)[0]}).join("."))+"</span>";
+}
 function tcClasses(t){return(t.cl||"").split(",").filter(function(x){return x.trim()}).map(function(x){return"<span class=tag>"+esc(x.trim())+"</span>"}).join("")}
 function tcStatus(t){return"<span class='st "+(t.stt==="កំពុងបម្រើការងារ"?"a":t.stt==="ច្បាប់ឈប់សម្រាក"?"l":"s")+"'>"+esc(t.stt)+"</span>"}
 function tcPaint(rows){
@@ -646,7 +652,7 @@ function tcPaint(rows){
     var row=function(k,v){return"<span class=tc-row><i>"+k+"</i><span>"+v+"</span></span>"};
     return"<button type=button class='tc-card"+(rl==="សមាជិក"?"":" lead")+"' data-tc='"+esc(t.id)+"'>"+
       "<span class=tc-top><img src='"+LOGOBTP()+"' alt=''><span><strong>វិទ្យាល័យបឹងត្របែក</strong><small>បណ្ណសម្គាល់គ្រូបង្រៀន</small></span></span>"+
-      "<span class=tc-ph>"+avInner(t.id,t.name)+"</span><b>"+esc(t.name)+"</b><em>"+esc(rl)+"</em>"+
+      "<span class=tc-ph>"+(tcIni(t.id,t.name)||avInner(t.id,t.name))+"</span><b>"+esc(t.name)+"</b><em>"+esc(rl)+"</em>"+
       "<span class=tc-rows>"+row("អត្តលេខ",esc(t.id))+row("ភេទ",esc(t.g||"—"))+row("មុខវិជ្ជា",esc((sjKey(t.sj)!=="math"?sjName(t.sj):t.sub)||"—"))+row("ថ្នាក់",tcClasses(t)||"—")+"</span>"+
       (t.stt==="កំពុងបម្រើការងារ"?"":tcStatus(t))+"<span class=tc-foot></span></button>";
   }).join(""):"<p class=empty>រកមិនឃើញទិន្នន័យ។</p>";
@@ -657,7 +663,7 @@ function tcOpen(id){
   var t=tinfo(t0),d=$("tcDlg");
   var info=[["ភេទ",t.g],["ថ្ងៃខែឆ្នាំកំណើត",fd(t.dob)],["ទូរស័ព្ទ",t.ph],["អាសយដ្ឋាន",t.ad],["មុខវិជ្ជា",t.sub],["កម្រិតវប្បធម៌",t.deg],["ចូលបម្រើការងារ",fd(t.sd)]]
     .map(function(r){return"<dt>"+r[0]+"</dt><dd>"+(esc(r[1]||"")||"—")+"</dd>"}).join("");
-  d.innerHTML="<button type=button class=tc-x data-x aria-label='បិទ'>✕</button><div class=tc-head>"+avHtml(t.id,t.name,96)+"<h3>"+esc(t.name)+"</h3><p>"+esc(t.rl||"សមាជិក")+" · "+esc(t.id)+"</p>"+tcStatus(t)+"</div>"+
+  d.innerHTML="<button type=button class=tc-x data-x aria-label='បិទ'>✕</button><div class=tc-head>"+(tcIni(t.id,t.name)?"<span class=tc-ph>"+tcIni(t.id,t.name)+"</span>":avHtml(t.id,t.name,96))+"<h3>"+esc(t.name)+"</h3><p>"+esc(t.rl||"សមាជិក")+" · "+esc(t.id)+"</p>"+tcStatus(t)+"</div>"+
     "<dl>"+info+"<dt>ថ្នាក់បង្រៀន</dt><dd>"+(tcClasses(t)||"—")+"</dd><dt>គណនី</dt><dd>"+accCell(t)+"</dd></dl>"+
     "<div class=tc-acts><button type=button class=primary data-e='"+esc(t.id)+"'>✏️ កែប្រែ</button>"+(isAdm()?"<button type=button class=danger data-d='"+esc(t.id)+"'>លុប</button>":"")+"</div>";
   d.showModal();

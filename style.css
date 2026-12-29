@@ -2312,3 +2312,6 @@ body.nomath .brand-logo{display:block!important}
 .tc-more summary{cursor:pointer;list-style:none;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .tc-more>div{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:250px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
 @media print{.tc-grid,.tc-sw{display:none!important}.tc-table.tc-off{display:block!important}}
+@font-face{font-family:"TC Khmer M1";src:local("Khmer M1"),local("KhmerM1"),url("KhmerM1.ttf") format("truetype");font-display:swap}
+.tc-ini{font-family:"TC Khmer M1","Khmer OS Muol Light","Moul",serif;font-weight:400;font-size:1.9rem;line-height:1.8;white-space:nowrap}
+.tc-head .tc-ph{margin-top:0}
