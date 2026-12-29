@@ -704,7 +704,9 @@ body.ls-open{overflow:hidden}
 .ls-recap button{font-size:clamp(13px,1.2vw,22px)}
 .ls-view{padding-left:8px;padding-right:8px}.ls-stage{align-items:stretch}
 .ls-view:fullscreen{padding:10px 14px}
-.ls-bb{line-height:2.05}.ls-bb .katex{font-size:1.12em}.ls-bh .katex{font-size:1.05em}
+.ls-bb{line-height:2.05}
+@media (min-width:901px){.ls-cols .ls-grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center;align-items:start}
+.ls-cols .ls-grid2>.ls-blk:nth-child(3):last-child{grid-column:1/-1}}.ls-bb .katex{font-size:1.12em}.ls-bh .katex{font-size:1.05em}
 /* អវត្តមានប្រចាំខែ៖ ប៊ូតុង មកយឺត/ច្បាប់/ឥតច្បាប់ និងសង្ខេប */
 #ptb .ab-late,.ab-st.ab-late,.ab-mix .ab-late,.ab-bar .ab-late,.ab-fly.ab-late{--k:#d98a0b}
 #ptb .ab-exc,.ab-st.ab-exc,.ab-mix .ab-exc,.ab-bar .ab-exc,.ab-fly.ab-exc{--k:#2f6fd0}

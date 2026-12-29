@@ -267,7 +267,7 @@ function kx(){
   kxP=(window.katex?Promise.resolve():loadJs(KX+"katex.min.js")).then(function(){return loadJs(KX+"contrib/auto-render.min.js")});
   return kxP;
 }
-function math(el){kx().then(function(){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false,macros:KXM})}catch(x){}}).catch(function(){})}
+function math(el){return kx().then(function(){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false,macros:KXM})}catch(x){}}).catch(function(){})}
 
 /* ---------------- គូរប្លង់កុំផ្លិច (SVG) ---------------- */
 function plot(d){
@@ -340,24 +340,28 @@ function slideHtml(ls,ch,s,n,tot){
     "<div class='ls-blk ls-meta' style='--d:1'>"+(ls.m?"🎯 វិធីសាស្ត្រ ៖ "+esc(ls.m):"✍️ "+esc(ls.by||""))+"</div><div class='ls-blk ls-meta' style='--d:2'>📑 "+kn(ls.s.length)+" ចំណុចសំខាន់ · ចុច ➜ ដើម្បីបន្ត</div></div>";
   if(s.end)return"<div class='ls-sl ls-title ls-end'><h2 class=ls-blk style='--d:0'>✅ ចប់មេរៀន</h2><div class='ls-blk ls-meta' style='--d:1'>"+esc(ls.t)+"</div>"+
     "<div class='ls-blk ls-recap' style='--d:2'>"+ls.s.map(function(x,i){return"<button type=button data-go-sl="+(i+1)+">"+kn(i+1)+". "+esc(x.h)+"</button>"}).join("")+"</div></div>";
-  var cols=s.b.length>1&&s.b.some(function(b){return b.k==="plot"||b.k==="img"||b.k==="fig"})?" ls-2c":"";
+  var cols=s.b.length>1&&s.b.some(function(b){return b.k==="plot"||b.k==="img"||b.k==="fig"})?" ls-2c":s.cols&&s.b.length>1?" ls-cols":"";
   return"<div class='ls-sl"+cols+"'><h3 class=ls-sh>"+esc(s.h)+"</h3><div class=ls-grid2>"+s.b.map(blk).join("")+"</div></div>";
 }
 /* 🔁 រំឭកមេរៀនថ្នាក់ ៧–១១ ៖ បង្កើតពីមេរៀនសង្ខេបក្នុង hub.js / hubdata.js (ថ្នាក់ ៧–៩ គ្មានជំពូក → ពីជគណិត/ធរណីមាត្រ) */
 function recallSlide(x){
-  var b=[],f=(x.f||[]).map(function(t){return t.indexOf("$")<0?"$"+t+"$":t}),e=(x.ex||[])[0];
+  var b=[],c=[],f=(x.f||[]).map(function(t){return t.indexOf("$")<0?"$"+t+"$":t}),e=(x.ex||[])[0];
   if(x.s)b.push(B("def","ខ្លឹមសារ",x.s));
   if(f.length)b.push(B("sum","រូបមន្ត",f.join("\n")));
   if(x.k)b.push(B("tip","ចំណុចត្រូវចាំ",x.k));
-  if(e){b.push(B("ex","ឧទាហរណ៍",e[0]));b.push(B("sol","ចម្លើយ",e[1]))}
-  return{h:x.t,b:b};
+  if(e){c.push(B("ex","ឧទាហរណ៍",e[0]));c.push(B("sol","ចម្លើយ",e[1]))}
+  /* ទ្រឹស្តី និងឧទាហរណ៍ ចែកជាស្លាយពីរ កុំឲ្យហៀរចុះក្រោម */
+  var out=[];
+  if(b.length)out.push({h:x.t,b:b,cols:1});
+  if(c.length)out.push({h:x.t+(b.length?" · ឧទាហរណ៍":""),b:c,cols:1});
+  return out;
 }
 function recall(){
   if(!window.HUB||!window.CUR)return;
   [7,8,9,10,11].forEach(function(g){
     var C=CUR[g];if(LSUM[g].length||!C||!C.LS)return;
     Object.keys(C.LS).sort(function(a,b){return a-b}).forEach(function(n){
-      var x=C.LS[n],s=(HUB.starter(g,+n)||[]).filter(function(u){return!/^(★|🌐|🎬)/.test(u.t)}).map(recallSlide).filter(function(u){return u.b.length});
+      var x=C.LS[n],s=(HUB.starter(g,+n)||[]).filter(function(u){return!/^(★|🌐|🎬)/.test(u.t)}).map(recallSlide).reduce(function(a,u){return a.concat(u)},[]);
       if(!s.length)return;
       var sec=!x[3],k=sec?(x[2]==="ធ"?2:1):x[3],t=sec?(k===2?"ធរណីមាត្រ":"ពីជគណិត"):x[4];
       var c=LSUM[g].filter(function(c){return c.ch===k})[0];
@@ -402,12 +406,18 @@ function show1(dir){
   var n=cur.list.length,st=$("lsStage");
   st.innerHTML=slideHtml(cur.ls,cur.ch,cur.list[idx],idx,n);
   var sl=st.firstChild;sl.classList.add(dir<0?"ls-inL":"ls-inR");
-  math(st);
+  var done=math(st);fit();if(done&&done.then)done.then(fit);
   $("lsCnt").textContent=kn(idx+1)+" / "+kn(n);
   $("lsTt").textContent=(cur.ch.sec?cur.ch.t:"ជំពូកទី"+kn(cur.ch.ch))+" · មេរៀនទី"+kn(cur.li+1)+" ៖ "+cur.ls.t.replace(/\$/g,"");
   $("lsBar").style.width=((idx+1)/n*100)+"%";
   $("lsDots").innerHTML=cur.list.map(function(_,i){return"<button type=button data-dot="+i+(i===idx?" class=on":"")+" aria-label='ស្លាយ "+(i+1)+"'></button>"}).join("");
   $("lsPrev").disabled=idx===0;$("lsNext").disabled=idx===n-1;
+}
+/* បង្រួមខ្លឹមសារស្លាយ ឲ្យល្មមមួយអេក្រង់ (មិនបាច់អូសចុះ) · ទូរសព្ទបង្រួមតិចជាង ដើម្បីនៅអានបាន */
+function fit(){
+  var st=$("lsStage"),sl=st&&st.firstChild,g=sl&&sl.querySelector(".ls-grid2");if(!g)return;
+  var z=1,min=window.innerWidth>700?.55:.8;g.style.zoom="";
+  while(sl.scrollHeight>sl.clientHeight+2&&z>min){z-=.05;g.style.zoom=z.toFixed(2)}
 }
 function go(d){if(!cur)return;var j=idx+d;if(j<0||j>=cur.list.length){if(d>0)stopAuto();return}idx=j;show1(d)}
 function goTo(j){if(!cur||j===idx)return;var d=j>idx?1:-1;idx=j;show1(d)}
@@ -421,6 +431,9 @@ function bind(){
   $("lsStage").onclick=function(e){var b=e.target.closest("[data-go-sl]");if(b)goTo(+b.dataset.goSl)};
   $("lsAuto").onclick=function(){if(timer)return stopAuto();this.textContent="⏸ ផ្អាក";timer=setInterval(function(){go(1)},7000)};
   $("lsFull").onclick=function(){var v=$("lsView");if(document.fullscreenElement)document.exitFullscreen().catch(function(){});else if(v.requestFullscreen)v.requestFullscreen().catch(function(){})};
+  var refit=function(){if(!$("lsView").hidden)setTimeout(fit,120)};
+  window.addEventListener("resize",refit);document.addEventListener("fullscreenchange",refit);
+  $("lsStage").addEventListener("animationend",refit);$("lsStage").addEventListener("load",refit,true);
   document.addEventListener("keydown",function(e){
     if($("lsView").hidden)return;
     if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(1)}

@@ -108,8 +108,8 @@
   "v": 25
  },
  "hubdata.js": {
-  "hash": "8fde9e44ca3b1ce252f6a14a7619ba889dd21a4a",
-  "v": 29
+  "hash": "bbf3121c26f68f1221586ed588ed07589ce3dc6c",
+  "v": 30
  },
  "hubdata_en.js": {
   "hash": "9ccadc99421740afc23cea3bf348faf886c5f90e",
@@ -132,8 +132,8 @@
   "v": 8
  },
  "lessons.js": {
-  "hash": "954671936f156d17ae1481df67c001d83e4f238c",
-  "v": 11
+  "hash": "8a1d3a7ed53472ec77db77dc3f13650495c56c14",
+  "v": 12
  },
  "lp10.js": {
   "hash": "4f36e372ee1074dd92525ca6f58d8e8f24486abf",
@@ -320,8 +320,8 @@
   "v": 41
  },
  "script.js": {
-  "hash": "14b99b998b8814ea4ec038c76e1e0e6148f45883",
-  "v": 436
+  "hash": "46b44c56b795b5292d7f17c6d070db97de24691a",
+  "v": 440
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
@@ -348,8 +348,8 @@
   "v": 11
  },
  "style.css": {
-  "hash": "67b121b2c92e2896440cc16b116483b89ba7cbc1",
-  "v": 242
+  "hash": "77ffd97d753292e9074807c6e8b7222cf374aad3",
+  "v": 243
  },
  "subject.js": {
   "hash": "e19066d1262799adbf51f5447268466ca5321f92",
