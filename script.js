@@ -600,6 +600,63 @@ function render(){
   }).join(""):"<tr><td colspan=12 class=empty>រកមិនឃើញទិន្នន័យ។</td></tr>";
   var m=P.filter(function(t){return t.g==="ប្រុស"}).length,a=P.filter(function(t){return t.stt==="កំពុងបម្រើការងារ"}).length;
   $("stats").innerHTML=[["គ្រូសរុប",P.length],["កំពុងបម្រើការងារ",a],["គ្រូប្រុស",m],["គ្រូស្រី",P.filter(function(t){return t.g==="ស្រី"}).length]].map(function(x){return"<div class=stat><b>"+x[1]+"</b><span>"+x[0]+"</span></div>"}).join("");
+  tcPaint(rows);
+}
+
+/* 🪪 ទិន្នន័យគ្រូ៖ ទិដ្ឋភាពកាត (លំនាំដើម) · ព័ត៌មានលម្អិតបើកពេលចុចកាត · តារាងនៅដដែល */
+function tcMode(){try{return localStorage.getItem("tcView")==="table"?"table":"cards"}catch(e){return"cards"}}
+function tcSetup(){
+  if($("tcGrid"))return true;
+  var tbl=$("tb").closest("table");if(!tbl)return false;
+  var box=tbl.parentElement.classList.contains("wrap")?tbl.parentElement:tbl;box.classList.add("tc-table");
+  var sw=document.createElement("div");sw.id="tcSw";sw.className="tc-sw";
+  sw.innerHTML="<button type=button data-v=cards>▦ កាត</button><button type=button data-v=table>☰ តារាង</button>";
+  var g=document.createElement("div");g.id="tcGrid";g.className="tc-grid";
+  var d=document.createElement("dialog");d.id="tcDlg";d.className="tc-dlg";
+  box.parentNode.insertBefore(sw,box);box.parentNode.insertBefore(g,box);document.body.appendChild(d);
+  sw.onclick=function(e){var b=e.target.closest("button[data-v]");if(!b)return;try{localStorage.setItem("tcView",b.dataset.v)}catch(x){}tcView(b.dataset.v)};
+  g.onclick=function(e){var c=e.target.closest("button[data-tc]");if(c)tcOpen(c.dataset.tc)};
+  /* ប៊ូតុងក្នុងផ្ទាំងលម្អិត ប្រើសកម្មភាពដដែលរបស់តារាង */
+  d.onclick=function(e){
+    if(e.target===d||e.target.closest("[data-x]")){d.close();return}
+    var b=e.target.closest("button");if(b){d.close();$("tb").onclick({target:b})}
+  };
+  d.onchange=function(e){d.close();$("tb").onchange({target:e.target})};
+  /* ប៊ូតុងប្រើម្ដងម្កាល ប្រមូលក្នុងម៉ឺនុយ «⋯» */
+  var first=$("mkAll");
+  if(first){
+    var m=document.createElement("details");m.className="tc-more";m.innerHTML="<summary>⋯ ផ្សេងៗ</summary><div></div>";
+    first.parentNode.insertBefore(m,first);
+    ["mkAll","exp","tRec","tRecL"].forEach(function(i){if($(i))m.lastChild.appendChild($(i))});
+    document.addEventListener("click",function(e){if(m.open&&!m.contains(e.target))m.open=false});
+  }
+  return true;
+}
+function tcView(v){
+  var cards=v==="cards";
+  $("tcGrid").style.display=cards?"":"none";
+  document.querySelector(".tc-table").classList.toggle("tc-off",cards);
+  [].forEach.call($("tcSw").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v))});
+}
+function tcClasses(t){return(t.cl||"").split(",").filter(function(x){return x.trim()}).map(function(x){return"<span class=tag>"+esc(x.trim())+"</span>"}).join("")}
+function tcStatus(t){return"<span class='st "+(t.stt==="កំពុងបម្រើការងារ"?"a":t.stt==="ច្បាប់ឈប់សម្រាក"?"l":"s")+"'>"+esc(t.stt)+"</span>"}
+function tcPaint(rows){
+  if(!tcSetup())return;
+  $("tcGrid").innerHTML=rows.length?rows.map(function(t0){var t=tinfo(t0),rl=t.rl||"សមាជិក";
+    return"<button type=button class='tc-card"+(rl==="សមាជិក"?"":" lead")+"' data-tc='"+esc(t.id)+"'><span class=tc-ph>"+avHtml(t.id,t.name,76)+"</span><b>"+esc(t.name)+"</b><em>"+esc(rl)+"</em><small>"+esc(t.id)+(sjKey(t.sj)!=="math"?" · "+esc(sjName(t.sj)):"")+"</small>"+
+      (tcClasses(t)?"<span class=tc-cl>"+tcClasses(t)+"</span>":"")+(t.stt==="កំពុងបម្រើការងារ"?"":tcStatus(t))+"</button>";
+  }).join(""):"<p class=empty>រកមិនឃើញទិន្នន័យ។</p>";
+  tcView(tcMode());
+}
+function tcOpen(id){
+  var t0=data.filter(function(x){return x.id===id})[0];if(!t0)return;
+  var t=tinfo(t0),d=$("tcDlg");
+  var info=[["ភេទ",t.g],["ថ្ងៃខែឆ្នាំកំណើត",fd(t.dob)],["ទូរស័ព្ទ",t.ph],["អាសយដ្ឋាន",t.ad],["មុខវិជ្ជា",t.sub],["កម្រិតវប្បធម៌",t.deg],["ចូលបម្រើការងារ",fd(t.sd)]]
+    .map(function(r){return"<dt>"+r[0]+"</dt><dd>"+(esc(r[1]||"")||"—")+"</dd>"}).join("");
+  d.innerHTML="<button type=button class=tc-x data-x aria-label='បិទ'>✕</button><div class=tc-head>"+avHtml(t.id,t.name,96)+"<h3>"+esc(t.name)+"</h3><p>"+esc(t.rl||"សមាជិក")+" · "+esc(t.id)+"</p>"+tcStatus(t)+"</div>"+
+    "<dl>"+info+"<dt>ថ្នាក់បង្រៀន</dt><dd>"+(tcClasses(t)||"—")+"</dd><dt>គណនី</dt><dd>"+accCell(t)+"</dd></dl>"+
+    "<div class=tc-acts><button type=button class=primary data-e='"+esc(t.id)+"'>✏️ កែប្រែ</button>"+(isAdm()?"<button type=button class=danger data-d='"+esc(t.id)+"'>លុប</button>":"")+"</div>";
+  d.showModal();
 }
 
 function nextId(){
