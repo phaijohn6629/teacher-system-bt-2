@@ -673,7 +673,7 @@ function renderMake(){
     "<label>ថ្នាក់៖</label><select id=qmC>"+(cl.length?cl.map(function(x,i){return"<option value="+i+(i===mk.ci?" selected":"")+">"+esc(x.n)+XC.tag(x)+" ("+kn(x.st.length)+" នាក់)</option>"}).join(""):"<option>— មិនទាន់មានថ្នាក់ —</option>")+"</select>"+
     "<label>ចំណងជើង៖</label><input id=qmTi value='"+esc(mk.title||("តេស្ត "+(c?c.n:"")))+"' style='flex:1 1 220px'>"+
     "<label>រយៈពេល (នាទី)៖</label><input id=qmD type=number min=0 value="+mk.dur+" style='width:80px;flex:0 0 80px'></div>"+
-    "<div class=bar><label class=qm-pcl><input type=checkbox id=qmPc"+(mk.pc?" checked":"")+"> 🔑 ត្រូវការលេខកូដចូល</label><span class=note style='margin:0'>លេខ ៤ ខ្ទង់ បង្ហាញពេលបើកតេស្ត · គ្រូសរសេរលើក្ដារខៀន → អ្នកនៅក្រៅថ្នាក់ (មានតែតំណ) ធ្វើមិនបាន</span></div>"+
+    "<div class=bar><label class=qm-pcl><input type=checkbox id=qmPc"+(mk.pc?" checked":"")+"> 🔑 ត្រូវការលេខកូដចូល</label><span class=note style='margin:0'>លេខ ៦ ខ្ទង់ បង្ហាញពេលបើកតេស្ត · បញ្ជីឈ្មោះបង្ហាញតែក្រោយវាយលេខកូដ · គ្រូសរសេរលើក្ដារខៀន → អ្នកនៅក្រៅថ្នាក់ (មានតែតំណ) ធ្វើមិនបាន</span></div>"+
     "<div class=bar><label>🚫 សិស្សចាកចេញពីផ្ទាំងតេស្ត៖</label><select id=qmX>"+[[0,"កត់ត្រា និងព្រមានតែប៉ុណ្ណោះ"],[1,"ផ្ញើស្វ័យប្រវត្តិ ពេលចាកចេញលើកទី ១"],[2,"ផ្ញើស្វ័យប្រវត្តិ ពេលចាកចេញលើកទី ២"],[3,"ផ្ញើស្វ័យប្រវត្តិ ពេលចាកចេញលើកទី ៣"],[5,"ផ្ញើស្វ័យប្រវត្តិ ពេលចាកចេញលើកទី ៥"]].map(function(o){return"<option value="+o[0]+(o[0]===mk.lx?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select><span class=note style='margin:0'>ប្ដូរ Tab · បើកកម្មវិធីផ្សេង · ចម្លងលំហាត់ → កត់ត្រា និងបង្ហាញក្នុងលទ្ធផល 🚩</span></div>"+
     "<div class=bar><label class=qm-pcl><input type=checkbox id=qmGu"+(mk.guest?" checked":"")+"> 🌐 អនុញ្ញាតឱ្យសិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯង (Guest Mode)</label><span class=note style='margin:0'>សិស្សភ្ញៀវវាយឈ្មោះពេញ · មានស្លាក [ភ្ញៀវ] ក្នុងលទ្ធផល · ជា «តេស្តទូទៅ» ជានិច្ច (មិនចូលពិន្ទុប្រចាំខែ) · ត្រូវការការការពារ v2</span></div>"+
     "<div class=bar><label>ប្រភេទតេស្ត៖</label><select id=qmK"+(mk.guest?" disabled":"")+">"+Object.keys(KIND).map(function(k){return"<option value="+k+(k===mk.kind?" selected":"")+">"+KIND[k]+"</option>"}).join("")+"</select>"+
@@ -728,9 +728,9 @@ function openTest(){
 /* ---------- 🔒 សុវត្ថិភាពតេស្ត (v2) ----------
    Rules ថ្មី (st/ · rcpt/) បាន Publish? → អាន st/_probe បាន (គ្រូ) → បង្កើតតេស្ត v2 · មិនទាន់ → v1 ដូចមុន (កុំឱ្យសិស្សជាប់)
    v2៖ សិស្សចាប់ផ្ដើម = st/{t}_{សិស្ស} (ឧបករណ៍មួយ · លេខកូដចូល · ម៉ោង Server) · ផ្ញើ = subs + rcpt */
-var v2P=null,pcOf={},stl=[],stUn=null;
+var v2P=null,pcOf={},namesOf={},stl=[],stUn=null;
 function rulesV2(){if(!v2P)v2P=dGet("st","_probe").then(function(){return true},function(){v2P=null;return false});return v2P}
-function genPc(){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return String(1000+a[0]%9000)}
+function genPc(){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return String(100000+a[0]%900000)}
 function openTest2(){
   var cl=myClasses(mk.tid),c=cl[mk.ci];if(!c||!mk.items)return Promise.resolve();
   var id=uid().slice(-8),items=mk.items.map(function(q){var o={id:q.id,t:q.t,q:q.q};if(q.t==="mc")o.ch=q.ch;if(q.fg)o.fg=q.fg;if(q.im)o.im=1;return o}),keys={};
@@ -752,12 +752,16 @@ function openTest2(){
   /* 🔍 m = {លំហាត់:[មេរៀន,ចំណុច]} សម្រាប់វិភាគការសិក្សា (ក្នុង tkeys · តែគ្រូអានបាន) · នៅប្រើបាន ទោះលំហាត់ត្រូវលុបពីធនាគារ */
   var tags={};mk.items.forEach(function(q){tags[q.id]=[+q.ls||0,+q.pt||0]});
   var kd={o:mk.tid,a:JSON.stringify(keys),m:JSON.stringify(tags)};if(pc)kd.pc=pc;
-  return Promise.all([FB.setDoc(FB.doc(window.db,"tests",id),T),FB.setDoc(FB.doc(window.db,"tkeys",id),kd)]).then(function(){
+  /* 🔒 មានលេខកូដ → បញ្ជីឈ្មោះមិននៅក្នុង tests (ឯកសារសាធារណៈ)៖ tkeys.names (គ្រូ · Rules) + tq/{តេស្ត}_{លេខកូដ} (សិស្ស) */
+  if(pc){kd.names=names;delete T.names}
+  var W=[FB.setDoc(FB.doc(window.db,"tests",id),T),FB.setDoc(FB.doc(window.db,"tkeys",id),kd)];
+  if(pc)W.push(FB.setDoc(FB.doc(window.db,"tq",id+"_"+pc),{o:mk.tid,t:id,names:names}));
+  return Promise.all(W).then(function(){
     /* រូបភាពលំហាត់ → timg/{តេស្ត}_{លំហាត់} (សិស្សអានបានពេលតេស្តបើក) */
     return Promise.all(mk.items.filter(function(q){return q.im}).map(function(q){return qimg(qid(q.by,q.id)).then(function(u){if(u)return FB.setDoc(FB.doc(window.db,"timg",id+"_"+q.id),{t:id,o:mk.tid,d:u})})}));
   }).then(function(){
     /* តេស្តបានរក្សាទុករួច → ជំហានបន្ទាប់នីមួយៗមិនត្រូវបំបាក់ការបង្ហាញតំណ/QR ឡើយ */
-    mk.items=null;QV="res";curTest=Object.assign({id:id},T);if(pc)pcOf[id]=pc;if(dup){dup.kind="g";dup.mo=""}tests.unshift(curTest);
+    mk.items=null;QV="res";curTest=Object.assign({id:id},T,{names:names});namesOf[id]=names;if(pc)pcOf[id]=pc;if(dup){dup.kind="g";dup.mo=""}tests.unshift(curTest);
     try{watchSubs(curTest)}catch(x){console.error("watchSubs:",x)}
     try{renderQuiz()}catch(x){console.error("renderQuiz:",x)}
     try{showLink(id)}catch(x){console.error("showLink:",x);alert("តេស្តបានបើករួច · តំណ៖ "+testLink(id))}
@@ -871,7 +875,8 @@ function resSoon(t,now){clearTimeout(resT);var go=function(){if(QV==="res"&&curT
 function watchSubs(t){
   if(subUn){subUn();subUn=null}if(stUn){stUn();stUn=null}clearTimeout(resT);subs=[];stl=[];if(!t)return;
   var FB=window.FB,first=true;
-  if(!keyOf[t.id])dGet("tkeys",t.id).then(function(d){var v=d.data()||{};if(v.pc)pcOf[t.id]=v.pc;try{keyOf[t.id]=JSON.parse(v.a)}catch(x){keyOf[t.id]={}}resSoon(t,true)}).catch(function(){});
+  if(!t.names&&namesOf[t.id])t.names=namesOf[t.id];
+  if(!keyOf[t.id]||!t.names)dGet("tkeys",t.id).then(function(d){var v=d.data()||{};if(v.pc)pcOf[t.id]=v.pc;if(v.names&&!t.names)t.names=namesOf[t.id]=v.names;try{keyOf[t.id]=JSON.parse(v.a)}catch(x){keyOf[t.id]={}}resSoon(t,true)}).catch(function(){});
   /* v2៖ សិស្សដែលកំពុងធ្វើ (st/) → «⏳ កំពុងធ្វើ» · គ្រូអនុញ្ញាតឱ្យធ្វើម្ដងទៀតបាន */
   if((t.v||1)>=2)stUn=FB.onSnapshot(FB.query(FB.collection(window.db,"st"),FB.where("t","==",t.id)),function(sn){var a=[];sn.forEach(function(d){a.push(d.data())});stl=a;resSoon(t,false)},function(e){console.warn("st:",e)});
   /* បង្ហាញភ្លាមតាម REST · បន្ទាប់មក onSnapshot តាមដានសិស្សផ្ញើថ្មី */
@@ -1287,7 +1292,7 @@ function testDetail(u){
       items.forEach(function(q){var k=K[q.id],ok=!!(k&&correct({t:k.t,a:k.a},s.a&&s.a[q.id]));if(ok)sc++;bits+=ok?"1":"0"});
       by[s.sid]=sc;ans[s.sid]=bits;var nm=nmKey(s.sn);if(nm){if(nm in bn)dn[nm]=1;else bn[nm]=s.sid}});
     Object.keys(dn).forEach(function(k){delete bn[k]});
-    return{id:t.id,kind:u.kind,cur:u.cur,title:t.title||"",g:+t.g||0,ids:items.map(function(q){return q.id}),snap:m,ans:ans,x:{n:items.length,by:by,bn:bn,names:t.names||[]}};
+    return{id:t.id,kind:u.kind,cur:u.cur,title:t.title||"",g:+t.g||0,ids:items.map(function(q){return q.id}),snap:m,ans:ans,x:{n:items.length,by:by,bn:bn,names:t.names||v.names||[]}};
   });
 }
 function nmKey(s){return String(s||"").replace(/[\s​-‍]+/g,"")}
@@ -1340,7 +1345,7 @@ window.QUIZ={
       r[1].forEach(function(d){var s=d.data(),sc=0;t.items.forEach(function(q){var k=K[q.id];if(k&&correct({t:k.t,a:k.a},s.a&&s.a[q.id]))sc++});by[s.sid]=sc;
         var nm=nmKey(s.sn);if(nm){if(nm in bn)dn[nm]=1;else bn[nm]=s.sid}});   /* bn[ឈ្មោះ] = sid */
       Object.keys(dn).forEach(function(k){delete bn[k]});
-      return{n:t.items.length,by:by,bn:bn,names:t.names||[]};
+      return{n:t.items.length,by:by,bn:bn,names:t.names||(r[0].data()||{}).names||[]};
     })}
 };
 $("qzBody").addEventListener("change",function(e){if(e.target.id==="pcC"){PC.ci=+e.target.value;renderPrac()}
@@ -1434,6 +1439,7 @@ $("qzBody").addEventListener("click",function(e){
     var FB=window.FB,ks={};subs.forEach(function(s){ks[s.sid]=1});stl.forEach(function(s){ks[s.sid]=1});
     /* លុបចម្លើយ · ការចាប់ផ្ដើម · បង្កាន់ដៃ មុន (Rules ត្រូវការឯកសារតេស្ត) → រួចលុបតេស្ត */
     Promise.all(Object.keys(ks).map(function(sid){return resetSt(t,sid)}).concat((t.items||[]).filter(function(q){return q.im}).map(function(q){return FB.deleteDoc(FB.doc(window.db,"timg",t.id+"_"+q.id)).catch(function(){})})))
+      .then(function(){return dGet("tkeys",t.id).then(function(d){var p=(d.data()||{}).pc;if(p)return FB.deleteDoc(FB.doc(window.db,"tq",t.id+"_"+p))}).catch(function(){})})
       .then(function(){return Promise.all([FB.deleteDoc(FB.doc(window.db,"tests",t.id)),FB.deleteDoc(FB.doc(window.db,"tkeys",t.id))])})
       .then(function(){tests=tests.filter(function(x){return x.id!==t.id});curTest=null;watchSubs(null);renderRes();notify("បានលុបតេស្ត")}).catch(function(){alert("មិនអាចលុបបានទេ")})}
 });

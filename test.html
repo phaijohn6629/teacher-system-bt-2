@@ -120,14 +120,18 @@ const kOf=k=>id+"_"+k;
 /* 🌐 Guest Mode (T.guest)៖ សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯង · sid = "g_" + ១២ តួដំបូងនៃ rmp_dev_id (Rules ពិនិត្យ dv ត្រូវគ្នា → ១ ឧបករណ៍ = ១ សិស្សភ្ញៀវ) */
 function devId(){let d=LS.get("rmp_dev_id");if(!d||d.length<16){d=rand();try{localStorage.setItem("rmp_dev_id",d)}catch(e){}}return d}
 const gOf=k=>{const g=LS.json("gst_"+id,null);return g&&g.k===k?g:null};
-const findMe=(c,k)=>c.names.find(x=>x.k===k)||(c.guest?gOf(k):null);
+const findMe=(c,k)=>(c.me&&c.me.k===k?c.me:null)||(c.names||[]).find(x=>x.k===k)||(c.guest?gOf(k):null);
+/* 🔒 តេស្តមានលេខកូដ (prot)៖ បញ្ជីឈ្មោះមកពី tq/{id}_{លេខកូដ} · ក្នុងទូរស័ព្ទរក្សាតែឈ្មោះខ្លួនឯង (T_.me) */
+let prot=false,CODE="",other=false;
+const oldMe=()=>(LS.json("T_"+id,null)||{}).me||null;
+const num=v=>String(v||"").replace(/[០-៩]/g,d=>"០១២៣៤៥៦៧៨៩".indexOf(d)).trim();
 /* ការធ្វើតេស្តថ្មី (គ្រូអនុញ្ញាតឱ្យធ្វើម្ដងទៀត) → លុបស្ថានភាពចាស់ក្នុងឧបករណ៍ */
 function clearAttempt(key){["ans_","ac_","st_","t0_","pend_","sent_"].forEach(p=>LS.del(p+key))}
 
 /* ---------- ១. ផ្ទុកតេស្ត (ព្យាយាមម្ដងទៀត · គ្មានអ៊ីនធឺណិត → ច្បាប់ចម្លងចុងក្រោយ) ---------- */
 async function loadTest(){
   try{const d=await retry(()=>getDoc(doc(db,"tests",id)),"កំពុងផ្ទុកតេស្ត",4);
-    if(!d.exists())return{nf:1};const t=d.data();LS.set("T_"+id,JSON.stringify(t));return{t}}
+    if(!d.exists())return{nf:1};const t=d.data(),om=oldMe();if(om)t.me=om;LS.set("T_"+id,JSON.stringify(t));return{t}}
   catch(e){
     if(e&&e.code==="permission-denied")return{closed:1};
     const c=LS.json("T_"+id,null);if(c)return{t:c,cached:1};
@@ -140,7 +144,7 @@ let noFast=false;
 function fastResume(){
   if(noFast)return false;
   const c=LS.json("T_"+id,null),last=LS.get("cur_"+id);
-  if(!c||!last||!c.open||!Array.isArray(c.names)||!Array.isArray(c.items)||!c.items.length)return false;
+  if(!c||!last||!c.open||!Array.isArray(c.items)||!c.items.length)return false;
   const lm=findMe(c,last);if(!lm)return false;
   const k=kOf(lm.k),v2=(c.v||1)>=2,pend=LS.get("pend_"+k);
   if(!pend&&(!LS.get("t0_"+k)||LS.get("sent_"+k)||(v2&&!LS.get("stok_"+k))))return false;
@@ -169,16 +173,34 @@ async function start(){
   if(r.cached)net("📶 គ្មានអ៊ីនធឺណិត · ប្រើតេស្តដែលបានផ្ទុកពីមុន");
   header();
   /* ឧបករណ៍នេះមានការផ្ញើកំពុងរង់ចាំ → បន្តផ្ញើភ្លាម */
-  const last=LS.get("cur_"+id),lm=last&&findMe(T,last),lmG=!!(lm&&T.guest&&gOf(lm.k)&&!T.names.some(x=>x.k===lm.k)),G0=lmG?gOf(lm.k):null;
-  if(lm&&LS.get("pend_"+kOf(lm.k))){me=lm;K=kOf(me.k);sent=true;return deliver(LS.json("pend_"+K,{}).p)}
+  prot=!!T.pc&&!Array.isArray(T.names);CODE="";
+  const last=LS.get("cur_"+id),lm=last&&findMe(T,last),lmG=!!(lm&&T.guest&&gOf(lm.k)&&last.indexOf("g_")===0),G0=lmG?gOf(lm.k):null;
+  if(lm&&!other&&LS.get("pend_"+kOf(lm.k))){me=lm;K=kOf(me.k);sent=true;return deliver(LS.json("pend_"+K,{}).p)}
   const resume=lm&&LS.get("t0_"+kOf(lm.k))&&!LS.get("sent_"+kOf(lm.k));
+  /* prot៖ ឧបករណ៍ដែលធ្លាប់ចូល → ឈ្មោះខ្លួនឯង · ក្រៅពីនោះ វាយលេខកូដសិន */
+  if(prot){T.names=lm&&!other&&!lmG?[lm]:[];if(!(lm&&!other))return codeView()}
+  form(lm,lmG,G0,resume);
+}
+function codeView(){
+  app.innerHTML=`<div class=card><label for=pc>🔑 លេខកូដចូល (គ្រូនឹងប្រាប់)</label><input id=pc class=code inputmode=numeric maxlength=6 autocomplete=off><p class=note>វាយលេខកូដត្រឹមត្រូវ ទើបបង្ហាញបញ្ជីឈ្មោះ</p><p id=er class=acn hidden></p><button class=btn id=go>➡️ បន្ត</button></div>`;
+  $("go").onclick=async()=>{
+    const pc=num($("pc").value),b=$("go");if(!/^\d{4,6}$/.test(pc))return err("🔑 សូមបញ្ចូលលេខកូដដែលគ្រូប្រាប់");
+    b.disabled=true;b.textContent="កំពុងពិនិត្យ…";err("");
+    const back=t=>{b.disabled=false;b.textContent="➡️ បន្ត";err(t)};
+    try{const d=await retry(()=>getDoc(doc(db,"tq",id+"_"+pc)),"កំពុងពិនិត្យលេខកូដ",4);if(!d.exists())return back("⛔ លេខកូដមិនត្រឹមត្រូវ");T.names=d.data().names||[];CODE=pc}
+    catch(e){return back(e&&e.code==="permission-denied"?"⛔ លេខកូដមិនត្រឹមត្រូវ ឬតេស្តបានបិទ":"📶 អ៊ីនធឺណិតខ្សោយ · សូមព្យាយាមម្ដងទៀត")}
+    const g=T.guest?gOf("g_"+devId().slice(0,12)):null;form(null,!!g,g,false);
+  };
+}
+function form(lm,lmG,G0,resume){
   app.innerHTML=`<div class=card><label for=nm>ជ្រើសឈ្មោះរបស់អ្នក</label><select id=nm><option value="">— ឈ្មោះសិស្ស —</option>${T.names.map(x=>`<option value="${esc(x.k)}"${lm&&x.k===lm.k?" selected":""}>${esc(x.n)}</option>`).join("")}${T.guest?`<option value="__g"${lmG?" selected":""}>🌐 ខ្ញុំជាសិស្សក្រៅប្រព័ន្ធ (វាយឈ្មោះខ្លួនឯង)</option>`:""}</select>${T.guest?`<div id=gbox style="margin-top:10px"${lmG||!T.names.length?"":" hidden"}><label for=gn>👤 ឈ្មោះពេញ (ចាំបាច់)</label><input type=text id=gn maxlength=50 autocomplete=off value="${esc(G0?G0.gn:"")}"><label for=gr style="margin-top:8px">🏫 សាលា / លេខសម្គាល់ / លេខទូរស័ព្ទ (ជាជម្រើស)</label><input type=text id=gr maxlength=20 autocomplete=off value="${esc(G0?G0.gr:"")}"></div>`:""}
-    ${V2&&T.pc?`<label for=pc style="margin-top:12px">🔑 លេខកូដចូល (គ្រូនឹងប្រាប់)</label><input id=pc class=code inputmode=numeric maxlength=6 autocomplete=off>`:""}
+    ${V2&&T.pc&&!CODE?`<label for=pc style="margin-top:12px">🔑 លេខកូដចូល (គ្រូនឹងប្រាប់)</label><input id=pc class=code inputmode=numeric maxlength=6 autocomplete=off>`:""}
     <p class=note>• ធ្វើបានតែម្ដងគត់ · ផ្ញើហើយមិនអាចកែវិញបានទេ${V2?"<br>• ឈ្មោះមួយធ្វើបានតែលើឧបករណ៍មួយ · ជ្រើសឈ្មោះខ្លួនឯងឱ្យត្រូវ":""}${T.dur?"<br>• មានរយៈពេល "+kn(T.dur)+" នាទី · អស់ម៉ោងនឹងផ្ញើដោយស្វ័យប្រវត្តិ":""}<br>• អ៊ីនធឺណិតដាច់ក៏អាចបន្តធ្វើបាន · ចម្លើយរក្សាទុកក្នុងទូរស័ព្ទ</p>
     <div class=acn>🚫 <b>កុំចាកចេញពីទំព័រនេះ</b> (ប្ដូរ Tab · បើកកម្មវិធីផ្សេង · ចម្លងលំហាត់)។ ប្រព័ន្ធកត់ត្រារាល់ការចាកចេញ ហើយគ្រូនឹងឃើញ។${T.lx?"<br>⚠️ ចាកចេញគ្រប់ <b>"+kn(T.lx)+"</b> ដង តេស្តនឹង<b>ផ្ញើដោយស្វ័យប្រវត្តិ</b>ភ្លាម។":""}</div>
     <p id=er class=acn hidden></p>
-    <button class=btn id=go${lm||(T.guest&&!T.names.length)?"":" disabled"}>${resume?"▶️ បន្តធ្វើតេស្ត":"ចាប់ផ្ដើមធ្វើតេស្ត"}</button></div>`;
-  if(T.guest&&!T.names.length)$("nm").value="__g";
+    <button class=btn id=go${lm||(T.guest&&!T.names.length)?"":" disabled"}>${resume?"▶️ បន្តធ្វើតេស្ត":"ចាប់ផ្ដើមធ្វើតេស្ត"}</button>${prot&&lm?`<p class=note style="text-align:center"><button type=button id=oth style="background:none;border:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit">👤 ខ្ញុំជាសិស្សផ្សេង</button></p>`:""}</div>`;
+  if($("oth"))$("oth").onclick=()=>{other=true;T.names=[];codeView()};
+  if(T.guest&&!T.names.length&&!(lm&&lm.k))$("nm").value="__g";
   $("nm").onchange=e=>{if($("gbox"))$("gbox").hidden=e.target.value!=="__g";$("go").disabled=!e.target.value;if(e.target.value==="__g")return;$("go").textContent=LS.get("t0_"+kOf(e.target.value))&&!LS.get("sent_"+kOf(e.target.value))?"▶️ បន្តធ្វើតេស្ត":"ចាប់ផ្ដើមធ្វើតេស្ត"};
   $("go").onclick=go;
 }
@@ -205,14 +227,15 @@ async function go(){
   else if(LS.get("sent_"+K))return msg("✅","អ្នកបានផ្ញើចម្លើយរួចហើយ","សូមរង់ចាំលទ្ធផលពីគ្រូ");
   if(LS.get("pend_"+K)){LS.set("cur_"+id,k);sent=true;return deliver(LS.json("pend_"+K,{}).p)}
   if(V2){
-    const pc=$("pc")?$("pc").value.replace(/[០-៩]/g,d=>"០១២៣៤៥៦៧៨៩".indexOf(d)).trim():"";
+    const pc=CODE||($("pc")?num($("pc").value):"");
     if(T.pc&&!pc&&!LS.get("dv_"+K))return back("🔑 សូមបញ្ចូលលេខកូដចូលដែលគ្រូប្រាប់");
     if(pc)LS.set("pc_"+K,pc);
     const s=await startSt();
     if(s==="deny")return back("⛔ មិនអាចចាប់ផ្ដើមបានទេ៖ <b>លេខកូដចូលមិនត្រឹមត្រូវ</b> ឬឈ្មោះនេះ<b>បានចាប់ផ្ដើមនៅឧបករណ៍ផ្សេង</b>រួចហើយ។<br>បើនេះជាឈ្មោះរបស់អ្នកពិតប្រាកដ សូមប្រាប់គ្រូភ្លាម។");
     if(s==="closed")return msg("🔒","តេស្តនេះបានបិទ","មិនអាចធ្វើតេស្តនេះបានទៀតទេ");
   }
-  LS.set("cur_"+id,k);
+  LS.set("cur_"+id,k);other=false;
+  T.me=me;LS.set("T_"+id,JSON.stringify(prot?Object.assign({},T,{names:void 0}):T));   /* prot → មិនរក្សាបញ្ជីឈ្មោះក្នុងទូរស័ព្ទ */
   try{const el=document.documentElement,r=(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}   /* Android៖ ពេញអេក្រង់ */
   take();
 }
