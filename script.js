@@ -983,7 +983,67 @@ function cnt(c,p){var o={A:0,B:0,C:0,D:0,E:0,F:0};c.st.forEach(function(s){var g
 function crow(l,o){var t=0,G="ABCDEF".split("");G.forEach(function(g){t+=o[g]});return"<tr><td class=nm>"+esc(l)+"</td>"+G.map(function(g){return"<td>"+o[g]+(t?" <span style='color:var(--mute);font-size:.8rem'>("+(o[g]/t*100).toFixed(1)+"%)</span>":"")+"</td>"}).join("")+"<td><b>"+t+"</b></td></tr>"}
 function teacherOf(id){return data.filter(function(x){return x.id===id})[0]||{}}
 
+/* 📋 របាយការណ៍សរុបគ្រប់ថ្នាក់ (Admin) · គ្រូប្រចាំថ្នាក់ = គ្រូដែលមានម៉ោងក្នុងកាលវិភាគ (គ្រូផ្សេង = បង្រៀនជំនួស) */
+var raP="",raRows=[];
+function raList(){
+  var X=window.SCHX,out=[];
+  CL.map(function(x){return x.slice(2)}).forEach(function(n){
+    var best=null;
+    peers().forEach(function(t){
+      (rs.c[t.id]||[]).forEach(function(c){
+        if(c.n!==n||!c.st.length)return;
+        var h=X?X.schOf(t.id).filter(function(r){return r[2]===n}).length:0;
+        var d=Object.keys(c.ms||{}).reduce(function(a,m){return a+Object.keys((c.ms[m]||{}).r||{}).length},0);
+        if(!best||h>best.h||(h===best.h&&d>best.d))best={c:c,t:t,h:h,d:d};
+      });
+    });
+    if(best)out.push(best);
+  });
+  return out;
+}
+function raStat(c,p){
+  var o={n:c.st.length,k:0,sum:0,A:0,B:0,C:0,D:0,E:0,F:0};
+  if(p.slice(0,1)==="s"){
+    var q=+p.slice(1),cols=(q!==2?ac(c,1).length:0)+(q!==1?ac(c,2).length:0),g=STID.grade(c.n),mx=sjMx(g)||rs.mx[g]||100;
+    c.st.forEach(function(s){var G=gof(s,c,q);if(!G)return;o.k++;o[G]++;o.sum+=met(s,c,q)/(mx*cols)*100});
+  }else{
+    var R=(c.ms||{})[p];
+    if(R&&window.MSIO){var T=MSIO.maxes(c).T;c.st.forEach(function(s){
+      var r=(R.r||{})[STID.key(s)];if(!r)return;
+      var v=MSIO.calc(c,r,R.f||{});if(v.tot==null)return;
+      o.k++;o.sum+=v.tot/T*100;if(o[v.g]!=null)o[v.g]++;
+    })}
+  }
+  return o;
+}
+function renderRAll2(){
+  var box=$("raBox");
+  if(!box){
+    box=document.createElement("div");box.id="raBox";
+    box.innerHTML="<h3 style='margin:18px 0 8px'>📋 របាយការណ៍សរុបគ្រប់ថ្នាក់</h3><div class=bar><label for=raSel>រយៈពេល៖</label><select id=raSel style='width:auto'></select><button type=button id=raCsv>នាំចេញជា Excel (CSV)</button></div><div class=wrap><table id=raTb></table></div>";
+    $("rall").parentNode.parentNode.insertBefore(box,$("rall").parentNode.nextSibling);
+    $("raSel").onchange=function(){raP=this.value;renderRAll2()};
+    $("raCsv").onclick=function(){dlCSV(raRows,"all-classes-"+raP+".csv")};
+  }
+  box.hidden=!isAdm();if(box.hidden)return;
+  var L=raList(),ms={};
+  L.forEach(function(x){Object.keys(x.c.ms||{}).forEach(function(m){if(raStat(x.c,m).k)ms[m]=1})});
+  var M=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+  var P=Object.keys(ms).sort().map(function(m){return[m,"ខែ"+M[+m.slice(5)-1]+" "+kn(m.slice(0,4))]});
+  var last=P.length?P[P.length-1][0]:"s1";
+  P=P.concat([["s1","ឆមាសទី១"],["s2","ឆមាសទី២"],["s3","ប្រចាំឆ្នាំ"]]);
+  if(!P.some(function(x){return x[0]===raP}))raP=last;
+  $("raSel").innerHTML=P.map(function(x){return"<option value='"+x[0]+"'"+(x[0]===raP?" selected":"")+">"+x[1]+"</option>"}).join("");
+  var G="ABCDEF".split(""),head=["ថ្នាក់","គ្រូ","សិស្ស","មានពិន្ទុ","មធ្យម %"].concat(G).concat(["ជាប់ %"]);
+  var T={n:0,k:0,sum:0,A:0,B:0,C:0,D:0,E:0,F:0};
+  function row(name,t,o){return[name,t,o.n,o.k,o.k?(o.sum/o.k).toFixed(1):"—"].concat(G.map(function(g){return o[g]})).concat([o.k?((o.k-o.F)/o.k*100).toFixed(1):"—"])}
+  raRows=[head];
+  L.forEach(function(x){var o=raStat(x.c,raP);for(var k in T)T[k]+=o[k];raRows.push(row(x.c.n,x.t.name,o))});
+  raRows.push(row("សរុប "+L.length+" ថ្នាក់","",T));
+  $("raTb").innerHTML="<thead><tr>"+head.map(function(h){return"<th>"+h+"</th>"}).join("")+"</tr></thead><tbody>"+raRows.slice(1).map(function(r){return"<tr>"+r.map(function(v,i){return"<td"+(i<2?" class=nm":"")+">"+esc(String(v))+"</td>"}).join("")+"</tr>"}).join("")+"</tbody>";
+}
 function renderRStats(){
+  renderRAll2();
   var cl=rs.c[rt]||[],c=cl[rc];
   var H="<thead><tr><th>រយៈពេល</th>"+"ABCDEF".split("").map(function(g){return"<th>និទ្ទេស "+g+"</th>"}).join("")+"<th>សិស្សសរុប</th></tr></thead>",tot={A:0,B:0,C:0,D:0,E:0,F:0};
   $("rst").innerHTML=H+"<tbody>"+(c?[["ឆមាសទី១",1],["ឆមាសទី២",2],["ប្រចាំឆ្នាំ",3]].map(function(x){return crow(x[0],cnt(c,x[1]))}).join(""):"<tr><td colspan=8 class=empty>គ្មានទិន្នន័យ</td></tr>")+"</tbody>";
