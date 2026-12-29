@@ -3875,7 +3875,7 @@ function validBackup(o){
   return objs.every(function(k){return o[k]==null||typeof o[k]==="object"});
 }
 /* Backup៖ ទិន្នន័យក្នុង memory (ទម្រង់ចាស់ · Restore បាន) + Admin៖ គ្រប់ collection ពី Cloud (cloud.{collection}.{id}) */
-var BKC=["app","cfg","users","tasks","rs","ah","sched","ts","cx","mc","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved","stkey","qbls"];
+var BKC=["app","cfg","users","tasks","rs","rsp","ah","sched","ts","cx","mc","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved","stkey","qbls"];
 /* 📦 ទិន្នន័យធំៗ (រាប់ពាន់ឯកសារ) · មិនរួមក្នុង Backup លំនាំដើម → ត្រូវធីកជាជម្រើស (ការពារកូតាអាន Firestore) */
 var BKAPP=["teachers","tasks","ex","rs","obs","ah","lib"];
 var BKB=["qbq","qimg","qbs","qbsimg","timg","subs","prt","pcert","mclog","att"];
@@ -4471,6 +4471,25 @@ function decO(d){try{return JSON.parse(d.j)}catch(e){return null}}
 function safeId(u){return String(u).replace(/[\/\s]/g,"_").slice(0,120)}
 function pick(c,pre){var o={};Object.keys(c).forEach(function(p){if(p.indexOf(pre)===0)o[p.slice(pre.length)]=c[p]});return o}
 
+/* 🔐 ទូរស័ព្ទអាណាព្យាបាល + ថ្ងៃកំណើតសិស្ស រក្សាទុកដាច់ក្នុង rsp/{ID គ្រូ} (Rules៖ តែគ្រូម្ចាស់ និង Admin)
+   · rs/{ID} (គ្រូគ្រប់រូបអានបាន) លែងមានវាលទាំងពីរ · ក្នុង memory នៅដូចដើម */
+function rsKey(c,s){return[c.n,s.id||"",s.n||""].join("|")}
+function rsSplit(all,o,cache){
+  Object.keys(all).forEach(function(id){
+    var p={},has=0;
+    (all[id]||[]).forEach(function(c){(c&&c.st||[]).forEach(function(s){
+      if(s.ph||s.dob){var v={};if(s.ph)v.ph=s.ph;if(s.dob)v.dob=s.dob;p[rsKey(c,s)]=v;has=1}
+      delete s.ph;delete s.dob;
+    })});
+    if(has||cache["rsp/"+id])o["rsp/"+id]=encO(id,p);
+  });
+}
+function rsMerge(classes,d){
+  var p=d&&decO(d);if(!p)return;
+  (classes||[]).forEach(function(c){(c&&c.st||[]).forEach(function(s){
+    var v=p[rsKey(c,s)];if(v){if(v.ph)s.ph=v.ph;if(v.dob)s.dob=v.dob}
+  })});
+}
 var MAP={
   teachers:{
     docs:function(){return{"app/teachers":{v:jcl(data)}}},
@@ -4481,9 +4500,9 @@ var MAP={
     load:function(c){var t={},m=pick(c,"tasks/");Object.keys(m).forEach(function(id){var v=decO(m[id]);if(v)t[id]=v});tasks=t}
   },
   rs:{
-    docs:function(){var o={},cf=jcl(rs),c=cf.c||{};delete cf.c;Object.keys(c).forEach(function(id){o["rs/"+id]=encO(id,c[id])});o["cfg/rs"]=cf;return o},
+    docs:function(){var o={},cf=jcl(rs),c=cf.c||{};delete cf.c;rsSplit(c,o,sy.cache.rs||{});Object.keys(c).forEach(function(id){o["rs/"+id]=encO(id,c[id])});o["cfg/rs"]=cf;return o},
     load:function(c){var cf=c["cfg/rs"]?jcl(c["cfg/rs"]):{mx:{7:100,8:100,9:100,10:150,11:125,12:125},pc:[90,80,70,60,50]},m=pick(c,"rs/");
-      cf.c={};Object.keys(m).forEach(function(id){var v=decO(m[id]);if(v)cf.c[id]=v});rs=cf}
+      cf.c={};Object.keys(m).forEach(function(id){var v=decO(m[id]);if(v){rsMerge(v,c["rsp/"+id]);cf.c[id]=v}});rs=cf}
   },
   ex:{
     docs:function(){var o={"cfg/ex":{d:ex.d,w:ex.w,y:ex.y}};if(Array.isArray(ex.skip))o["cfg/ex"].skip=ex.skip.slice();ex.r.forEach(function(r,i){o["exrows/"+rid(i)]=jcl(r)});return o},
@@ -4539,7 +4558,7 @@ var LEG={
 };
 
 function subsFor(k){
-  return({teachers:[{doc:"app/teachers"}],tasks:[{col:"tasks"}],rs:[{col:"rs"},{doc:"cfg/rs"}],ex:[{col:"exrows"},{doc:"cfg/ex"}],
+  return({teachers:[{doc:"app/teachers"}],tasks:[{col:"tasks"}],rs:[{col:"rs"},{doc:"cfg/rs"},isAdm()?{col:"rsp"}:{doc:"rsp/"+who.id}],ex:[{col:"exrows"},{doc:"cfg/ex"}],
     obs:(obsAll()?[{col:"obsrows"},{doc:"cfg/obs"}]:obsLead()?[{col:"obsrows",w:"t"},{col:"obsrows",w:"o","in":obsOwnList()},{doc:"cfg/obs"}]:[{col:"obsrows",w:"t"},{doc:"cfg/obs"}]),exrpt:(canK()?[{col:"exrpt"},{doc:"cfg/exrpt"}]:[{col:"exrpt",w:"t"},{col:"exrpt",w:"o"},{doc:"cfg/exrpt"}]),wr:wrCan()?[{doc:"wr/"+who.id}]:[],ah:[{col:"ah",own:1}],lib:[{col:"lib"}],sched:[{col:"sched"}],ts:[{col:"ts",own:1}],sig:[{col:"sig",own:1}],cx:[{col:"cx",own:1}],
     mc:who&&who.role==="monitor"?[{doc:"mc/"+who.mk}]:[{col:"mc",own:1}]})[k];
 }
@@ -4553,7 +4572,7 @@ function canWrite(p,d,isNew){
   if(isAdm())return true;
   var m=p.split("/"),c=m[0],id=m[1],me=who.id;
   if(c==="tasks")return canDept(id);   /* ប្រធាន/អនុប្រធាន៖ គ្រូក្នុងមុខវិជ្ជាខ្លួន · សមាជិក៖ មើលតែប៉ុណ្ណោះ */
-  if(c==="rs"||c==="ah")return id===me;
+  if(c==="rs"||c==="rsp"||c==="ah")return id===me;
   if(c==="sched")return id===me||canDept(id);   /* ប្រធាន/អនុប្រធាន៖ កាលវិភាគគ្រូក្នុងមុខវិជ្ជាខ្លួន */
   if(c==="sig")return id===me;
   if(c==="mc")return who.role==="monitor"?id===who.mk:String(id).split("_")[0]===me;
@@ -4614,8 +4633,9 @@ async function flush(k){
     /* ❗ សង្កេតថ្នាក់៖ «មិនមានក្នុង memory» មិនមែនជាការលុបទេ · លុបតែអ្វីដែលអ្នកប្រើចុច 🗑 (sy.obsDel) */
     if(k==="obs")Object.keys(sy.obsDel||{}).forEach(function(p){if(canDel(p,cache[p]))ops.push({p:p,del:1});else delete sy.obsDel[p]});
     else Object.keys(syn).forEach(function(p){if(!(p in docs)&&canDel(p,cache[p]))ops.push({p:p,del:1})});
-    for(var n=0;n<ops.length;n++){
+    for(var n=0,noRs={};n<ops.length;n++){
       var op=ops[n];
+      if(op.p.indexOf("rs/")===0&&noRs[op.p.slice(3)]){ok=false;continue}   /* rsp រក្សាទុកមិនបាន → កុំលុបវាលចេញពី rs */
       try{
         var ref=window.FB.doc.apply(null,[window.db].concat(op.p.split("/")));
         var isRow=op.p.indexOf("obsrows/")===0;
@@ -4636,6 +4656,7 @@ async function flush(k){
         }
       }catch(e){
         ok=false;console.error("Sync error:",op.p,e);
+        if(op.p.indexOf("rsp/")===0)noRs[op.p.slice(4)]=1;
         if(e&&e.code==="permission-denied")notify("គ្មានសិទ្ធិរក្សាទុកទៅ Cloud ("+op.p+")");
         else if(!sy.wN||Date.now()-sy.wN>8000){sy.wN=Date.now();notify("⚠️ រក្សាទុកទៅ Cloud មិនបាន ("+((e&&(e.code||e.message))||"error")+") — ចុច «រក្សាទុក» ម្ដងទៀត")}
       }
