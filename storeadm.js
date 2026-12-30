@@ -9,7 +9,7 @@
 (function(){
 "use strict";
 /* app · wr មិនរាប់៖ rules មិនអនុញ្ញាតឱ្យ list (របាយការណ៍ការងារជាឯកជន) */
-var COLS=["cfg","users","tasks","rs","ah","sched","ts","cx","att","mc","mcp","mclog","lsn","hub","sig","profiles","lib","exrows","exrpt","obsrows",
+var COLS=["cfg","users","tasks","rs","ah","sched","ts","cx","att","mc","mcp","mclog","lsn","hub","sig","profiles","tpriv","lib","exrows","exrpt","obsrows",
   "qb","qbq","qimg","qbs","qbsimg","qbls","pcls","xcls","prt","pcert","mt","plc","tests","tkeys","subs","st","rcpt","timg","exams","exsc","exm","exq","exv","errs","pgpsub","pgpcon","lpsaved","stkey","stres"];
 var BIG=["lpsaved","exams","exsc","qimg","qbsimg","timg","lsn","mc","profiles","sig","lib","mt","plc","qb","tests","rs","tasks"];
 var R={cnt:null,big:null,busy:""};

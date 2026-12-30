@@ -257,6 +257,15 @@ service cloud.firestore {
         && request.resource.data.get('sd','').size() <= 10;
       allow delete: if isAdmin();
     }
+    // 🔐 ទូរស័ព្ទ · អាសយដ្ឋាន · ថ្ងៃកំណើតគ្រូ៖ ខ្លួនឯង · Admin · ប្រធានក្រុមមុខវិជ្ជា
+    match /tpriv/{tid} {
+      allow get: if isAdmin() || isOwner(tid) || inScope('hd', tid);
+      allow list: if isAdmin();
+      allow create, update: if (isAdmin() || isOwner(tid) || inScope('hd', tid))
+        && request.resource.data.o == tid
+        && request.resource.data.keys().hasOnly(['o','ph','ad','dob']);
+      allow delete: if isAdmin();
+    }
 
     // ===================== ឯកសារជំនួយ (ម្ចាស់ o ម្នាក់ៗ) =====================
     match /lib/{u} {

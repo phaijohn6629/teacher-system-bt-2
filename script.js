@@ -143,6 +143,51 @@ function notifyErr(e){notify(authErr(e))}
 function fd(s){if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return"";var p=s.split("-");return +p[2]+" "+M[+p[1]-1]+" "+p[0]}
 function selOpts(arr,val){return arr.map(function(o){return"<option"+(o===val?" selected":"")+">"+esc(o)+"</option>"}).join("")}
 
+/* 🔐 ទូរស័ព្ទ · អាសយដ្ឋាន · ថ្ងៃកំណើតគ្រូ រក្សាទុកដាច់ក្នុង tpriv/{ID គ្រូ} (Rules៖ ខ្លួនឯង · Admin · ប្រធានក្រុមមុខវិជ្ជា)
+   វាលទាំងនេះលុបចេញពី app/teachers តែសម្រាប់គ្រូដែល tpriv បានរក្សាទុកជោគជ័យរួច (privV) */
+var PRIVF=["ph","ad","dob"],privV={},privSeen={},privFor="",privMig=false,privShown=false;
+function privRef(id){return window.FB.doc(window.db,"tpriv",String(id))}
+function privHas(v){return !!(v&&(v.ph||v.ad||v.dob))}
+function privApply(){data.forEach(function(t){var v=t&&privV[t.id];if(v)PRIVF.forEach(function(f){t[f]=v[f]||""})})}
+function privPut(id,src){
+  var v={o:String(id),ph:String(src.ph||"").slice(0,40),ad:String(src.ad||"").slice(0,200),dob:String(src.dob||"").slice(0,10)};
+  return window.FB.setDoc(privRef(id),v).then(function(){privV[id]=v;privSeen[id]=true;privApply()});
+}
+function privGet(id){return window.FB.getDoc(privRef(id)).then(function(s){if(s.exists())privV[id]=s.data();privSeen[id]=true;privApply()})}
+function privFail(e){console.error("tpriv:",e);notify("⚠️ មិនអាចរក្សាទុកទូរស័ព្ទ/អាសយដ្ឋាន/ថ្ងៃកំណើតបានទេ · សូមពិនិត្យ firestore.rules (tpriv)")}
+/* Admin៖ អានទាំងអស់ → ចម្លងវាលចាស់ទៅ tpriv → ជោគជ័យ ទើបលុបចេញពី profiles និង app/teachers */
+function privAdmin(){
+  if(privMig)return;privMig=true;
+  var F=window.FB;
+  Promise.all([F.getDocs(F.collection(window.db,"tpriv")),F.getDocs(F.collection(window.db,"profiles"))]).then(function(r){
+    r[0].forEach(function(d){privV[d.id]=d.data()});
+    var pr={},ids={},jobs=[];r[1].forEach(function(d){pr[d.id]=d.data();ids[d.id]=1});
+    data.forEach(function(t){ids[t.id]=1});
+    Object.keys(ids).forEach(function(id){
+      privSeen[id]=true;if(privV[id])return;
+      var t=data.filter(function(x){return x.id===id})[0]||{},p=pr[id]||{},v={ph:p.ph||t.ph,ad:p.ad||t.ad,dob:p.dob||t.dob};
+      if(privHas(v))jobs.push(privPut(id,v));
+    });
+    return Promise.all(jobs).then(function(){
+      return Promise.all(Object.keys(pr).map(function(id){
+        var p=pr[id];if(!privV[id]||!PRIVF.some(function(f){return f in p}))return null;
+        var c=Object.assign({},p);PRIVF.forEach(function(f){delete c[f]});c.o=id;
+        return F.setDoc(F.doc(window.db,"profiles",id),c).then(function(){profs[id]=c},function(e){console.warn("profile strip:",id,e)});
+      }));
+    }).then(function(){privApply();push("teachers");render()});
+  }).catch(function(e){privMig=false;console.error("tpriv:",e)});
+}
+function privLoad(){
+  if(!who||!window.FB||!window.db)return;
+  if(privFor!==who.id){privFor=who.id;privV={};privSeen={};privMig=false}
+  privApply();
+  if(isAdm()){privAdmin();return}
+  data.forEach(function(t){
+    if(privSeen[t.id]!==undefined||!(t.id===who.id||canHead(t.id)))return;
+    privSeen[t.id]=false;
+    privGet(t.id).then(function(){if(curPage()==="p1")render()},function(e){delete privSeen[t.id];console.warn("tpriv:",e)});
+  });
+}
 var data=load(),editing=null,tasks=loadK(),cur=0,who=null;
 /* កែលំដាប់អក្សរខ្មែរ៖ ស្រៈ/សញ្ញា (៉ ៊ ុ ...) ដែលវាយមុនជើង (្រ ្ក ...) → ដាក់ក្រោយជើង
    (ឧ. «ស៊្រុន» → «ស្រ៊ុន») · ទូរស័ព្ទបង្ហាញ ◌ បើលំដាប់ខុស ទោះកុំព្យូទ័របង្ហាញត្រឹមត្រូវ */
@@ -711,10 +756,11 @@ $("f").onsubmit=function(e){
     o.en = true;
     data.push(o);
   }
-  save();$("dlg").close();render();notify("រក្សាទុកព័ត៌មានគ្រូរួចរាល់!");if(isNewT)createAccounts([o]);
+  save();$("dlg").close();render();notify("រក្សាទុកព័ត៌មានគ្រូរួចរាល់!");
+  if(isNewT||privSeen[o.id])privPut(o.id,o).then(function(){push("teachers");render()},privFail);if(isNewT)createAccounts([o]);
   var pp=profs[o.id];   /* ប្រវត្តិរូបដែលគ្រូបានកែ → ធ្វើបច្ចុប្បន្នភាពតាម Admin កុំឱ្យជាន់គ្នា */
-  if(!isNewT&&pp&&window.FB){var np=Object.assign({},pp,{nm:o.name,g:o.g,dob:o.dob,ph:o.ph.slice(0,40),ad:o.ad.slice(0,200),sub:o.sub.slice(0,60),deg:o.deg.slice(0,80),sd:o.sd,u:new Date().toISOString()});
-    var upd={nm:np.nm,g:np.g,dob:np.dob,ph:np.ph,ad:np.ad,sub:np.sub,deg:np.deg,sd:np.sd,u:np.u};   /* តែ field ដែល Admin កែ → មិនជាន់ bio/photo */
+  if(!isNewT&&pp&&window.FB){var np=Object.assign({},pp,{nm:o.name,g:o.g,sub:o.sub.slice(0,60),deg:o.deg.slice(0,80),sd:o.sd,u:new Date().toISOString()});
+    var upd={nm:np.nm,g:np.g,sub:np.sub,deg:np.deg,sd:np.sd,u:np.u};   /* តែ field ដែល Admin កែ → មិនជាន់ bio/photo */
     window.FB.updateDoc(window.FB.doc(window.db,"profiles",o.id),upd).then(function(){profs[o.id]=np}).catch(function(e){
       if(e&&e.code==="not-found")return window.FB.setDoc(window.FB.doc(window.db,"profiles",o.id),np).then(function(){profs[o.id]=np});
       console.error(e)}).catch(function(e){console.error(e)})}
@@ -739,6 +785,7 @@ $("tb").onclick=function(e){
       disableAccount(b.dataset.d);
       data=data.filter(function(x){return x.id!==b.dataset.d});sy.tDel=(sy.tDel||0)+1;   /* អនុញ្ញាតឱ្យបញ្ជីខ្លីជាងមុន ១ */
       delete tasks[b.dataset.d];
+      delete privV[b.dataset.d];if(window.FB)window.FB.deleteDoc(privRef(b.dataset.d)).catch(function(e){console.warn("tpriv:",e)});
       if(rs&&rs.c)delete rs.c[b.dataset.d];
       save();savR();render();notify("បានលុបទិន្នន័យគ្រូរួចរាល់!");
     }
@@ -3620,7 +3667,8 @@ var PHOTO_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
 function okPhoto(s){return typeof s==="string"&&s.length<90000&&PHOTO_RE.test(s)}
 function tinfo(t){
   var p=profs[String(t.id).toUpperCase()];if(!p)return t;
-  var o=Object.assign({},t);["ph","ad","dob","g","sub","deg","sd"].forEach(function(k){if(p[k])o[k]=p[k]});if(p.nm)o.name=p.nm;return o;
+  var o=Object.assign({},t);["ph","ad","dob","g","sub","deg","sd"].forEach(function(k){if(p[k])o[k]=p[k]});if(p.nm)o.name=p.nm;
+  var v=privV[t.id];if(v)PRIVF.forEach(function(f){o[f]=v[f]||""});return o;
 }
 function avInner(id,name){
   var p=profs[String(id).toUpperCase()];
@@ -3673,7 +3721,7 @@ function applyProfNames(){
   data.forEach(function(t){var p=profs[String(t.id).toUpperCase()];if(p&&p.nm)t.name=khNorm(p.nm)});
   if(who){var q=profs[who.id];if(q&&q.nm)who.name=khNorm(q.nm)}
 }
-var pfFor="";   /* គ្រូដែលកំពុងកែប្រវត្តិរូប (ខ្លួនឯង ឬ Admin កែអ្នកផ្សេង) */
+var pfFor="",pfPriv=false;   /* គ្រូដែលកំពុងកែប្រវត្តិរូប (ខ្លួនឯង ឬ Admin កែអ្នកផ្សេង) */
 function paintPf(){
   var box=$("pfPhoto"),nm=($("pfName").value||pfFor);
   box.innerHTML=pfPhoto&&okPhoto(pfPhoto)?"<img src='"+pfPhoto+"' alt=''>":"<span>"+esc(Array.from(nm.trim())[0]||"?")+"</span>";
@@ -3686,15 +3734,17 @@ function openProfile(id){
   pfFor=id;
   /* ទម្រង់រក្សាទុកទាំង document → អានច្បាប់ថ្មីពី Server មុន (១ read · រង់ចាំអតិបរមា ១.៥ វិ) កុំឱ្យ cache ចាស់ជាន់ */
   var get=window.FB&&window.db?window.FB.getDoc(window.FB.doc(window.db,"profiles",id)).then(function(sn){if(sn.exists())profs[id]=sn.data()},function(){}):Promise.resolve();
-  Promise.race([get,new Promise(function(ok){setTimeout(ok,1500)})]).then(function(){if(who&&pfFor===id&&!$("dlgProf").open)fillProfile(id)});
+  var priv=window.FB&&window.db?privGet(id).catch(function(e){console.warn("tpriv:",e)}):Promise.resolve();
+  Promise.all([Promise.race([get,new Promise(function(ok){setTimeout(ok,1500)})]),Promise.race([priv,new Promise(function(ok){setTimeout(ok,6000)})])]).then(function(){if(who&&pfFor===id&&!$("dlgProf").open)fillProfile(id)});
 }
 function fillProfile(id){
-  var t=data.filter(function(x){return x.id===id})[0]||{},p=profs[id]||{},me=id===who.id;
+  var t=data.filter(function(x){return x.id===id})[0]||{},p=profs[id]||{},me=id===who.id,pv=privV[id];
+  pfPriv=!!privSeen[id];
   $("pfH").textContent=me?"👤 ប្រវត្តិរូបរបស់ខ្ញុំ":"👤 ប្រវត្តិរូប — "+(t.name||id);
   $("pfId").value=id;$("pfName").value=p.nm||t.name||(me?who.name:"")||id;
   $("pfRole").value=(me&&isAdm())?"អ្នកគ្រប់គ្រង":(t.rl||"សមាជិក");
-  $("pfG").value=p.g||t.g||"";$("pfDob").value=p.dob||t.dob||"";
-  $("pfPh").value=p.ph||t.ph||"";$("pfAd").value=p.ad||t.ad||"";$("pfBio").value=p.bio||"";
+  $("pfG").value=p.g||t.g||"";$("pfDob").value=pv?pv.dob||"":p.dob||t.dob||"";
+  $("pfPh").value=pv?pv.ph||"":p.ph||t.ph||"";$("pfAd").value=pv?pv.ad||"":p.ad||t.ad||"";$("pfBio").value=p.bio||"";
   $("pfSub").value=p.sub||t.sub||"";$("pfDeg").value=p.deg||t.deg||"";$("pfSd").value=p.sd||t.sd||"";
   pfPhoto=okPhoto(p.photo)?p.photo:"";paintPf();
   if(window.GAUTH)GAUTH.paint();
@@ -3733,14 +3783,16 @@ $("fProf").onsubmit=function(e){
   var id=pfFor||who.id;if(id!==who.id&&!canHead(id))return;
   var dob=$("pfDob").value.trim(),sd=$("pfSd").value.trim(),nm=khNorm($("pfName").value.trim().slice(0,100));
   if(!nm){alert("សូមបញ្ចូលឈ្មោះ!");return}
+  if(!pfPriv){alert("មិនទាន់ផ្ទុកទូរស័ព្ទ/អាសយដ្ឋានបានទេ · សូមបិទផ្ទាំងនេះ ហើយបើកម្តងទៀត");return}
   if(dob&&!/^\d{4}-\d{2}-\d{2}$/.test(dob)){alert("ថ្ងៃខែឆ្នាំកំណើតមិនត្រឹមត្រូវ!");return}
   if(sd&&!/^\d{4}-\d{2}-\d{2}$/.test(sd)){alert("ថ្ងៃចូលបម្រើការងារមិនត្រឹមត្រូវ!");return}
-  var rec={o:id,nm:nm,g:$("pfG").value,dob:dob,ph:$("pfPh").value.trim().slice(0,40),ad:$("pfAd").value.trim().slice(0,200),
+  var prv={dob:dob,ph:$("pfPh").value.trim().slice(0,40),ad:$("pfAd").value.trim().slice(0,200)};
+  var rec={o:id,nm:nm,g:$("pfG").value,
     sub:$("pfSub").value.trim().slice(0,60),deg:$("pfDeg").value.trim().slice(0,80),sd:sd,bio:$("pfBio").value.trim().slice(0,500),photo:pfPhoto,u:new Date().toISOString()};
   var btn=$("okProf");btn.disabled=true;
-  window.FB.setDoc(window.FB.doc(window.db,"profiles",id),rec).then(function(){
+  privPut(id,prv).then(function(){return window.FB.setDoc(window.FB.doc(window.db,"profiles",id),rec)}).then(function(){
     profs[id]=rec;applyProfNames();$("dlgProf").close();updateUserInfo();
-    if(isAdm()){var tt=data.filter(function(x){return x.id===id})[0];if(tt){["g","dob","ph","ad","sub","deg","sd"].forEach(function(k){tt[k]=rec[k]});tt.name=nm;save()}}   /* Admin៖ ធ្វើឱ្យតារាងគ្រូដូចគ្នា */
+    if(isAdm()){var tt=data.filter(function(x){return x.id===id})[0];if(tt){["g","sub","deg","sd"].forEach(function(k){tt[k]=rec[k]});privApply();tt.name=nm;save()}}   /* Admin៖ ធ្វើឱ្យតារាងគ្រូដូចគ្នា */
     var c=curPage();if(c==="p0")renderDash();else if(c==="p1")render();
     notify(id===who.id?"បានរក្សាទុកប្រវត្តិរូបរបស់អ្នក!":"បានរក្សាទុកប្រវត្តិរូប");
   }).catch(function(e2){alert(e2&&e2.code==="permission-denied"?"គ្មានសិទ្ធិរក្សាទុកប្រវត្តិរូបទេ។ សូមប្រាប់អ្នកគ្រប់គ្រងឱ្យ Publish firestore.rules កំណែថ្មី (មាន profiles)។":authErr(e2))})
@@ -3875,7 +3927,7 @@ function validBackup(o){
   return objs.every(function(k){return o[k]==null||typeof o[k]==="object"});
 }
 /* Backup៖ ទិន្នន័យក្នុង memory (ទម្រង់ចាស់ · Restore បាន) + Admin៖ គ្រប់ collection ពី Cloud (cloud.{collection}.{id}) */
-var BKC=["app","cfg","users","tasks","rs","rsp","ah","sched","ts","cx","mc","lsn","sig","profiles","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved","stkey","qbls"];
+var BKC=["app","cfg","users","tasks","rs","rsp","ah","sched","ts","cx","mc","lsn","sig","profiles","tpriv","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved","stkey","qbls"];
 /* 📦 ទិន្នន័យធំៗ (រាប់ពាន់ឯកសារ) · មិនរួមក្នុង Backup លំនាំដើម → ត្រូវធីកជាជម្រើស (ការពារកូតាអាន Firestore) */
 var BKAPP=["teachers","tasks","ex","rs","obs","ah","lib"];
 var BKB=["qbq","qimg","qbs","qbsimg","timg","subs","prt","pcert","mclog","att"];
@@ -4089,6 +4141,7 @@ $("fileRestore").onchange=function(e){
       if(confirm("តើអ្នកពិតជាចង់បញ្ចូលទិន្នន័យពីឯកសារនេះជំនួសទិន្នន័យបច្ចុប្បន្នមែនទេ?")){
         bkRun($("btnBackup"),{noAsk:true});   /* បម្រុងទុកមុនស្ដារ · ទិន្នន័យសំខាន់ៗ មិនសួរ */
         data=obj.teachers.map(function(t){var c=Object.assign({},t);delete c.pw;return c});
+        if(isAdm())data.forEach(function(t){if(privHas(t))privPut(t.id,t).catch(privFail)});
         if(obj.tasks)tasks=obj.tasks;
         if(obj.demo){var sk=ex.skip;ex=obj.demo;if(sk&&!ex.skip)ex.skip=sk}
         if(obj.demoReports&&window.DEMO)DEMO.restore(obj.demoReports);   /* បញ្ចូលរួម · Backup ចាស់គ្មានវាលនេះ → មិនប៉ះ */
@@ -4492,7 +4545,7 @@ function rsMerge(classes,d){
 }
 var MAP={
   teachers:{
-    docs:function(){return{"app/teachers":{v:jcl(data)}}},
+    docs:function(){var v=jcl(data);v.forEach(function(t){if(t&&privV[t.id])PRIVF.forEach(function(f){delete t[f]})});return{"app/teachers":{v:v}}},
     load:function(c){var x=c["app/teachers"];if(x&&Array.isArray(x.v)){sy.tLen=x.v.length;sy.tDel=0;if(x.v.length)data=normNames(x.v)}}
   },
   tasks:{
@@ -4715,6 +4768,7 @@ function ensureSelf(){
 }
 function afterTeachers(){
   var dirty=false;
+  privApply();
   data.forEach(function(t){if(t&&"pw" in t){delete t.pw;dirty=true}});   /* សម្អាតលេខសម្ងាត់ចាស់ចេញពី Cloud */
   var me=data.filter(function(t){return t.id===who.id})[0];
   if(me){who.name=me.name||who.name;who.rl=me.rl||""}
@@ -4722,6 +4776,7 @@ function afterTeachers(){
   try{sessionStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   if(dirty&&isAdm())push("teachers");
   sy.teachersReady=true;syncKLead();
+  privLoad();
   updateUserInfo();render();
   pgpMount();   /* តួនាទីប្រធាន/អនុប្រធាន ទើបដឹងពីបញ្ជីគ្រូ */
   if(sy.first.obs)trySeed("obs");
