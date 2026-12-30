@@ -13,6 +13,9 @@ function plot(win,cs,o){o=o||{};var x0=win[0],x1=win[1],y0=win[2],y1=win[3],
   var s=line(22,ax,382,ax,"#333",2)+line(ay,284,ay,14,"#333",2)+txt(390,ax-6,o.xl||"x")+txt(ay+12,18,o.yl||"y")+txt(ay-10,ax+16,"O",GY,13);
   (o.xt||[]).forEach(function(t){s+=line(X(t[0]),ax-4,X(t[0]),ax+4,"#333",2)+txt(X(t[0]),ax+19,t[1],null,14)});
   (o.yt||[]).forEach(function(t){s+=line(ay-4,Y(t[0]),ay+4,Y(t[0]),"#333",2)+txt(ay-8,Y(t[0])+5,t[1],null,14,"end")});
+  (o.fill||[]).forEach(function(q){var d="M"+X(q[1])+" "+Y(0),k,x,low=q[4];for(k=0;k<=80;k++){x=q[1]+(q[2]-q[1])*k/80;d+="L"+X(x)+" "+Y(Math.max(y0,Math.min(y1,q[0](x))))}
+    if(low)for(k=80;k>=0;k--){x=q[1]+(q[2]-q[1])*k/80;d+="L"+X(x)+" "+Y(low(x))}else d+="L"+X(q[2])+" "+Y(0);s+="<path d='"+d+"Z' fill='"+(q[3]||"rgba(31,95,174,.2)")+"' stroke='none'/>"});
+  (o.rect||[]).forEach(function(r){s+="<rect x='"+X(r[0])+"' y='"+Y(r[2])+"' width='"+(X(r[1])-X(r[0])).toFixed(1)+"' height='"+(Y(0)-Y(r[2])).toFixed(1)+"' fill='rgba(217,115,26,.25)' stroke='"+OR+"'/>"});
   cs.forEach(function(c){var d="",on=false,k,x,y;for(k=0;k<=240;k++){x=c[1]+(c[2]-c[1])*k/240;y=c[0](x);
     if(!isFinite(y)||y<y0||y>y1){on=false;continue}d+=(on?"L":"M")+X(x)+" "+Y(y);on=true}
     s+="<path d='"+d+"' fill='none' stroke='"+(c[3]||BL)+"' stroke-width='3.5'"+(c[4]?" stroke-dasharray='8 6'":"")+"/>"});
