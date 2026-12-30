@@ -10,7 +10,7 @@ function plot(win,cs,o){o=o||{};var x0=win[0],x1=win[1],y0=win[2],y1=win[3],
   ax=Y(Math.min(Math.max(0,y0),y1)),ay=X(Math.min(Math.max(0,x0),x1));
   function line(a,b,c,d,col,w,dash){return"<line x1='"+a+"' y1='"+b+"' x2='"+c+"' y2='"+d+"' stroke='"+col+"' stroke-width='"+w+"'"+(dash?" stroke-dasharray='6 5'":"")+"/>"}
   function txt(x,y,t,col,z,an){return"<text x='"+x+"' y='"+y+"' font-size='"+(z||15)+"' text-anchor='"+(an||"middle")+"' style='fill:"+(col||"#1c2b27")+"'>"+t+"</text>"}
-  var s=line(22,ax,382,ax,"#333",2)+line(ay,284,ay,14,"#333",2)+txt(390,ax-6,"x")+txt(ay+12,18,"y")+txt(ay-10,ax+16,"O",GY,13);
+  var s=line(22,ax,382,ax,"#333",2)+line(ay,284,ay,14,"#333",2)+txt(390,ax-6,o.xl||"x")+txt(ay+12,18,o.yl||"y")+txt(ay-10,ax+16,"O",GY,13);
   (o.xt||[]).forEach(function(t){s+=line(X(t[0]),ax-4,X(t[0]),ax+4,"#333",2)+txt(X(t[0]),ax+19,t[1],null,14)});
   (o.yt||[]).forEach(function(t){s+=line(ay-4,Y(t[0]),ay+4,Y(t[0]),"#333",2)+txt(ay-8,Y(t[0])+5,t[1],null,14,"end")});
   cs.forEach(function(c){var d="",on=false,k,x,y;for(k=0;k<=240;k++){x=c[1]+(c[2]-c[1])*k/240;y=c[0](x);
@@ -21,6 +21,7 @@ function plot(win,cs,o){o=o||{};var x0=win[0],x1=win[1],y0=win[2],y1=win[3],
   (o.pt||[]).forEach(function(p){s+="<circle cx='"+X(p[0])+"' cy='"+Y(p[1])+"' r='6' fill='"+(p[2]||RD)+"'/>"});
   (o.lab||[]).forEach(function(l){s+=txt(X(l[0]),Y(l[1]),l[2],l[3],16)});
   return"<svg viewBox='0 0 400 300' role='img'>"+s+"</svg>"}
+window.LSPLOT=plot;
 function g(win,cs,o){return function(){return plot(win,cs,o)}}
 function L(t,m,s){return{t:t,m:m,s:s}}
 function n(x){var v=Math.round(x*100)/100;return String(v===0?0:v).replace("-","−")}

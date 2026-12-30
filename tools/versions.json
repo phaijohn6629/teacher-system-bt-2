@@ -184,8 +184,12 @@
   "v": 5
  },
  "lsd12.js": {
-  "hash": "47f3560b584ec158ff01c03deeb415ad3f596f4f",
-  "v": 2
+  "hash": "e7d04b5ee63de8cf2e3fec0b9573b46619df2136",
+  "v": 4
+ },
+ "lsf12.js": {
+  "hash": "e57c093382fa4a5a2854e1316bd4664d3e31409d",
+  "v": 3
  },
  "lsg10.js": {
   "hash": "85cfbca22772e089a6db8af3df779ca9936190b4",
@@ -332,8 +336,8 @@
   "v": 41
  },
  "script.js": {
-  "hash": "61b7cda3d5370e73a2e552660918182bac34c862",
-  "v": 460
+  "hash": "cb4f1400751feadb0052dce3367f5f8d284af616",
+  "v": 462
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
