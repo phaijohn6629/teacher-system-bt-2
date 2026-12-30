@@ -601,7 +601,18 @@ service cloud.firestore {
     //   ផ្ញើ subs បានតែឧបករណ៍ដែលចាប់ផ្ដើម (dv ត្រូវគ្នា) ក្នុងរយៈពេល dur + ១០ នាទី · ឈ្មោះត្រូវតែមានក្នុងបញ្ជីឈ្មោះតេស្ត
     //   rcpt/{t}_{សិស្ស} = បង្កាន់ដៃ (បង្កើតជាមួយ subs ក្នុង batch តែមួយ) → សិស្សពិនិត្យបានថាផ្ញើដល់ពិតមែន (អ៊ីនធឺណិតខ្សោយ)
     function tdoc(t) { return get(/databases/$(database)/documents/tests/$(t)).data; }
-    function onRoster(t, k, n) { return {'k': k, 'n': n} in tdoc(t).get('names', []); }
+    function testRoster(t) {
+      return 'names' in tdoc(t)
+        ? tdoc(t).names
+        : get(/databases/$(database)/documents/tkeys/$(t)).data.get('names', []);
+    }
+    function onRoster(t, k, n) { return {'k': k, 'n': n} in testRoster(t); }
+    match /tq/{qid} {
+      allow get: if active() || tdoc(resource.data.t).open == true;
+      allow create: if isAdmin() || (isOwner(request.resource.data.o) && qid.matches(request.resource.data.t + '_[0-9]+'));
+      allow update: if false;
+      allow delete: if isAdmin() || isOwner(resource.data.o);
+    }
     // 🌐 Guest Mode (tests/exm.guest == true)៖ សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯង
     //   sid = 'g_' + ១២ តួ hex ដំបូងនៃ dv (rmp_dev_id) → ១ ឧបករណ៍ = ១ ឯកសារក្នុងមួយតេស្ត/ប្រឡង (ការពារ spam) · ឈ្មោះ ≤ ៩០ តួ
     function guestOk(guest, k, n, dv) {
