@@ -728,7 +728,7 @@ function openTest(){
 /* ---------- 🔒 សុវត្ថិភាពតេស្ត (v2) ----------
    Rules ថ្មី (st/ · rcpt/) បាន Publish? → អាន st/_probe បាន (គ្រូ) → បង្កើតតេស្ត v2 · មិនទាន់ → v1 ដូចមុន (កុំឱ្យសិស្សជាប់)
    v2៖ សិស្សចាប់ផ្ដើម = st/{t}_{សិស្ស} (ឧបករណ៍មួយ · លេខកូដចូល · ម៉ោង Server) · ផ្ញើ = subs + rcpt */
-var v2P=null,pcOf={},namesOf={},stl=[],stUn=null;
+var v2P=null,pcOf={},namesOf={},itemsOf={},stl=[],stUn=null;
 function rulesV2(){if(!v2P)v2P=dGet("st","_probe").then(function(){return true},function(){v2P=null;return false});return v2P}
 function genPc(){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return String(100000+a[0]%900000)}
 function openTest2(){
@@ -753,15 +753,15 @@ function openTest2(){
   var tags={};mk.items.forEach(function(q){tags[q.id]=[+q.ls||0,+q.pt||0]});
   var kd={o:mk.tid,a:JSON.stringify(keys),m:JSON.stringify(tags)};if(pc)kd.pc=pc;
   /* 🔒 មានលេខកូដ → បញ្ជីឈ្មោះមិននៅក្នុង tests (ឯកសារសាធារណៈ)៖ tkeys.names (គ្រូ · Rules) + tq/{តេស្ត}_{លេខកូដ} (សិស្ស) */
-  if(pc){kd.names=names;delete T.names}
+  if(pc){kd.names=names;kd.items=items;delete T.names;T.items=items.map(function(q){var o={id:q.id,t:q.t};if(q.im)o.im=1;return o})}   /* អត្ថបទសំណួរ ក៏លាក់ដូចឈ្មោះ */
   var W=[FB.setDoc(FB.doc(window.db,"tests",id),T),FB.setDoc(FB.doc(window.db,"tkeys",id),kd)];
-  if(pc)W.push(FB.setDoc(FB.doc(window.db,"tq",id+"_"+pc),{o:mk.tid,t:id,names:names}));
+  if(pc)W.push(FB.setDoc(FB.doc(window.db,"tq",id+"_"+pc),{o:mk.tid,t:id,names:names,items:items}));
   return Promise.all(W).then(function(){
     /* រូបភាពលំហាត់ → timg/{តេស្ត}_{លំហាត់} (សិស្សអានបានពេលតេស្តបើក) */
     return Promise.all(mk.items.filter(function(q){return q.im}).map(function(q){return qimg(qid(q.by,q.id)).then(function(u){if(u)return FB.setDoc(FB.doc(window.db,"timg",id+"_"+q.id),{t:id,o:mk.tid,d:u})})}));
   }).then(function(){
     /* តេស្តបានរក្សាទុករួច → ជំហានបន្ទាប់នីមួយៗមិនត្រូវបំបាក់ការបង្ហាញតំណ/QR ឡើយ */
-    mk.items=null;QV="res";curTest=Object.assign({id:id},T,{names:names});namesOf[id]=names;if(pc)pcOf[id]=pc;if(dup){dup.kind="g";dup.mo=""}tests.unshift(curTest);
+    mk.items=null;QV="res";curTest=Object.assign({id:id},T,{names:names,items:items});namesOf[id]=names;itemsOf[id]=items;if(pc)pcOf[id]=pc;if(dup){dup.kind="g";dup.mo=""}tests.unshift(curTest);
     try{watchSubs(curTest)}catch(x){console.error("watchSubs:",x)}
     try{renderQuiz()}catch(x){console.error("renderQuiz:",x)}
     try{showLink(id)}catch(x){console.error("showLink:",x);alert("តេស្តបានបើករួច · តំណ៖ "+testLink(id))}
@@ -872,11 +872,13 @@ function certPrint(sid){
 /* សិស្សផ្ញើច្រើននាក់ក្នុងពេលតែមួយ → គូរតារាង + KaTeX ឡើងវិញតែម្ដង (រង់ចាំ ០.៨ វិនាទី) មិនមែនម្ដងក្នុងមួយសិស្ស */
 var resT=0;
 function resSoon(t,now){clearTimeout(resT);var go=function(){if(QV==="res"&&curTest===t){var y=window.scrollY;renderRes();window.scrollTo(0,y)}};if(now)go();else resT=setTimeout(go,800)}
+function noText(t){return(t.items||[]).some(function(q){return q.q==null})}
 function watchSubs(t){
   if(subUn){subUn();subUn=null}if(stUn){stUn();stUn=null}clearTimeout(resT);subs=[];stl=[];if(!t)return;
   var FB=window.FB,first=true;
   if(!t.names&&namesOf[t.id])t.names=namesOf[t.id];
-  if(!keyOf[t.id]||!t.names)dGet("tkeys",t.id).then(function(d){var v=d.data()||{};if(v.pc)pcOf[t.id]=v.pc;if(v.names&&!t.names)t.names=namesOf[t.id]=v.names;try{keyOf[t.id]=JSON.parse(v.a)}catch(x){keyOf[t.id]={}}resSoon(t,true)}).catch(function(){});
+  if(itemsOf[t.id])t.items=itemsOf[t.id];
+  if(!keyOf[t.id]||!t.names||noText(t))dGet("tkeys",t.id).then(function(d){var v=d.data()||{};if(v.pc)pcOf[t.id]=v.pc;if(v.names&&!t.names)t.names=namesOf[t.id]=v.names;if(v.items)t.items=itemsOf[t.id]=v.items;try{keyOf[t.id]=JSON.parse(v.a)}catch(x){keyOf[t.id]={}}resSoon(t,true)}).catch(function(){});
   /* v2៖ សិស្សដែលកំពុងធ្វើ (st/) → «⏳ កំពុងធ្វើ» · គ្រូអនុញ្ញាតឱ្យធ្វើម្ដងទៀតបាន */
   if((t.v||1)>=2)stUn=FB.onSnapshot(FB.query(FB.collection(window.db,"st"),FB.where("t","==",t.id)),function(sn){var a=[];sn.forEach(function(d){a.push(d.data())});stl=a;resSoon(t,false)},function(e){console.warn("st:",e)});
   /* បង្ហាញភ្លាមតាម REST · បន្ទាប់មក onSnapshot តាមដានសិស្សផ្ញើថ្មី */
@@ -930,7 +932,7 @@ function renderRes(){
     (R.length||progLive.length?R.map(function(r,i){return"<tr><td>"+kn(i+1)+"</td><td class=nm><button type=button class=qr-stb data-qst='"+esc(r.s.sid)+"' title='មើលក្រដាសកិច្ចការលម្អិតរបស់សិស្សនេះ'>"+esc(r.s.sn)+" <small>📄</small></button></td><td><b>"+kn(r.sc)+"/"+kn(r.n)+"</b></td><td><span class=pb><i style='width:"+r.p+"%'></i></span> "+r.p.toFixed(0)+"%</td><td>"+esc((r.s.at||"").replace("T"," ").slice(5,16))+"</td><td>"+(r.s.dur?kn(Math.round(r.s.dur/60))+" នាទី":"")+"</td><td>"+acCell(r.s)+"</td><td><button type=button class=qr-rs data-qrs='"+esc(r.s.sid)+"' title='លុបចម្លើយរបស់សិស្សនេះ ហើយអនុញ្ញាតឱ្យធ្វើម្ដងទៀត' style='white-space:nowrap'>🔄 ឱ្យប្រឡងម្តងទៀត</button>"+(CK[r.s.sid]?" <button type=button class=qr-rs data-qcert='"+esc(r.s.sid)+"' title='បោះពុម្ព Certificate'>🎓</button>":"")+"</td></tr>"}).join("")+
       progLive.map(function(x){return"<tr class=qr-ip><td>⏳</td><td class=nm>"+esc(x.sn||x.sid)+"</td><td colspan=5>កំពុងធ្វើ · ចាប់ផ្ដើម "+esc(stTime(x.at))+(t.dur?" · ផុតម៉ោង "+esc(stTime(x.at,t.dur)):"")+"</td><td><button type=button class=qr-rs data-qrs='"+esc(x.sid)+"' title='អនុញ្ញាតឱ្យចាប់ផ្ដើមម្ដងទៀត (ឧ. ប្ដូរឧបករណ៍ ឬមានអ្នកផ្សេងប្រើឈ្មោះនេះ)'>🔄</button></td></tr>"}).join(""):"<tr><td colspan=8 class=empty>មិនទាន់មានសិស្សផ្ញើចម្លើយទេ។</td></tr>")+"</tbody></table></div>"+
     staleBlock(t,progStale)+(miss.length?"<p class=note>មិនទាន់ធ្វើ ("+kn(miss.length)+")៖ "+miss.map(function(x){return esc(x.n)}).join(" · ")+"</p>":"")+
-    "<h3 style='margin:16px 0 8px'>📊 វិភាគតាមលំហាត់</h3><div class=qz-list>"+t.items.map(function(q,i){return qBreak(t,q,i,K[q.id],R)}).join("")+"</div>";
+    "<h3 style='margin:16px 0 8px'>📊 វិភាគតាមលំហាត់</h3><div class=qz-list>"+(noText(t)?"<p class=note>⏳ កំពុងផ្ទុកសំណួរ…</p>":t.items.map(function(q,i){return qBreak(t,q,i,K[q.id],R)}).join(""))+"</div>";
   if(setBody(h))math($("qzBody"));
 }
 /* ---------- 📊 វិភាគតាមលំហាត់ · ❌ បញ្ជីសិស្សធ្វើខុស · 📄 ក្រដាសកិច្ចការសិស្សម្នាក់ៗ ----------
@@ -964,7 +966,7 @@ function qBreak(t,q,i,k,R){
 /* 📄 ក្រដាសកិច្ចការលម្អិត៖ គ្រប់លំហាត់ (ត្រូវ/ខុស · សិស្សរើស · ចម្លើយត្រូវ · ដំណោះស្រាយ) · តម្រង «តែខុស» · ‹ › ប្ដូរសិស្ស */
 var SDBAD=false;
 function stDlg(sid,focus){
-  var t=curTest;if(!t)return;var R=grade(t),ix=-1;R.forEach(function(r,i){if(r.s.sid===sid)ix=i});if(ix<0)return;
+  var t=curTest;if(!t)return;if(noText(t)){notify("កំពុងផ្ទុកសំណួរ · សូមចុចម្ដងទៀត");return}var R=grade(t),ix=-1;R.forEach(function(r,i){if(r.s.sid===sid)ix=i});if(ix<0)return;
   var r=R[ix],K=keyOf[t.id]||{},d=$("qrSd");
   if(!d){d=document.createElement("dialog");d.id="qrSd";d.className="wide";document.body.appendChild(d);
     d.addEventListener("click",function(e){if(e.target===d){d.close();return}var b=e.target.closest("[data-sdg]");if(b){stDlg(b.dataset.sdg);return}if(e.target.id==="qrSdX")d.close()});

@@ -123,7 +123,8 @@ const gOf=k=>{const g=LS.json("gst_"+id,null);return g&&g.k===k?g:null};
 const findMe=(c,k)=>(c.me&&c.me.k===k?c.me:null)||(c.names||[]).find(x=>x.k===k)||(c.guest?gOf(k):null);
 /* 🔒 តេស្តមានលេខកូដ (prot)៖ បញ្ជីឈ្មោះមកពី tq/{id}_{លេខកូដ} · ក្នុងទូរស័ព្ទរក្សាតែឈ្មោះខ្លួនឯង (T_.me) */
 let prot=false,CODE="",other=false;
-const oldMe=()=>(LS.json("T_"+id,null)||{}).me||null;
+const oldT=()=>LS.json("T_"+id,null)||{};
+const full=a=>Array.isArray(a)&&a.length>0&&a.every(q=>q.q!=null);   /* tests (សាធារណៈ) មានតែ id · អត្ថបទមកពី tq */
 const num=v=>String(v||"").replace(/[០-៩]/g,d=>"០១២៣៤៥៦៧៨៩".indexOf(d)).trim();
 /* ការធ្វើតេស្តថ្មី (គ្រូអនុញ្ញាតឱ្យធ្វើម្ដងទៀត) → លុបស្ថានភាពចាស់ក្នុងឧបករណ៍ */
 function clearAttempt(key){["ans_","ac_","st_","t0_","pend_","sent_"].forEach(p=>LS.del(p+key))}
@@ -131,7 +132,7 @@ function clearAttempt(key){["ans_","ac_","st_","t0_","pend_","sent_"].forEach(p=
 /* ---------- ១. ផ្ទុកតេស្ត (ព្យាយាមម្ដងទៀត · គ្មានអ៊ីនធឺណិត → ច្បាប់ចម្លងចុងក្រោយ) ---------- */
 async function loadTest(){
   try{const d=await retry(()=>getDoc(doc(db,"tests",id)),"កំពុងផ្ទុកតេស្ត",4);
-    if(!d.exists())return{nf:1};const t=d.data(),om=oldMe();if(om)t.me=om;LS.set("T_"+id,JSON.stringify(t));return{t}}
+    if(!d.exists())return{nf:1};const t=d.data(),o=oldT();if(o.me)t.me=o.me;if(!full(t.items)&&full(o.items))t.items=o.items;LS.set("T_"+id,JSON.stringify(t));return{t}}
   catch(e){
     if(e&&e.code==="permission-denied")return{closed:1};
     const c=LS.json("T_"+id,null);if(c)return{t:c,cached:1};
@@ -144,7 +145,7 @@ let noFast=false;
 function fastResume(){
   if(noFast)return false;
   const c=LS.json("T_"+id,null),last=LS.get("cur_"+id);
-  if(!c||!last||!c.open||!Array.isArray(c.items)||!c.items.length)return false;
+  if(!c||!last||!c.open||!full(c.items))return false;
   const lm=findMe(c,last);if(!lm)return false;
   const k=kOf(lm.k),v2=(c.v||1)>=2,pend=LS.get("pend_"+k);
   if(!pend&&(!LS.get("t0_"+k)||LS.get("sent_"+k)||(v2&&!LS.get("stok_"+k))))return false;
@@ -178,16 +179,16 @@ async function start(){
   if(lm&&!other&&LS.get("pend_"+kOf(lm.k))){me=lm;K=kOf(me.k);sent=true;return deliver(LS.json("pend_"+K,{}).p)}
   const resume=lm&&LS.get("t0_"+kOf(lm.k))&&!LS.get("sent_"+kOf(lm.k));
   /* prot៖ ឧបករណ៍ដែលធ្លាប់ចូល → ឈ្មោះខ្លួនឯង · ក្រៅពីនោះ វាយលេខកូដសិន */
-  if(prot){T.names=lm&&!other&&!lmG?[lm]:[];if(!(lm&&!other))return codeView()}
+  if(prot){T.names=lm&&!other&&!lmG?[lm]:[];if(!(lm&&!other&&full(T.items)))return codeView()}
   form(lm,lmG,G0,resume);
 }
 function codeView(){
-  app.innerHTML=`<div class=card><label for=pc>🔑 លេខកូដចូល (គ្រូនឹងប្រាប់)</label><input id=pc class=code inputmode=numeric maxlength=6 autocomplete=off><p class=note>វាយលេខកូដត្រឹមត្រូវ ទើបបង្ហាញបញ្ជីឈ្មោះ</p><p id=er class=acn hidden></p><button class=btn id=go>➡️ បន្ត</button></div>`;
+  app.innerHTML=`<div class=card><label for=pc>🔑 លេខកូដចូល (គ្រូនឹងប្រាប់)</label><input id=pc class=code inputmode=numeric maxlength=6 autocomplete=off><p class=note>វាយលេខកូដត្រឹមត្រូវ ទើបបង្ហាញបញ្ជីឈ្មោះ និងសំណួរ</p><p id=er class=acn hidden></p><button class=btn id=go>➡️ បន្ត</button></div>`;
   $("go").onclick=async()=>{
     const pc=num($("pc").value),b=$("go");if(!/^\d{4,6}$/.test(pc))return err("🔑 សូមបញ្ចូលលេខកូដដែលគ្រូប្រាប់");
     b.disabled=true;b.textContent="កំពុងពិនិត្យ…";err("");
     const back=t=>{b.disabled=false;b.textContent="➡️ បន្ត";err(t)};
-    try{const d=await retry(()=>getDoc(doc(db,"tq",id+"_"+pc)),"កំពុងពិនិត្យលេខកូដ",4);if(!d.exists())return back("⛔ លេខកូដមិនត្រឹមត្រូវ");T.names=d.data().names||[];CODE=pc}
+    try{const d=await retry(()=>getDoc(doc(db,"tq",id+"_"+pc)),"កំពុងពិនិត្យលេខកូដ",4);if(!d.exists())return back("⛔ លេខកូដមិនត្រឹមត្រូវ");const x=d.data();T.names=x.names||[];if(x.items)T.items=x.items;CODE=pc}
     catch(e){return back(e&&e.code==="permission-denied"?"⛔ លេខកូដមិនត្រឹមត្រូវ ឬតេស្តបានបិទ":"📶 អ៊ីនធឺណិតខ្សោយ · សូមព្យាយាមម្ដងទៀត")}
     const g=T.guest?gOf("g_"+devId().slice(0,12)):null;form(null,!!g,g,false);
   };
