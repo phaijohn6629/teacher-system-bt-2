@@ -41,7 +41,7 @@ function plane(vs,o){o=o||{};var M=1;vs.forEach(function(v){M=Math.max(M,Math.ab
 var AB=[["a","a (ផ្នែកពិត)",-6,6,3,1],["b","b (ផ្នែកនិមិត្ត)",-6,6,2,1]];
 var LAB={
  ipow:function(){return[[["n","n",0,40,5,1]],function(v){var p=[[1,0],[0,1],[-1,0],[0,-1]][v.n%4];
-   return{svg:plane([[p[0],p[1],"iⁿ",RD]],{circle:1}),out:["i^"+v.n+" = "+cx(p[0],p[1]),v.n+" = 4·"+Math.floor(v.n/4)+" + "+(v.n%4),"ស្វ័យគុណកើន ១ ⇒ វិល 90°"]}}]},
+   return{svg:plane([[p[0],p[1],"iⁿ",RD]],{circle:1}),out:["i"+String(v.n).replace(/\d/g,function(d){return"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]})+" = "+cx(p[0],p[1]),v.n+" = 4·"+Math.floor(v.n/4)+" + "+(v.n%4),"ស្វ័យគុណកើន ១ ⇒ វិល 90°"]}}]},
  plane:function(){return[AB,function(v){var a=v.a,b=v.b,r=Math.hypot(a,b);
    return{svg:plane([[a,b,"z",BL],[a,-b,"z̄",RD],[-a,-b,"−z",OR]]),out:["z = "+cx(a,b),"z̄ = "+cx(a,-b)+" · −z = "+cx(-a,-b),"|z| = √("+(a*a+b*b)+") ≈ "+f(r),r?"arg z ≈ "+f(deg(a,b))+"°":"z = 0 គ្មានអាគុយម៉ង់"]}}]},
  calc:function(ops){return[[["a","a",-5,5,2,1],["b","b",-5,5,3,1],["c","c",-5,5,4,1],["d","d",-5,5,-1,1]],function(v,op){var a=v.a,b=v.b,c=v.c,d=v.d,x,y,m=c*c+d*d;
@@ -64,7 +64,7 @@ var LAB={
 };
 function css(){if(document.getElementById("lsiaCss"))return;var s=document.createElement("style");s.id="lsiaCss";
   s.textContent=".ls-grid2>.ls-ia{grid-column:1/-1;background:#fff;color:#1c2b27;border-color:#cfdcd6;padding:12px}.ia-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}"+
-  ".ia-wrap>svg{width:min(100%,56vh,460px);height:auto;touch-action:manipulation}.ia-side{flex:1 1 260px;max-width:460px;display:grid;gap:8px}.ia-side label{display:grid;grid-template-columns:8.5em 1fr 3.2em;gap:8px;align-items:center}"+
+  ".ia-wrap svg{width:min(100%,56vh,460px);height:auto;touch-action:manipulation}.ia-side{flex:1 1 260px;max-width:460px;display:grid;gap:8px}.ia-side label{display:grid;grid-template-columns:8.5em 1fr 3.2em;gap:8px;align-items:center}"+
   ".ia-side input{width:100%;accent-color:#0f6b55}.ia-ops{display:flex;gap:8px}.ls-ia button{font:inherit;border:2px solid #cfdcd6;background:#f5f7f6;color:#1c2b27;border-radius:10px;padding:8px 14px;cursor:pointer}"+
   ".ia-ops button[aria-pressed=true]{background:#0f6b55;color:#fff;border-color:#0f6b55}.ia-out{background:#eef3fb;border-radius:10px;padding:10px 14px;line-height:1.9;font-variant-numeric:tabular-nums}"+
   ".ia-q{margin-bottom:16px}.ia-q p{margin:0 0 8px;font-weight:700}.ia-ch{display:flex;flex-wrap:wrap;gap:8px}.ls-ia .ia-ch button.ok{background:#dff3e8;border-color:#0f6b55}.ls-ia .ia-ch button.no{background:#fbe9e7;border-color:#b83a2e}.ia-why{margin-top:8px;min-height:1.6em}";
