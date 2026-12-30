@@ -872,6 +872,8 @@ function certPrint(sid){
 /* សិស្សផ្ញើច្រើននាក់ក្នុងពេលតែមួយ → គូរតារាង + KaTeX ឡើងវិញតែម្ដង (រង់ចាំ ០.៨ វិនាទី) មិនមែនម្ដងក្នុងមួយសិស្ស */
 var resT=0;
 function resSoon(t,now){clearTimeout(resT);var go=function(){if(QV==="res"&&curTest===t){var y=window.scrollY;renderRes();window.scrollTo(0,y)}};if(now)go();else resT=setTimeout(go,800)}
+/* ម៉ោងរក្សាទុកជា UTC → បង្ហាញតាមម៉ោងឧបករណ៍ «YYYY-MM-DD HH:MM» */
+function locT(v){if(!v)return"";var d=new Date(v);if(isNaN(d))return String(v);var p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
 function noText(t){return(t.items||[]).some(function(q){return q.q==null})}
 function watchSubs(t){
   if(subUn){subUn();subUn=null}if(stUn){stUn();stUn=null}clearTimeout(resT);subs=[];stl=[];if(!t)return;
@@ -909,7 +911,7 @@ function renderRes(){
   if(!curTest){
     h="<div class=bar><b>តេស្តទាំងអស់ ("+kn(TL.length)+(tMore?"+":"")+")</b><button type=button data-qa=treload title='ទាញបញ្ជីតេស្តថ្មីពី Server'>🔄 ផ្ទុកឡើងវិញ</button>"+(tMore?"<button type=button data-qa=tmore>⬇️ ផ្ទុកបន្ថែម</button>":"")+"</div>"+
       (tErr?"<p class=cxwarn>⚠️ "+esc(tErr)+"</p>":"")+
-      (TL.length?"<div class=qr-list>"+TL.map(function(t){return"<div class=qr-card><div><b>"+esc(t.title)+"</b><small>"+kindBadge(t)+" "+esc(t.cls)+" · "+kn(t.items.length)+" លំហាត់ · "+esc((t.cr||"").slice(0,10))+(isAdm()?" · "+esc(tn(t.o)):"")+"</small></div>"+
+      (TL.length?"<div class=qr-list>"+TL.map(function(t){return"<div class=qr-card><div><b>"+esc(t.title)+"</b><small>"+kindBadge(t)+" "+esc(t.cls)+" · "+kn(t.items.length)+" លំហាត់ · "+esc(locT(t.cr).slice(0,10))+(isAdm()?" · "+esc(tn(t.o)):"")+"</small></div>"+
       "<span class='qr-st "+(t.open?"on":"")+"'>"+(t.open?"🟢 កំពុងបើក":"⚪ បានបិទ")+"</span><button type=button class=primary data-qo="+t.id+">មើលលទ្ធផល</button></div>"}).join("")+"</div>"
       :"<p class=note>មិនទាន់មានតេស្តទេ។ ចូល «🧪 បង្កើតតេស្ត» ដើម្បីបង្កើត។</p>");
     setBody(h);return;
@@ -929,7 +931,7 @@ function renderRes(){
     (v2?"<div class=qr-sec>🔒 <b>តេស្តមានការការពារ</b> · មួយឈ្មោះ មួយឧបករណ៍ · ផ្ញើបានក្នុងរយៈពេលកំណត់"+(t.dur?" (+១០ នាទី)":"")+(t.pc?" · 🔑 លេខកូដចូល <b class=qz-pcb>"+esc(pcOf[t.id]||"…")+"</b>":"")+"</div>":"<div class=qr-sec off>ℹ️ តេស្តនេះបង្កើតមុនការការពារថ្មី (គ្មានលេខកូដ · គ្មានការកំណត់ឧបករណ៍)</div>")+
     "<div class=qr-kpi><div><b>"+kn(R.length)+"/"+kn((t.names||[]).length)+"</b>បានធ្វើ</div>"+(v2?"<div><b style='color:#d97706'>"+kn(progLive.length)+"</b>⏳ កំពុងធ្វើ</div>"+(progStale.length?"<div><b style='color:#b91c1c'>"+kn(progStale.length)+"</b>⚠️ មិនបានផ្ញើ</div>":""):"")+"<div><b>"+(n?kn((avg).toFixed(1)):"—")+"/"+kn(n)+"</b>មធ្យម</div><div><b>"+kn(R.filter(function(r){return r.p>=50}).length)+"</b>ជាប់ (≥៥០%)</div><div><b style='color:#b91c1c'>"+kn(R.filter(function(r){return r.s.lv||r.s.cp}).length)+"</b>🚩 សង្ស័យ</div><div id=qrDrv><b>"+(driveTok()?"✅":"—")+"</b>Drive ស្វ័យប្រវត្តិ</div></div>"+
     "<div class=wrap><table><thead><tr><th>ចំណាត់ថ្នាក់</th><th>ឈ្មោះសិស្ស</th><th>ពិន្ទុ</th><th>ភាគរយ</th><th>ពេលផ្ញើ</th><th>រយៈពេល</th><th title='ចាកចេញពីផ្ទាំងតេស្ត (ប្ដូរ Tab/កម្មវិធី) · ចម្លង/បិទភ្ជាប់'>🚩 សង្ស័យ</th><th></th></tr></thead><tbody>"+
-    (R.length||progLive.length?R.map(function(r,i){return"<tr><td>"+kn(i+1)+"</td><td class=nm><button type=button class=qr-stb data-qst='"+esc(r.s.sid)+"' title='មើលក្រដាសកិច្ចការលម្អិតរបស់សិស្សនេះ'>"+esc(r.s.sn)+" <small>📄</small></button></td><td><b>"+kn(r.sc)+"/"+kn(r.n)+"</b></td><td><span class=pb><i style='width:"+r.p+"%'></i></span> "+r.p.toFixed(0)+"%</td><td>"+esc((r.s.at||"").replace("T"," ").slice(5,16))+"</td><td>"+(r.s.dur?kn(Math.round(r.s.dur/60))+" នាទី":"")+"</td><td>"+acCell(r.s)+"</td><td><button type=button class=qr-rs data-qrs='"+esc(r.s.sid)+"' title='លុបចម្លើយរបស់សិស្សនេះ ហើយអនុញ្ញាតឱ្យធ្វើម្ដងទៀត' style='white-space:nowrap'>🔄 ឱ្យប្រឡងម្តងទៀត</button>"+(CK[r.s.sid]?" <button type=button class=qr-rs data-qcert='"+esc(r.s.sid)+"' title='បោះពុម្ព Certificate'>🎓</button>":"")+"</td></tr>"}).join("")+
+    (R.length||progLive.length?R.map(function(r,i){return"<tr><td>"+kn(i+1)+"</td><td class=nm><button type=button class=qr-stb data-qst='"+esc(r.s.sid)+"' title='មើលក្រដាសកិច្ចការលម្អិតរបស់សិស្សនេះ'>"+esc(r.s.sn)+" <small>📄</small></button></td><td><b>"+kn(r.sc)+"/"+kn(r.n)+"</b></td><td><span class=pb><i style='width:"+r.p+"%'></i></span> "+r.p.toFixed(0)+"%</td><td>"+esc(locT(r.s.at).slice(5))+"</td><td>"+(r.s.dur?kn(Math.round(r.s.dur/60))+" នាទី":"")+"</td><td>"+acCell(r.s)+"</td><td><button type=button class=qr-rs data-qrs='"+esc(r.s.sid)+"' title='លុបចម្លើយរបស់សិស្សនេះ ហើយអនុញ្ញាតឱ្យធ្វើម្ដងទៀត' style='white-space:nowrap'>🔄 ឱ្យប្រឡងម្តងទៀត</button>"+(CK[r.s.sid]?" <button type=button class=qr-rs data-qcert='"+esc(r.s.sid)+"' title='បោះពុម្ព Certificate'>🎓</button>":"")+"</td></tr>"}).join("")+
       progLive.map(function(x){return"<tr class=qr-ip><td>⏳</td><td class=nm>"+esc(x.sn||x.sid)+"</td><td colspan=5>កំពុងធ្វើ · ចាប់ផ្ដើម "+esc(stTime(x.at))+(t.dur?" · ផុតម៉ោង "+esc(stTime(x.at,t.dur)):"")+"</td><td><button type=button class=qr-rs data-qrs='"+esc(x.sid)+"' title='អនុញ្ញាតឱ្យចាប់ផ្ដើមម្ដងទៀត (ឧ. ប្ដូរឧបករណ៍ ឬមានអ្នកផ្សេងប្រើឈ្មោះនេះ)'>🔄</button></td></tr>"}).join(""):"<tr><td colspan=8 class=empty>មិនទាន់មានសិស្សផ្ញើចម្លើយទេ។</td></tr>")+"</tbody></table></div>"+
     staleBlock(t,progStale)+(miss.length?"<p class=note>មិនទាន់ធ្វើ ("+kn(miss.length)+")៖ "+miss.map(function(x){return esc(x.n)}).join(" · ")+"</p>":"")+
     "<h3 style='margin:16px 0 8px'>📊 វិភាគតាមលំហាត់</h3><div class=qz-list>"+(noText(t)?"<p class=note>⏳ កំពុងផ្ទុកសំណួរ…</p>":t.items.map(function(q,i){return qBreak(t,q,i,K[q.id],R)}).join(""))+"</div>";
@@ -988,7 +990,7 @@ function acCell(s){   /* lv = ចាកចេញ (ដង) · lt = វិនា�
   if(!s.lv&&!s.cp)return"<span style='color:#16a34a'>✓ ល្អ</span>";
   return"<b style='color:#b91c1c'>"+(s.lv?"🚩 ចាកចេញ "+kn(s.lv)+" ដង"+(s.lt?" ("+(s.lt>=60?kn(Math.round(s.lt/60))+" នាទី":kn(s.lt)+" វិ")+")":""):"")+(s.cp?(s.lv?" · ":"")+"📋 ចម្លង "+kn(s.cp):"")+"</b>"+(s.ax?"<br><small>⚠️ ផ្ញើស្វ័យប្រវត្តិ</small>":"");
 }
-function resRows(t){var R=grade(t);return[["ល.រ","ឈ្មោះសិស្ស","លេខសម្គាល់","ពិន្ទុ","សរុប","ភាគរយ","ពេលផ្ញើ","ចាកចេញ (ដង)","ចាកចេញ (វិនាទី)","ចម្លង/បិទភ្ជាប់","ផ្ញើស្វ័យប្រវត្តិ"]].concat(R.map(function(r,i){return[i+1,r.s.sn,r.s.sid,r.sc,r.n,r.p.toFixed(1)+"%",r.s.at||"",r.s.lv||0,r.s.lt||0,r.s.cp||0,r.s.ax?"បាទ/ចាស":""]}))}
+function resRows(t){var R=grade(t);return[["ល.រ","ឈ្មោះសិស្ស","លេខសម្គាល់","ពិន្ទុ","សរុប","ភាគរយ","ពេលផ្ញើ","ចាកចេញ (ដង)","ចាកចេញ (វិនាទី)","ចម្លង/បិទភ្ជាប់","ផ្ញើស្វ័យប្រវត្តិ"]].concat(R.map(function(r,i){return[i+1,r.s.sn,r.s.sid,r.sc,r.n,r.p.toFixed(1)+"%",locT(r.s.at),r.s.lv||0,r.s.lt||0,r.s.cp||0,r.s.ax?"បាទ/ចាស":""]}))}
 
 /* ===================== Google Drive ===================== */
 var drv={tok:null,exp:0,cid:"",client:null};
@@ -1022,7 +1024,7 @@ function driveSave(t,quiet){
   if(!driveTok())return Promise.reject("notok");
   var csv=resRows(t).map(function(r){return r.map(function(v){return'"'+String(v).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
   var fk="drv_"+t.id,fid=null;try{fid=localStorage.getItem(fk)}catch(x){}
-  var name=t.title+" · "+t.cls+" ("+(t.cr||"").slice(0,10)+")";
+  var name=t.title+" · "+t.cls+" ("+locT(t.cr).slice(0,10)+")";
   function upload(folder){
     var meta=fid?{name:name}:{name:name,mimeType:"application/vnd.google-apps.spreadsheet",parents:[folder]},b="qz"+uid();
     var body="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+"\r\n--"+b+"\r\nContent-Type: text/csv; charset=UTF-8\r\n\r\n﻿"+csv+"\r\n--"+b+"--";
@@ -1435,7 +1437,7 @@ $("qzBody").addEventListener("click",function(e){
   else if(a==="link")showLink(t.id);
   else if(a==="toggle")setOpen(t,!t.open);
   else if(a==="cert")certPrint();
-  else if(a==="csv")dlCSV(resRows(t),"តេស្ត-"+t.cls+"-"+(t.cr||"").slice(0,10)+".csv");
+  else if(a==="csv")dlCSV(resRows(t),"តេស្ត-"+t.cls+"-"+locT(t.cr).slice(0,10)+".csv");
   else if(a==="drive"){(driveTok()?Promise.resolve():driveConnect(false)).then(function(){return driveSave(t,false)}).catch(function(e){if(e==="nocid")driveClick()})}
   else if(a==="del"){if(!confirm("លុបតេស្ត «"+t.title+"» និងលទ្ធផលទាំងអស់?"))return;
     var FB=window.FB,ks={};subs.forEach(function(s){ks[s.sid]=1});stl.forEach(function(s){ks[s.sid]=1});
