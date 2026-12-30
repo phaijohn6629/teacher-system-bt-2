@@ -1073,7 +1073,7 @@ function pcDup(c){if(!c||!STID.dups(c).length)return false;alert("មាន ID �
 function pcNames(c){var SK=STID.sids(c);return c.st.map(function(s,i){return{k:SK[i],n:s.n||("សិស្ស "+(i+1))}})}
 function pcUrl(code){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"practice.html#c="+code}
 function pcMsg(e,what){return e&&e.code==="permission-denied"?"គ្មានសិទ្ធិអាន"+what+" (សូម Admin Publish firestore.rules កំណែថ្មី · មាន pcls/prt)":e&&e.code==="deadline-exceeded"?"ការតភ្ជាប់យឺតពេក":"មិនអាចផ្ទុក"+what+"បានទេ · សូមពិនិត្យអ៊ីនធឺណិត"}
-function pcLoad(){return qGet("pcls",["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.list=a;PC.err="";PC.at=Date.now()},function(e){console.error("pcls:",e);PC.list=[];PC.err=pcMsg(e,"តំណហ្វឹកហាត់")})}
+function pcLoad(){return qGet("pcls",["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.list=a;PC.err="";PC.at=Date.now();a.forEach(function(p){var e=pcExOf(p);if(e.on===true||e.oid)pexSync(p)})},function(e){console.error("pcls:",e);PC.list=[];PC.err=pcMsg(e,"តំណហ្វឹកហាត់")})}
 function pcRows(code){return qGet("prt",["c","==",code]).then(function(sn){var o={};sn.forEach(function(d){var v=d.data();o[v.k]=v});PC.rows[code]=o;delete PC.rerr[code]},function(e){console.error("prt:",e);PC.rows[code]={};PC.rerr[code]=pcMsg(e,"កំណត់ត្រាពានរង្វាន់")})}
 /* តំណទាំងអស់របស់ថ្នាក់ (បើកមុន · ថ្មីមុន) · [0] = តំណចម្បងសម្រាប់ប៊ូតុងគ្រប់គ្រង · កំណត់ត្រាបូករួមពីគ្រប់តំណ */
 function pcLinks(c){return(PC.list||[]).filter(function(x){return c&&x.cls===c.n}).sort(function(a,b){return(b.open?1:0)-(a.open?1:0)||String(b.cr||"").localeCompare(String(a.cr||""))})}
@@ -1161,6 +1161,7 @@ function pcExHtml(p,g){
     "<div class=bar style='margin:6px 0'><label>ម៉ោងបិទ៖ <input type=datetime-local id=pxT value='"+esc(pcLocalDt(e.t))+"'></label>"+
     "<label>ពិន្ទុជាប់ ≥ <input type=number id=pxP min=50 max=100 step=1 value="+(+e.p>=50&&+e.p<=100?+e.p:80)+" style='width:5em'> %</label></div>"+
     "<div class=bar style='margin:6px 0'><button type=button data-qa=pcxtg>"+(on?"⏸️ បិទប្រឡង":"▶️ បើកប្រឡង")+"</button><button type=button data-qa=pcxsv>💾 រក្សាទុកការកំណត់</button></div>"+
+    (on&&!exp&&e.pin?"<p style='margin:8px 0;font-size:18px'>🔑 លេខកូដប្រឡង៖ <b style='font-size:26px;letter-spacing:3px'>"+esc(e.pin)+"</b><br><small>ប្រាប់សិស្សក្នុងថ្នាក់ · សិស្សចូលតាមទំព័រសិស្សត្រូវវាយលេខនេះ</small></p>":"")+
     "<p class=note style='margin:4px 0'>សិស្សក្នុងបញ្ជីថ្នាក់ចូលតាមឈ្មោះ · សិស្សក្រៅបញ្ជីប្រើលេខសម្គាល់ + លេខសម្ងាត់ (បង្ហាញម្តងគត់ពេលបង្កើត)។ ពេលសិស្សជាប់ កំណត់ត្រាវិញ្ញាបនបត្រត្រូវផ្ញើមកបញ្ជីខាងក្រោម (ខណៈតំណ និងប្រឡងកំពុងបើក)។</p>"+
     "<div class=bar style='margin:6px 0'><input id=pxN placeholder='ឈ្មោះសិស្សក្រៅបញ្ជី' maxlength=60 autocomplete=off><button type=button data-qa=pcxadd>＋ បន្ថែម + បង្កើតលេខសម្ងាត់</button></div>"+
     (ext.length?"<table class=pc-tb><thead><tr><th>លេខសម្គាល់</th><th>ឈ្មោះ</th><th></th></tr></thead><tbody>"+ext.map(function(x,i){return"<tr><td>"+esc(x.k)+"</td><td class=nm>"+esc(x.n)+"</td><td><button type=button data-qa=pcxdel data-pxd="+i+" title='លុប'>🗑️</button></td></tr>"}).join("")+"</tbody></table>":"")+pcCertHtml(p,g)+"</div>";
@@ -1209,9 +1210,23 @@ function pcSha(code,k,pw){
   return sub.digest("SHA-256",new TextEncoder().encode(code+"|"+k+"|"+pw)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")});
 }
 function pcPw(){var A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",a=new Uint8Array(8),o="";crypto.getRandomValues(a);for(var i=0;i<8;i++)o+=A[a[i]%A.length];return o}
+/* 🔑 ប្រឡង ៦ កម្រិតដែលកំពុងបើក៖ pexopen/{oid} (ទំព័រសិស្ស · គ្មានឈ្មោះ គ្មានកូដថ្នាក់) + pxk/{oid}_{លេខកូដ} → កូដថ្នាក់ (get ប៉ុណ្ណោះ) */
+function pexPin(){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)}
+function pexSync(p){
+  var e=pcExOf(p),live=p.open!==false&&e.on===true&&!(typeof e.t==="number"&&Date.now()>=e.t),oid=e.oid,pin=e.pin;
+  var keep=function(o,n){p.ex=Object.assign({},pcExOf(p),{oid:o,pin:n});return FB.updateDoc(FB.doc(db,"pcls",p.id),{"ex.oid":o,"ex.pin":n})};
+  var fail=function(x){console.error("pexopen:",x);alert("មិនអាចបង្ហាញប្រឡងលើទំព័រសិស្សបានទេ · សូម Publish firestore.rules កំណែថ្មី (pexopen/pxk)")};
+  if(!live){if(!oid)return Promise.resolve();
+    var no=function(){};
+    return Promise.all([FB.deleteDoc(FB.doc(db,"pexopen",oid)).catch(no),FB.deleteDoc(FB.doc(db,"pxk",oid+"_"+pin)).catch(no)]).then(function(){return keep(null,null)}).then(renderPrac,no)}
+  var fresh=!oid||!pin;if(fresh){oid=uid().slice(-12);pin=pexPin()}
+  var x={on:true,t:typeof e.t==="number"?e.t:null,l:+e.l||0,ls:Array.isArray(e.ls)?e.ls:[],p:+e.p||80};
+  return Promise.all([FB.setDoc(FB.doc(db,"pxk",oid+"_"+pin),{o:p.o,c:p.id}),FB.setDoc(FB.doc(db,"pexopen",oid),{o:p.o,cls:p.cls||"",g:+p.g||0,guest:p.guest===true,open:true,ex:x})])
+    .then(function(){if(fresh)return keep(oid,pin).then(renderPrac)}).catch(fail);
+}
 function pcExSave(p,patch,msg){
   var u={};Object.keys(patch).forEach(function(k){u["ex."+k]=patch[k]});
-  return FB.updateDoc(FB.doc(db,"pcls",p.id),u).then(function(){p.ex=Object.assign({},pcExOf(p),patch);renderPrac();if(msg)notify(msg)},function(e){alert(e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ":"មិនអាចរក្សាទុកបានទេ")});
+  return FB.updateDoc(FB.doc(db,"pcls",p.id),u).then(function(){p.ex=Object.assign({},pcExOf(p),patch);renderPrac();if(msg)notify(msg);pexSync(p)},function(e){alert(e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ":"មិនអាចរក្សាទុកបានទេ")});
 }
 function pcExDel(i){
   var cl=myClasses(who.id),c=cl[PC.ci],p=c&&pcMain(c);if(!p)return;
@@ -1262,10 +1277,10 @@ function pcAct(a){
   if(a==="pccp"){var u=pcUrl(p.id);try{navigator.clipboard.writeText(u)}catch(x){}notify("បានចម្លងតំណ");return}
   if(a==="pcqr"){showLinkUrl(pcUrl(p.id),"🧮 តំណហ្វឹកហាត់ថ្នាក់ "+c.n);return}
   if(a==="pcrf"){pcLinks(c).forEach(function(l){delete PC.rows[l.id];delete PC.rerr[l.id]});renderPrac();return}
-  if(a==="pcgu"){var gv=!p.guest;FB.updateDoc(FB.doc(db,"pcls",p.id),{guest:gv}).then(function(){p.guest=gv;renderPrac();notify(gv?"បានបើក Guest Mode · សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងបាន":"បានបិទ Guest Mode")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
+  if(a==="pcgu"){var gv=!p.guest;FB.updateDoc(FB.doc(db,"pcls",p.id),{guest:gv}).then(function(){p.guest=gv;renderPrac();pexSync(p);notify(gv?"បានបើក Guest Mode · សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងបាន":"បានបិទ Guest Mode")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
   if(a==="pccl"){var cv=p.calc===false;FB.updateDoc(FB.doc(db,"pcls",p.id),{calc:cv}).then(function(){p.calc=cv;renderPrac();notify(cv?"បានអនុញ្ញាតម៉ាស៊ីនគិតលេខ":"បានបិទម៉ាស៊ីនគិតលេខ · សិស្សមិនឃើញប៊ូតុង 🧮 ទេ")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
   if(a==="pcnm"){if(pcDup(c))return;var nm=pcNames(c);FB.updateDoc(FB.doc(db,"pcls",p.id),{names:nm}).then(function(){p.names=nm;renderPrac();notify("បានធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+nm.length+" នាក់)")},function(){alert("មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ")});return}
-  if(a==="pctg"){var o=!p.open;FB.updateDoc(FB.doc(db,"pcls",p.id),{open:o}).then(function(){p.open=o;renderPrac();notify(o?"បានបើកតំណ":"បានបិទតំណ · សិស្សមិនអាចផ្ញើពានរង្វាន់បានទេ")},function(){alert("មិនអាចប្ដូរបានទេ")})}
+  if(a==="pctg"){var o=!p.open;FB.updateDoc(FB.doc(db,"pcls",p.id),{open:o}).then(function(){p.open=o;renderPrac();pexSync(p);notify(o?"បានបើកតំណ":"បានបិទតំណ · សិស្សមិនអាចផ្ញើពានរង្វាន់បានទេ")},function(){alert("មិនអាចប្ដូរបានទេ")})}
 }
 /* សម្រាប់ «ពិន្ទុប្រចាំខែ» (monthly.js)៖ បញ្ជីតេស្តរបស់គ្រូ និងពិន្ទុតាមសិស្ស */
 /* ឱ្យផ្នែកផ្សេង (Backup ទៅ Drive) ប្រើការភ្ជាប់ Google Drive តែមួយ */

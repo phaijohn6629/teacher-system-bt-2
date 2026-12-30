@@ -463,9 +463,23 @@ service cloud.firestore {
     }
     match /pcls/{code} {
       allow get: if resource.data.open == true || active();
-      allow list: if active() || resource.data.ex.on == true;   // 📲 student.html៖ query where(ex.on==true) ដោយមិនបាច់ Login
+      allow list: if active();
       allow create: if isAdmin() || isOwner(request.resource.data.o);
       allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);   // 🛡️ ម្ចាស់មិនអាចផ្ទេរ o
+      allow delete: if isAdmin() || isOwner(resource.data.o);
+    }
+    // 🔑 ប្រឡង ៦ កម្រិតកំពុងបើក៖ pexopen = បញ្ជីសាធារណៈ (គ្មានឈ្មោះសិស្ស គ្មានកូដថ្នាក់) · pxk/{id}_{លេខកូដ} = ទទួលបានតែអ្នកដឹងលេខកូដ
+    match /pexopen/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || isOwner(request.resource.data.o);
+      allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);
+      allow delete: if isAdmin() || isOwner(resource.data.o);
+    }
+    match /pxk/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() || isOwner(request.resource.data.o);
+      allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);
       allow delete: if isAdmin() || isOwner(resource.data.o);
     }
     // ពានរង្វាន់សិស្ស៖ doc ID = "<កូដ>_<k>" · សរសេរបាន (គ្មាន Login) តែពេលតំណបើក · វាលកំណត់ · អានបានតែគ្រូ

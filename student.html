@@ -111,7 +111,7 @@ if("serviceWorker"in navigator)window.addEventListener("load",function(){navigat
    ចូលប្រឡង → exam.html?e={id} (scope ./ ដូចគ្នា → នៅក្នុង App តែមួយ)
    ======================================================================== */
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import{getFirestore,collection,query,where,getDocs}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-lite.js";
+import{getFirestore,collection,query,where,getDocs,doc,getDoc}from"https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-lite.js";
 /* 🛡️ App Check (reCAPTCHA Enterprise)៖ បរាជ័យ/Offline/យឺត >4វិ → រំលង (ទំព័រដំណើរការធម្មតា) */
 const APC=await Promise.race([import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js"),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);
 const fbApp=initializeApp({apiKey:"AIzaSyAtfudfLGNHCFYUwGxLM8_lfSZ-jYWQ6J8",authDomain:"math-teacher-system-bt.firebaseapp.com",projectId:"math-teacher-system-bt",
@@ -133,7 +133,7 @@ function syncClock(){const t0=Date.now();return fetch("./?t="+t0,{method:"HEAD",
 const clockP=syncClock(),clockReady=()=>Promise.race([clockP,new Promise(r=>setTimeout(r,3000))]);
 
 const KIND_ORD={exm:0,test:1,pexam:2};
-const itemHref=x=>x.kind==="test"?"test.html?t="+encodeURIComponent(x.id):x.kind==="pexam"?"practice.html#c="+encodeURIComponent(x.id):"exam.html?e="+encodeURIComponent(x.id);
+const itemHref=x=>x.kind==="test"?"test.html?t="+encodeURIComponent(x.id):x.kind==="pexam"?"#pex="+encodeURIComponent(x.id):"exam.html?e="+encodeURIComponent(x.id);
 const itemTitle=x=>x.kind==="test"?(x.m.title||"តេស្ត"):x.kind==="pexam"?"ប្រឡង ៦ កម្រិត (កម្រិត ១–៥ + PISA)":(x.m.t||"ប្រឡង");
 const itemSort=(a,b)=>{
   if(a.kind!==b.kind)return(KIND_ORD[a.kind]??9)-(KIND_ORD[b.kind]??9);
@@ -158,7 +158,7 @@ function warnHtml(){
   return`<div class="card" style="border:2px solid #fbbf24;background:#fffbeb"><p style="margin:0;color:#92400e;font-size:.9rem"><b>⚠️ ការព្រមាន៖</b> ${esc(errMsg(loadErr))}</p><button class="btn alt" id="rtw" style="margin-top:8px;padding:8px 12px;font-size:.9rem">🔄 ពិនិត្យម្ដងទៀត</button></div>`;
 }
 
-const CACHE_KEY="rmp_stu_open_v1", CACHE_TTL=600000;   /* ⚡ Quota៖ ១០ នាទី · ចង់ឃើញភ្លាម → ប៊ូតុង «🔄 ពិនិត្យវិញ្ញាសាថ្មី» */
+const CACHE_KEY="rmp_stu_open_v2", CACHE_TTL=600000;   /* ⚡ Quota៖ ១០ នាទី · ចង់ឃើញភ្លាម → ប៊ូតុង «🔄 ពិនិត្យវិញ្ញាសាថ្មី» */
 let lastFetch=0;
 function keepActive(items,now){
   return (items||[]).filter(x=>{
@@ -201,7 +201,7 @@ async function load(force){
   /* query មួយ field (==) → មិនត្រូវការ Composite Index · rules តម្រូវ open==true / ex.on==true */
   const qExm=query(collection(db,"exm"),where("open","==",true));
   const qTst=query(collection(db,"tests"),where("open","==",true));
-  const qPex=query(collection(db,"pcls"),where("ex.on","==",true));
+  const qPex=query(collection(db,"pexopen"),where("open","==",true));
   const [rExm,rTst,rPex]=await Promise.allSettled([to(getDocs(qExm),12000),to(getDocs(qTst),12000),to(getDocs(qPex),12000)]);
   if(rExm.status==="rejected"&&rTst.status==="rejected"&&rPex.status==="rejected"){
     console.error("exm:",rExm.reason,"tests:",rTst.reason,"pcls:",rPex.reason);
@@ -305,6 +305,26 @@ async function home(force){
   if(f||!cacheRead())app.innerHTML=`<div class="card msg"><div class="big">⏳</div>កំពុងពិនិត្យវិញ្ញាសា…</div>`;
   try{await clockReady();open=await load(f);busy=false;listView()}catch(e){console.error(e);busy=false;errView(e)}
 }
+/* 🔑 ប្រឡង ៦ កម្រិត៖ វាយលេខកូដពីគ្រូ → pxk/{id}_{លេខកូដ} → តំណថ្នាក់ (បញ្ជីឈ្មោះមិនបង្ហាញបើគ្មានលេខកូដ) */
+app.addEventListener("click",ev=>{
+  const a=ev.target.closest&&ev.target.closest('a[href^="#pex="]');if(!a)return;
+  ev.preventDefault();
+  const id=decodeURIComponent(a.getAttribute("href").slice(5)),box=document.createElement("div");
+  box.innerHTML=`<p class="note" style="margin:8px 0 4px">🔑 វាយលេខកូដប្រឡង (៦ ខ្ទង់) ដែលគ្រូប្រាប់</p><input type="text" inputmode="numeric" maxlength="6" autocomplete="off"><button class="btn" style="margin-top:8px">▶ ចូល</button><p class="note" style="color:#dc2626;margin:4px 0 0"></p>`;
+  const inp=box.querySelector("input"),btn=box.querySelector("button"),err=box.querySelector("p:last-child");
+  const go=async()=>{
+    const pin=inp.value.replace(/[០-៩]/g,d=>"០១២៣៤៥៦៧៨៩".indexOf(d)).replace(/\D/g,"");
+    if(pin.length!==6){err.textContent="សូមវាយលេខកូដ ៦ ខ្ទង់";return}
+    btn.disabled=true;err.textContent="";
+    try{const s=await to(getDoc(doc(db,"pxk",id+"_"+pin)),12000);
+      if(s.exists()){location.href="practice.html#c="+encodeURIComponent(s.data().c);return}
+      err.textContent="លេខកូដមិនត្រឹមត្រូវ";
+    }catch(e){console.error(e);err.textContent="មិនអាចពិនិត្យលេខកូដបានទេ · សូមពិនិត្យអ៊ីនធឺណិត"}
+    btn.disabled=false;
+  };
+  btn.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+  a.replaceWith(box);inp.focus();
+});
 $("chg").onclick=()=>{open=null;LS.del(KEY);cls="";home(false)};
 $("rfs").onclick=()=>home(true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;syncClock().then(()=>{if(cls&&!busy&&Date.now()-lastFetch>=CACHE_TTL)home(false)})});
