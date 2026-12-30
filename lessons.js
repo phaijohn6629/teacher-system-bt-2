@@ -328,6 +328,7 @@ function blk(b,i){
   var ki=KI[b.k]||KI.def,h=b.h!=null?b.h:ki[1];
   if(b.k==="img")return"<figure class='ls-blk ls-imgb' style='--d:"+i+"'>"+(/^data:image\//.test(b.b||"")?"<img src='"+safeSrc(b.b)+"' alt=''>":"<div class=ls-noimg>🖼️ គ្មានរូបភាព</div>")+(h?"<figcaption class=ls-cap>"+esc(ds(h))+"</figcaption>":"")+"</figure>";
   if(b.k==="fig")return typeof b.f==="function"?"<div class='ls-blk ls-plotb' style='--d:"+i+"'><div class=lg-fig>"+mathSvg(b.f())+"</div>"+(h?"<div class=ls-cap>"+esc(h)+"</div>":"")+"</div>":"";
+  if(b.k==="ia")return"<div class='ls-blk ls-ia' style='--d:"+i+"' data-ia='"+esc(String(b.b||""))+"'>🎮 អន្តរកម្ម</div>";
   if(b.k==="plot"&&(!b.b||typeof b.b!=="object"))return"<div class='ls-blk ls-warn' style='--d:"+i+"'><div class=ls-bb><p>⚠️ ទិន្នន័យក្រាហ្វមិនត្រឹមត្រូវ</p></div></div>";
   if(b.k==="plot")return"<div class='ls-blk ls-plotb' style='--d:"+i+"'>"+plot(b.b)+(h?"<div class=ls-cap>"+esc(ds(h))+"</div>":"")+"</div>";
   return"<div class='ls-blk ls-"+b.k+"' style='--d:"+i+"'><div class=ls-bh><span aria-hidden=true>"+ki[0]+"</span> "+esc(ds(h||ki[1]))+"</div><div class=ls-bb>"+body(b.b)+"</div></div>";
@@ -406,6 +407,7 @@ function show1(dir){
   var n=cur.list.length,st=$("lsStage");
   st.innerHTML=slideHtml(cur.ls,cur.ch,cur.list[idx],idx,n);
   var sl=st.firstChild;sl.classList.add(dir<0?"ls-inL":"ls-inR");
+  if(window.LSIA)LSIA.mount(st);
   var done=math(st);fit();if(done&&done.then)done.then(fit);
   $("lsCnt").textContent=kn(idx+1)+" / "+kn(n);
   $("lsTt").textContent=(cur.ch.sec?cur.ch.t:"ជំពូកទី"+kn(cur.ch.ch))+" · មេរៀនទី"+kn(cur.li+1)+" ៖ "+cur.ls.t.replace(/\$/g,"");
@@ -436,12 +438,13 @@ function bind(){
   $("lsStage").addEventListener("animationend",refit);$("lsStage").addEventListener("load",refit,true);
   document.addEventListener("keydown",function(e){
     if($("lsView").hidden)return;
+    if(e.target.closest&&e.target.closest(".ls-ia")&&e.key!=="Escape")return;
     if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(1)}
     else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(-1)}
     else if(e.key==="Escape"&&!document.fullscreenElement)close();
   });
   var x0=null;
-  $("lsStage").addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});
+  $("lsStage").addEventListener("touchstart",function(e){x0=e.target.closest(".ls-ia")?null:e.touches[0].clientX},{passive:true});
   $("lsStage").addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(dx<0?1:-1);x0=null},{passive:true});
 }
 if($("lsBody"))bind();

@@ -132,8 +132,8 @@
   "v": 8
  },
  "lessons.js": {
-  "hash": "8a1d3a7ed53472ec77db77dc3f13650495c56c14",
-  "v": 12
+  "hash": "0586ae2ece93bdea5635e2b11e48f93bbf37b504",
+  "v": 13
  },
  "lp10.js": {
   "hash": "4f36e372ee1074dd92525ca6f58d8e8f24486abf",
@@ -210,6 +210,10 @@
  "lsguard.js": {
   "hash": "f39ffd98b9a45a8f9128f7ecfc0fdb12d60e8cc0",
   "v": 3
+ },
+ "lsx12.js": {
+  "hash": "b7bfb396c96fe37c1d165458a1cdcba421783964",
+  "v": 2
  },
  "meetings.js": {
   "hash": "13a08b8752e685282386dd98509afafc763872d0",
@@ -324,8 +328,8 @@
   "v": 41
  },
  "script.js": {
-  "hash": "30112b75d2e58ae448a14717b6f2c969ef286b09",
-  "v": 456
+  "hash": "0d2abb5bb6a6ec1047572d535e02b70cffdce5ec",
+  "v": 457
  },
  "slide_presenter.css": {
   "hash": "d0465ba9612c92a6bf85988f1bac8094256d33c2",
