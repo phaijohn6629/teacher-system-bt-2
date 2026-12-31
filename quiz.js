@@ -728,17 +728,37 @@ function openTest(){
 /* ---------- 🔒 សុវត្ថិភាពតេស្ត (v2) ----------
    Rules ថ្មី (st/ · rcpt/) បាន Publish? → អាន st/_probe បាន (គ្រូ) → បង្កើតតេស្ត v2 · មិនទាន់ → v1 ដូចមុន (កុំឱ្យសិស្សជាប់)
    v2៖ សិស្សចាប់ផ្ដើម = st/{t}_{សិស្ស} (ឧបករណ៍មួយ · លេខកូដចូល · ម៉ោង Server) · ផ្ញើ = subs + rcpt */
-var v2P=null,pcOf={},namesOf={},itemsOf={},stl=[],stUn=null;
+var v2P=null,pcOf={},namesOf={},itemsOf={},stl=[],stUn=null,rcp={},rcpUn=null;
+/* ⏱ រយៈពេលពី Server (rcpt.at − st.at · ទាំងពីរ = request.time) ធៀបនឹង subs.dur ពីឧបករណ៍សិស្ស */
+var DUR_GAP=30,DUR_FAST=5;   /* ខុសគ្នា > ៣០ វិនាទី · លឿនជាង ៥ វិនាទី/លំហាត់ */
+function tsMs(v){return!v?NaN:v.toMillis?v.toMillis():v.toDate?v.toDate().getTime():v.seconds!=null?v.seconds*1000:NaN}
+function srvDur(stAt,rcAt){var d=(tsMs(rcAt)-tsMs(stAt))/1000;return d>=0?Math.round(d):null}
+function durCheck(srv,cli,n){
+  if(srv==null)return{gap:false,fast:false};
+  var c=typeof cli==="number"?cli:null;
+  return{gap:c!=null&&Math.abs(srv-c)>DUR_GAP,fast:n>0&&Math.max(srv,c||0)<n*DUR_FAST};
+}
+function mmss(s){return kn(Math.floor(s/60))+":"+kn(("0"+s%60).slice(-2))}
+function durCell(t,s,n){
+  var cli=s.dur?kn(Math.round(s.dur/60))+" នាទី":"";
+  if((t.v||1)<2)return cli;
+  var x=stl.filter(function(a){return a.sid===s.sid})[0],srv=x?srvDur(x.at,rcp[s.sid]):null;
+  if(srv==null)return cli;
+  var f=durCheck(srv,s.dur,n);
+  return cli+"<br><small title='Server = ពីពេលចាប់ផ្ដើម ដល់ពេលចម្លើយមកដល់ (ការរង់ចាំអ៊ីនធឺណិតក៏រាប់ដែរ)'>🖥 "+mmss(srv)+"</small>"+
+    (f.gap?"<br><small style='color:#b91c1c'>⚠️ ខុសពីឧបករណ៍</small>":"")+(f.fast?"<br><small style='color:#b91c1c'>⚠️ លឿនខុសធម្មតា</small>":"");
+}
 function rulesV2(){if(!v2P)v2P=dGet("st","_probe").then(function(){return true},function(){v2P=null;return false});return v2P}
 function genPc(){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return String(100000+a[0]%900000)}
 function openTest2(){
   var cl=myClasses(mk.tid),c=cl[mk.ci];if(!c||!mk.items)return Promise.resolve();
+  /* 🔒 ពិនិត្យការការពារ v2 មិនបាន → មិនបង្កើតតេស្តទេ (មុននេះធ្លាក់ទៅ v1 ដែលគ្មានលេខកូដ) · rulesV2() សាកម្ដងទៀតពេលចុចលើកក្រោយ */
+  if(!openTest2.v2){alert("មិនអាចបើកតេស្តបានទេ ព្រោះពិនិត្យការការពារតេស្តមិនបាន។\n\nសូមពិនិត្យអ៊ីនធឺណិត ហើយចុចម្ដងទៀត។ បើនៅតែមិនបាន សូម Admin Publish firestore.rules កំណែថ្មី។");return Promise.resolve()}
   var id=uid().slice(-8),items=mk.items.map(function(q){var o={id:q.id,t:q.t,q:q.q};if(q.t==="mc")o.ch=q.ch;if(q.fg)o.fg=q.fg;if(q.im)o.im=1;return o}),keys={};
   mk.items.forEach(function(q){keys[q.id]=q.t==="mc"?{t:"mc",a:+q.a}:{t:"num",a:String(q.a)};if(q.sl)keys[q.id].s=String(q.sl).slice(0,4000)});
   if(STID.dups(c).length){alert("មិនអាចបើកតេស្តបានទេ ព្រោះមាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID នៅផ្ទាំង «សិស្ស និងអវត្តមាន» ជាមុន។");return Promise.resolve()}
   var SK=STID.sids(c),names=c.st.map(function(s,i){return{k:SK[i],n:s.n}});
   var guest=!!($("qmGu")&&$("qmGu").checked)||!!mk.guest;
-  if(guest&&!openTest2.v2){alert("🌐 Guest Mode ត្រូវការ firestore.rules កំណែថ្មី (v2) · សូម Admin Publish ជាមុន");return Promise.resolve()}
   var kind=(c.isExternal||guest)?"g":(mk.kind||"g"),mo=kind==="g"?"":(($("qmM")||{}).value||curMo());
   var dup=kind==="g"?null:tests.filter(function(t){return t.o===mk.tid&&t.cls===c.n&&t.kind===kind&&t.mo===mo})[0];
   if(dup&&!confirm("ថ្នាក់ "+c.n+" មាន «"+KIND[kind]+"» "+moName(mo)+" រួចហើយ («"+dup.title+"»)។\n\nបើបង្កើតថ្មី ពិន្ទុប្រចាំខែនឹងប្រើតេស្តថ្មីនេះជំនួស ហើយតេស្តចាស់ក្លាយជា «តេស្តទូទៅ»។ បន្តទេ?"))return Promise.resolve();
@@ -746,7 +766,7 @@ function openTest2(){
   var T={o:mk.tid,title:$("qmTi").value.trim()||("តេស្ត "+c.n),cls:c.n,g:XC.gc(c),ext:!!c.isExternal,dur:dur,endMs:endMs,lx:+(($("qmX")||{}).value||0),open:true,names:names,items:items,cr:new Date().toISOString(),kind:kind,mo:mo};
   if(guest)T.guest=true;
   if(!isMath())T.sj=qsj();
-  var v2=openTest2.v2,pc=v2&&mk.pc?genPc():"";if(v2){T.v=2;T.pc=!!pc}else notify("⚠️ សូម Admin Publish firestore.rules កំណែថ្មី ដើម្បីបើកការការពារតេស្ត (លេខកូដ · មួយឈ្មោះមួយឧបករណ៍)");
+  var pc=mk.pc?genPc():"";T.v=2;T.pc=!!pc;
   if(dup)window.FB.updateDoc(window.FB.doc(window.db,"tests",dup.id),{kind:"g",mo:""}).catch(function(){});
   var FB=window.FB;
   /* 🔍 m = {លំហាត់:[មេរៀន,ចំណុច]} សម្រាប់វិភាគការសិក្សា (ក្នុង tkeys · តែគ្រូអានបាន) · នៅប្រើបាន ទោះលំហាត់ត្រូវលុបពីធនាគារ */
@@ -876,13 +896,15 @@ function resSoon(t,now){clearTimeout(resT);var go=function(){if(QV==="res"&&curT
 function locT(v){if(!v)return"";var d=new Date(v);if(isNaN(d))return String(v);var p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
 function noText(t){return(t.items||[]).some(function(q){return q.q==null})}
 function watchSubs(t){
-  if(subUn){subUn();subUn=null}if(stUn){stUn();stUn=null}clearTimeout(resT);subs=[];stl=[];if(!t)return;
+  if(subUn){subUn();subUn=null}if(stUn){stUn();stUn=null}if(rcpUn){rcpUn();rcpUn=null}clearTimeout(resT);subs=[];stl=[];rcp={};if(!t)return;
   var FB=window.FB,first=true;
   if(!t.names&&namesOf[t.id])t.names=namesOf[t.id];
   if(itemsOf[t.id])t.items=itemsOf[t.id];
   if(!keyOf[t.id]||!t.names||noText(t))dGet("tkeys",t.id).then(function(d){var v=d.data()||{};if(v.pc)pcOf[t.id]=v.pc;if(v.names&&!t.names)t.names=namesOf[t.id]=v.names;if(v.items)t.items=itemsOf[t.id]=v.items;try{keyOf[t.id]=JSON.parse(v.a)}catch(x){keyOf[t.id]={}}resSoon(t,true)}).catch(function(){});
   /* v2៖ សិស្សដែលកំពុងធ្វើ (st/) → «⏳ កំពុងធ្វើ» · គ្រូអនុញ្ញាតឱ្យធ្វើម្ដងទៀតបាន */
   if((t.v||1)>=2)stUn=FB.onSnapshot(FB.query(FB.collection(window.db,"st"),FB.where("t","==",t.id)),function(sn){var a=[];sn.forEach(function(d){a.push(d.data())});stl=a;resSoon(t,false)},function(e){console.warn("st:",e)});
+  /* បង្កាន់ដៃ (rcpt) → ម៉ោងចម្លើយមកដល់ Server · ឯកសារនីមួយៗអានតែម្ដង */
+  if((t.v||1)>=2)rcpUn=FB.onSnapshot(FB.query(FB.collection(window.db,"rcpt"),FB.where("t","==",t.id)),function(sn){var m={};sn.forEach(function(d){m[String(d.id).slice(t.id.length+1)]=d.data().at});rcp=m;resSoon(t,false)},function(e){console.warn("rcpt:",e)});
   /* បង្ហាញភ្លាមតាម REST · បន្ទាប់មក onSnapshot តាមដានសិស្សផ្ញើថ្មី */
   /* ⚡ Quota៖ Listener អានរួចហើយ → REST តែពេល Listener យឺត (> ២ វិនាទី) កុំអានដដែលពីរដង */
   setTimeout(function(){if(!first||curTest!==t)return;qGet("subs",["t","==",t.id]).then(function(sn){if(!first||curTest!==t)return;var a=[];sn.forEach(function(d){a.push(d.data())});subs=a;resSoon(t,true)}).catch(function(){})},2000);
@@ -931,7 +953,7 @@ function renderRes(){
     (v2?"<div class=qr-sec>🔒 <b>តេស្តមានការការពារ</b> · មួយឈ្មោះ មួយឧបករណ៍ · ផ្ញើបានក្នុងរយៈពេលកំណត់"+(t.dur?" (+១០ នាទី)":"")+(t.pc?" · 🔑 លេខកូដចូល <b class=qz-pcb>"+esc(pcOf[t.id]||"…")+"</b>":"")+"</div>":"<div class=qr-sec off>ℹ️ តេស្តនេះបង្កើតមុនការការពារថ្មី (គ្មានលេខកូដ · គ្មានការកំណត់ឧបករណ៍)</div>")+
     "<div class=qr-kpi><div><b>"+kn(R.length)+"/"+kn((t.names||[]).length)+"</b>បានធ្វើ</div>"+(v2?"<div><b style='color:#d97706'>"+kn(progLive.length)+"</b>⏳ កំពុងធ្វើ</div>"+(progStale.length?"<div><b style='color:#b91c1c'>"+kn(progStale.length)+"</b>⚠️ មិនបានផ្ញើ</div>":""):"")+"<div><b>"+(n?kn((avg).toFixed(1)):"—")+"/"+kn(n)+"</b>មធ្យម</div><div><b>"+kn(R.filter(function(r){return r.p>=50}).length)+"</b>ជាប់ (≥៥០%)</div><div><b style='color:#b91c1c'>"+kn(R.filter(function(r){return r.s.lv||r.s.cp}).length)+"</b>🚩 សង្ស័យ</div><div id=qrDrv><b>"+(driveTok()?"✅":"—")+"</b>Drive ស្វ័យប្រវត្តិ</div></div>"+
     "<div class=wrap><table><thead><tr><th>ចំណាត់ថ្នាក់</th><th>ឈ្មោះសិស្ស</th><th>ពិន្ទុ</th><th>ភាគរយ</th><th>ពេលផ្ញើ</th><th>រយៈពេល</th><th title='ចាកចេញពីផ្ទាំងតេស្ត (ប្ដូរ Tab/កម្មវិធី) · ចម្លង/បិទភ្ជាប់'>🚩 សង្ស័យ</th><th></th></tr></thead><tbody>"+
-    (R.length||progLive.length?R.map(function(r,i){return"<tr><td>"+kn(i+1)+"</td><td class=nm><button type=button class=qr-stb data-qst='"+esc(r.s.sid)+"' title='មើលក្រដាសកិច្ចការលម្អិតរបស់សិស្សនេះ'>"+esc(r.s.sn)+" <small>📄</small></button></td><td><b>"+kn(r.sc)+"/"+kn(r.n)+"</b></td><td><span class=pb><i style='width:"+r.p+"%'></i></span> "+r.p.toFixed(0)+"%</td><td>"+esc(locT(r.s.at).slice(5))+"</td><td>"+(r.s.dur?kn(Math.round(r.s.dur/60))+" នាទី":"")+"</td><td>"+acCell(r.s)+"</td><td><button type=button class=qr-rs data-qrs='"+esc(r.s.sid)+"' title='លុបចម្លើយរបស់សិស្សនេះ ហើយអនុញ្ញាតឱ្យធ្វើម្ដងទៀត' style='white-space:nowrap'>🔄 ឱ្យប្រឡងម្តងទៀត</button>"+(CK[r.s.sid]?" <button type=button class=qr-rs data-qcert='"+esc(r.s.sid)+"' title='បោះពុម្ព Certificate'>🎓</button>":"")+"</td></tr>"}).join("")+
+    (R.length||progLive.length?R.map(function(r,i){return"<tr><td>"+kn(i+1)+"</td><td class=nm><button type=button class=qr-stb data-qst='"+esc(r.s.sid)+"' title='មើលក្រដាសកិច្ចការលម្អិតរបស់សិស្សនេះ'>"+esc(r.s.sn)+" <small>📄</small></button></td><td><b>"+kn(r.sc)+"/"+kn(r.n)+"</b></td><td><span class=pb><i style='width:"+r.p+"%'></i></span> "+r.p.toFixed(0)+"%</td><td>"+esc(locT(r.s.at).slice(5))+"</td><td>"+durCell(t,r.s,r.n)+"</td><td>"+acCell(r.s)+"</td><td><button type=button class=qr-rs data-qrs='"+esc(r.s.sid)+"' title='លុបចម្លើយរបស់សិស្សនេះ ហើយអនុញ្ញាតឱ្យធ្វើម្ដងទៀត' style='white-space:nowrap'>🔄 ឱ្យប្រឡងម្តងទៀត</button>"+(CK[r.s.sid]?" <button type=button class=qr-rs data-qcert='"+esc(r.s.sid)+"' title='បោះពុម្ព Certificate'>🎓</button>":"")+"</td></tr>"}).join("")+
       progLive.map(function(x){return"<tr class=qr-ip><td>⏳</td><td class=nm>"+esc(x.sn||x.sid)+"</td><td colspan=5>កំពុងធ្វើ · ចាប់ផ្ដើម "+esc(stTime(x.at))+(t.dur?" · ផុតម៉ោង "+esc(stTime(x.at,t.dur)):"")+"</td><td><button type=button class=qr-rs data-qrs='"+esc(x.sid)+"' title='អនុញ្ញាតឱ្យចាប់ផ្ដើមម្ដងទៀត (ឧ. ប្ដូរឧបករណ៍ ឬមានអ្នកផ្សេងប្រើឈ្មោះនេះ)'>🔄</button></td></tr>"}).join(""):"<tr><td colspan=8 class=empty>មិនទាន់មានសិស្សផ្ញើចម្លើយទេ។</td></tr>")+"</tbody></table></div>"+
     staleBlock(t,progStale)+(miss.length?"<p class=note>មិនទាន់ធ្វើ ("+kn(miss.length)+")៖ "+miss.map(function(x){return esc(x.n)}).join(" · ")+"</p>":"")+
     "<h3 style='margin:16px 0 8px'>📊 វិភាគតាមលំហាត់</h3><div class=qz-list>"+(noText(t)?"<p class=note>⏳ កំពុងផ្ទុកសំណួរ…</p>":t.items.map(function(q,i){return qBreak(t,q,i,K[q.id],R)}).join(""))+"</div>";
@@ -1071,6 +1093,8 @@ window.QUIZVIEW=function(){return QV};
 var PC={list:null,ci:0,rows:{},rerr:{},at:0,certs:{},busy:false};
 function pcDup(c){if(!c||!STID.dups(c).length)return false;alert("មាន ID សិស្សជាន់គ្នាក្នុងថ្នាក់ "+c.n+"៖\n"+STID.dupText(c)+"\n\nសូមកែ ID ជាមុន។");return true}
 function pcNames(c){var SK=STID.sids(c);return c.st.map(function(s,i){return{k:SK[i],n:s.n||("សិស្ស "+(i+1))}})}
+/* 📋 keys = គន្លឹះដែលធ្លាប់នៅក្នុងបញ្ជី (បន្ថែមតែ) · Rules prt/pcert ពិនិត្យ · ប្ដូរ ID មិនរារាំងជួរពានរង្វាន់ចាស់ */
+function pcKeys(p,names){var seen={},out=[];[].concat((p&&p.keys)||[],((p&&p.names)||[]).map(function(x){return x.k}),names.map(function(x){return x.k})).forEach(function(k){if(k&&!seen[k]){seen[k]=1;out.push(k)}});return out}
 function pcUrl(code){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"practice.html#c="+code}
 function pcMsg(e,what){return e&&e.code==="permission-denied"?"គ្មានសិទ្ធិអាន"+what+" (សូម Admin Publish firestore.rules កំណែថ្មី · មាន pcls/prt)":e&&e.code==="deadline-exceeded"?"ការតភ្ជាប់យឺតពេក":"មិនអាចផ្ទុក"+what+"បានទេ · សូមពិនិត្យអ៊ីនធឺណិត"}
 function pcLoad(){return qGet("pcls",["o","==",who.id]).then(function(sn){var a=[];sn.forEach(function(d){a.push(Object.assign({id:d.id},d.data()))});PC.list=a;PC.err="";PC.at=Date.now();a.forEach(function(p){var e=pcExOf(p);if(e.on===true||e.oid)pexSync(p)})},function(e){console.error("pcls:",e);PC.list=[];PC.err=pcMsg(e,"តំណហ្វឹកហាត់")})}
@@ -1161,7 +1185,7 @@ function pcExHtml(p,g){
     "<div class=bar style='margin:6px 0'><label>ម៉ោងបិទ៖ <input type=datetime-local id=pxT value='"+esc(pcLocalDt(e.t))+"'></label>"+
     "<label>ពិន្ទុជាប់ ≥ <input type=number id=pxP min=50 max=100 step=1 value="+(+e.p>=50&&+e.p<=100?+e.p:80)+" style='width:5em'> %</label></div>"+
     "<div class=bar style='margin:6px 0'><button type=button data-qa=pcxtg>"+(on?"⏸️ បិទប្រឡង":"▶️ បើកប្រឡង")+"</button><button type=button data-qa=pcxsv>💾 រក្សាទុកការកំណត់</button></div>"+
-    (on&&!exp&&e.pin?"<p style='margin:8px 0;font-size:18px'>🔑 លេខកូដប្រឡង៖ <b style='font-size:26px;letter-spacing:3px'>"+esc(e.pin)+"</b><br><small>ប្រាប់សិស្សក្នុងថ្នាក់ · សិស្សចូលតាមទំព័រសិស្សត្រូវវាយលេខនេះ</small></p>":"")+
+    (on&&!exp&&pexPinShow(p)?"<p style='margin:8px 0;font-size:18px'>🔑 លេខកូដប្រឡង៖ <b style='font-size:26px;letter-spacing:3px'>"+esc(pexPinShow(p))+"</b><br><small>ប្រាប់សិស្សក្នុងថ្នាក់ · សិស្សចូលតាមទំព័រសិស្សត្រូវវាយលេខនេះ</small></p>":"")+
     "<p class=note style='margin:4px 0'>សិស្សក្នុងបញ្ជីថ្នាក់ចូលតាមឈ្មោះ · សិស្សក្រៅបញ្ជីប្រើលេខសម្គាល់ + លេខសម្ងាត់ (បង្ហាញម្តងគត់ពេលបង្កើត)។ ពេលសិស្សជាប់ កំណត់ត្រាវិញ្ញាបនបត្រត្រូវផ្ញើមកបញ្ជីខាងក្រោម (ខណៈតំណ និងប្រឡងកំពុងបើក)។</p>"+
     "<div class=bar style='margin:6px 0'><input id=pxN placeholder='ឈ្មោះសិស្សក្រៅបញ្ជី' maxlength=60 autocomplete=off><button type=button data-qa=pcxadd>＋ បន្ថែម + បង្កើតលេខសម្ងាត់</button></div>"+
     (ext.length?"<table class=pc-tb><thead><tr><th>លេខសម្គាល់</th><th>ឈ្មោះ</th><th></th></tr></thead><tbody>"+ext.map(function(x,i){return"<tr><td>"+esc(x.k)+"</td><td class=nm>"+esc(x.n)+"</td><td><button type=button data-qa=pcxdel data-pxd="+i+" title='លុប'>🗑️</button></td></tr>"}).join("")+"</tbody></table>":"")+pcCertHtml(p,g)+"</div>";
@@ -1212,17 +1236,47 @@ function pcSha(code,k,pw){
 function pcPw(){var A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",a=new Uint8Array(8),o="";crypto.getRandomValues(a);for(var i=0;i<8;i++)o+=A[a[i]%A.length];return o}
 /* 🔑 ប្រឡង ៦ កម្រិតដែលកំពុងបើក៖ pexopen/{oid} (ទំព័រសិស្ស · គ្មានឈ្មោះ គ្មានកូដថ្នាក់) + pxk/{oid}_{លេខកូដ} → កូដថ្នាក់ (get ប៉ុណ្ណោះ) */
 function pexPin(){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)}
+/* TODO (សុវត្ថិភាព)៖ ex.ext[].h (SHA-256 លេខសម្ងាត់សិស្សក្រៅបញ្ជី) នៅក្នុង pcls ដដែល ព្រោះ pexam.js ផ្ទៀងផ្ទាត់ «@ext» នៅខាងសិស្ស។
+   ផ្លូវដោះស្រាយ៖ pxext/{កូដថ្នាក់}_{h} = {o,k,n} (get សាធារណៈ · list បិទ) → សិស្សគណនា h រួច get · ផ្ទេរ ex.ext ចាស់ រួចលុប h ចេញពី pcls។ */
+/* 🔒 លេខកូដនៅ pxpriv/{កូដថ្នាក់} (គ្រូ/Admin) · pcls.ex រក្សាតែ oid · តំណចាស់ដែលមាន ex.pin → ផ្ទេរ រួចលុប */
+var PXPIN={},PXQ={};
+function pexPinShow(p){return PXPIN[p.id]||pcExOf(p).pin||""}
+function pexPinOf(p){
+  var e=pcExOf(p);
+  if(PXPIN[p.id])return Promise.resolve(PXPIN[p.id]);
+  if(e.pin)return Promise.resolve(e.pin);
+  if(!e.oid)return Promise.resolve(null);
+  return dGet("pxpriv",p.id).then(function(d){var v=d.exists()?d.data():null;return v&&v.pin?String(v.pin):null});
+}
+/* ហៅជាន់គ្នា → តម្រង់ជួរតាមតំណ (កុំបង្កើតលេខកូដពីរ) */
 function pexSync(p){
-  var e=pcExOf(p),live=p.open!==false&&e.on===true&&!(typeof e.t==="number"&&Date.now()>=e.t),oid=e.oid,pin=e.pin;
-  var keep=function(o,n){p.ex=Object.assign({},pcExOf(p),{oid:o,pin:n});return FB.updateDoc(FB.doc(db,"pcls",p.id),{"ex.oid":o,"ex.pin":n})};
-  var fail=function(x){console.error("pexopen:",x);alert("មិនអាចបង្ហាញប្រឡងលើទំព័រសិស្សបានទេ · សូម Publish firestore.rules កំណែថ្មី (pexopen/pxk)")};
-  if(!live){if(!oid)return Promise.resolve();
+  return PXQ[p.id]=(PXQ[p.id]||Promise.resolve()).then(function(){return pexSync1(p)}).catch(function(x){
+    console.error("pexopen:",x);alert("មិនអាចបង្ហាញប្រឡងលើទំព័រសិស្សបានទេ · សូម Publish firestore.rules កំណែថ្មី (pexopen/pxk/pxpriv)")});
+}
+function pexSync1(p){
+  var live0=function(){var e=pcExOf(p);return p.open!==false&&e.on===true&&!(typeof e.t==="number"&&Date.now()>=e.t)};
+  if(!live0()&&!pcExOf(p).oid)return Promise.resolve();
+  /* អាន pxpriv មិនបាន → បោះបង់ (កុំបង្កើតលេខថ្មីជាន់លើលេខដែលកំពុងប្រើ) */
+  return pexPinOf(p).then(function(pin){
+    var e=pcExOf(p),oid=e.oid,old=!!e.pin;
+    var keep=function(o,n){return FB.updateDoc(FB.doc(db,"pcls",p.id),{"ex.oid":o,"ex.pin":null}).then(function(){
+      p.ex=Object.assign({},pcExOf(p),{oid:o,pin:null});if(n)PXPIN[p.id]=n;else delete PXPIN[p.id]})};
     var no=function(){};
-    return Promise.all([FB.deleteDoc(FB.doc(db,"pexopen",oid)).catch(no),FB.deleteDoc(FB.doc(db,"pxk",oid+"_"+pin)).catch(no)]).then(function(){return keep(null,null)}).then(renderPrac,no)}
-  var fresh=!oid||!pin;if(fresh){oid=uid().slice(-12);pin=pexPin()}
-  var x={on:true,t:typeof e.t==="number"?e.t:null,l:+e.l||0,ls:Array.isArray(e.ls)?e.ls:[],p:+e.p||80};
-  return Promise.all([FB.setDoc(FB.doc(db,"pxk",oid+"_"+pin),{o:p.o,c:p.id}),FB.setDoc(FB.doc(db,"pexopen",oid),{o:p.o,cls:p.cls||"",g:+p.g||0,guest:p.guest===true,open:true,ex:x})])
-    .then(function(){if(fresh)return keep(oid,pin).then(renderPrac)}).catch(fail);
+    var drop=function(col,id){return FB.deleteDoc(FB.doc(db,col,id)).catch(no)};
+    if(!live0()){if(!oid)return;
+      return Promise.all([drop("pexopen",oid)].concat(pin?[drop("pxk",oid+"_"+pin),drop("pxpriv",p.id)]:[])).then(function(){return keep(null,null)}).then(renderPrac,no)}
+    var fresh=!oid||!pin,stale=fresh&&oid;if(fresh){oid=uid().slice(-12);pin=pexPin()}
+    var shown=PXPIN[p.id]===pin;
+    var x={on:true,t:typeof e.t==="number"?e.t:null,l:+e.l||0,ls:Array.isArray(e.ls)?e.ls:[],p:+e.p||80};
+    /* pxpriv មុនគេ៖ Rules ចាស់បដិសេធ → pcls នៅដដែល */
+    /* មាន ex.pin ចាស់ ហើយ Rules ថ្មីមិនទាន់ Publish → ទុកនៅដដែល (មិនផ្ទេរ) ហើយបន្តដំណើរការ */
+    var moved=true;
+    return(fresh||old?FB.setDoc(FB.doc(db,"pxpriv",p.id),{o:p.o,pin:pin,oid:oid}):Promise.resolve())
+      .catch(function(x){if(!fresh&&x&&x.code==="permission-denied"){moved=false;return}throw x})
+      .then(function(){return Promise.all([FB.setDoc(FB.doc(db,"pxk",oid+"_"+pin),{o:p.o,c:p.id}),FB.setDoc(FB.doc(db,"pexopen",oid),{o:p.o,cls:p.cls||"",g:+p.g||0,guest:p.guest===true,open:true,ex:x})])})
+      .then(function(){return stale?drop("pexopen",stale):null})
+      .then(function(){if(!moved)return;if(fresh||old)return keep(oid,pin).then(renderPrac);if(!shown){PXPIN[p.id]=pin;renderPrac()}});
+  });
 }
 function pcExSave(p,patch,msg){
   var u={};Object.keys(patch).forEach(function(k){u["ex."+k]=patch[k]});
@@ -1268,7 +1322,7 @@ function pcAct(a){
   if(a==="pcreload"){PC.list=null;PC.rows={};PC.rerr={};PC.err="";renderPrac();return}
   if(a==="pcnew"){
     if(pcDup(c))return;
-    var code=uid().slice(-10),doc={o:who.id,cls:c.n,g:XC.gc(c)||0,ext:!!c.isExternal,names:pcNames(c),open:true,cr:new Date().toISOString()};PC.busy=true;renderPrac();
+    var code=uid().slice(-10),doc={o:who.id,cls:c.n,g:XC.gc(c)||0,ext:!!c.isExternal,names:pcNames(c),open:true,cr:new Date().toISOString()};doc.keys=pcKeys(null,doc.names);PC.busy=true;renderPrac();
     FB.setDoc(FB.doc(db,"pcls",code),doc).then(function(){PC.busy=false;PC.list.push(Object.assign({id:code},doc));PC.rows[code]={};renderPrac();notify("បានបង្កើតតំណហ្វឹកហាត់")},function(e){PC.busy=false;renderPrac();alert(e&&e.code==="permission-denied"?"គ្មានសិទ្ធិ · សូម Admin Publish firestore.rules កំណែថ្មី (មាន pcls/prt)":"មិនអាចបង្កើតបានទេ")});
     return;
   }
@@ -1279,7 +1333,7 @@ function pcAct(a){
   if(a==="pcrf"){pcLinks(c).forEach(function(l){delete PC.rows[l.id];delete PC.rerr[l.id]});renderPrac();return}
   if(a==="pcgu"){var gv=!p.guest;FB.updateDoc(FB.doc(db,"pcls",p.id),{guest:gv}).then(function(){p.guest=gv;renderPrac();pexSync(p);notify(gv?"បានបើក Guest Mode · សិស្សក្រៅប្រព័ន្ធវាយឈ្មោះខ្លួនឯងបាន":"បានបិទ Guest Mode")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
   if(a==="pccl"){var cv=p.calc===false;FB.updateDoc(FB.doc(db,"pcls",p.id),{calc:cv}).then(function(){p.calc=cv;renderPrac();notify(cv?"បានអនុញ្ញាតម៉ាស៊ីនគិតលេខ":"បានបិទម៉ាស៊ីនគិតលេខ · សិស្សមិនឃើញប៊ូតុង 🧮 ទេ")},function(){alert("មិនអាចប្ដូរបានទេ")});return}
-  if(a==="pcnm"){if(pcDup(c))return;var nm=pcNames(c);FB.updateDoc(FB.doc(db,"pcls",p.id),{names:nm}).then(function(){p.names=nm;renderPrac();notify("បានធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+nm.length+" នាក់)")},function(){alert("មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ")});return}
+  if(a==="pcnm"){if(pcDup(c))return;var nm=pcNames(c),ks=pcKeys(p,nm);FB.updateDoc(FB.doc(db,"pcls",p.id),{names:nm,keys:ks}).then(function(){p.names=nm;p.keys=ks;renderPrac();notify("បានធ្វើបច្ចុប្បន្នភាពបញ្ជីឈ្មោះ ("+nm.length+" នាក់)")},function(){alert("មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ")});return}
   if(a==="pctg"){var o=!p.open;FB.updateDoc(FB.doc(db,"pcls",p.id),{open:o}).then(function(){p.open=o;renderPrac();pexSync(p);notify(o?"បានបើកតំណ":"បានបិទតំណ · សិស្សមិនអាចផ្ញើពានរង្វាន់បានទេ")},function(){alert("មិនអាចប្ដូរបានទេ")})}
 }
 /* សម្រាប់ «ពិន្ទុប្រចាំខែ» (monthly.js)៖ បញ្ជីតេស្តរបស់គ្រូ និងពិន្ទុតាមសិស្ស */

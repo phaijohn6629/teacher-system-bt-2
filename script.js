@@ -3927,7 +3927,7 @@ function validBackup(o){
   return objs.every(function(k){return o[k]==null||typeof o[k]==="object"});
 }
 /* Backup៖ ទិន្នន័យក្នុង memory (ទម្រង់ចាស់ · Restore បាន) + Admin៖ គ្រប់ collection ពី Cloud (cloud.{collection}.{id}) */
-var BKC=["app","cfg","users","tasks","rs","rsp","ah","sched","ts","cx","mc","lsn","sig","profiles","tpriv","lib","exrows","exrpt","obsrows","qb","pcls","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved","stkey","qbls"];
+var BKC=["app","cfg","users","tasks","rs","rsp","ah","sched","ts","cx","mc","lsn","sig","profiles","tpriv","lib","exrows","exrpt","obsrows","qb","pcls","pxpriv","xcls","mt","plc","tests","tkeys","mcp","hub","exams","exsc","pgpsub","pgpcon","lpsaved","stkey","qbls"];
 /* 📦 ទិន្នន័យធំៗ (រាប់ពាន់ឯកសារ) · មិនរួមក្នុង Backup លំនាំដើម → ត្រូវធីកជាជម្រើស (ការពារកូតាអាន Firestore) */
 var BKAPP=["teachers","tasks","ex","rs","obs","ah","lib"];
 var BKB=["qbq","qimg","qbs","qbsimg","timg","subs","prt","pcert","mclog","att"];

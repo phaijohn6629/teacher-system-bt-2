@@ -252,7 +252,7 @@ async function startSt(){
     if(e&&e.code==="permission-denied"){
       if(had&&LS.get("stok_"+K))return"ok";   /* ឧបករណ៍នេះបានចាប់ផ្ដើមរួច (បើកឡើងវិញ) */
       if(tmo){LS.set("stok_"+K,"1");return"ok"}
-      try{const t=await to(getDoc(doc(db,"tests",id)),9000);if(!t.exists()||!t.data().open)return"closed"}catch(x){if(x&&x.code==="permission-denied")return"closed"}
+      try{const t=await to(getDoc(doc(db,"tests",id)),9000),x=t.exists()?t.data():null;if(!x||!x.open||(x.endMs&&Date.now()>x.endMs+(x.dur?600000:604800000)))return"closed"}catch(x){if(x&&x.code==="permission-denied")return"closed"}
       return"deny";
     }
     return"offline";
@@ -353,7 +353,7 @@ async function submitOnce(p){
     if(!e||e.code!=="permission-denied")throw e;
     /* ត្រូវបានបដិសេធ៖ ប្រហែលផ្ញើដល់រួចហើយ (ចម្លើយតបបាត់ពេលអ៊ីនធឺណិតខ្សោយ) → ពិនិត្យបង្កាន់ដៃ */
     try{const r=await to(getDoc(doc(db,"rcpt",K)),9000);if(r.exists())throw{code:"already"}}catch(x){if(x&&x.code==="already")throw x;if(isNet(x))throw x}
-    if(V2)throw e;
+    if(V2)throw e;   /* ⚠️ ផ្លូវ v1 ខាងក្រោម និង «v < 2» ក្នុង firestore.rules៖ ដកចេញបានតែក្រោយគ្មានតេស្ត v1 បើកនៅសល់ */
     /* តេស្តចាស់ (Rules ចាស់មិនស្គាល់ rcpt/dv) → ផ្ញើតែ subs */
     const q=Object.assign({},p);delete q.dv;
     try{await to(setDoc(ref,q),15000);return}catch(e2){if(!e2||e2.code!=="permission-denied")throw e2;

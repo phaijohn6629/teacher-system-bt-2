@@ -484,6 +484,14 @@ service cloud.firestore {
       allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);
       allow delete: if isAdmin() || isOwner(resource.data.o);
     }
+    // 🔒 pxpriv/{កូដថ្នាក់} = {o, pin, oid} · លេខកូដប្រឡង ៦ កម្រិត (មុននេះនៅក្នុង pcls ដែលសិស្សអានបាន) · តែគ្រូម្ចាស់/Admin
+    match /pxpriv/{code} {
+      allow get: if isAdmin() || (active() && (resource == null || resource.data.o == myId()));
+      allow list: if isAdmin();
+      allow create: if isAdmin() || isOwner(request.resource.data.o);
+      allow update: if isAdmin() || (isOwner(resource.data.o) && request.resource.data.o == resource.data.o);
+      allow delete: if isAdmin() || isOwner(resource.data.o);
+    }
     match /pxk/{id} {
       allow get: if true;
       allow list: if false;
@@ -493,6 +501,11 @@ service cloud.firestore {
     }
     // ពានរង្វាន់សិស្ស៖ doc ID = "<កូដ>_<k>" · សរសេរបាន (គ្មាន Login) តែពេលតំណបើក · វាលកំណត់ · អានបានតែគ្រូ
     // rc (ស្ដារឡើងវិញ) = {"មេរៀន-កម្រិត":true} ពានរង្វាន់ដែលផ្ញើពីឧបករណ៍ចាស់បន្ទាប់ពីសិស្សបញ្ជាក់ឈ្មោះ (ជាជម្រើស · មិនមាន = ធម្មតា)
+    // 📋 pcls.keys = គន្លឹះសិស្សទាំងអស់ដែលធ្លាប់នៅក្នុងបញ្ជីនៃតំណនេះ (បន្ថែមតែ) → ប្ដូរឈ្មោះ/ID មិនរារាំងសិស្ស · តំណចាស់គ្មាន keys → មិនពិនិត្យ
+    //   ពិនិត្យ «n» តែជាផ្លូវបម្រុង (ឈ្មោះក្នុងឧបករណ៍សិស្សអាចចាស់ · ឈ្មោះលើវិញ្ញាបនបត្រត្រូវ trim)
+    function onClsRoster(p, k, n) {
+      return !('keys' in p) || k in p.keys || {'k': k, 'n': n} in p.get('names', []);
+    }
     match /prt/{id} {
       function prtOk() {
         return request.resource.data.keys().hasOnly(['c','k','n','g','t','u','rc'])
@@ -506,7 +519,13 @@ service cloud.firestore {
           && request.resource.data.u == request.time
           && get(/databases/$(database)/documents/pcls/$(request.resource.data.c)).data.open == true;
       }
-      allow create: if prtOk();
+      // ពិនិត្យបញ្ជីតែពេលបង្កើត (ឯកសារចាស់នៅ update បាន) · ភ្ញៀវ g_… បានតែពេល pcls.guest
+      function prtRoster() {
+        let p = get(/databases/$(database)/documents/pcls/$(request.resource.data.c)).data;
+        return onClsRoster(p, request.resource.data.k, request.resource.data.n)
+          || (p.get('guest', false) == true && request.resource.data.k.matches('g_[0-9a-f]{12}'));
+      }
+      allow create: if prtOk() && prtRoster();
       // 🛡️ update៖ c/k មិនប្ដូរ · កែបានតែ n/g/t/u/rc · t ដុះបានតែបន្ថែម (គ្មានគន្លឹះណាបាត់ → គេមិនអាចសម្អាតពានរង្វាន់សិស្សបាន) · រួមជាមួយ merge:true របស់ practice.js
       allow update: if prtOk()
         && resource.data.c == request.resource.data.c && resource.data.k == request.resource.data.k
@@ -522,6 +541,8 @@ service cloud.firestore {
       return p.open == true && p.ex.on == true && d.g == p.ex.g
         && d.ls.hasOnly(p.ex.get('ls', [p.ex.get('l', 0)]))
         && d.pt * 100 >= p.ex.get('p', 80) * d.mx
+        // សិស្សក្នុងបញ្ជី ឬសិស្សក្រៅបញ្ជី (@ext · k = 'x' + 'X01')
+        && (onClsRoster(p, d.k, d.n) || (d.k.matches('xX[0-9]{2,3}') && p.ex.get('ext', []).size() > 0))
         && (p.ex.get('t', null) == null || request.time.toMillis() < p.ex.t + 600000);
     }
     match /pcert/{id} {
@@ -607,8 +628,20 @@ service cloud.firestore {
         : get(/databases/$(database)/documents/tkeys/$(t)).data.get('names', []);
     }
     function onRoster(t, k, n) { return {'k': k, 'n': n} in testRoster(t); }
+    // ⏰ ផុតកំណត់តេស្ត (endMs + អនុគ្រោះ)៖ មានកំណត់ម៉ោង = +១០ នាទី · គ្មានកំណត់ម៉ោង (dur 0 = កិច្ចការផ្ទះ) = +៧ ថ្ងៃ (ដូច AUTOCLOSE)
+    //   តេស្តចាស់គ្មាន endMs → មិនកាត់
+    function testLive(t) {
+      return tdoc(t).get('endMs', null) == null
+        || request.time.toMillis() < tdoc(t).endMs + (tdoc(t).get('dur', 0) == 0 ? 604800000 : 600000);
+    }
+    // ផ្ញើចម្លើយ៖ សិស្ស v2 ដែលចាប់ផ្ដើមទាន់ពេល នៅផ្ញើបានក្នុងរយៈពេលរបស់ខ្លួន (stOk = dur + ១០ នាទី) ទោះហួស endMs
+    function subInTime(sid, t) {
+      return testLive(t)
+        || (tdoc(t).get('v', 1) >= 2 && tdoc(t).get('dur', 0) != 0
+          && get(/databases/$(database)/documents/st/$(sid)).data.at.toMillis() < tdoc(t).endMs + 600000);
+    }
     match /tq/{qid} {
-      allow get: if active() || tdoc(resource.data.t).open == true;
+      allow get: if active() || (tdoc(resource.data.t).open == true && testLive(resource.data.t));
       allow create: if isAdmin() || (isOwner(request.resource.data.o) && qid.matches(request.resource.data.t + '_[0-9]+'));
       allow update: if false;
       allow delete: if isAdmin() || isOwner(resource.data.o);
@@ -645,8 +678,10 @@ service cloud.firestore {
         && tdoc(request.resource.data.t).open == true
         && (onRoster(request.resource.data.t, request.resource.data.sid, request.resource.data.sn)
           || guestOk(tdoc(request.resource.data.t).get('guest', false), request.resource.data.sid, request.resource.data.sn, request.resource.data.get('dv', '')))
+        // ⚠️ «v < 2» = តេស្តចាស់គ្មាន st/ · ដកចេញបានតែក្រោយបញ្ជាក់ថាគ្មានតេស្ត v1 បើកនៅសល់
         && (tdoc(request.resource.data.t).get('v', 1) < 2
-          || stOk(sid, request.resource.data.get('dv', ''), request.resource.data.t));
+          || stOk(sid, request.resource.data.get('dv', ''), request.resource.data.t))
+        && subInTime(sid, request.resource.data.t);
       allow read: if active();
       allow delete: if isAdmin()
         || isOwner(get(/databases/$(database)/documents/tests/$(resource.data.t)).data.o);
@@ -660,6 +695,7 @@ service cloud.firestore {
         && request.resource.data.dv is string && request.resource.data.dv.size() >= 16 && request.resource.data.dv.size() <= 64
         && tdoc(request.resource.data.t).open == true
         && tdoc(request.resource.data.t).get('v', 1) >= 2
+        && testLive(request.resource.data.t)
         && (onRoster(request.resource.data.t, request.resource.data.sid, request.resource.data.sn)
           || guestOk(tdoc(request.resource.data.t).get('guest', false), request.resource.data.sid, request.resource.data.sn, request.resource.data.dv))
         && (tdoc(request.resource.data.t).get('pc', false) != true
@@ -805,7 +841,7 @@ service cloud.firestore {
         && request.resource.data.k2 != resource.data.get('k2', '')
         && request.resource.data.lv is int && request.resource.data.lv >= resource.data.lv && request.resource.data.lv <= 10000
         && request.resource.data.cp is int && request.resource.data.cp >= resource.data.cp && request.resource.data.cp <= 10000
-        && request.resource.data.lt is int && request.resource.data.lt <= 86400;
+        && request.resource.data.lt is int && request.resource.data.lt >= resource.data.lt && request.resource.data.lt <= 86400;
       allow read: if active();
       allow delete: if isAdmin() || isOwner(exmDoc(resource.data.t).o);
     }
